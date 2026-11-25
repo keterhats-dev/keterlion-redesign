@@ -35,6 +35,13 @@
   SIDES.forEach(function (s) { if (S.items[s] && S.items[s].logo && !S.items[s].logo.token) S.items[s].logo = null; });
   if (S.qty > MAXQ) S.qty = MAXQ;
   if (S.step === 0) S.view = 'front';
+  // sub-stages: the cap step is shape → colour (two wheels); the design step is sides (wheel) → type → pick (the design
+  // changes in the middle of the fixed cap) → place (move and resize). A reload starts each step at its beginning.
+  S.sub = S.step === 0 ? (S.sub === 'color' ? 'color' : 'shape') : 'sides';
+  if (S.step === 1) S.view = S.side;
+  var snap = null; // the side as it was before "design this side", restored on going back from the type choice
+  var DEF = { front: 'את החזית', right: 'את הצד הימני', left: 'את הצד השמאלי', back: 'את הגב' };
+  var ON = { front: 'בחזית', right: 'בצד הימני', left: 'בצד השמאלי', back: 'בגב' };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -122,8 +129,18 @@
     it.dx = Math.max(-mx, Math.min(mx, +it.dx || 0)); it.dy = Math.max(-my, Math.min(my, +it.dy || 0));
     return [it.dx, it.dy];
   }
-  function designSVG(side, editing, G) {
-    var it = item(side), out = '', f = G.k / 10, ink = light(variant().hex) ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.7)';
+  function pickNow() { return S.step === 1 && S.sub === 'pick'; }
+  // what is drawn on a side: while choosing a font for an empty text, a sample stands in for it
+  function shown(side) {
+    var it = item(side);
+    if (pickNow() && side === S.side && it && it.type === 'text' && !it.text.trim()) {
+      var t = {}, k; for (k in it) t[k] = it[k];
+      t.text = font(it.font).he ? 'הטקסט שלכם' : 'Your text'; return t;
+    }
+    return it;
+  }
+  function designSVG(side, editing, G, itArg) {
+    var it = itArg || shown(side), out = '', f = G.k / 10, ink = light(variant().hex) ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.7)';
     if (editing) {
       // the dashed area shows only while the side is empty or while moving/resizing; otherwise it is an invisible target
       var bw = G.maxW * G.k, bh = G.maxH * G.k, showArea = !filled(it) || drag || pinch;
@@ -159,8 +176,8 @@
     '<feComposite in="st" in2="SourceAlpha" operator="in" result="tex"/>' +
     '<feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="tex"/></feMerge>' +
     '<feDropShadow in="m" dx="0" dy="1.6" stdDeviation="1.2" flood-color="#000" flood-opacity="0.45"/></filter></defs>';
-  function sideSVG(side, editing, uid) {
-    var v = variant(), s = DEFS + '<image href="' + esc(v.img[side]) + '" x="0" y="0" width="' + IMG + '" height="' + IMG + '"/><g id="' + (uid ? 'kls-layer-' + uid : 'kls-layer') + '">' + designSVG(side, editing, geo(side, v)) + '</g>';
+  function sideSVG(side, editing, uid, v) {
+    v = v || variant(); var s =DEFS + '<image href="' + esc(v.img[side]) + '" x="0" y="0" width="' + IMG + '" height="' + IMG + '"/><g id="' + (uid ? 'kls-layer-' + uid : 'kls-layer') + '">' + designSVG(side, editing, geo(side, v)) + '</g>';
     if (uid) s = s.replace(/kls-emb/g, 'kls-emb-' + uid);
     return '<svg viewBox="' + vbox(side).join(' ') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(LABEL[side]) + '">' + s + '</svg>';
   }
@@ -175,7 +192,13 @@
     '<a class="kls-tb-close" href="' + esc(C.homeUrl || '/') + '" aria-label="יציאה לאתר"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></div>' +
     (C.showTitle ? '<div class="kls-hero"><div><div class="kls-eyebrow">עיצוב אישי</div><h1 class="kls-title">עצבו כובע משלכם<em>.</em></h1></div><div class="kls-sticker" aria-hidden="true">גם כובע<br>אחד</div></div>' : '') +
     '<div class="kls-app">' +
-    '<section class="kls-stage" aria-label="תצוגה חיה של הכובע"><div class="kls-canvas" id="kls-canvas"></div>' +
+    '<section class="kls-stage" aria-label="תצוגה חיה של הכובע">' +
+    // the wheel: the caps themselves slide (shape, colour, the four sides of the chosen cap)
+    '<div class="kls-wheel" id="kls-wheel" hidden><div class="kls-wtrack" id="kls-wtrack"></div>' +
+    '<button type="button" class="kls-arrow prev" id="kls-wr" aria-label="הבא"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<button type="button" class="kls-arrow next" id="kls-wl" aria-label="הקודם"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div class="kls-whint" id="kls-whint" hidden>← מחליקים לצדדים →<span>2 גזרות</span></div></div>' +
+    '<div class="kls-canvas" id="kls-canvas"></div>' +
     '<div class="kls-dims" id="kls-dims"></div><div class="kls-views" id="kls-views" role="group" aria-label="צד הכובע"></div>' +
     '<div class="kls-trust"><div><b>סקיצה לפני רקמה</b>שולחים לכם ב-WhatsApp לאישור</div><div><b>' + esc(C.facts.delivery) + '</b>מההזמנה ועד שהכובע אצלכם</div><div><b>בלי מינימום</b>גם כובע אחד</div></div></section>' +
     '<section class="kls-panel"><nav class="kls-stepper" id="kls-stepper" aria-label="שלבים"></nav><div id="kls-step"></div>' +
@@ -186,26 +209,33 @@
 
   /* ---------- render ---------- */
   var stageKey = '';
-  function editingNow() { return S.step === 1 && S.side === S.view; }
+  function editingNow() { return S.step === 1 && S.sub === 'place' && S.side === S.view; }
+  function wheelNow() { return S.step === 0 || (S.step === 1 && S.sub === 'sides'); }
   function renderStage() {
-    var cv = $('kls-canvas'), key = variant().id + '|' + S.view;
+    var cv = $('kls-canvas'), wh = wheelNow(), vs = $('kls-views');
+    $('kls-wheel').hidden = !wh; cv.hidden = wh;
+    if (wh) { vs.style.display = 'none'; $('kls-dims').textContent = ''; renderWheel(); return; }
+    vs.style.display = '';
+    var key = variant().id + '|' + S.view + '|' + (S.step === 1 ? S.sub : 'v');
     if (key !== stageKey || !$('kls-layer')) {
       stageKey = key;
       cv.innerHTML = sideSVG(S.view, editingNow()) +
         // drawn chevrons, not the ‹ › characters: those are mirrored on a right-to-left page and ended up pointing inwards
         '<button type="button" class="kls-arrow prev" aria-label="הצד הקודם"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
         '<button type="button" class="kls-arrow next" aria-label="הצד הבא"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-      cv.querySelector('.prev').onclick = function () { turn(-1); };
-      cv.querySelector('.next').onclick = function () { turn(1); };
+      // while choosing a design the arrows go through the designs (the right one = next, as on the wheels)
+      cv.querySelector('.prev').onclick = function () { if (pickNow()) pickStep(1); else turn(-1); };
+      cv.querySelector('.next').onclick = function () { if (pickNow()) pickStep(-1); else turn(1); };
     } else {
       $('kls-layer').innerHTML = designSVG(S.view, editingNow(), geo(S.view));
     }
     cv.classList.toggle('editing', editingNow() && filled(item(S.view)));
+    cv.classList.toggle('picking', pickNow());
     hint();
-    // while choosing the cap: front only, no side bar and no arrows (they appear from the design step on)
-    var choosing = S.step === 0;
-    cv.querySelectorAll('.kls-arrow').forEach(function (a) { a.hidden = choosing; });
-    var vs = $('kls-views'); vs.innerHTML = ''; vs.style.visibility = choosing ? 'hidden' : ''; // keeps its height: the cap does not jump
+    // arrows: through the designs while picking, between the sides in the quantity and summary steps
+    var arrowsOn = S.step >= 2 || pickNow();
+    cv.querySelectorAll('.kls-arrow').forEach(function (a) { a.hidden = !arrowsOn; });
+    vs.innerHTML = ''; vs.style.visibility = S.step < 2 ? 'hidden' : ''; // keeps its height: the cap does not jump
     SIDES.forEach(function (s) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'kls-chip'; b.setAttribute('aria-pressed', S.view === s);
       b.innerHTML = (filled(item(s)) ? '<i class="kls-dot"></i>' : '') + esc(LABEL[s]);
@@ -218,7 +248,7 @@
     else txt = LABEL[S.view] + ' · אזור רקמה עד ' + L.maxW + ' × ' + L.maxH + ' ס״מ';
     $('kls-dims').textContent = txt;
   }
-  function turn(d) { if (S.step === 0) return; var i = SIDES.indexOf(S.view); S.view = SIDES[(i + d + SIDES.length) % SIDES.length]; if (S.step === 1) S.side = S.view; render(); }
+  function turn(d) { if (S.step < 2) return; var i = SIDES.indexOf(S.view); S.view = SIDES[(i + d + SIDES.length) % SIDES.length]; if (S.step === 1) S.side = S.view; render(); }
   function renderStepper() {
     var n = $('kls-stepper'); n.innerHTML = '';
     var subs = [shape().name + ' · ' + variant().name, active().length ? active().map(function (s) { return LABEL[s]; }).join(', ') : 'עוד לא נבחר', S.qty + (S.qty === 1 ? ' כובע' : ' כובעים'), money(perCap() * S.qty)];
@@ -232,37 +262,150 @@
     var pc = perCap();
     $('kls-total').textContent = money(pc * S.qty);
     $('kls-per').textContent = S.qty > 1 ? S.qty + ' × ' + money(pc) + ' לכובע' : (active().length ? 'כובע אחד, כולל רקמה' : 'כובע אחד, בלי רקמה');
-    $('kls-back').disabled = S.step === 0;
+    var first = S.step === 0 && S.sub === 'shape';
+    $('kls-back').disabled = first;
     // the button says where it leads
-    $('kls-next').textContent = ['להמשיך לעיצוב', 'להמשיך לכמות', 'לסיכום', 'להוסיף לסל'][S.step] + (S.step < 3 ? ' ←' : '');
-    $('kls-next').disabled = (S.step === 1 && !active().length) || (S.step === 3 && !canBuy()) || busy;
+    var lbl, dis = false, it = item(S.side);
+    if (S.step === 0) { lbl = S.sub === 'shape' ? 'בחרתי גזרה ←' : 'בחרתי צבע ←'; dis = S.sub === 'color' && !variant().stock; }
+    else if (S.step === 1) {
+      if (S.sub === 'sides') lbl = active().length ? 'להמשיך לכמות ←' : 'לעצב ' + DEF[S.side] + ' ←';
+      else if (S.sub === 'type') { lbl = 'להמשיך ←'; dis = !(it && it.type); }
+      else if (S.sub === 'pick') { lbl = 'בחרתי ←'; dis = !filled(it) || mixed(it); }
+      else lbl = 'סיום ←';
+    } else lbl = S.step === 2 ? 'לסיכום ←' : 'להוסיף לסל';
+    $('kls-next').textContent = lbl;
+    $('kls-next').disabled = dis || (S.step === 3 && !canBuy()) || busy;
     // top bar (phone)
-    $('kls-tb-title').textContent = (S.step + 1) + ' מתוך 4 · ' + STEP_TITLES[S.step];
+    var SUBT = { shape: 'גזרה', color: 'צבע', sides: 'איפה רוקמים', type: 'מה רוקמים', pick: 'בוחרים', place: 'מיקום וגודל' };
+    $('kls-tb-title').textContent = (S.step + 1) + ' מתוך 4 · ' + (S.step < 2 ? SUBT[S.sub] + (S.step === 1 && S.sub !== 'sides' ? ' · ' + LABEL[S.side] : '') : STEP_TITLES[S.step]);
     // the progress bar doubles as navigation: tap a step to jump there
     $('kls-tb-prog').innerHTML = STEPS.map(function (x, i) { return '<button type="button" data-go="' + i + '" class="' + (i <= S.step ? 'on' : '') + '" aria-label="' + (i + 1) + '. ' + STEP_TITLES[i] + '"></button>'; }).join('');
     $('kls-tb-prog').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.go; if (i <= 1 || active().length) go(i); }; });
-    $('kls-tb-back').style.visibility = S.step === 0 ? 'hidden' : 'visible';
-    $('kls-back').style.visibility = S.step === 0 ? 'hidden' : '';
+    $('kls-tb-back').style.visibility = first ? 'hidden' : 'visible';
+    $('kls-back').style.visibility = first ? 'hidden' : '';
   }
   function mixed(it) { return it && it.type === 'text' && hasHeb(it.text) && hasLat(it.text); }
   function canBuy() { var l = active(); return l.length > 0 && l.every(function (s) { return (item(s).type !== 'logo' || item(s).ok) && !mixed(item(s)); }) && variant().stock; }
 
-  function stepHat() {
-    var h = '<div class="kls-step"><h2>איזה כובע<em>?</em></h2><div class="kls-seg" role="radiogroup" aria-label="גזרה">';
-    Object.keys(C.shapes).forEach(function (k) {
+  function stepShape() {
+    var h = '<div class="kls-step"><h2>איזה כובע<em>?</em></h2><p class="kls-swipenote">מחליקים על הכובע כדי לעבור בין 2 הגזרות, או בוחרים כאן</p><div class="kls-seg" role="radiogroup" aria-label="גזרה">';
+    shapeKeys().forEach(function (k, i) {
       var sh = C.shapes[k], list = C.variants.filter(function (v) { return v.shape === k; });
-      if (!list.length) return;
       var min = Math.min.apply(null, list.map(function (v) { return v.price; }));
-      h += '<button type="button" role="radio" data-shape="' + k + '" aria-pressed="' + (S.shape === k) + '" aria-checked="' + (S.shape === k) + '"><b>' + esc(sh.name) + '</b><small>' + esc(sh.desc.replace(/^גזרה\s+/, '')) + ' · ' + money(min) + '</small></button>';
-    });
-    h += '</div><div class="kls-label kls-color-label">צבע <span><i class="kls-dot-c" style="background:' + variant().hex + '"></i>' + esc(variant().name) + (variant().stock ? '' : ' · אזל מהמלאי') + '</span></div><div class="kls-swatches" role="radiogroup" aria-label="צבע">';
-    variants().forEach(function (v) {
-      // a small photo of the cap itself (front, cropped like the big view) instead of a plain colour dot
-      var vb = (v.vb && v.vb.front) || VB0;
-      h += '<button type="button" class="kls-capthumb" data-variant="' + v.id + '" title="' + esc(v.name) + (v.stock ? '' : ' (אזל)') + '" aria-label="' + esc(v.name) + '" aria-pressed="' + (variant().id === v.id) + '"' + (v.stock ? '' : ' disabled') + '>' +
-        '<svg viewBox="' + vb.join(' ') + '" aria-hidden="true"><image href="' + esc(v.img.front) + '" width="' + IMG + '" height="' + IMG + '"/></svg></button>';
+      h += '<button type="button" role="radio" data-shape="' + i + '" aria-pressed="' + (S.shape === k) + '" aria-checked="' + (S.shape === k) + '"><b>' + esc(sh.name) + '</b><small>' + esc(sh.desc.replace(/^גזרה\s+/, '')) + ' · ' + money(min) + '</small></button>';
     });
     return h + '</div></div>';
+  }
+  function stepColor() {
+    var v = variant(), h = '<div class="kls-step"><h2>באיזה צבע<em>?</em></h2><div class="kls-label kls-color-label">' + esc(shape().name) + ' <span><i class="kls-dot-c" style="background:' + v.hex + '"></i>' + esc(v.name) + (v.stock ? '' : ' · אזל מהמלאי') + '</span></div>';
+    // the colours as dots under the wheel: a tap turns the wheel to that cap
+    h += '<div class="kls-cdots" role="radiogroup" aria-label="צבע">';
+    variants().forEach(function (x, i) { h += '<button type="button" class="kls-cdot' + (x.stock ? '' : ' out') + '" data-ci="' + i + '" title="' + esc(x.name) + '" aria-label="' + esc(x.name) + (x.stock ? '' : ' (אזל)') + '" aria-pressed="' + (x.id === v.id) + '" style="background:' + x.hex + '"></button>'; });
+    return h + '</div><p class="kls-swipenote">מחליקים על הכובע או לוחצים על צבע</p></div>';
+  }
+  function stepSides() {
+    var side = S.side, it = item(side), f = filled(it);
+    var h = '<div class="kls-step"><h2>איפה רוקמים<em>?</em></h2><p class="kls-swipenote">מחליקים כדי לסובב את הכובע, ובוחרים צד</p><div class="kls-sidepick">';
+    SIDES.forEach(function (s, i) {
+      var fs = filled(item(s));
+      h += '<button type="button" class="kls-card kls-place' + (fs ? ' has' : '') + '" data-sp="' + i + '" aria-pressed="' + (s === side) + '">' + esc(LABEL[s]) + '<small>' + (fs ? typeName(item(s).type) : (active().length ? '+' + money(EXTRA) : 'ריק')) + '</small></button>';
+    });
+    h += '</div><button type="button" class="kls-btn kls-wide" id="kls-dside">' + (f ? 'לשנות ' : 'לעצב ') + DEF[side] + '</button>';
+    if (f) h += '<div class="kls-row"><button type="button" class="kls-link" id="kls-clear">להסיר את הרקמה ' + ON[side] + '</button></div>';
+    return h + '</div>';
+  }
+  function stepType() {
+    var side = S.side, it = item(side) || {};
+    var h = '<div class="kls-step"><h2>מה רוקמים ' + ON[side] + '<em>?</em></h2><div class="kls-types">';
+    [['gallery', 'ספר הרקמות', 'עיצובים שלנו, מוכנים לרקמה'], ['text', 'טקסט', 'שם, משפט, תאריך'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים אותו לרקמה']].forEach(function (t) {
+      h += '<button type="button" class="kls-card kls-type" data-type="' + t[0] + '" aria-pressed="' + (it.type === t[0]) + '"><b>' + t[1] + '</b><small>' + t[2] + '</small><span class="kls-pr">' + typePriceLabel(t[0], side) + '</span></button>';
+    });
+    return h + '</div><div class="kls-row"><button type="button" class="kls-link" id="kls-surprise">תפתיעו אותי</button></div></div>';
+  }
+  var CHEV_R = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CHEV_L = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function stepPick() {
+    var side = S.side, it = ensure(side), gal = it.type === 'gallery';
+    var h = '<div class="kls-step"><h2>' + (gal ? 'איזו רקמה' : 'מה כותבים') + '<em>?</em></h2>';
+    if (gal) {
+      h += '<div class="kls-cats">';
+      ['הכול'].concat(CATS).forEach(function (c) { h += '<button type="button" class="kls-chip' + (S.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; });
+      h += '</div>';
+    } else {
+      h += '<input class="kls-field" id="kls-txt" maxlength="' + C.text.max + '" placeholder="כותבים כאן, למשל: אחי" value="' + esc(it.text || '') + '" autocomplete="off"><div class="kls-count" id="kls-txtcount">' + (it.text || '').length + '/' + C.text.max + '</div>';
+    }
+    h += '<div class="kls-picknav"><button type="button" class="kls-pk" data-pk="1" aria-label="הבא">' + CHEV_R + '</button><div class="kls-pickname" id="kls-pickname">' + pickName() + '</div><button type="button" class="kls-pk" data-pk="-1" aria-label="הקודם">' + CHEV_L + '</button></div>';
+    h += '<p class="kls-swipenote">' + (gal ? 'מחליקים על הכובע כדי להחליף עיצוב' : 'מחליקים על הכובע כדי להחליף גופן') + '</p>';
+    h += '<div id="kls-pickthr">' + threadPicker(it) + '</div>';
+    if (!gal) h += '<div id="kls-txtwarn">' + textWarnHTML(side, it) + '</div>';
+    return h + '</div>';
+  }
+  function stepPlace() {
+    var side = S.side, L = limits(side), it = ensure(side), f = filled(it);
+    var h = '<div class="kls-step"><h2>מיקום וגודל</h2>';
+    if (f) h += '<p class="kls-swipenote">' + (touchUI ? 'גוררים את העיצוב על הכובע · שתי אצבעות משנות גודל' : 'גוררים את העיצוב על הכובע כדי להזיז אותו') + '</p>';
+    if (it.type === 'gallery') {
+      var g = design(it.id);
+      h += (g && !g.m) ? '<p class="kls-note">לעיצוב הזה יש צבעים קבועים. צבע החוט לא משנה אותו.</p>' : threadPicker(it);
+      h += sizeRange(it, 'w', 'רוחב', 1.5, L.maxW, 0.1);
+    }
+    if (it.type === 'text') {
+      h += sizeRange(it, 'h', 'גובה אות', C.text.minLetter, Math.min(4, L.maxH), 0.1);
+      h += '<div id="kls-txtwarn">' + textWarnHTML(side, it) + '</div>';
+    }
+    if (it.type === 'logo') {
+      // the rules open in a window before the file is chosen, so nobody misses them (see openRules)
+      h += '<input type="file" id="kls-logofile" accept="image/png,image/jpeg" hidden>';
+      if (!it.logo) {
+        h += '<button type="button" class="kls-btn primary kls-upload-btn" id="kls-logo-start">להעלות לוגו</button><p class="kls-note">PNG או JPG, עד ' + C.upload.maxMb + 'MB. לפני ההעלאה נראה לכם כמה כללים קצרים לרקמה.</p>';
+      } else {
+        h += '<div class="kls-logo-row"><img src="' + esc(it.logo.src) + '" alt=""><div><b>הלוגו שלכם</b><small>' + (it.ok ? 'אישרתם את כללי הרקמה ✓' : '') + '</small></div><button type="button" class="kls-link" id="kls-logo-start">להחליף</button></div>';
+        h += sizeRange(it, 'w', 'רוחב', 1.5, L.maxW, 0.1);
+      }
+    }
+    if (f) h += '<div class="kls-row"><button type="button" class="kls-link" id="kls-center">למרכז</button></div>';
+    return h + '</div>';
+  }
+  function stepHTML() {
+    if (S.step === 0) return S.sub === 'color' ? stepColor() : stepShape();
+    if (S.step === 1) return ({ sides: stepSides, type: stepType, pick: stepPick, place: stepPlace }[S.sub] || stepSides)();
+    return S.step === 2 ? stepQty() : stepSum();
+  }
+
+  /* ---------- choosing a design or a font: it changes in the middle of the fixed cap ---------- */
+  function pickList() {
+    var it = item(S.side); if (!it) return [];
+    return it.type === 'gallery' ? GALLERY.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; }) : fontsFor(it.text);
+  }
+  function pickIndex(l) {
+    var it = item(S.side);
+    return l.findIndex(function (x) { return it.type === 'gallery' ? x.id === it.id : x.id === it.font; });
+  }
+  function startW(g) { var L = limits(S.side); return Math.min(L.maxW, g.dw ? g.dw / 10 : blankItem(S.side).w); } // the size it was made for (as in Zakeke)
+  function applyPick(x) {
+    var it = item(S.side); if (!x || !it) return;
+    if (it.type === 'gallery') { if (it.id !== x.id) { it.id = x.id; it.w = startW(x); it.dx = it.dy = 0; } }
+    else it.font = x.id;
+  }
+  function pickName() {
+    var l = pickList(), i = Math.max(0, pickIndex(l)), it = item(S.side);
+    if (!l.length) return '<b>טוענים…</b>';
+    return '<b>' + esc(it.type === 'gallery' ? l[i].short : l[i].name) + '</b><span>' + (i + 1) + ' / ' + l.length + '</span>';
+  }
+  function pickLabel() {
+    var n = $('kls-pickname'); if (n) n.innerHTML = pickName();
+    var it = item(S.side), g = it && it.type === 'gallery' && design(it.id), tp = $('kls-pickthr');
+    if (tp) tp.hidden = !!(g && !g.m); // designs with fixed colours: no thread colour
+  }
+  function pickStep(d) {
+    var l = pickList(); if (!l.length) return;
+    var i = pickIndex(l), j = i < 0 ? 0 : Math.max(0, Math.min(l.length - 1, i + d));
+    if (j === i) return;
+    applyPick(l[j]); renderStage(); pop(); pickLabel(); renderBar(); save();
+  }
+  function pop() { // a short fade in the middle of the cap, instead of sliding across it
+    var g = $('kls-layer'); if (!g) return;
+    g.classList.remove('kls-pop'); g.getBoundingClientRect(); g.classList.add('kls-pop');
   }
   function typePriceLabel(t, side) {
     var others = active().filter(function (s) { return s !== side; }).length;
@@ -286,57 +429,6 @@
     var tz = designSize(side, it); if (!tz) return '';
     return (tz.fit ? '<p class="kls-note">הטקסט ארוך לאזור, אז הקטנו אותו ל-' + (tz.h / 10).toFixed(1) + ' ס״מ.</p>' : '') +
       (tz.h < C.text.minLetter * 10 - 0.05 ? '<p class="kls-warn">האותיות יוצאות קטנות מ-' + C.text.minLetter + ' ס״מ, ואז הרקמה לא נקראת. קצרו את הטקסט או העבירו אותו למקום גדול יותר.</p>' : '');
-  }
-  function stepDesign() {
-    var side = S.side, L = limits(side), it = item(side) || {};
-    var h = '<div class="kls-step"><h2>מה רוקמים<em>?</em></h2><p class="kls-lead">בוחרים מקום על הכובע, ואז עיצוב מספר הרקמות, טקסט או הלוגו שלכם. אפשר לרקום בכמה מקומות.</p>';
-    h += '<div class="kls-label kls-places-label">איפה על הכובע</div><div class="kls-places">';
-    SIDES.forEach(function (s) {
-      var f = filled(item(s));
-      h += '<button type="button" class="kls-card kls-place' + (f ? ' has' : '') + '" data-side="' + s + '" aria-pressed="' + (side === s) + '">' + esc(LABEL[s]) + '<small>' + (f ? typeName(item(s).type) : (active().length && !f ? '+' + money(EXTRA) : 'ריק')) + '</small></button>';
-    });
-    h += '</div><div class="kls-label">סוג העיצוב <span>' + esc(LABEL[side]) + ' · עד ' + L.maxW + '×' + L.maxH + ' ס״מ</span></div><div class="kls-types">';
-    [['gallery', 'ספר הרקמות', 'עיצובים שלנו, מוכנים לרקמה'], ['text', 'טקסט', 'שם, משפט, תאריך'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים אותו לרקמה']].forEach(function (t) {
-      h += '<button type="button" class="kls-card kls-type" data-type="' + t[0] + '" aria-pressed="' + (it.type === t[0]) + '"><b>' + t[1] + '</b><small>' + t[2] + '</small><span class="kls-pr">' + typePriceLabel(t[0], side) + '</span></button>';
-    });
-    h += '</div><div class="kls-row"><button type="button" class="kls-link" id="kls-surprise">תפתיעו אותי</button>' +
-      (filled(it) && (Math.abs(it.dx || 0) > 0.05 || Math.abs(it.dy || 0) > 0.05) ? '<button type="button" class="kls-link" id="kls-center">למרכז</button>' : '') +
-      (it.type ? '<button type="button" class="kls-link" id="kls-clear">להסיר מ' + esc(LABEL[side]) + '</button>' : '') + '</div>';
-
-    if (it.type === 'gallery') {
-      h += '<div class="kls-label">ספר הרקמות <span>' + GALLERY.length + ' עיצובים</span></div><div class="kls-cats">';
-      ['הכול'].concat(CATS).forEach(function (c) { h += '<button type="button" class="kls-chip' + (S.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; });
-      h += '</div><div class="kls-grid" id="kls-grid">';
-      if (!GALLERY.length) h += '<div class="kls-loading">טוענים את ספר הרקמות…</div>';
-      GALLERY.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; }).forEach(function (g) {
-        h += '<button type="button" class="kls-tile" data-id="' + g.id + '" aria-pressed="' + (it.id === g.id) + '" title="' + esc(g.n) + '"><div class="kls-art">' + g.s + '</div><span>' + esc(g.short) + '</span></button>';
-      });
-      h += '</div>';
-      var g = design(it.id);
-      h += (g && !g.m) ? '<p class="kls-note">לעיצוב הזה יש צבעים קבועים. צבע החוט לא משנה אותו.</p>' : threadPicker(it);
-      h += sizeRange(it, 'w', 'רוחב', 1.5, L.maxW, 0.1);
-      var sz = designSize(side, it); if (sz && sz.fit) h += '<p class="kls-note">הגודל הותאם לאזור הרקמה ב' + esc(LABEL[side]) + '.</p>';
-    }
-    if (it.type === 'text') {
-      h += '<div class="kls-label">הטקסט <span>עד ' + C.text.max + ' תווים</span></div><input class="kls-field" id="kls-txt" maxlength="' + C.text.max + '" placeholder="למשל: אחי, יעל 2026" value="' + esc(it.text || '') + '" autocomplete="off"><div class="kls-count" id="kls-txtcount">' + (it.text || '').length + '/' + C.text.max + '</div>';
-      h += '<div class="kls-label">גופן</div><div class="kls-fonts">';
-      var fl = fontsFor(it.text);
-      if (!fl.some(function (f) { return f.id === it.font; })) it.font = fl[0].id;
-      fl.forEach(function (f) { h += '<button type="button" class="kls-card kls-font" data-font="' + f.id + '" aria-pressed="' + (it.font === f.id) + '" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '"><b>' + esc(sampleFor(f, it.text)) + '</b><small>' + esc(f.name) + '</small></button>'; });
-      h += '</div>' + threadPicker(it) + sizeRange(it, 'h', 'גובה אות', C.text.minLetter, Math.min(4, L.maxH), 0.1);
-      h += '<div id="kls-txtwarn">' + textWarnHTML(side, it) + '</div>';
-    }
-    if (it.type === 'logo') {
-      // the rules open in a window before the file is chosen, so nobody misses them (see openRules)
-      h += '<input type="file" id="kls-logofile" accept="image/png,image/jpeg" hidden>';
-      if (!it.logo) {
-        h += '<button type="button" class="kls-btn primary kls-upload-btn" id="kls-logo-start">להעלות לוגו</button><p class="kls-note">PNG או JPG, עד ' + C.upload.maxMb + 'MB. לפני ההעלאה נראה לכם כמה כללים קצרים לרקמה.</p>';
-      } else {
-        h += '<div class="kls-logo-row"><img src="' + esc(it.logo.src) + '" alt=""><div><b>הלוגו שלכם</b><small>' + (it.ok ? 'אישרתם את כללי הרקמה ✓' : '') + '</small></div><button type="button" class="kls-link" id="kls-logo-start">להחליף</button></div>';
-        h += sizeRange(it, 'w', 'רוחב', 1.5, L.maxW, 0.1);
-      }
-    }
-    return h + '</div>';
   }
   function typeName(t) { return { gallery: 'ספר הרקמות', text: 'טקסט', logo: 'לוגו' }[t]; }
 
@@ -381,12 +473,14 @@
 
   function render() {
     renderStage(); renderStepper();
-    $('kls-step').innerHTML = [stepHat, stepDesign, stepQty, stepSum][S.step]();
+    $('kls-step').innerHTML = stepHTML();
     bind(); renderBar(); save(); fitCap();
   }
+  function panelRefresh() { renderStepper(); $('kls-step').innerHTML = stepHTML(); bind(); renderBar(); save(); }
   function refreshLive() { renderStage(); renderStepper(); renderBar(); save(); }
   function go(i) {
-    S.step = i; if (i === 1) S.view = S.side; if (i === 0) S.view = 'front'; hideErr(); render();
+    S.step = i; S.sub = i === 0 ? 'shape' : 'sides'; snap = null;
+    if (i === 1) S.view = S.side; if (i === 0) S.view = 'front'; hideErr(); render();
     $('kls-step').scrollTop = 0;
     if (root.classList.contains('kls-m')) return; // phone app mode: the page itself never scrolls
     if (window.innerWidth <= 860) { // phone: back to the top of the tool, the cap stays pinned above the choices
@@ -394,25 +488,57 @@
       if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: 'smooth' });
     }
   }
+  function toSub(sub) { S.sub = sub; if (S.step === 1) S.view = S.side; hideErr(); render(); $('kls-step').scrollTop = 0; }
+  function startSide() { snap = JSON.stringify(item(S.side) || null); toSub('type'); }
+  function next() {
+    var it = item(S.side);
+    if (S.step === 0) { if (S.sub === 'shape') toSub('color'); else go(1); return; }
+    if (S.step === 1) {
+      if (S.sub === 'sides') { if (active().length) go(2); else startSide(); return; }
+      if (S.sub === 'type') { if (it && it.type) toSub(it.type === 'logo' ? 'place' : 'pick'); return; }
+      if (S.sub === 'pick') { toSub('place'); return; }
+      snap = null; if (!filled(it)) delete S.items[S.side]; toSub('sides'); return; // place: done
+    }
+    if (S.step < 3) go(S.step + 1); else addToCart();
+  }
+  // back always goes one stage back: colour → shape, sides → colour, type → sides, pick → type, place → pick
+  function back() {
+    if (S.step === 0) { if (S.sub === 'color') toSub('shape'); return; }
+    if (S.step === 1) {
+      if (S.sub === 'sides') { S.step = 0; S.view = 'front'; toSub('color'); return; }
+      if (S.sub === 'type') {
+        if (snap != null) { if (snap === 'null') delete S.items[S.side]; else S.items[S.side] = JSON.parse(snap); snap = null; }
+        toSub('sides'); return;
+      }
+      if (S.sub === 'pick') { toSub('type'); return; }
+      var it = item(S.side); toSub(it && it.type !== 'logo' ? 'pick' : 'type'); return;
+    }
+    go(S.step - 1);
+  }
   function showErr(m) { var e = $('kls-err'); e.textContent = m; e.hidden = false; }
   function hideErr() { $('kls-err').hidden = true; }
 
   /* ---------- events ---------- */
-  function keepGridScroll(fn) { var g = $('kls-grid'), sc = g ? g.scrollTop : 0; fn(); g = $('kls-grid'); if (g) g.scrollTop = sc; }
   function bind() {
     var R = $('kls-step');
-    R.querySelectorAll('[data-shape]').forEach(function (b) { b.onclick = function () { var nm = variant().name; S.shape = b.dataset.shape; var m = variants().find(function (v) { return v.name === nm && v.stock; }) || variants().find(function (v) { return v.stock; }) || variants()[0]; S.variant = m.id; render(); }; });
-    R.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; render(); }; });
-    R.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { S.side = S.view = b.dataset.side; render(); }; });
-    R.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () { var it = ensure(S.side); it.type = b.dataset.type; if (it.type === 'gallery' && !it.id && GALLERY.length) it.id = GALLERY[0].id; render(); }; });
-    R.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
-    R.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { keepGridScroll(function () {
-      var it = ensure(S.side), g = design(b.dataset.id); it.id = b.dataset.id;
-      if (g && g.dw) it.w = Math.min(limits(S.side).maxW, g.dw / 10); // start at the size the design was made for (as in Zakeke)
-      render();
-    }); }; });
-    R.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { keepGridScroll(function () { ensure(S.side).thread = b.dataset.thread; render(); }); }; });
-    R.querySelectorAll('[data-font]').forEach(function (b) { b.onclick = function () { ensure(S.side).font = b.dataset.font; render(); }; });
+    R.querySelectorAll('[data-shape]').forEach(function (b) { b.onclick = function () { wheelTo(+b.dataset.shape); }; });
+    R.querySelectorAll('[data-ci]').forEach(function (b) { b.onclick = function () { wheelTo(+b.dataset.ci); }; });
+    R.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { wheelTo(+b.dataset.sp); }; });
+    var ds = $('kls-dside'); if (ds) ds.onclick = startSide;
+    R.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () {
+      var it = ensure(S.side), t = b.dataset.type;
+      if (it.type !== t) { it.type = t; it.dx = it.dy = 0; }
+      if (t === 'gallery' && !design(it.id) && GALLERY.length) { it.id = GALLERY[0].id; it.w = startW(GALLERY[0]); }
+      if (t === 'text') { var fl = fontsFor(it.text); if (!fl.some(function (f) { return f.id === it.font; })) it.font = fl[0].id; }
+      toSub(t === 'logo' ? 'place' : 'pick');
+    }; });
+    R.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () {
+      S.cat = b.dataset.cat; var l = pickList();
+      if (l.length && pickIndex(l) < 0) applyPick(l[0]); // the chosen design is not in this category: show its first one
+      render(); pop();
+    }; });
+    R.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { pickStep(+b.dataset.pk); }; });
+    R.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { ensure(S.side).thread = b.dataset.thread; render(); }; });
     R.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { S.view = b.dataset.view; render(); }; });
     var sz = $('kls-size'); if (sz) sz.querySelectorAll('[data-size]').forEach(function (b) {
       b.onclick = function () {
@@ -427,23 +553,17 @@
     R.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { S.side = S.view = b.dataset.edit; go(1); }; });
     var tx = $('kls-txt'); if (tx) tx.oninput = function () {
       var it = ensure(S.side), lang = function (t) { return (hasHeb(t) ? 'h' : '') + (hasLat(t) ? 'l' : ''); }, was = lang(it.text); it.text = tx.value;
-      if (lang(it.text) !== was) { // Hebrew ↔ English: show the fonts for that language, keep typing
-        var pos = tx.selectionStart; render(); var t2 = $('kls-txt'); if (t2) { t2.focus(); t2.setSelectionRange(pos, pos); } return;
+      if (lang(it.text) !== was) { // Hebrew ↔ English: the fonts of that language, the field keeps the keyboard
+        var fl = fontsFor(it.text); if (!fl.some(function (f) { return f.id === it.font; })) it.font = fl[0].id;
       }
       $('kls-txtcount').textContent = tx.value.length + '/' + C.text.max;
-      R.querySelectorAll('.kls-font').forEach(function (b) { var f = font(b.dataset.font); b.querySelector('b').textContent = sampleFor(f, tx.value); });
-      refreshLive(); $('kls-txtwarn').innerHTML = textWarnHTML(S.side, it);
+      renderStage(); pickLabel(); renderBar(); save();
+      var w = $('kls-txtwarn'); if (w) w.innerHTML = textWarnHTML(S.side, it);
     };
     var sp = $('kls-surprise'); if (sp) sp.onclick = surprise;
     var ce = $('kls-center'); if (ce) ce.onclick = function () { var it = ensure(S.side); it.dx = 0; it.dy = 0; render(); };
     var cl = $('kls-clear'); if (cl) cl.onclick = function () { delete S.items[S.side]; render(); };
     var lf = $('kls-logofile'); if (lf) lf.onchange = function () { if (lf.files[0]) upload(lf.files[0]); };
-    var dr = $('kls-drop'); if (dr) {
-      dr.ondragover = function (e) { e.preventDefault(); dr.classList.add('drag'); };
-      dr.ondragleave = function () { dr.classList.remove('drag'); };
-      dr.ondrop = function (e) { e.preventDefault(); dr.classList.remove('drag'); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); };
-    }
-    var ok = $('kls-logook'); if (ok) ok.onchange = function () { ensure(S.side).ok = ok.checked; refreshLive(); };
     var m = $('kls-minus'), pl = $('kls-plus'), q = $('kls-q');
     if (m) {
       m.onclick = function () { S.qty = Math.max(1, S.qty - 1); render(); };
@@ -454,9 +574,9 @@
   function surprise() {
     if (!GALLERY.length) return;
     var monos = GALLERY.filter(function (g) { return g.m; }), g = monos[Math.floor(Math.random() * monos.length)];
-    var it = ensure(S.side); it.type = 'gallery'; it.id = g.id;
+    var it = ensure(S.side); it.type = 'gallery'; it.id = g.id; it.w = startW(g); it.dx = it.dy = 0;
     var lt = light(variant().hex), pool = THREAD.filter(function (t) { return light(t.hex) !== lt; });
-    it.thread = pool[Math.floor(Math.random() * pool.length)].code; S.cat = 'הכול'; render();
+    it.thread = pool[Math.floor(Math.random() * pool.length)].code; S.cat = 'הכול'; toSub('place');
   }
 
   /* ---------- logo: the rules first, in a window, then the file ---------- */
@@ -547,19 +667,114 @@
     if (d.demo) h += '<p class="kls-note">זו הדמיה מקומית: לא נוסף כלום לסל באמת.</p>';
     h += '<div class="kls-btns" style="margin-top:14px"><a class="kls-btn primary" href="' + esc(d.cart_url) + '">לסל ולתשלום</a><button type="button" class="kls-btn" id="kls-again">לעצב עוד כובע</button></div>';
     $('kls-sheet').innerHTML = h; $('kls-overlay').hidden = false;
-    $('kls-again').onclick = function () { $('kls-overlay').hidden = true; S.items = {}; S.qty = 1; S.step = 1; S.side = S.view = 'front'; render(); };
+    $('kls-again').onclick = function () { $('kls-overlay').hidden = true; S.items = {}; S.qty = 1; S.step = 1; S.sub = 'sides'; S.side = S.view = 'front'; render(); };
     $('kls-again').focus();
   }
   $('kls-overlay').onclick = function (e) { if (e.target.id === 'kls-overlay') $('kls-overlay').hidden = true; };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('kls-overlay').hidden = true; });
-  $('kls-next').onclick = function () { if (S.step < 3) go(S.step + 1); else addToCart(); };
-  $('kls-back').onclick = function () { if (S.step > 0) go(S.step - 1); };
-  $('kls-tb-back').onclick = function () { if (S.step > 0) go(S.step - 1); };
+  $('kls-next').onclick = next;
+  $('kls-back').onclick = back;
+  $('kls-tb-back').onclick = back;
   // in the quantity and summary steps, a tap on the cap goes back to editing the side on show
   $('kls-canvas').addEventListener('click', function (e) {
     if (S.step < 2 || (e.target.closest && e.target.closest('.kls-arrow'))) return;
     S.side = S.view; go(1);
   });
+
+  /* ---------- the wheel: the caps themselves slide (shape → colour → the four sides of the chosen cap) ---------- */
+  var W = { key: '', list: [], idx: 0, render: null, pick: null, cs: 0, pending: false }, wtrack = $('kls-wtrack'), wraf = 0;
+  function shapeKeys() { return Object.keys(C.shapes).filter(function (k) { return C.variants.some(function (v) { return v.shape === k; }); }); }
+  function shapeRep(k) { // the cap shown for a shape: the chosen one, or the same colour in the other shape
+    if (k === S.shape) return variant();
+    var nm = variant().name, l = C.variants.filter(function (v) { return v.shape === k; });
+    return l.find(function (v) { return v.name === nm && v.stock; }) || l.find(function (v) { return v.stock && v.slug.indexOf('שחור') === 0; }) || l.find(function (v) { return v.stock; }) || l[0];
+  }
+  function wheelSpec() {
+    if (S.step === 0 && S.sub === 'shape') {
+      var ks = shapeKeys();
+      return { key: 'shape', list: ks.map(shapeRep), idx: ks.indexOf(S.shape),
+        render: function (v, i) { return sideSVG('front', false, 'w' + i, v) + '<span class="kls-wtag">' + esc(C.shapes[v.shape].name) + '</span>'; },
+        pick: function (v) { S.shape = v.shape; S.variant = v.id; } };
+    }
+    if (S.step === 0) {
+      var vl = variants();
+      return { key: 'color|' + S.shape, list: vl, idx: vl.indexOf(variant()),
+        render: function (v, i) { return sideSVG('front', false, 'w' + i, v) + (v.stock ? '' : '<span class="kls-wtag">אזל מהמלאי</span>'); },
+        pick: function (v) { S.variant = v.id; } };
+    }
+    return { key: 'sides|' + variant().id + '|' + JSON.stringify(S.items), list: SIDES.slice(), idx: SIDES.indexOf(S.side),
+      render: function (s, i) { return sideSVG(s, false, 'w' + i) + '<span class="kls-wtag">' + esc(LABEL[s]) + (filled(item(s)) ? ' ✓' : '') + '</span>'; },
+      pick: function (s) { S.side = S.view = s; } };
+  }
+  function renderWheel() {
+    var sp = wheelSpec();
+    if (sp.key === W.key) return;
+    W.key = sp.key; W.list = sp.list; W.render = sp.render; W.pick = sp.pick; W.idx = Math.max(0, sp.idx); W.pending = true;
+    var h = '<div class="kls-wedge"></div>';
+    sp.list.forEach(function (x, i) { h += '<div class="kls-slide" data-i="' + i + '"><div class="kls-wcard"></div></div>'; });
+    wtrack.innerHTML = h + '<div class="kls-wedge"></div>';
+    wfill(); warrows(); nudge();
+  }
+  function wfill() { // only the caps near the middle are drawn
+    wtrack.querySelectorAll('.kls-slide').forEach(function (sl) {
+      var i = +sl.dataset.i, card = sl.firstChild;
+      if (Math.abs(i - W.idx) <= 3) { if (!card.dataset.on) { card.innerHTML = W.render(W.list[i], i); card.dataset.on = '1'; } }
+      else if (card.dataset.on) { card.innerHTML = ''; delete card.dataset.on; }
+    });
+  }
+  function wfx() { // the cap in the middle is big; its neighbours peek in from the sides, smaller and paler
+    if (!W.cs) return;
+    var c = wtrack.scrollLeft + wtrack.clientWidth / 2;
+    wtrack.querySelectorAll('.kls-slide').forEach(function (sl) {
+      var d = Math.min(1, Math.abs(sl.offsetLeft + sl.offsetWidth / 2 - c) / W.cs);
+      sl.style.transform = 'scale(' + (1 - d * 0.2) + ')'; sl.style.opacity = 1 - d * 0.5;
+    });
+  }
+  function warrows() { $('kls-wr').hidden = W.idx >= W.list.length - 1; $('kls-wl').hidden = W.idx <= 0; }
+  function wheelTo(i) { if (i < 0 || i >= W.list.length || !W.cs) return; wtrack.scrollTo({ left: i * W.cs, behavior: 'smooth' }); }
+  function fitWheel() {
+    var wh = $('kls-wheel'); if (wh.hidden) return;
+    var st = root.querySelector('.kls-stage'), w = wh.clientWidth;
+    var hMax = root.classList.contains('kls-m') ? st.clientHeight - 16 : Math.min(window.innerHeight * 0.7, 640);
+    var cs = Math.floor(Math.min(w * 0.72, hMax)); if (cs <= 0) return;
+    if (cs !== W.cs || W.pending) {
+      W.cs = cs; W.pending = false; wh.style.setProperty('--kls-cs', cs + 'px');
+      wtrack.scrollLeft = W.idx * cs; wfx(); warrows();
+    }
+  }
+  wtrack.addEventListener('scroll', function () {
+    if (wraf) return;
+    wraf = requestAnimationFrame(function () {
+      wraf = 0; wfx(); if (!W.cs) return;
+      var i = Math.round(wtrack.scrollLeft / W.cs);
+      if (i !== W.idx && i >= 0 && i < W.list.length) { W.idx = i; W.pick(W.list[i], i); wfill(); warrows(); wheelSeen(); panelRefresh(); }
+    });
+  }, { passive: true });
+  wtrack.addEventListener('click', function (e) {
+    var sl = e.target.closest && e.target.closest('.kls-slide'); if (!sl) return;
+    var i = +sl.dataset.i;
+    if (i !== W.idx) wheelTo(i); else if (S.step === 1 && S.sub === 'sides') startSide();
+  });
+  $('kls-wr').onclick = function () { wheelTo(W.idx + 1); };
+  $('kls-wl').onclick = function () { wheelTo(W.idx - 1); };
+  /* the first time: a hint and a small nudge, so it is clear the caps slide (2 shapes) */
+  var WSEEN = 'kls-wheel-seen';
+  function wheelSeen() { try { localStorage.setItem(WSEEN, '1'); } catch (e) {} $('kls-whint').hidden = true; wtrack.classList.remove('kls-nudge'); }
+  function nudge() {
+    var seen; try { seen = localStorage.getItem(WSEEN) === '1'; } catch (e) { seen = true; }
+    if (seen || W.key !== 'shape') { $('kls-whint').hidden = true; return; }
+    $('kls-whint').hidden = false; wtrack.classList.add('kls-nudge');
+  }
+
+  /* while choosing a design: swipe on the cap (or the arrows) to change it; it stays in the middle */
+  var px0 = null;
+  $('kls-canvas').addEventListener('pointerdown', function (e) { px0 = pickNow() && !(e.target.closest && e.target.closest('.kls-arrow')) ? e.clientX : null; });
+  window.addEventListener('pointerup', function (e) {
+    if (px0 == null) return;
+    var d = e.clientX - px0, n = Math.max(1, Math.floor(Math.abs(d) / 110)); px0 = null;
+    if (Math.abs(d) > 30) pickStep(d < 0 ? n : -n); // a long swipe skips a few
+  });
+  window.addEventListener('pointercancel', function () { px0 = null; });
 
   /* ---------- phone "app mode": the tool fills the screen, nothing scrolls the page ---------- */
   var mq = window.matchMedia ? window.matchMedia('(max-width: 860px)') : { matches: false };
@@ -578,10 +793,11 @@
   // phone: the cap is the biggest square that fits the free space, exactly in the middle
   function fitCap() {
     var cv = $('kls-canvas'), st = root.querySelector('.kls-stage');
-    if (!root.classList.contains('kls-m')) { cv.style.width = cv.style.height = ''; return; }
+    if (!root.classList.contains('kls-m')) { cv.style.width = cv.style.height = ''; fitWheel(); return; }
     var views = $('kls-views'), vh = views ? views.offsetHeight + 8 : 0;
     var s = Math.floor(Math.min(st.clientWidth - 24, st.clientHeight - vh - 10));
     if (s > 0) { cv.style.width = s + 'px'; cv.style.height = s + 'px'; }
+    fitWheel();
   }
   window.addEventListener('resize', function () { requestAnimationFrame(function () { fitViewport(); fitCap(); }); }); // also on rotating the phone
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { requestAnimationFrame(fitCap); });
@@ -704,6 +920,8 @@
     });
     CATS = []; GALLERY.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     SIDES.forEach(function (s) { var it = item(s); if (it && it.type === 'gallery' && it.id && !design(it.id)) delete S.items[s]; });
+    var cur = item(S.side); // the book arrived while choosing from it: start at its first design
+    if (pickNow() && cur && cur.type === 'gallery' && !design(cur.id) && GALLERY.length) { cur.id = GALLERY[0].id; cur.w = startW(GALLERY[0]); }
     render();
   }
   render();

@@ -457,3 +457,47 @@ html.kls-m-lock #pojo-a11y-toolbar .pojo-a11y-toolbar-toggle{position:fixed!impo
 #kl-studio .kls-sheet-btns{margin-top:14px}
 #kl-studio .kls-overlay{z-index:99999}
 @media (max-width:860px){.kls-overlay{place-items:end center;padding:0}#kl-studio .kls-sheet{width:100%;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:85%}}
+
+/* ===== Wheels and white (25.11.2026, the owner: "all the caps on a white background, without the square around them";
+   the caps slide for shape, colour and sides; a design changes in the middle of the cap, it does not fly to the side) ===== */
+#kl-studio [hidden]{display:none!important}
+#kl-studio .kls-canvas,#kl-studio.kls.kls-m .kls-canvas{background:#fff;border-radius:0}
+#kl-studio .kls-mini{background:#fff}
+#kl-studio .kls-wheel{position:relative;width:100%}
+#kl-studio.kls.kls-m .kls-wheel{width:calc(100% + 24px);margin-inline:-12px;flex:none}
+#kl-studio .kls-wtrack{position:relative;display:flex;height:var(--kls-cs,300px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#kl-studio .kls-wtrack::-webkit-scrollbar{display:none}
+#kl-studio .kls-wedge{flex:0 0 calc((100% - var(--kls-cs,300px)) / 2)}
+#kl-studio .kls-slide{flex:0 0 var(--kls-cs,300px);height:100%;position:relative;scroll-snap-align:center;cursor:pointer;transition:opacity .12s linear,transform .12s linear}
+#kl-studio .kls-wcard{position:absolute;inset:0;background:#fff}
+#kl-studio .kls-wcard svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#kl-studio .kls-wtag{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--kls-grey);white-space:nowrap;direction:rtl}
+#kl-studio .kls-wheel .kls-arrow{z-index:2;background:#fff;border:1px solid var(--kls-edge)}
+#kl-studio .kls-whint{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:rgba(23,23,23,.85);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:3;direction:rtl}
+#kl-studio .kls-whint span{opacity:.7;margin-inline-start:8px}
+#kl-studio .kls-wtrack.kls-nudge .kls-wcard{animation:kls-nudge 1.3s ease-in-out .5s 3}
+@keyframes kls-nudge{0%,100%{transform:none}35%{transform:translateX(-38px)}70%{transform:translateX(10px)}}
+/* colours as dots under the wheel */
+#kl-studio .kls-cdots{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:4px 2px}
+#kl-studio.kls .kls-cdot{width:30px;height:30px;min-height:0;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);cursor:pointer}
+#kl-studio.kls .kls-cdot[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--kls-black)}
+#kl-studio .kls-cdot.out{opacity:.3}
+#kl-studio .kls-swipenote{font-size:13px;color:var(--kls-grey);margin:4px 0 10px;text-align:center}
+#kl-studio .kls-sidepick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#kl-studio.kls .kls-wide{width:100%;margin-top:10px}
+/* choosing a design: name, count and arrows; the design pops in the middle of the cap */
+#kl-studio .kls-picknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#kl-studio.kls .kls-pk{width:42px;height:42px;min-height:0;border-radius:50%;border:1px solid var(--kls-edge);background:#fff;display:grid;place-items:center;padding:0;color:var(--kls-black);flex:none}
+#kl-studio .kls-pickname{flex:1;text-align:center;display:flex;flex-direction:column;line-height:1.25;min-width:0}
+#kl-studio .kls-pickname b{font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kl-studio .kls-pickname span{font-size:12px;color:var(--kls-grey);font-variant-numeric:tabular-nums}
+#kl-studio .kls-pop{animation:kls-pop .22s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes kls-pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+#kl-studio .kls-canvas.picking{cursor:grab}
+#kl-studio.kls.kls-m .kls-cats{margin-bottom:2px}
+@media (max-height:780px){
+  #kl-studio.kls.kls-m .kls-cdot{width:26px;height:26px}
+  #kl-studio.kls.kls-m .kls-cdots{gap:8px}
+  #kl-studio.kls.kls-m .kls-swipenote{margin:2px 0 6px;font-size:12px}
+  #kl-studio.kls .kls-pk{width:36px;height:36px}
+}
