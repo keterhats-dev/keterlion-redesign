@@ -501,3 +501,35 @@ html.kls-m-lock #pojo-a11y-toolbar .pojo-a11y-toolbar-toggle{position:fixed!impo
   #kl-studio.kls.kls-m .kls-swipenote{margin:2px 0 6px;font-size:12px}
   #kl-studio.kls .kls-pk{width:36px;height:36px}
 }
+
+/* ===== App layout like the approved prototype (25.11.2026, the owner: "the experience is very different from what we built"):
+   top bar · the question, big · the cap in the middle (most of the screen) · its name, count and dots · a few controls · a slim bar ===== */
+#kl-studio .kls-q,#kl-studio .kls-under{display:none}
+#kl-studio.kls.kls-m .kls-topbar{border-bottom:0;height:52px;padding-top:env(safe-area-inset-top,0px)}
+#kl-studio.kls.kls-m .kls-tb-mid b{font-size:14px;font-weight:600;color:var(--kls-grey)}
+#kl-studio.kls.kls-m .kls-q{display:block;flex:none;text-align:center;padding:2px 16px 0}
+#kl-studio.kls.kls-m .kls-q h1{font-size:23px;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.25;color:var(--kls-black)}
+#kl-studio.kls.kls-m .kls-q p{margin:3px 0 0;color:var(--kls-grey);font-size:13px;line-height:1.35}
+#kl-studio.kls.kls-m .kls-stage{flex:1 1 auto;justify-content:center;padding:6px 12px 0}
+#kl-studio.kls.kls-m .kls-under{display:block;flex:none;text-align:center;padding:8px 16px 0;min-height:52px;width:100%}
+#kl-studio .kls-under b{display:block;font-size:17px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kl-studio .kls-under b em{font-style:normal;color:var(--kls-gold)}
+#kl-studio .kls-under span{display:block;font-size:12.5px;color:var(--kls-grey);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kl-studio .kls-udots{display:flex;justify-content:center;gap:6px;margin-top:7px}
+#kl-studio .kls-udots i{width:6px;height:6px;border-radius:50%;background:var(--kls-edge);display:block}
+#kl-studio .kls-udots i.on{background:var(--kls-black);transform:scale(1.25)}
+/* the panel: only the controls, no fixed half of the screen */
+#kl-studio.kls.kls-m .kls-panel{flex:0 0 auto;border-top:0;max-height:46%}
+#kl-studio.kls.kls-m #kls-step{padding:6px 16px 4px}
+#kl-studio.kls.kls-m .kls-swipenote,#kl-studio.kls.kls-m .kls-picknav,#kl-studio.kls.kls-m .kls-color-label{display:none} /* said above and under the cap */
+#kl-studio.kls.kls-m .kls-bar{border-top:0;padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#kl-studio.kls.kls-m .kls-cdots{padding:2px 0 6px}
+#kl-studio.kls.kls-m .kls-seg{margin:2px 0 4px}
+#kl-studio.kls.kls-m .kls-wide{margin-top:8px}
+/* a computer: the same app, as a column in the middle of the screen */
+@media (min-width:700px){
+  #kl-studio.kls.kls-m{max-width:480px;margin-inline:auto;border-inline:1px solid var(--kls-edge)}
+  #kl-studio.kls.kls-m .kls-wheel{width:calc(100% + 24px)}
+}
+/* the standalone page (no theme): a clean white document */
+html.kls-standalone,html.kls-standalone body{margin:0;padding:0;background:#fff}

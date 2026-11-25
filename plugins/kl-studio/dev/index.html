@@ -9,7 +9,7 @@
 <style>body{margin:0;background:#fff}.page{max-width:1240px;margin:0 auto;padding:0 16px}.devbar{background:#171717;color:#AE8E42;font:500 13px Heebo,sans-serif;padding:8px 16px;text-align:center}</style>
 </head>
 <body>
-<div class="devbar">בדיקה מקומית של התוסף (demo). המחירים כמו בהגדרות ברירת המחדל, ושום דבר לא נשלח לאתר.</div>
+<script>if (/[?&]app(=|&|$)/.test(location.search)) document.documentElement.className = 'kls-standalone';</script><div class="devbar">בדיקה מקומית של התוסף (demo). המחירים כמו בהגדרות ברירת המחדל, ושום דבר לא נשלח לאתר.</div>
 <div class="page"><div id="kl-studio"></div></div>
 <script>
 /* Builds the same config that includes/model.php → kls_front_config() produces, from the plugin's own data files. */
@@ -26,7 +26,7 @@ fetch('../assets/data/cap-model.json?v=' + Date.now()).then(function (r) { retur
     text: { max: 18, minLetter: 0.8 }, upload: { maxMb: 10 },
     logoRules: ['אותיות בגובה 0.8 ס״מ לפחות', 'עד 4 צבעים, בלי מעברי צבע, צללים או תמונות', 'בחזית עד 14 ס״מ ברוחב ו-6 ס״מ בגובה', 'אחרי ההזמנה בודקים כל לוגו. אם הוא לא מתאים לרקמה, נחזור אליכם ב-WhatsApp ונתאים אותו יחד. אם לא נמצא פתרון, תקבלו החזר כספי'],
     facts: { delivery: 'עד 7 ימים', list: ['סקיצה לאישור ב-WhatsApp לפני שרוקמים', 'עד 7 ימים מההזמנה'] },
-    b2bUrl: '#', showTitle: true, galleryUrl: '../assets/data/gallery.json', ajax: { upload: '#', add: '#' }, nonce: 'demo'
+    standalone: /[?&]app(=|&|$)/.test(location.search), b2bUrl: '#', showTitle: true, galleryUrl: '../assets/data/gallery.json', ajax: { upload: '#', add: '#' }, nonce: 'demo'
   };
   var el = document.createElement('script'); el.type = 'application/json'; el.id = 'kls-config'; el.textContent = JSON.stringify(cfg); document.body.appendChild(el);
   var s = document.createElement('script'); s.src = '../assets/studio.js?' + Date.now(); document.body.appendChild(s);

@@ -29,7 +29,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 } );
 
-function kls_enqueue() {
+function kls_fonts_url() {
 	$families = array();
 	foreach ( kls_fonts() as $f ) {
 		if ( 0 !== strpos( $f['g'], 'Heebo' ) ) { // Heebo is loaded once below, with all weights
@@ -38,7 +38,11 @@ function kls_enqueue() {
 	}
 	$families[] = 'family=Heebo:wght@400;500;600;700;800;900';
 	$families[] = 'family=Suez+One';
-	wp_enqueue_style( 'kls-fonts', 'https://fonts.googleapis.com/css2?' . implode( '&', array_unique( $families ) ) . '&display=swap', array(), null );
+	return 'https://fonts.googleapis.com/css2?' . implode( '&', array_unique( $families ) ) . '&display=swap';
+}
+
+function kls_enqueue() {
+	wp_enqueue_style( 'kls-fonts', kls_fonts_url(), array(), null );
 	wp_enqueue_style( 'kls-studio', KLS_URL . 'assets/studio.css', array(), KLS_VERSION );
 	wp_enqueue_script( 'kls-studio', KLS_URL . 'assets/studio.js', array(), KLS_VERSION, true );
 }
@@ -78,6 +82,54 @@ add_action( 'template_redirect', function () {
 		do_action( 'litespeed_control_set_nocache', 'kl-studio page' );
 	}
 } );
+
+/**
+ * The studio as a standalone app (25.11.2026, the owner approved "build it outside WordPress, then connect it"):
+ * the plugin prints the studio page itself, without the theme, Elementor or other plugins' scripts, so the tool owns
+ * the whole screen. It stays on the same site, so the cart, the session and the wc-ajax endpoints work as before.
+ * Turn it off with: add_filter( 'kls_standalone', '__return_false' ); — then the page renders inside the theme again.
+ * Other code can print into the head (for example analytics) through the 'kls_standalone_head' action.
+ */
+add_action( 'template_redirect', function () {
+	if ( ! function_exists( 'WC' ) || ! kls_is_studio_page() || ! apply_filters( 'kls_standalone', true ) ) {
+		return;
+	}
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // live prices, stock and a nonce
+	}
+	do_action( 'litespeed_control_set_nocache', 'kl-studio standalone' );
+	nocache_headers();
+	header( 'Content-Type: text/html; charset=utf-8' );
+	$cfg              = kls_front_config();
+	$cfg['standalone'] = true;
+	$json              = wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP );
+	$icon              = get_site_icon_url( 192 );
+	?><!doctype html>
+<html lang="he" dir="rtl" class="kls-standalone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title><?php echo esc_html( get_the_title() . ' | ' . get_bloginfo( 'name' ) ); ?></title>
+<?php if ( ! get_option( 'blog_public' ) ) : ?><meta name="robots" content="noindex,nofollow">
+<?php endif; ?>
+<link rel="canonical" href="<?php echo esc_url( get_permalink() ); ?>">
+<?php if ( $icon ) : ?><link rel="icon" href="<?php echo esc_url( $icon ); ?>">
+<?php endif; ?>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="<?php echo esc_url( kls_fonts_url() ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( KLS_URL . 'assets/studio.css?ver=' . KLS_VERSION ); ?>">
+<?php do_action( 'kls_standalone_head' ); ?>
+</head>
+<body>
+<div id="kl-studio" class="kls"><noscript>כדי לעצב כובע צריך להפעיל JavaScript בדפדפן.</noscript></div>
+<script type="application/json" id="kls-config"><?php echo $json; // phpcs:ignore -- JSON with tags escaped ?></script>
+<script src="<?php echo esc_url( KLS_URL . 'assets/studio.js?ver=' . KLS_VERSION ); ?>"></script>
+</body>
+</html>
+<?php
+	exit;
+}, 5 );
 
 /**
  * PROTOTYPE (26.11.2026): the "wheel" studio, served as its own page at /studio-swipe/ for testing on a phone.

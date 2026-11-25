@@ -12,9 +12,10 @@
   var LABEL = C.sideLabels;                  // {front:'חזית',...}
   var IMG = C.imageSize || 1024;
   var VB0 = C.viewBox || [112, 112, 800, 800]; // fallback crop of the 1024px side photos (square)
-  function vbox(side) { // per photo (else per shape and side), so the cap fills the frame
-    var v = variant(), sd = C.shapes[v.shape].sides[side];
-    return (v.vb && v.vb[side]) || (sd && sd.vb) || VB0;
+  function vbox(side, v) { // per photo (else per shape and side), with a little white margin so no cap is cut
+    v = v || variant(); var sd = C.shapes[v.shape].sides[side];
+    var b = (v.vb && v.vb[side]) || (sd && sd.vb) || VB0, p = b[2] * 0.05;
+    return [b[0] - p, b[1] - p, b[2] + 2 * p, b[3] + 2 * p];
   }
   var TYPE_PRICE = C.prices.type, EXTRA = C.prices.extra, TIERS = C.prices.tiers, MAXQ = C.prices.maxQty;
   var THREAD = C.threads, FONTS = C.fonts;
@@ -179,7 +180,7 @@
   function sideSVG(side, editing, uid, v) {
     v = v || variant(); var s =DEFS + '<image href="' + esc(v.img[side]) + '" x="0" y="0" width="' + IMG + '" height="' + IMG + '"/><g id="' + (uid ? 'kls-layer-' + uid : 'kls-layer') + '">' + designSVG(side, editing, geo(side, v)) + '</g>';
     if (uid) s = s.replace(/kls-emb/g, 'kls-emb-' + uid);
-    return '<svg viewBox="' + vbox(side).join(' ') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(LABEL[side]) + '">' + s + '</svg>';
+    return '<svg viewBox="' + vbox(side, v).join(' ') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(LABEL[side]) + '">' + s + '</svg>';
   }
 
   /* ---------- layout ---------- */
@@ -191,6 +192,8 @@
     '<div class="kls-tb-mid"><b id="kls-tb-title"></b><span class="kls-tb-prog" id="kls-tb-prog"></span></div>' +
     '<a class="kls-tb-close" href="' + esc(C.homeUrl || '/') + '" aria-label="יציאה לאתר"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></div>' +
     (C.showTitle ? '<div class="kls-hero"><div><div class="kls-eyebrow">עיצוב אישי</div><h1 class="kls-title">עצבו כובע משלכם<em>.</em></h1></div><div class="kls-sticker" aria-hidden="true">גם כובע<br>אחד</div></div>' : '') +
+    // app: the question of the stage, big, above the cap (as in the prototype)
+    '<div class="kls-q"><h1 id="kls-qt"></h1><p id="kls-qs"></p></div>' +
     '<div class="kls-app">' +
     '<section class="kls-stage" aria-label="תצוגה חיה של הכובע">' +
     // the wheel: the caps themselves slide (shape, colour, the four sides of the chosen cap)
@@ -199,6 +202,8 @@
     '<button type="button" class="kls-arrow next" id="kls-wl" aria-label="הקודם"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<div class="kls-whint" id="kls-whint" hidden>← מחליקים לצדדים →<span>2 גזרות</span></div></div>' +
     '<div class="kls-canvas" id="kls-canvas"></div>' +
+    // app: under the cap, the name of what is in the middle, how many there are, and dots
+    '<div class="kls-under" id="kls-under"></div>' +
     '<div class="kls-dims" id="kls-dims"></div><div class="kls-views" id="kls-views" role="group" aria-label="צד הכובע"></div>' +
     '<div class="kls-trust"><div><b>סקיצה לפני רקמה</b>שולחים לכם ב-WhatsApp לאישור</div><div><b>' + esc(C.facts.delivery) + '</b>מההזמנה ועד שהכובע אצלכם</div><div><b>בלי מינימום</b>גם כובע אחד</div></div></section>' +
     '<section class="kls-panel"><nav class="kls-stepper" id="kls-stepper" aria-label="שלבים"></nav><div id="kls-step"></div>' +
@@ -235,7 +240,7 @@
     // arrows: through the designs while picking, between the sides in the quantity and summary steps
     var arrowsOn = S.step >= 2 || pickNow();
     cv.querySelectorAll('.kls-arrow').forEach(function (a) { a.hidden = !arrowsOn; });
-    vs.innerHTML = ''; vs.style.visibility = S.step < 2 ? 'hidden' : ''; // keeps its height: the cap does not jump
+    vs.innerHTML = ''; vs.style.display = S.step < 2 ? 'none' : ''; // the sides bar only in the quantity and summary steps (before that, the label under the cap)
     SIDES.forEach(function (s) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'kls-chip'; b.setAttribute('aria-pressed', S.view === s);
       b.innerHTML = (filled(item(s)) ? '<i class="kls-dot"></i>' : '') + esc(LABEL[s]);
@@ -283,6 +288,33 @@
     $('kls-tb-prog').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.go; if (i <= 1 || active().length) go(i); }; });
     $('kls-tb-back').style.visibility = first ? 'hidden' : 'visible';
     $('kls-back').style.visibility = first ? 'hidden' : '';
+    renderQ(); renderUnder();
+  }
+  /* app: the question above the cap and the name under it change with every stage */
+  function renderQ() {
+    var it = item(S.side), q;
+    if (S.step === 0) q = S.sub === 'shape' ? ['איזה כובע?', 'מחליקים על הכובע כדי לעבור בין 2 הגזרות'] : ['באיזה צבע?', 'מחליקים על הכובע או לוחצים על צבע'];
+    else if (S.step === 1) q = ({
+      sides: ['איפה רוקמים?', 'מחליקים כדי לסובב את הכובע, ובוחרים צד'],
+      type: ['מה רוקמים ' + ON[S.side] + '?', 'עיצוב מספר הרקמות, טקסט או הלוגו שלכם'],
+      pick: it && it.type === 'text' ? ['מה כותבים?', 'כותבים, ואז מחליקים על הכובע בין הגופנים'] : ['איזו רקמה?', 'מחליקים על הכובע כדי להחליף עיצוב'],
+      place: ['מיקום וגודל', touchUI ? 'גוררים את העיצוב · שתי אצבעות משנות גודל' : 'גוררים את העיצוב כדי להזיז אותו']
+    })[S.sub];
+    else q = S.step === 2 ? ['כמה כובעים?', 'ככל שמזמינים יותר, המחיר לכובע יורד'] : ['הכובע שלכם', 'אחרי ההזמנה נשלח סקיצה ב-WhatsApp, ורוקמים רק אחרי שתאשרו'];
+    $('kls-qt').textContent = q[0]; $('kls-qs').textContent = q[1];
+  }
+  function dotsHTML(n, i) { return n > 1 && n <= 20 ? '<div class="kls-udots">' + Array.apply(null, { length: n }).map(function (x, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('') + '</div>' : ''; }
+  function renderUnder() {
+    var u = $('kls-under'), it = item(S.side), h = '';
+    if (S.step === 0 && S.sub === 'shape') { var sh = shape(); h = '<b>' + esc(sh.name) + '</b><span>' + esc(sh.desc) + ' · ' + money(variant().price) + '</span>' + dotsHTML(shapeKeys().length, shapeKeys().indexOf(S.shape)); }
+    else if (S.step === 0) { var vl = variants(), i = vl.indexOf(variant()); h = '<b>' + esc(variant().name) + (variant().stock ? '' : ' · אזל מהמלאי') + '</b><span>' + (i + 1) + ' / ' + vl.length + '</span>'; }
+    else if (S.step === 1 && S.sub === 'sides') {
+      var f = filled(it);
+      h = '<b>' + esc(LABEL[S.side]) + (f ? ' <em>✓</em>' : '') + '</b><span>' + (f ? esc(describe(S.side)) : (active().length ? 'ריק · +' + money(EXTRA) : 'ריק')) + '</span>' + dotsHTML(SIDES.length, SIDES.indexOf(S.side));
+    }
+    else if (S.step === 1 && S.sub === 'pick') h = pickName();
+    else if (S.step === 1) { var sz = filled(it) && designSize(S.side, it), L = limits(S.side); h = '<b>' + esc(LABEL[S.side]) + '</b><span>' + (sz ? (sz.w / 10).toFixed(1) + ' × ' + (sz.h / 10).toFixed(1) + ' ס״מ' : 'אזור רקמה עד ' + L.maxW + ' × ' + L.maxH + ' ס״מ') + '</span>'; }
+    u.innerHTML = h; u.style.display = h ? '' : 'none';
   }
   function mixed(it) { return it && it.type === 'text' && hasHeb(it.text) && hasLat(it.text); }
   function canBuy() { var l = active(); return l.length > 0 && l.every(function (s) { return (item(s).type !== 'logo' || item(s).ok) && !mixed(item(s)); }) && variant().stock; }
@@ -735,7 +767,7 @@
   function fitWheel() {
     var wh = $('kls-wheel'); if (wh.hidden) return;
     var st = root.querySelector('.kls-stage'), w = wh.clientWidth;
-    var hMax = root.classList.contains('kls-m') ? st.clientHeight - 16 : Math.min(window.innerHeight * 0.7, 640);
+    var un = $('kls-under'), hMax = root.classList.contains('kls-m') ? st.clientHeight - (un ? un.offsetHeight : 0) - 16 : Math.min(window.innerHeight * 0.7, 640);
     var cs = Math.floor(Math.min(w * 0.72, hMax)); if (cs <= 0) return;
     if (cs !== W.cs || W.pending) {
       W.cs = cs; W.pending = false; wh.style.setProperty('--kls-cs', cs + 'px');
@@ -785,7 +817,7 @@
     root.style.setProperty('--kls-vt', ((vv ? vv.offsetTop : 0) + ab) + 'px');
   }
   function setMode() {
-    var m = !!mq.matches;
+    var m = !!mq.matches || !!C.standalone; // the standalone studio page is always the app
     root.classList.toggle('kls-m', m);
     document.documentElement.classList.toggle('kls-m-lock', m);
     fitViewport(); renderStage(); fitCap();
@@ -794,7 +826,7 @@
   function fitCap() {
     var cv = $('kls-canvas'), st = root.querySelector('.kls-stage');
     if (!root.classList.contains('kls-m')) { cv.style.width = cv.style.height = ''; fitWheel(); return; }
-    var views = $('kls-views'), vh = views ? views.offsetHeight + 8 : 0;
+    var views = $('kls-views'), un = $('kls-under'), vh = (views ? views.offsetHeight + 8 : 0) + (un ? un.offsetHeight : 0);
     var s = Math.floor(Math.min(st.clientWidth - 24, st.clientHeight - vh - 10));
     if (s > 0) { cv.style.width = s + 'px'; cv.style.height = s + 'px'; }
     fitWheel();
