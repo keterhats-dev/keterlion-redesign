@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השוואה בטלפון</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;900&display=swap" rel="stylesheet">
+<!-- Mockup only (29.11.2026): the four customize-page versions side by side at phone width (375px). -->
+<style>
+body{margin:0;background:#F4F4F2;font-family:Heebo,sans-serif;color:#171717}
+.top{padding:14px 16px;text-align:center;font-size:14px;color:#6B6B69}
+.top b{color:#171717}
+.row{display:flex;gap:24px;overflow-x:auto;padding:0 16px 24px}
+.ph{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ph h2{margin:0;font-size:17px;font-weight:900}
+.ph h2 small{display:block;font-size:12px;font-weight:400;color:#6B6B69;text-align:center}
+.ph iframe{width:375px;height:740px;border:10px solid #171717;border-radius:28px;background:#fff}
+.ph button{font:inherit;font-size:12px;border:1px solid #171717;border-radius:4px;background:#fff;padding:3px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><b>ארבע הגרסאות במסך טלפון</b> (רוחב 375). גוללים בתוך כל טלפון ולוחצים כרגיל. אם לא רואים את כולן, גוללים הצידה.</div>
+<div class="row">
+  <div class="ph"><h2>א׳ · בלוק לבגדים<small>הכובע למעלה, מתחת בלוק אחד לבגדים</small></h2><iframe src="../custom-apparel/index.html?m=1" data-to="#kl-band,.kl-band"></iframe><button data-top>לראש העמוד</button></div>
+  <div class="ph"><h2>ב׳ · ארבעה בלוקים<small>בלוק קטן לכל מוצר</small></h2><iframe src="../custom-apparel/cards.html?m=1" data-to="#kl-cards"></iframe><button data-top>לראש העמוד</button></div>
+  <div class="ph"><h2>ג׳ · שילוב<small>הכובע למעלה, כרטיסים ובלוק גדול לבגדים</small></h2><iframe src="../custom-apparel/combo.html?m=1" data-to="#kl-pick"></iframe><button data-top>לראש העמוד</button></div>
+  <div class="ph"><h2>ד׳ · הכול בבלוק אחד<small>גם הכובע בתוך הבלוק</small></h2><iframe src="../custom-one/index.html?m=1" data-to="#one"></iframe><button data-top>לראש העמוד</button></div>
+</div>
+<script>
+// versions א׳-ג׳ start at the clothes part (under the hat area); the button goes back to the top
+document.querySelectorAll('iframe').forEach(function (f) {
+  f.addEventListener('load', function () {
+    var tries = 0;
+    (function go() {
+      var d = f.contentDocument, el = d && d.querySelector(f.dataset.to);
+      if (el) { var y = el.getBoundingClientRect().top + f.contentWindow.scrollY; f.contentWindow.scrollTo(0, f.dataset.to === '#one' ? 0 : y); }
+      else if (tries++ < 20) setTimeout(go, 200);
+    })();
+  });
+});
+// fit all four phones in the window when it is narrow (not smaller than half size)
+function fit() { var z = Math.max(0.5, Math.min(1, (innerWidth - 32 - 72) / (4 * 395), (innerHeight - 60) / 800)); document.querySelector('.row').style.zoom = z; }
+fit(); addEventListener('resize', fit);
+document.querySelectorAll('[data-top]').forEach(function (b) { b.onclick = function () { b.parentNode.querySelector('iframe').contentWindow.scrollTo(0, 0); }; });
+</script>
+</body>
+</html>
