@@ -331,9 +331,6 @@ button{cursor:pointer}
 .zoom button:active{transform:scale(.94)}
 .phint{position:absolute;z-index:3;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:up .4s var(--ease) both}
 .preview{touch-action:none}
-/* the size-and-position close-up: as wide as the screen, as low as the embroidery area */
-.preview.placing{height:auto;max-height:none;min-height:0;padding-bottom:22px}
-.preview.placing svg{width:100%;height:auto;aspect-ratio:auto;max-height:44vh}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -433,7 +430,7 @@ button{cursor:pointer}
   function showSel() { clearTimeout(selT); sel = true; }
   function hideSelLater() { clearTimeout(selT); selT = setTimeout(function () { sel = false; if (!drag && !pinch) drawPreview(false); }, 2200); }
   function drawPreview(pop) {
-    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : '', placing()), vbw = placing() ? zoomVB(G)[2] : G.vb[2];
+    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : ''), vbw = G.vb[2]; // the whole cap on every screen (1.12: the owner did not like the close-up)
     var on = editable() && sz && (sel || placing());
     if (on) {
       var osv = $('preview').querySelector('svg'), u = vbw / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
