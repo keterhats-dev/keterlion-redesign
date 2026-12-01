@@ -399,7 +399,7 @@ button{cursor:pointer}
         '</g></svg>';
     }
     var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
-    if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול מגדילים ומסובבים' : 'גוררים את העיצוב · מהעיגול מגדילים ומסובבים';
+    if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול מגדילים ומסובבים' : 'מעבירים את העכבר על העיצוב · גלגלת או העיגול בפינה משנים גודל';
     var sw = x && filled(x) && smallWarn(x, G);
     if (sw) { tagT = 'האותיות קטנות מדי לרקמה (' + sw.toFixed(1) + ' ס״מ, צריך לפחות ' + MIN_LETTER + ')'; warnTag = true; }
     if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
@@ -797,6 +797,32 @@ button{cursor:pointer}
     if (had && !drag && !pinch) { drawPreview(false); hideSelLater(); bindSmall(); commit(); }
   }
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  /* a computer (1.12, the owner: "on the computer there is no way to resize the logo from the start"): hovering the design
+     shows the frame and the corner circle at once, and the mouse wheel over it resizes it */
+  $('preview').addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || drag || pinch || !editable() || !e.target.closest) return;
+    var over = !!e.target.closest('.handle') || overDesign(e); // the whole box of the design, not only its lines
+    if (over && !sel) { showSel(); drawPreview(false); }
+    else if (over) clearTimeout(selT);
+    else if (sel && !placing()) hideSelLater();
+  });
+  function overDesign(e) { // is the pointer inside the design's (turned) box, with a small margin?
+    var x = it(), svg = $('preview').querySelector('svg'), m = svg && svg.getScreenCTM(); if (!x || !m) return false;
+    var G = geo(cur(), S.side), sz = sizeOf(x, G); if (!sz) return false;
+    var px = (e.clientX - m.e) / m.a, py = (e.clientY - m.f) / m.d, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k;
+    var a = -(x.rot || 0) * Math.PI / 180, ux = (px - cx) * Math.cos(a) - (py - cy) * Math.sin(a), uy = (px - cx) * Math.sin(a) + (py - cy) * Math.cos(a), pad = 0.4 * G.k;
+    return Math.abs(ux) <= sz.w / 2 + pad && Math.abs(uy) <= sz.h / 2 + pad;
+  }
+  $('preview').addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && sel && !drag) hideSelLater(); });
+  var wheelT = 0;
+  $('preview').addEventListener('wheel', function (e) {
+    if (!editable()) return;
+    e.preventDefault();
+    var x = it(), G = geo(cur(), S.side);
+    x.scale = clampScale((x.scale || 0.72) * Math.exp(-e.deltaY * 0.0015)); x.pos = 'free'; S.touched = true;
+    showSel(); fitInside(x, G); drawPreview(false); hideSelLater();
+    clearTimeout(wheelT); wheelT = setTimeout(function () { bindSmall(); commit(); }, 400);
+  }, { passive: false });
   $('preview').style.touchAction = 'none';
 
   /* ---------- load ---------- */
