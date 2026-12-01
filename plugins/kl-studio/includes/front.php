@@ -275,6 +275,9 @@ button{cursor:pointer}
 .slider input{flex:1;accent-color:var(--ink);height:28px}
 .slider output{flex:none;min-width:58px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .poschips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.capswap{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border:1px solid #e4e4e0;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:#171717;text-align:start}
+.capswap .dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
+.capswap b{margin-inline-start:auto;font-weight:500;text-decoration:underline;text-decoration-color:#AE8E42;text-underline-offset:3px}
 @media (max-height:700px){.preview.placing{height:38vh}}
 &;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -611,7 +614,8 @@ button{cursor:pointer}
   }
   function nextAfter(name) {
     if (name === 'type') return 'design';
-    if (name === 'design') return !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'place');
+    // the cap is asked after the first design, every time (1.12: with saved progress a returning customer skipped it); not again for an extra side
+    if (name === 'design') return !done().some(function (s) { return s !== S.side; }) ? 'cap' : (needThread() ? 'thread' : 'place');
     if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'place'; }
     if (name === 'thread') return 'place';
     if (name === 'place') return 'more';
@@ -722,7 +726,8 @@ button{cursor:pointer}
       h = '<div id="smallbox">' + smallBox(x, G) + '</div>' +
         '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
         '<div class="slider"><span>↺</span><input type="range" id="rot" min="-180" max="180" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><span>↻</span><output id="rotv"></output></div>' +
-        '<div class="poschips"><button class="cat" data-straight="1">ישר</button>' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
+        '<div class="poschips"><button class="cat" data-straight="1">ישר</button>' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+        '<button class="capswap" data-capedit="1"><span class="dot" style="background:' + v.hex + '"></span>' + esc(M.shapes[v.shape].name) + ' · ' + esc(v.name) + '<b>להחליף כובע</b></button>';
     }
     if (name === 'more') {
       q = ['לרקום עוד משהו?', 'עוד רקמה במקום נוסף, +₪' + EXTRA + ' לכל מקום'];
@@ -868,6 +873,7 @@ button{cursor:pointer}
     T.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { S.qty = Math.max(1, Math.min(23, S.qty + +b.dataset.q)); render(); }; });
     T.querySelectorAll('[data-qset]').forEach(function (b) { b.onclick = function () { S.qty = +b.dataset.qset; render(); }; });
     T.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = done()[0] || 'front'; show(b.dataset.edit); }; });
+    T.querySelectorAll('[data-capedit]').forEach(function (b) { b.onclick = function () { show('cap'); }; });
     T.querySelectorAll('[data-editside]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = b.dataset.editside; show('design'); }; });
     bindSmall();
   }
@@ -985,6 +991,5 @@ button{cursor:pointer}
   }).catch(function () { $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; });
 })();
 </script>
-
 KLSKIOSK;
 }
