@@ -1,0 +1,291 @@
+<title>חנוכה בכתרליון</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Suez+One&display=swap">
+<style>
+/* Layout: a brief for one decision (Hanukkah push) — plan strip, then three phone mockups (site, gift card, checkout), then the Meta ads, then open questions. "סמטה": white ground, black, gold only in touches. Single light look, like the site. */
+:root{
+  --ink:#171717; --paper:#FFFFFF; --gold:#AE8E42; --cream:#F4EEE1; --line:#DDD3BD;
+  --muted:#6B6B69; --red:#C21A1A; --soft:#F4F4F2; --ok:#2F5A2A;
+  --f:"Heebo","Arial Hebrew",Arial,sans-serif; --stamp:"Suez One","Heebo",serif; --r:4px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--soft);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;direction:rtl;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:36px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--muted)}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--gold)}
+h1{font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1.08;margin:10px 0 12px;text-wrap:balance}
+h1 .dot,h2 .dot{color:var(--gold)}
+h2{font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
+.lead{font-size:18px;max-width:66ch;margin:0}
+.sub{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--ink);margin-top:22px;background:var(--paper)}
+.plan div{padding:14px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);display:grid;gap:4px;min-width:0}
+.plan b{font-weight:900;font-size:20px;line-height:1.15}
+.plan span{font-size:14px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;align-items:flex-start}
+.cap{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 8px}
+.phone{width:340px;max-width:100%;border:9px solid var(--ink);border-radius:30px;background:var(--paper);overflow:hidden;box-shadow:0 18px 36px -22px rgba(0,0,0,.45)}
+.scr{height:640px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+/* site bits */
+.ann{background:var(--ink);color:var(--gold);font-size:11.5px;font-weight:500;text-align:center;padding:7px 10px;letter-spacing:.02em}
+.ann.hn{background:var(--ink);color:var(--cream)}
+.ann.hn b{color:var(--gold);font-weight:700}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.wm{display:flex;align-items:center;gap:7px}
+.wm .lion{width:22px;height:24px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.wm .word{width:100px;height:11px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.wm .gd{width:5px;height:5px;border-radius:50%;background:var(--gold);align-self:flex-end}
+.bag{width:32px;height:32px;border-radius:var(--r);background:var(--ink);display:grid;place-items:center}
+.menu{width:20px;height:13px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);position:relative}
+.menu::after{content:"";position:absolute;inset:2px 0 auto;border-top:3px solid var(--ink)}
+.pg{padding:16px 14px 24px;display:grid;gap:14px}
+.hero{background:var(--ink);color:var(--cream);padding:22px 16px;display:grid;gap:10px;position:relative;overflow:hidden}
+.hero h3{font-weight:900;font-size:30px;line-height:1.05;margin:0;color:#fff}
+.hero h3 .dot{color:var(--gold)}
+.hero p{margin:0;font-size:14px;color:var(--cream)}
+.hero .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:var(--r);font-weight:700;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;font-family:inherit}
+.btn.w{background:#fff;color:var(--ink);border-color:#fff}
+.btn.o{background:transparent;color:#fff;border-color:var(--cream)}
+.btn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.btn.full{width:100%;height:50px;font-size:16px}
+.cands{position:absolute;left:14px;top:14px;display:flex;gap:4px;align-items:flex-end}
+.cands i{display:block;width:5px;background:var(--cream);opacity:.85}
+.cands i::before{content:"";display:block;width:5px;height:6px;margin-top:-7px;border-radius:50% 50% 40% 40%;background:var(--gold)}
+.sticker{position:absolute;left:16px;bottom:14px;width:74px;height:74px;border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;text-align:center;font-family:var(--stamp);font-size:13px;line-height:1.1;transform:rotate(-10deg)}
+.lbl{font-weight:500;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
+.lbl a{font-size:13px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{display:grid;gap:4px}
+.pc .ph{aspect-ratio:1;max-width:100%;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#fff;border:0}
+.pc .nm{font-size:13px;font-weight:500;line-height:1.3}
+.pc .pr{font-size:13px;font-weight:700}
+/* gift card */
+.gc{aspect-ratio:1.6;max-width:100%;background:var(--ink);color:var(--cream);border-radius:10px;padding:16px;display:grid;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden}
+.gc .top{display:flex;justify-content:space-between;align-items:center}
+.gc .wmw{width:96px;height:11px;background-size:contain;background-repeat:no-repeat;filter:invert(1)}
+.gc .lionw{position:absolute;left:-14px;bottom:-18px;width:120px;height:130px;background-size:contain;background-repeat:no-repeat;opacity:.13;filter:invert(1)}
+.gc .amt{align-self:end;font-weight:900;font-size:40px;color:#fff;line-height:1}
+.gc .amt small{font-size:14px;font-weight:500;color:var(--gold);display:block;margin-top:4px}
+.gc .tag{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:38px;padding:0 14px;border:1px solid var(--ink);border-radius:var(--r);display:inline-flex;align-items:center;font-weight:700;font-size:14px;background:#fff}
+.chip.on{background:var(--ink);color:#fff}
+.f{display:grid;gap:4px;font-size:12px;font-weight:500}
+.inp{height:40px;border:1px solid #BFB6A3;border-radius:var(--r);padding:0 10px;display:flex;align-items:center;font-size:14px;color:var(--ink);background:#fff}
+.inp.ta{height:64px;align-items:flex-start;padding-top:8px;color:var(--muted)}
+.inp.ph{color:#9A968C}
+.note{font-size:12.5px;background:var(--cream);padding:9px 11px;border-right:2px solid var(--gold)}
+.trust{display:grid;gap:3px;font-size:12.5px;color:var(--muted)}
+.trust span::before{content:"✓ ";color:var(--ink)}
+.h4{font-weight:500;font-size:16px;display:flex;gap:7px;align-items:baseline;margin:2px 0 0}
+.h4 i{font-style:normal;font-weight:900;color:var(--gold);font-size:13px}
+.opt{display:grid;grid-template-columns:20px 1fr auto;gap:9px;align-items:start;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;font-size:14px}
+.opt .rd{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);margin-top:2px;display:grid;place-items:center}
+.opt.on{border-color:var(--ink);background:var(--cream)}
+.opt.on .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.opt small{display:block;font-size:12px;color:var(--muted)}
+.opt .px{font-weight:700;color:var(--ok)}
+.gcf{border:1px dashed var(--ink);padding:11px 12px;display:grid;gap:8px;border-radius:var(--r)}
+.gcf .rowi{display:flex;gap:6px}
+.gcf .rowi .inp{flex:1}
+.ln{display:flex;justify-content:space-between;font-size:14px}
+.ln.tot{font-weight:900;font-size:18px;border-top:1px solid var(--line);padding-top:8px}
+.ln.gcl{color:var(--ok);font-weight:700}
+/* email */
+.mail{background:#EDEBE6;padding:14px}
+.mail .card{background:#fff;padding:18px 16px;display:grid;gap:12px}
+.mail .mh{font-size:12px;color:var(--muted);display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:18px;font-weight:700;letter-spacing:.12em;border:1px dashed var(--ink);padding:10px;text-align:center;direction:ltr}
+/* ads */
+.ads{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.ad{width:320px;max-width:100%;background:#fff;border:1px solid #D6D3CC;font-family:-apple-system,"Segoe UI",Heebo,Arial,sans-serif;font-size:13px;color:#1c1e21}
+.ad .who{display:flex;gap:8px;align-items:center;padding:10px}
+.ad .av{width:32px;height:32px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.ad .av span{width:18px;height:20px;background-size:contain;background-repeat:no-repeat;filter:invert(1)}
+.ad .who b{font-size:13px}
+.ad .who small{display:block;color:#65676b;font-size:11px}
+.ad .txt{padding:0 10px 10px;white-space:pre-line;line-height:1.45}
+.ad .vis{aspect-ratio:1;max-width:100%;position:relative;overflow:hidden}
+.ad .cta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:#F0F2F5}
+.ad .cta b{font-size:13px;display:block}
+.ad .cta small{color:#65676b;font-size:11px}
+.ad .cta span{background:#E4E6EB;border-radius:6px;padding:7px 12px;font-weight:700;white-space:nowrap}
+.car{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:6px;overflow-x:auto;padding:0 10px 10px}
+.car .it{border:1px solid #E4E6EB;display:grid}
+.car .it .ph{aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#fff}
+.car .it div{padding:6px 8px;font-size:12px}
+.car .it b{display:block;font-size:12.5px}
+.v1{background:var(--ink);display:grid;place-items:center;color:#fff;text-align:center;padding:18px}
+.v1 .big{font-weight:900;font-size:34px;line-height:1.05}
+.v1 .big em{font-style:normal;color:var(--gold)}
+.v1 .sm{font-size:14px;color:var(--cream);margin-top:8px}
+.v3{background:#fff;display:grid;place-items:center}
+.v3 .ph{width:78%;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-position:center}
+.v3 .badge{position:absolute;top:12px;right:12px;background:var(--ink);color:var(--gold);font-weight:700;font-size:12px;padding:4px 8px}
+.v3 .sticker{left:14px;bottom:14px;background:var(--ink);color:#fff}
+.spec{margin-top:18px;background:var(--paper);border-top:1px solid var(--ink)}
+.spec>div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.spec>div>b{font-weight:500;color:var(--muted);font-size:13px}
+@media (max-width:560px){.spec>div{grid-template-columns:1fr;gap:2px}}
+.qs{display:grid;border-top:1px solid var(--ink);margin-top:12px;background:var(--paper)}
+.qs>div{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px 12px;border-bottom:1px solid var(--line)}
+.qs b.n{font-weight:900;font-size:22px;line-height:1.1;color:var(--gold)}
+.qs p{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:72ch}
+.foot{font-size:13px;color:var(--muted);padding-block:16px 40px;max-width:80ch}
+/*IMAGES*/
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">כתרליון · הדמיה לאישור · חנוכה 2026</div>
+  <h1>חנוכה בכתרליון<span class="dot">.</span></h1>
+  <p class="lead">שלושה דברים שעובדים יחד: משלוח חינם בכל הזמנה עד סוף החג, Gift Card שנשלח במייל מיד אחרי התשלום, וקמפיין מכירות ב-Meta שמוביל לאתר. שום דבר עוד לא השתנה באתר או בחשבון הפרסום.</p>
+  <div class="plan">
+    <div><b>משלוח חינם בכל הזמנה</b><span>מעכשיו עד סוף חנוכה (12.12, 23:59). אחר כך חוזר לבד ל-₪249</span></div>
+    <div><b>Gift Card באתר</b><span>₪100 עד ₪500, נשלח במייל למקבל המתנה, למימוש באתר בלבד</span></div>
+    <div><b>קמפיין מכירות, ₪30 ליום</b><span>Meta, מ-2.12 עד 12.12. בערך ₪330 בסך הכול</span></div>
+    <div><b>עיצוב אישי מוכן תוך 3 ימי עסקים</b><span>ואיסוף עצמי מנחלת בנימין 13 לחנוכה</span></div>
+  </div>
+</div>
+
+<div class="wrap" style="padding-top:0">
+  <h2>באתר<span class="dot">.</span></h2>
+  <p class="sub">הפס העליון ובאנר החג בדף הבית, עמוד ה-Gift Card, והשדה למימוש בקופה.</p>
+  <div class="row">
+    <div>
+      <p class="cap">דף הבית בטלפון</p>
+      <div class="phone"><div class="scr">
+        <div class="ann hn">חנוכה ✱ <b>משלוח חינם בכל הזמנה</b> עד 12.12 ✱ Gift Card במייל</div>
+        <div class="hdr"><div class="menu"></div><div class="wm"><span class="lion im-lion"></span><span class="word im-word"></span><span class="gd"></span></div><div class="bag"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="#fff" stroke-width="1.6"><path d="M2 5h12l-1 12H3z"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg></div></div>
+        <div class="hero">
+          <div class="cands" aria-hidden="true"><i style="height:22px"></i><i style="height:22px"></i><i style="height:22px"></i><i style="height:22px"></i><i style="height:30px"></i><i style="height:22px"></i><i style="height:22px"></i><i style="height:22px"></i><i style="height:22px"></i></div>
+          <span style="font-size:12px;letter-spacing:.08em;color:var(--gold);font-weight:700">חנוכה 2026</span>
+          <h3>מתנה עם<br>אמירה<span class="dot">.</span></h3>
+          <p>כובעים, פוטרים ועיצוב אישי. משלוח חינם בכל הזמנה עד סוף החג.</p>
+          <div class="btns"><a class="btn w">לכל המתנות</a><a class="btn o">Gift Card</a></div>
+        </div>
+        <div class="pg">
+          <div class="lbl"><span>הכי נמכרים לחנוכה</span><a>לכולם</a></div>
+          <div class="grid2">
+            <div class="pc"><div class="ph im-beanie"></div><div class="nm">כובע צמר כתרליון</div><div class="pr">₪99</div></div>
+            <div class="pc"><div class="ph im-sweat"></div><div class="nm">פוטר כתרליון אפור</div><div class="pr">₪270</div></div>
+            <div class="pc"><div class="ph im-cap"></div><div class="nm">כובע מודה אני</div><div class="pr">₪149</div></div>
+            <div class="pc"><div class="ph im-shirt"></div><div class="nm">חולצת שושן צחור</div><div class="pr">₪150</div></div>
+          </div>
+          <div class="note">מזמינים עיצוב אישי? מוכן תוך 3 ימי עסקים. רוצים לקבל לפני סוף החג? בחרו איסוף עצמי מנחלת בנימין 13.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div>
+      <p class="cap">עמוד ה-Gift Card (/gift-card/)</p>
+      <div class="phone"><div class="scr">
+        <div class="ann hn">חנוכה ✱ <b>משלוח חינם בכל הזמנה</b> עד 12.12 ✱ Gift Card במייל</div>
+        <div class="hdr"><div class="menu"></div><div class="wm"><span class="lion im-lion"></span><span class="word im-word"></span><span class="gd"></span></div><div class="bag"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="#fff" stroke-width="1.6"><path d="M2 5h12l-1 12H3z"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg></div></div>
+        <div class="pg">
+          <div class="gc"><div class="top"><span class="wmw im-word"></span><span class="tag">GIFT CARD</span></div><span class="lionw im-lion"></span><div class="amt">₪200<small>It's All In Your Head</small></div></div>
+          <div><h3 style="font-weight:900;font-size:24px;margin:0">Gift Card<span style="color:var(--gold)">.</span></h3><p style="margin:4px 0 0;font-size:14px;color:var(--muted)">המתנה שמתאימה לכל ראש. הם בוחרים כובע מהקולקציה, או מעצבים אחד משלהם, גם יחידה אחת.</p></div>
+          <div class="f">סכום<div class="chips"><span class="chip">₪100</span><span class="chip">₪150</span><span class="chip on">₪200</span><span class="chip">₪300</span><span class="chip">₪500</span></div></div>
+          <div class="f">למי המתנה? (שם)<div class="inp">דניאל</div></div>
+          <div class="f">האימייל של מקבל המתנה<div class="inp" style="direction:ltr;justify-content:flex-end">daniel@example.com</div></div>
+          <div class="f">ממי?<div class="inp">נועה</div></div>
+          <div class="f">ברכה (לא חובה)<div class="inp ta">חג שמח! תבחר משהו שמתאים לך</div></div>
+          <a class="btn full">הוספה לסל · ₪200</a>
+          <div class="trust"><span>נשלח במייל למקבל המתנה מיד אחרי התשלום</span><span>למימוש באתר, על כל המוצרים וגם על עיצוב אישי</span><span>בתוקף 5 שנים</span></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div>
+      <p class="cap">הקופה: מימוש Gift Card</p>
+      <div class="phone"><div class="scr">
+        <div class="ann hn">חנוכה ✱ <b>משלוח חינם בכל הזמנה</b> עד 12.12 ✱ Gift Card במייל</div>
+        <div class="hdr"><div class="menu"></div><div class="wm"><span class="lion im-lion"></span><span class="word im-word"></span><span class="gd"></span></div><div class="bag"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="#fff" stroke-width="1.6"><path d="M2 5h12l-1 12H3z"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg></div></div>
+        <div class="pg">
+          <h3 style="font-weight:900;font-size:26px;margin:0">קופה<span style="color:var(--gold)">.</span></h3>
+          <div class="h4"><i>1</i>איך לקבל את ההזמנה?</div>
+          <div class="opt"><span class="rd"></span><span>איסוף עצמי מהחנות<small>נחלת בנימין 13, תל אביב</small></span><span class="px">חינם</span></div>
+          <div class="opt on"><span class="rd"></span><span>שליח עד הבית<small>עד 5 ימי עסקים · חינם בחנוכה</small></span><span class="px">חינם</span></div>
+          <div class="h4"><i>3</i>תשלום</div>
+          <div class="gcf"><b style="font-size:14px">יש לכם Gift Card?</b><div class="rowi"><div class="inp" style="direction:ltr">KL-7Q4M-2HXP</div><span class="btn" style="height:40px">מימוש</span></div><span style="font-size:12.5px;color:var(--ok)">✓ נוצלו ₪200. נשארו ₪0 בכרטיס</span></div>
+          <div class="ln"><span>סכום ביניים</span><span>₪248</span></div>
+          <div class="ln"><span>משלוח</span><span>חינם</span></div>
+          <div class="ln gcl"><span>Gift Card</span><span>−₪200</span></div>
+          <div class="ln tot"><span>לתשלום</span><span>₪48</span></div>
+          <div class="opt on"><span class="rd"></span><span>Bit<small>תשלום מהיר מהטלפון</small></span><span></span></div>
+          <a class="btn full">לתשלום ₪48</a>
+        </div>
+      </div></div>
+    </div>
+
+    <div>
+      <p class="cap">המייל למקבל המתנה</p>
+      <div class="phone"><div class="scr mail">
+        <div class="card">
+          <div class="mh"><span><b style="color:var(--ink)">מאת:</b> כתרליון KETERLION</span><span><b style="color:var(--ink)">נושא:</b> נועה שלחה לך Gift Card מכתרליון 🎁</span></div>
+          <div class="wm" style="justify-content:center"><span class="lion im-lion"></span><span class="word im-word"></span><span class="gd"></span></div>
+          <div style="font-weight:900;font-size:22px;line-height:1.2">דניאל, יש לך מתנה לחנוכה<span style="color:var(--gold)">.</span></div>
+          <div class="gc"><div class="top"><span class="wmw im-word"></span><span class="tag">GIFT CARD</span></div><span class="lionw im-lion"></span><div class="amt">₪200<small>It's All In Your Head</small></div></div>
+          <div style="font-size:14px;background:var(--cream);padding:10px 12px">"חג שמח! תבחר משהו שמתאים לך"<br><span style="color:var(--muted)">נועה</span></div>
+          <div style="font-size:13px;color:var(--muted)">הקוד שלך</div>
+          <div class="code">KL-7Q4M-2HXP</div>
+          <a class="btn full">לבחור מתנה באתר</a>
+          <div style="font-size:12px;color:var(--muted)">מזינים את הקוד בקופה, בשלב התשלום. אפשר לנצל בכמה קניות, עד שהסכום נגמר. בתוקף 5 שנים.</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" style="padding-top:0">
+  <h2>הקמפיין ב-Meta<span class="dot">.</span></h2>
+  <p class="sub">קמפיין מכירות אחד, שנמדד לפי רכישות באתר (הפיקסל והקטלוג כבר מחוברים). שלוש מודעות, ו-Meta מעביר את התקציב למה שמוכר.</p>
+  <div class="ads">
+    <div class="ad">
+      <div class="who"><span class="av"><span class="im-lion"></span></span><div><b>Keterlion כתרליון</b><small>ממומן</small></div></div>
+      <div class="txt">מתנה לחנוכה עם אמירה ישראלית 🕎
+כובעים, פוטרים וכובעי צמר מכתרליון.
+✱ משלוח חינם בכל הזמנה עד 12.12</div>
+      <div class="car">
+        <div class="it"><div class="ph im-beanie"></div><div><b>כובע צמר כתרליון</b>₪99</div></div>
+        <div class="it"><div class="ph im-sweat"></div><div><b>פוטר כתרליון</b>₪270</div></div>
+        <div class="it"><div class="ph im-cap"></div><div><b>כובע מודה אני</b>₪149</div></div>
+      </div>
+      <div class="cta"><div><b>keterlion.com</b><small>משלוח חינם בחנוכה</small></div><span>לקנייה</span></div>
+    </div>
+    <div class="ad">
+      <div class="who"><span class="av"><span class="im-lion"></span></span><div><b>Keterlion כתרליון</b><small>ממומן</small></div></div>
+      <div class="txt">שכחתם מתנה? יש פתרון שמגיע במייל.
+Gift Card של כתרליון נשלח במייל ישר למקבל המתנה, והוא בוחר כובע או מעצב אחד בעצמו.</div>
+      <div class="vis v1"><div><div class="big">המתנה<br>הכי מהירה<br>לחנוכה<em>.</em></div><div class="sm">Gift Card · ₪100 עד ₪500 · נשלח במייל</div></div></div>
+      <div class="cta"><div><b>keterlion.com/gift-card</b><small>Gift Card במייל</small></div><span>לקנייה</span></div>
+    </div>
+    <div class="ad">
+      <div class="who"><span class="av"><span class="im-lion"></span></span><div><b>Keterlion כתרליון</b><small>ממומן</small></div></div>
+      <div class="txt">כובע עם השם שלהם, רקום אצלנו בסטודיו בתל אביב.
+גם כובע אחד, בלי מינימום. מוכן תוך 3 ימי עסקים.</div>
+      <div class="vis v3"><div class="ph im-cap"></div><span class="badge">עיצוב אישי</span><span class="sticker">גם כובע<br>אחד</span></div>
+      <div class="cta"><div><b>keterlion.com</b><small>משלוח חינם בחנוכה</small></div><span>לעיצוב</span></div>
+    </div>
+  </div>
+  <div class="spec">
+    <div><b>מטרה</b><span>מכירות באתר (Sales), אופטימיזציה לרכישה לפי הפיקסל של האתר</span></div>
+    <div><b>תקציב</b><span>₪30 ליום. החשבון מוגדר בדולרים, אז בפועל כ-$8 ליום</span></div>
+    <div><b>תאריכים</b><span>2.12 עד 12.12 (סוף חנוכה), ואז נעצר לבד</span></div>
+    <div><b>קהל</b><span>ישראל, קהל רחב, ו-Meta מוצא את הקונים (Advantage+). כולל מי שכבר ביקר באתר</span></div>
+    <div><b>מודעות</b><span>קרוסלה מהקטלוג (274 מוצרים מסונכרנים), Gift Card, עיצוב אישי. התמונות במודעה 2 ו-3 יוכנו לפי הסגנון שכאן</span></div>
+    <div><b>קישורים</b><span>עם UTM (utm_source=meta, utm_campaign=chanuka_2026), כדי שנראה ב-Analytics מה הקמפיין הביא</span></div>
+    <div><b>הקמפיינים הקיימים</b><span>שני קמפייני "תנועה לאתר" מנובמבר לא הביאו אף רכישה שנמדדה. מוצע להשאיר אותם כבויים בזמן הקמפיין, כדי שהתקציב לא יתחלק</span></div>
+  </div>
+</div>
+
+<div class="wrap" style="padding-top:0">
+  <h2>צריך החלטה שלך<span class="dot">.</span></h2>
+  <div class="qs">
+    <div><b class="n">1</b><div><b>סכומי ה-Gift Card</b><p>בהדמיה: ₪100, ₪150, ₪200, ₪300, ₪500. להשאיר, או לשנות?</p></div></div>
+    <div><b class="n">2</b><div><b>תוקף של 5 שנים</b><p>לפי מה שאני יודע, חוק הגנת הצרכן דורש שתוקף של שובר מתנה יהיה לפחות 5 שנים. כדאי לוודא עם רואה החשבון או עורך הדין.</p></div></div>
+    <div><b class="n">3</b><div><b>הזמנה עד מתי כדי שתגיע בחנוכה?</b><p>משלוח עד 5 ימי עסקים, ועיצוב אישי עוד עד 3 ימי עסקים. אני לא רוצה להבטיח תאריך שלא בטוח. אם יש לך תאריך אחרון שאתה סומך עליו, נכתוב אותו בפס העליון.</p></div></div>
+  </div>
+  <p class="foot">איך זה נבנה: ה-Gift Card דרך התוסף PW WooCommerce Gift Cards (חינמי, יותר מ-20,000 אתרים, עודכן השבוע). הכרטיסים נשמרים ב-WooCommerce עצמו, כך שהנתונים לא ננעלים אצל שירות חיצוני. משלוח חינם לפי תאריך, בקטע קוד שנכבה לבד אחרי 12.12. הקמפיין נבנה במצב מושהה, ומופעל רק אחרי שתאשר אותו.</p>
+</div>
