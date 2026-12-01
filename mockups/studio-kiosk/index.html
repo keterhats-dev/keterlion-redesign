@@ -193,6 +193,41 @@ button{cursor:pointer}
 .sidepick{display:flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px;margin:0 0 12px}
 .sp{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 2px;font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap}
 .sp.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+/* 1.12: warnings, two lines, text under a design, logo background, caps designed here, recommended threads, undo */
+.undo{flex:none;border:1px solid var(--line);background:var(--white);border-radius:999px;height:34px;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.undo:active{background:var(--soft)}
+.ptag.warn{color:#B4231B;font-weight:600}
+.warnbox{display:flex;flex-direction:column;gap:8px;background:#FFF5F3;border:1px solid #F3CFC9;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#8A1F17;line-height:1.4}
+.warnbox button{align-self:flex-start;border:0;background:#B4231B;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+.addline{border:1px dashed #CFCBC2;background:var(--white);border-radius:14px;padding:10px 14px;width:100%;font-size:14px;font-weight:500;color:var(--ink);margin:0 0 10px;text-align:center}
+.capfield{position:relative;margin-bottom:10px}
+.capfield .field{margin-bottom:0;padding-left:44px}
+.field.small{font-size:16px;padding:12px 14px 12px 44px}
+.xbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:var(--line);font-size:13px;color:var(--ink)}
+.upload.has{padding:14px;flex-direction:row;justify-content:center;gap:10px}
+.upload.has .ico{width:40px;height:40px}
+.upload.has small{display:none}
+.bgpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bgopt{border:1px solid var(--line);background:var(--white);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--sub)}
+.bgopt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--ink)}
+.chk{width:100%;aspect-ratio:1.6;border-radius:10px;display:grid;place-items:center;background:#2B2B2B repeating-conic-gradient(#333 0 25%,#262626 0 50%) 0 0/14px 14px}
+.chk img{max-width:80%;max-height:80%}
+.qhead{font-size:15px;font-weight:700;margin:16px 2px 8px;display:flex;flex-direction:column;gap:1px}
+.qhead small{font-size:12.5px;font-weight:400;color:var(--sub)}
+.quick{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -14px;padding-inline:14px;scroll-snap-type:x proximity}
+.quick::-webkit-scrollbar{display:none}
+.qt{flex:0 0 42%;max-width:170px;border:1px solid var(--line);background:var(--white);border-radius:var(--r);padding:6px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:start;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
+.qt:active{transform:scale(.97)}
+.qt .img{width:100%;aspect-ratio:1}
+.qt .img svg{width:100%;height:100%;display:block}
+.qt .img svg>image{mix-blend-mode:multiply}
+.qt b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qt small{font-size:12px;color:var(--sub)}
+.chip{position:relative}
+.chip i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.chip i.rec{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.chip i.low{background:rgba(0,0,0,.55);color:#fff}
+.restart{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:13px;text-decoration:underline}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -200,6 +235,7 @@ button{cursor:pointer}
   <div class="top">
     <button class="ib" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="stepl" id="stepl"></span>
+    <button class="undo" id="undo" hidden aria-label="ביטול הפעולה האחרונה">↶ ביטול</button>
     <button class="order" id="order"><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
   <div class="prog"><i id="progi"></i></div>
@@ -214,57 +250,81 @@ button{cursor:pointer}
 (function () {
   'use strict';
   var BASE = window.KLS_BASE || '../../plugins/kl-studio/assets/';
-  var IMG = 1024;
+  var IMG = 1024, MIN_LETTER = 0.8; // cm: smaller letters do not read as embroidery
   var THREADS = [['2149','לבן','#F6F6F2'],['2150','שחור','#141414'],['2275','בז׳','#D9C49A'],['2296','כסף','#8E9196'],['2290','חום בהיר','#A57A4E'],['2135','חום','#5A3A22'],['2050','כתום','#EE7A1E'],['2005','צהוב ניאון','#DDEB1C'],['2182','אדום','#D8343A'],['2166','ורוד','#EE86B2'],['2084','סגול','#6A3C99'],['2069','כחול רויאל','#1F4FB5'],['2066','תכלת','#3E7BD8'],['2073','נייבי','#1E2848'],['2242','ירוק','#1E7A3C'],['2250','ירוק עלה','#6BAE3A']].map(function (t) { return { code: t[0], name: t[1], hex: t[2] }; });
   var FONTS = [['אריאל',"'Arimo',sans-serif",700,1],['אהרוני',"'Heebo',sans-serif",800,1],['פרנק',"'Frank Ruhl Libre',serif",700,1],['דוד',"'David Libre',serif",700,1],['נרקיס',"'Assistant',sans-serif",700,1],['הצבי',"'Suez One',serif",400,1],['שרון',"'Secular One',sans-serif",400,1],['מנואל',"'Rubik',sans-serif",700,1],['מנטובה',"'Bellefair',serif",400,1],['סת״ם',"'Frank Ruhl Libre',serif",900,1],['כתב יד',"'Playpen Sans Hebrew',cursive",700,1],['Block',"'Archivo',sans-serif",800,0],['Arial',"'Arimo',sans-serif",700,0],['Times',"'Tinos',serif",700,0],['Impact',"'Anton',sans-serif",400,0],['Rockwell',"'Arvo',serif",700,0]]
     .map(function (f) { return { name: f[0], css: f[1], w: f[2], he: !!f[3] }; });
   var SIDES = ['front', 'right', 'left', 'back'], LABEL = { front: 'חזית', right: 'צד ימין', left: 'צד שמאל', back: 'מאחור' }, ON = { front: 'בחזית', right: 'בצד הימני', left: 'בצד השמאלי', back: 'מאחור' };
   var PRICE = { dad: 100, baseball: 109 }, ADD = { gallery: 50, text: 79, logo: 129 }, EXTRA = 35;
-  // size: x.scale, 0.25–1 of the biggest size that fits the embroidery area (default 0.72)
   var M, VAR = [], GAL = [], CATS = [];
   var S = { shape: 'dad', variant: null, items: {}, side: 'front', qty: 1, cat: 'הכול', capTab: 'dad' };
+  var LOGOS = {}; // id → { orig, clean, w, h, cw, ch } (kept out of the items, so undo and saving stay light)
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function light(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 150; }
+  function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+  function light(hex) { var c = rgb(hex); return (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 150; }
+  function lum(hex) { return rgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function cur() { return VAR.find(function (v) { return v.id === S.variant; }); }
   function thr(code) { return THREADS.find(function (t) { return t.code === code; }) || THREADS[0]; }
   function it() { return S.items[S.side]; }
-  function done() { return SIDES.filter(function (s) { var x = S.items[s]; return x && (x.type === 'gallery' ? x.id : x.type === 'text' ? (x.text || '').trim() : x.logo); }); }
+  function lines(x) { return [(x.text || '').trim(), (x.text2 || '').trim()].filter(Boolean); }
+  function hasCap(x) { return !!(x && x.cap && (x.cap.text || '').trim()); }
+  function filled(x) { return !!x && (x.type === 'gallery' ? !!x.id : x.type === 'text' ? lines(x).length > 0 : !!x.logoId); }
+  function done() { return SIDES.filter(function (s) { return filled(S.items[s]); }); }
   function hasHeb(t) { return /[֐-׿]/.test(t || ''); }
   function hasLat(t) { return /[A-Za-z]/.test(t || ''); }
   function fontsFor(t) { return hasHeb(t) ? FONTS.filter(function (f) { return f.he; }) : hasLat(t) ? FONTS.filter(function (f) { return !f.he; }) : FONTS; }
+  function logoSrc(x) { var L = LOGOS[x.logoId]; return L ? (x.clean !== false && L.clean ? L.clean : L.orig) : ''; }
+  function logoAr(x) { var L = LOGOS[x.logoId]; return L ? (x.clean !== false && L.clean ? L.cw / L.ch : L.w / L.h) : 1; }
+  // a design + text on the same place costs as the dearer of the two (a placeholder until the owner decides)
+  function typePrice(x) { return hasCap(x) ? Math.max(ADD[x.type], ADD.text) : ADD[x.type]; }
 
   /* ---------- the cap with its embroidery (same geometry as the plugin, from cap-model.json) ---------- */
   function geo(v, side) {
     var sh = M.shapes[v.shape].sides[side], c = side === 'front' ? v.front : [sh.cx, sh.cy];
-    var vb = (v.vb && v.vb[side]) || sh.vb || [112, 112, 800, 800], p = vb[2] * 0.025; // a thin white margin: the cap fills its box (1.12: bigger choices without a smaller cap)
+    var vb = (v.vb && v.vb[side]) || sh.vb || [112, 112, 800, 800], p = vb[2] * 0.025;
     return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k: (v.ppcm && v.ppcm[side]) || sh.ppcm, vb: [vb[0] - p, vb[1] - p, vb[2] + 2 * p, vb[3] + 2 * p], maxW: sh.maxW, maxH: sh.maxH };
   }
   var measure = document.createElement('canvas').getContext('2d');
-  /* the design's box in photo px. "Large" = the biggest that fits the embroidery area (for text: letters up to 2.4 cm);
-     medium and small are fixed shares of it, so the three sizes always really differ (1.12: with a long text they were all the same) */
+  function tw(txt, fo, fs) { measure.font = fo.w + ' ' + fs + 'px ' + fo.css; return measure.measureText(txt).width; }
+  function capFont(t) { return hasLat(t) && !hasHeb(t) ? 11 : 1; } // a caption: Aharoni for Hebrew, Block for English
+  /* the design's box in photo px, at x.scale (0.25–1) of the biggest that fits the embroidery area.
+     Text: one or two lines (letters up to 2.4 cm), or one line on an arc. Book design / logo: may carry a caption under it. */
   function sizeOf(x, G) {
-    var aw = G.maxW * G.k, ah = G.maxH * G.k, f = x.scale || 0.72; // any size the customer chooses: 25%–100% of the biggest that fits
-    if (x.type === 'gallery') {
-      var g = GAL.find(function (q) { return q.id === x.id; }); if (!g) return null;
-      var w = aw, h = w * g.vb[3] / g.vb[2]; if (h > ah) { h = ah; w = h * g.vb[2] / g.vb[3]; }
-      return { w: w * f, h: h * f, g: g };
+    var aw = G.maxW * G.k, ah = G.maxH * G.k, f = x.scale || 0.72;
+    if (x.type === 'text') {
+      var fo = FONTS[x.font] || FONTS[0], ls = lines(x); if (!ls.length) ls = [fo.he ? 'הטקסט שלכם' : 'Your text'];
+      var two = ls.length > 1, gapK = 0.32, fs = Math.min(two ? ah / (2 + gapK) : ah, 2.4 * G.k) / 0.72;
+      var wmax = Math.max.apply(null, ls.map(function (l) { return tw(l, fo, fs); }));
+      if (wmax > aw) { fs *= aw / wmax; wmax = aw; }
+      var sag = two ? 0 : Math.abs(x.arc || 0) / 100 * wmax * 0.32, lh = fs * 0.72, th = two ? lh * (2 + gapK) : lh + sag;
+      if (th > ah) { var k = ah / th; fs *= k; wmax *= k; sag *= k; lh *= k; th = ah; }
+      return { w: wmax * f, h: th * f, fs: fs * f, fo: fo, ls: ls, sag: sag * f, lh: lh * f, gap: lh * gapK * f };
     }
-    if (x.type === 'logo') { var lw = aw, lh = lw / (x.ar || 1); if (lh > ah) { lh = ah; lw = lh * (x.ar || 1); } return { w: lw * f, h: lh * f }; }
-    var fo = FONTS[x.font] || FONTS[0], txt = (x.text || '').trim() || (fo.he ? 'הטקסט שלכם' : 'Your text'), fs = Math.min(ah, 2.4 * G.k) / 0.72;
-    measure.font = fo.w + ' ' + fs + 'px ' + fo.css; var tw = measure.measureText(txt).width;
-    if (tw > aw) { fs *= aw / tw; tw = aw; }
-    // curved text (1.12): the arc's rise (sagitta) is a share of the width; letters + rise must fit the area's height
-    var sag = Math.abs(x.arc || 0) / 100 * tw * 0.32, th = fs * 0.72 + sag;
-    if (th > ah) { var k = ah / th; fs *= k; tw *= k; sag *= k; }
-    return { w: tw * f, h: (fs * 0.72 + sag) * f, fs: fs * f, fo: fo, txt: txt, sag: sag * f, lh: fs * 0.72 * f };
+    var dw, dh, g = null;
+    if (x.type === 'gallery') { g = GAL.find(function (q) { return q.id === x.id; }); if (!g) return null; dw = g.vb[2]; dh = g.vb[3]; }
+    else { var ar = logoAr(x); dw = ar; dh = 1; }
+    var cap = hasCap(x), avH = cap ? ah * 0.66 : ah, w = aw, h = w * dh / dw; if (h > avH) { h = avH; w = h * dw / dh; }
+    var out = { w: w, h: h, g: g, dW: w, dH: h };
+    if (cap) { // the caption: letters about a quarter of the area's height, never wider than the area
+      var cfo = FONTS[x.cap.font != null ? x.cap.font : capFont(x.cap.text)], cfs = ah * 0.22 / 0.72, ctw = tw(x.cap.text.trim(), cfo, cfs);
+      if (ctw > aw) { cfs *= aw / ctw; ctw = aw; }
+      var cgap = ah * 0.06, clh = cfs * 0.72;
+      out = { w: Math.max(w, ctw), h: h + cgap + clh, g: g, dW: w, dH: h, cfo: cfo, cfs: cfs, clh: clh, cgap: cgap, ctw: ctw };
+    }
+    ['w', 'h', 'dW', 'dH', 'cfs', 'clh', 'cgap', 'ctw'].forEach(function (k2) { if (out[k2] != null) out[k2] *= f; });
+    return out;
   }
-  var arcN = 0; // unique ids for the arc paths
-  /* the free room around the design, in cm, and the position presets (share of that room) */
-  // the box a rotated design takes (1.12, the owner: "rotate the logo right and left")
+  // the smallest letter in the design, in cm (null when there are no letters)
+  function letterCm(x, G) {
+    var sz = sizeOf(x, G); if (!sz) return null;
+    if (x.type === 'text') return sz.lh / G.k;
+    return hasCap(x) ? sz.clh / G.k : null;
+  }
   function turned(x, sz) { var a = (x.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return { w: sz.w * c + sz.h * s, h: sz.w * s + sz.h * c }; }
   function room(x, G) { var sz = sizeOf(x, G); if (!sz) return { x: 0, y: 0 }; var b = turned(x, sz); return { x: Math.max(0, (G.maxW * G.k - b.w) / 2 / G.k), y: Math.max(0, (G.maxH * G.k - b.h) / 2 / G.k) }; }
-  function rotTo(x, deg) { deg = ((deg + 540) % 360) - 180; if (Math.abs(deg) < 4) deg = 0; x.rot = Math.round(deg); } // snaps straight near 0°
+  function rotTo(x, deg) { deg = ((deg + 540) % 360) - 180; if (Math.abs(deg) < 4) deg = 0; x.rot = Math.round(deg); }
   var POS = [['c', 'באמצע', 0, 0], ['u', 'למעלה', 0, -1], ['d', 'למטה', 0, 1], ['r', 'ימינה', 1, 0], ['l', 'שמאלה', -1, 0]];
   function placeAt(x, G, p) { var r = room(x, G); x.dx = p[2] * r.x; x.dy = p[3] * r.y; x.pos = p[0]; }
   function fitInside(x, G) { var r = room(x, G); x.dx = Math.max(-r.x, Math.min(r.x, x.dx || 0)); x.dy = Math.max(-r.y, Math.min(r.y, x.dy || 0)); }
@@ -272,50 +332,58 @@ button{cursor:pointer}
     var d = decoInner(x, G); if (!d || !x.rot) return d;
     return '<g transform="rotate(' + x.rot + ' ' + (G.cx + (x.dx || 0) * G.k) + ' ' + (G.cy + (x.dy || 0) * G.k) + ')">' + d + '</g>';
   }
+  var SH = 'filter:drop-shadow(0 1.2px 1.2px rgba(0,0,0,.4))';
+  function textEl(txt, fo, fs, px, py, col, extra) {
+    return '<text x="' + px + '" y="' + py + '" text-anchor="middle" dominant-baseline="central" direction="rtl" font-family="' + esc(fo.css) + '" font-weight="' + fo.w + '" font-size="' + fs.toFixed(1) + '" fill="' + col + '"' + (extra || '') + '>' + esc(txt) + '</text>';
+  }
   function decoInner(x, G) {
     if (!x || !x.type) return '';
     var sz = sizeOf(x, G); if (!sz) return '';
-    var col = thr(x.thread).hex, sh = 'filter:drop-shadow(0 1.2px 1.2px rgba(0,0,0,.4))', cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k;
-    if (x.type === 'gallery') return '<g class="deco" style="color:' + (sz.g.m ? col : 'inherit') + ';' + sh + '">' + sz.g.s.replace('<svg', '<svg x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '"') + '</g>';
-    if (x.type === 'logo') return x.logo ? '<image class="deco" href="' + x.logo + '" x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '" style="' + sh + '"/>' : '';
-    var tAttr = 'font-family="' + esc(sz.fo.css) + '" font-weight="' + sz.fo.w + '" font-size="' + sz.fs.toFixed(1) + '" fill="' + col + '" style="' + sh + (x.text && x.text.trim() ? '' : ';opacity:.45') + '"';
+    var col = thr(x.thread).hex, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, top = cy - sz.h / 2;
+    if (x.type !== 'text') {
+      var dcy = top + sz.dH / 2, out;
+      if (x.type === 'gallery') out = '<g style="color:' + (sz.g.m ? col : 'inherit') + '">' + sz.g.s.replace('<svg', '<svg x="' + (cx - sz.dW / 2) + '" y="' + (dcy - sz.dH / 2) + '" width="' + sz.dW + '" height="' + sz.dH + '"') + '</g>';
+      else out = logoSrc(x) ? '<image href="' + logoSrc(x) + '" x="' + (cx - sz.dW / 2) + '" y="' + (dcy - sz.dH / 2) + '" width="' + sz.dW + '" height="' + sz.dH + '"/>' : '';
+      if (hasCap(x)) out += textEl(x.cap.text.trim(), sz.cfo, sz.cfs, cx, top + sz.dH + sz.cgap + sz.clh / 2, col);
+      return '<g class="deco" style="' + SH + '">' + out + '</g>';
+    }
+    var dim = lines(x).length ? '' : ' opacity=".45"';
+    if (sz.ls.length === 2) { // two lines, one under the other
+      return '<g class="deco" style="' + SH + '"' + dim + '>' + textEl(sz.ls[0], sz.fo, sz.fs, cx, top + sz.lh / 2, col) + textEl(sz.ls[1], sz.fo, sz.fs, cx, top + sz.lh * 1.5 + sz.gap, col) + '</g>';
+    }
     if (x.arc && sz.sag > 0.5) {
-      /* the letters on an arc, placed one by one (1.12: on some phones, Safari among them, Hebrew on an SVG textPath came out
-         reversed). Visual order is worked out here: Hebrew runs right to left, digit/Latin runs keep their own order. */
+      /* the letters on an arc, placed one by one (Hebrew on an SVG textPath came out reversed on some phones).
+         Visual order is worked out here: Hebrew runs right to left, digit/Latin runs keep their own order. */
       var up = x.arc > 0, s = sz.sag, w = sz.w, R = (w * w / 4 + s * s) / (2 * s);
-      var toks = sz.txt.match(/[0-9A-Za-z]+|[\s\S]/g) || [], vis = (hasHeb(sz.txt) ? toks.reverse() : toks).join('');
-      var chars = Array.from(vis); measure.font = sz.fo.w + ' ' + sz.fs + 'px ' + sz.fo.css;
-      var ws = chars.map(function (c) { return measure.measureText(c).width; }), sum = ws.reduce(function (a, b) { return a + b; }, 0) || 1, k = w / sum;
-      var ccy = up ? cy - s / 2 + R : cy + s / 2 - R, pos = -w / 2, out = '';
+      var toks = sz.ls[0].match(/[0-9A-Za-z]+|[\s\S]/g) || [], vis = (hasHeb(sz.ls[0]) ? toks.reverse() : toks).join('');
+      var chars = Array.from(vis), ws = chars.map(function (c) { return tw(c, sz.fo, sz.fs); }), sum = ws.reduce(function (a, b) { return a + b; }, 0) || 1, k = w / sum;
+      var ccy = up ? cy - s / 2 + R : cy + s / 2 - R, pos = -w / 2, o = '';
       chars.forEach(function (c, i) {
         var cw = ws[i] * k, d = pos + cw / 2, th = d / R; pos += cw;
         if (!c.trim()) return;
         var px = cx + R * Math.sin(th), py = up ? ccy - R * Math.cos(th) : ccy + R * Math.cos(th), deg = (up ? th : -th) * 180 / Math.PI;
-        out += '<text x="' + px.toFixed(1) + '" y="' + py.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" transform="rotate(' + deg.toFixed(2) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')">' + esc(c) + '</text>';
+        o += '<text x="' + px.toFixed(1) + '" y="' + py.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" transform="rotate(' + deg.toFixed(2) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')">' + esc(c) + '</text>';
       });
-      return '<g class="deco" ' + tAttr + '>' + out + '</g>';
+      return '<g class="deco" font-family="' + esc(sz.fo.css) + '" font-weight="' + sz.fo.w + '" font-size="' + sz.fs.toFixed(1) + '" fill="' + col + '" style="' + SH + '"' + dim + '>' + o + '</g>';
     }
-    return '<text class="deco" x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" direction="rtl" ' + tAttr + '>' + esc(sz.txt) + '</text>';
+    return '<g class="deco" style="' + SH + '"' + dim + '>' + textEl(sz.ls[0], sz.fo, sz.fs, cx, cy, col) + '</g>';
   }
-  // the size-and-position screen: a close-up of the embroidery area, so every centimetre of movement is big on screen
-  function zoomVB(G) { var w = G.maxW * G.k * 1.12, h = Math.max(G.maxH * G.k * 1.9, w * 0.62); return [G.cx - w / 2, G.cy - h / 2, w, h]; } // wide and low, like the area
-  function capSVG(v, side, x, cls, zoom) {
-    var G = geo(v, side), vb = zoom ? zoomVB(G) : G.vb;
-    return '<svg viewBox="' + vb.join(' ') + '" aria-hidden="true"><image href="' + BASE + 'caps/' + v.id + '-' + side + '.jpg" width="' + IMG + '" height="' + IMG + '"/>' + (x ? decoSVG(x, G).replace('class="deco"', 'class="deco ' + (cls || '') + '"') : '') + '</svg>';
+  function capSVG(v, side, x, cls) {
+    var G = geo(v, side);
+    return '<svg viewBox="' + G.vb.join(' ') + '" aria-hidden="true"><image href="' + BASE + 'caps/' + v.id + '-' + side + '.jpg" width="' + IMG + '" height="' + IMG + '"/>' + (x ? decoSVG(x, G).replace('class="deco"', 'class="deco ' + (cls || '') + '"') : '') + '</svg>';
   }
   function placing() { return STEPS[stepI] === 'place' && !!it(); }
-  // the design can be moved and resized on the cap from the moment it is there (1.12, the owner: 'from the start')
-  function editable() { var st = STEPS[stepI], x = it(); return ['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && !!x && (x.type === 'gallery' ? !!x.id : x.type === 'logo' ? !!x.logo : true); }
-  /* the cap stays clean (1.12, the owner: "the tool takes over the whole preview, it should look light, pleasant, simple
-     and modern"): only while the design is touched (or on the size-and-position screen) a thin frame with ONE small corner
-     circle shows (drag it: size and angle together); the embroidery area shows only while moving */
+  // the design can be moved, resized and turned on the cap from the moment it is there
+  function editable() { var st = STEPS[stepI], x = it(); return ['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && !!x && (x.type === 'gallery' ? !!x.id : x.type === 'logo' ? !!x.logoId : true); }
+  /* the cap stays clean: only while the design is touched (or on the size-and-position screen) a thin frame with one small
+     corner circle shows (drag it: size and angle together); the embroidery area shows only while moving */
   var sel = false, selT = 0;
   function showSel() { clearTimeout(selT); sel = true; }
   function hideSelLater() { clearTimeout(selT); selT = setTimeout(function () { sel = false; if (!drag && !pinch) drawPreview(false); }, 2200); }
+  function smallWarn(x, G) { var lc = x && letterCm(x, G); return lc != null && lc < MIN_LETTER - 0.01 ? lc : 0; }
   function drawPreview(pop) {
-    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : ''), vbw = G.vb[2]; // the whole cap on every screen (1.12: the owner did not like the close-up)
-    var on = editable() && sz && (sel || placing());
-    if (on) {
+    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : ''), vbw = G.vb[2];
+    if (editable() && sz && (sel || placing())) {
       var osv = $('preview').querySelector('svg'), u = vbw / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
       var aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 4 * u;
       var ink = light(v.hex) ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.55)', line = light(v.hex) ? 'rgba(17,17,17,.7)' : 'rgba(255,255,255,.9)';
@@ -330,34 +398,73 @@ button{cursor:pointer}
         '<path d="M' + (hx - 3 * u) + ',' + (hy + 1 * u) + ' A' + 3.2 * u + ',' + 3.2 * u + ' 0 1,1 ' + (hx + 1 * u) + ',' + (hy + 3 * u) + '" stroke="#111" stroke-width="' + 1.1 * u + '" fill="none" stroke-linecap="round"/></g>' +
         '</g></svg>';
     }
-    var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ');
+    var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
     if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול מגדילים ומסובבים' : 'גוררים את העיצוב · מהעיגול מגדילים ומסובבים';
+    var sw = x && filled(x) && smallWarn(x, G);
+    if (sw) { tagT = 'האותיות קטנות מדי לרקמה (' + sw.toFixed(1) + ' ס״מ, צריך לפחות ' + MIN_LETTER + ')'; warnTag = true; }
     if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
-    $('preview').innerHTML = svg + '<span class="ptag">' + tagT + '</span>';
+    $('preview').innerHTML = svg + '<span class="ptag' + (warnTag ? ' warn' : '') + '">' + tagT + '</span>';
     $('preview').classList.toggle('placing', placing());
     var rs = $('rot'); if (rs && x) { rs.value = x.rot || 0; $('rotv').textContent = (x.rot || 0) + '°'; }
     var sl = $('scale'); if (sl && x) { sl.value = Math.round((x.scale || 0.72) * 100); $('scalev').textContent = sz ? (sz.w / G.k).toFixed(1) + ' ס״מ' : ''; }
+    var sb = $('smallbox'); if (sb) sb.innerHTML = smallBox(x, G);
+  }
+  // the "letters too small" note in the panel, with a button that makes them just big enough (or says to shorten the text)
+  function smallBox(x, G) {
+    var lc = x && filled(x) && smallWarn(x, G); if (!lc) return '';
+    var need = (x.scale || 0.72) * MIN_LETTER / lc;
+    return '<div class="warnbox"><span>האותיות יוצאות ' + lc.toFixed(1) + ' ס״מ, ופחות מ-' + MIN_LETTER + ' ס״מ הן לא נקראות ברקמה.</span>' +
+      (need <= 1.001 ? '<button type="button" id="fixsmall">להגדיל למינימום</button>' : '<span>' + (x.type === 'text' ? 'הטקסט ארוך מדי למקום הזה. מקצרים אותו, או עוברים לשורה אחת.' : 'הטקסט מתחת לעיצוב ארוך מדי. מקצרים אותו.') + '</span>') + '</div>';
   }
 
   /* ---------- price (as in the plugin) ---------- */
   function perCap() {
     var v = cur(), l = done(); if (!l.length) return PRICE[v.shape];
-    var first = S.qty === 1 ? Math.max.apply(null, l.map(function (s) { return ADD[S.items[s].type]; })) : (S.qty <= 5 ? 50 : S.qty <= 9 ? 10 : 0);
+    var first = S.qty === 1 ? Math.max.apply(null, l.map(function (s) { return typePrice(S.items[s]); })) : (S.qty <= 5 ? 50 : S.qty <= 9 ? 10 : 0);
     return PRICE[v.shape] + first + EXTRA * (l.length - 1);
+  }
+
+  /* ---------- saving (4): the design is kept in this browser, so coming back continues where it stopped ---------- */
+  var KEY = 'kls-kiosk-v1', LKEY = 'kls-kiosk-logos-v1';
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify({ S: S, stepI: stepI, stack: stack, t: Date.now() })); } catch (e) {}
+  }
+  function persistLogos() { try { localStorage.setItem(LKEY, JSON.stringify(LOGOS)); } catch (e) { try { localStorage.removeItem(LKEY); } catch (e2) {} } }
+  function restore() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || !d.S || Date.now() - (d.t || 0) > 30 * 864e5) return false;
+      LOGOS = JSON.parse(localStorage.getItem(LKEY) || '{}') || {};
+      if (!VAR.some(function (v) { return v.id === d.S.variant; })) return false;
+      S = d.S; stepI = Math.max(0, Math.min(STEPS.length - 1, d.stepI || 0)); stack = d.stack || [];
+      SIDES.forEach(function (s) { var x = S.items[s]; if (x && x.type === 'logo' && x.logoId && !LOGOS[x.logoId]) delete S.items[s]; });
+      return true;
+    } catch (e) { return false; }
+  }
+  function startOver() { try { localStorage.removeItem(KEY); localStorage.removeItem(LKEY); } catch (e) {} location.reload(); }
+
+  /* ---------- undo (8): a light history of the designs and the cap ---------- */
+  var hist = [];
+  function snapState() { return JSON.stringify({ items: S.items, variant: S.variant, shape: S.shape }); }
+  function commit() { var s = snapState(); if (s !== hist[hist.length - 1]) { hist.push(s); if (hist.length > 40) hist.shift(); } $('undo').hidden = hist.length < 2; persist(); }
+  function undo() {
+    if (hist.length < 2) return; hist.pop(); var d = JSON.parse(hist[hist.length - 1]);
+    S.items = d.items; S.variant = d.variant; S.shape = d.shape;
+    if (!it() && ['design', 'cap', 'thread', 'place'].indexOf(STEPS[stepI]) >= 0) stepI = STEPS.indexOf('type');
+    render(true); toast('בוטל');
   }
 
   /* ---------- the screens: one question each ---------- */
   var STEPS = ['type', 'design', 'cap', 'thread', 'place', 'more', 'qty', 'sum'], stepI = 0, stack = [];
   var STEP_NAME = { type: 'הרקמה', design: 'הרקמה', cap: 'הכובע', thread: 'צבע החוט', place: 'גודל ומיקום', more: 'עוד רקמה', qty: 'כמות', sum: 'סיכום' };
-  function needThread() { var x = it(); if (!x || x.type === 'logo') return false; if (x.type === 'gallery') { var g = GAL.find(function (q) { return q.id === x.id; }); return !!(g && g.m); } return true; }
+  function needThread() { var x = it(); if (!x) return false; if (x.type === 'logo') return hasCap(x); if (x.type === 'gallery') { var g = GAL.find(function (q) { return q.id === x.id; }); return !!(g && g.m) || hasCap(x); } return true; }
   function show(name, noPush) {
     if (!noPush && STEPS[stepI] !== name) stack.push({ step: STEPS[stepI], side: S.side });
     stepI = STEPS.indexOf(name); render(true);
     $('tiles').scrollTop = 0;
   }
-  function nextAfter(name) { // the order of the questions; thread only when it matters; the cap is asked once
+  function nextAfter(name) {
     if (name === 'type') return 'design';
-    if (name === 'design') return !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'place'); // the cap is asked once, after the first design (on any side)
+    if (name === 'design') return !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'place');
     if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'place'; }
     if (name === 'thread') return 'place';
     if (name === 'place') return 'more';
@@ -370,51 +477,88 @@ button{cursor:pointer}
     logo: '<svg viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var n = 0; // tile index, for the staggered entrance
+  var n = 0;
   function tile(attrs, on, inner) { return '<button class="tile' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + inner + '</button>'; }
   function row(attrs, on, ico, title, sub, price) { return '<button class="row' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + ico + '<span class="tx"><b>' + title + '</b><small>' + sub + '</small></span><span class="pr">' + price + '</span>' + CHEV + '</button>'; }
   function fontTiles(x) {
-    var fl = fontsFor(x.text), sample = (x.text || '').trim() || 'כתרליון';
+    var all = lines(x).join(' '), fl = fontsFor(all), sample = (x.text || '').trim() || 'כתרליון';
     return fl.map(function (f) { var i = FONTS.indexOf(f); return tile('data-font="' + i + '"', x.font === i, '<span class="fontsample" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(f.he || hasLat(sample) ? sample.slice(0, 8) : 'Abc') + '</span><small>' + esc(f.name) + '</small>'); }).join('');
+  }
+  // the caption under a book design or a logo (6): a link, then a field
+  function captionHTML(x) {
+    if (!hasCap(x) && !(x.cap && x.cap.open)) return '<button type="button" class="addline" id="addcap">+ להוסיף טקסט מתחת ' + (x.type === 'logo' ? 'ללוגו' : 'לעיצוב') + '</button>';
+    return '<div class="capfield"><input class="field small" id="captxt" maxlength="18" placeholder="טקסט מתחת, למשל שם או שנה" value="' + esc((x.cap && x.cap.text) || '') + '" autocomplete="off"><button type="button" class="xbtn" id="delcap" aria-label="להסיר את הטקסט">✕</button></div>' +
+      '<p class="hint" style="margin-top:2px">באותו מקום, ' + (ADD.text > ADD[x.type] ? 'המחיר כמו של טקסט (+₪' + ADD.text + ')' : 'בלי תוספת') + '</p>';
+  }
+  /* (7) quick start: ready-made caps. The choice of designs and colours is a placeholder until the owner picks the best sellers */
+  /* "caps designed here" (1.12, the owner: "show caps people designed, ready made from what they designed"): a tap loads the
+     same design onto the cap. In the prototype these are EXAMPLES put together from the book; in the real tool they come from
+     real orders the owner picks, with the customer's consent. */
+  function capNamed(name) { return VAR.find(function (q) { return q.shape === 'dad' && q.name.indexOf(name) === 0; }) || VAR[0]; }
+  function quickPicks() {
+    var monos = GAL.filter(function (g) { return g.m; }), used = {}, gs = [];
+    monos.forEach(function (g) { if (gs.length < 4 && !used[g.c]) { used[g.c] = 1; gs.push(g); } });
+    var caps = [['שחור', '2149'], ['לבן', '2150'], ['נייבי', '2275'], ['בז', '2150']], out = [];
+    gs.forEach(function (g, i) { var o = newItem('gallery'); o.id = g.id; o.thread = caps[i][1]; out.push({ v: capNamed(caps[i][0]), item: o, title: g.short }); });
+    var t1 = newItem('text'); t1.text = 'אחי'; t1.font = 5; t1.arc = 45; t1.thread = '2149'; out.splice(1, 0, { v: capNamed('שחור'), item: t1, title: '"אחי" בקשת' });
+    var t2 = newItem('text'); t2.text = 'יעל'; t2.text2 = '2026'; t2.font = 1; t2.thread = '2073'; out.splice(3, 0, { v: capNamed('לבן'), item: t2, title: 'שם ושנה' });
+    return out;
   }
 
   function render(pop) {
     var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
     n = 0;
     if (name === 'type') {
-      var others = done().filter(function (s) { return s !== S.side; }).length;
-      var firstOne = !done().length;
+      var others = done().filter(function (s) { return s !== S.side; }).length, firstOne = !done().length;
       q = firstOne ? ['מה רוקמים על הכובע?', 'בוחרים אחת, ורואים אותה מיד על הכובע'] : ['מה רוקמים ' + ON[S.side] + '?', 'כל מקום נוסף +₪' + EXTRA];
-      // the first design can go on any side (1.12): a quiet row, the front already chosen; a tap turns the cap
       h = (firstOne ? '<div class="sidepick" role="radiogroup" aria-label="איפה רוקמים">' + SIDES.map(function (s) { return '<button class="sp' + (S.side === s ? ' on' : '') + '" data-firstside="' + s + '" role="radio" aria-checked="' + (S.side === s) + '">' + LABEL[s] + '</button>'; }).join('') + '</div>' : '') +
-        '<div class="rows">' + [['gallery', 'ספר הרקמות', 'עשרות עיצובים ישראליים שלנו'], ['text', 'שם או טקסט', 'כותבים, ובוחרים גופן'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים לרקמה']].map(function (t) {
-        return row('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span>', t[1], t[2], '+₪' + (others ? EXTRA : ADD[t[0]]));
-      }).join('') + '</div><p class="hint">אין מינימום. אפשר להזמין גם כובע אחד.</p>';
+        '<div class="rows">' + [['gallery', 'ספר הרקמות', 'עשרות עיצובים ישראליים שלנו'], ['text', 'שם או טקסט', 'שורה אחת או שתיים, בגופן שבוחרים'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים לרקמה']].map(function (t) {
+          return row('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span>', t[1], t[2], '+₪' + (others ? EXTRA : ADD[t[0]]));
+        }).join('') + '</div>';
+      if (firstOne && S.side === 'front') {
+        h += '<div class="qhead">כובעים שעיצבו אצלנו <small>לוחצים, ומתחילים מאותו עיצוב · דוגמאות</small></div><div class="quick">' + quickPicks().map(function (p, i) {
+          return '<button class="qt" data-quick="' + i + '" style="--i:' + (n++) + '"><span class="img">' + capSVG(p.v, 'front', p.item) + '</span><b>' + esc(p.title) + '</b><small>' + esc(p.v.name) + '</small></button>';
+        }).join('') + '</div>';
+      }
+      h += '<p class="hint">אין מינימום. אפשר להזמין גם כובע אחד.</p>';
       goOn = false; go = 'בוחרים אחת למעלה';
     }
     if (name === 'design' && x.type === 'gallery') {
       q = ['בחרו עיצוב', 'לוחצים על עיצוב ורואים אותו על הכובע'];
       var list = GAL.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; });
-      h = '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+      h = (x.id ? captionHTML(x) + '<div id="smallbox">' + smallBox(x, G) + '</div>' : '') +
+        '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
         '<div class="grid gbig">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art">' + g.s + '</span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
       goOn = !!x.id; go = x.id ? 'בחרתי' : 'בוחרים עיצוב';
     }
     if (name === 'design' && x.type === 'text') {
+      var two = !!(x.text2 || '').trim() || x.line2;
       q = ['מה כותבים?', 'כותבים, ולוחצים על הגופן שאוהבים'];
-      h = '<input class="field" id="txt" maxlength="18" placeholder="כותבים כאן" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
-        '<div class="arcs">' + [[0, 'ישר', 'M4,14 H28'], [1, 'קשת למעלה', 'M4,18 Q16,4 28,18'], [-1, 'קשת למטה', 'M4,8 Q16,22 28,8']].map(function (a) {
+      h = '<input class="field" id="txt" maxlength="18" placeholder="' + (two ? 'שורה ראשונה' : 'כותבים כאן') + '" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
+        (two ? '<div class="capfield"><input class="field" id="txt2" maxlength="18" placeholder="שורה שנייה" value="' + esc(x.text2 || '') + '" autocomplete="off" enterkeyhint="done"><button type="button" class="xbtn" id="del2" aria-label="להסיר את השורה השנייה">✕</button></div>'
+          : '<button type="button" class="addline" id="add2">+ שורה שנייה</button>') +
+        (two ? '' : '<div class="arcs">' + [[0, 'ישר', 'M4,14 H28'], [1, 'קשת למעלה', 'M4,18 Q16,4 28,18'], [-1, 'קשת למטה', 'M4,8 Q16,22 28,8']].map(function (a) {
           var on = Math.sign(x.arc || 0) === a[0];
           return '<button class="arc' + (on ? ' on' : '') + '" data-arc="' + a[0] + '"><svg viewBox="0 0 32 24" width="32" height="24"><path d="' + a[2] + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + a[1] + '</span></button>';
         }).join('') + '</div>' +
-        '<div class="slider" id="arcrow"' + (x.arc ? '' : ' hidden') + '><span>מעט</span><input type="range" id="arcamt" min="15" max="100" step="1" value="' + Math.abs(x.arc || 45) + '" aria-label="כמה עיגול"><span>הרבה</span></div>' +
-        '<div class="grid gbig" id="fontgrid">' + fontTiles(x) + '</div><p class="hint warn" id="mixwarn"' + (hasHeb(x.text) && hasLat(x.text) ? '' : ' hidden') + '>עברית או אנגלית, לא שתיהן יחד</p>';
+        '<div class="slider" id="arcrow"' + (x.arc ? '' : ' hidden') + '><span>מעט</span><input type="range" id="arcamt" min="15" max="100" step="1" value="' + Math.abs(x.arc || 45) + '" aria-label="כמה עיגול"><span>הרבה</span></div>') +
+        '<div id="smallbox">' + smallBox(x, G) + '</div>' +
+        '<div class="grid gbig" id="fontgrid">' + fontTiles(x) + '</div><p class="hint warn" id="mixwarn"' + (mixed(x) ? '' : ' hidden') + '>עברית או אנגלית, לא שתיהן יחד</p>';
       goOn = textOk(x); go = goOn ? 'בחרתי' : 'כותבים קודם';
     }
     if (name === 'design' && x.type === 'logo') {
       q = ['הלוגו שלכם', 'PNG או JPG. בסקיצה נכין אותו לרקמה'];
-      h = '<label class="upload"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span class="ico">' + ICON.logo + '</span><b>' + (x.logo ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>עד 10MB · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים</small></label>' +
-        '<p class="hint">שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים</p>';
-      goOn = !!x.logo; go = x.logo ? 'בחרתי' : 'מעלים קודם';
+      var L = LOGOS[x.logoId];
+      h = '<label class="upload' + (L ? ' has' : '') + '"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span class="ico">' + ICON.logo + '</span><b>' + (L ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>עד 10MB · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים</small></label>';
+      if (L) {
+        if (L.clean) h += '<div class="bgpick">' + [[true, 'רקע נוקה', L.clean], [false, 'מקורי', L.orig]].map(function (o) {
+          return '<button class="bgopt' + ((x.clean !== false) === o[0] ? ' on' : '') + '" data-clean="' + o[0] + '"><span class="chk"><img src="' + o[2] + '" alt=""></span><span>' + o[1] + '</span></button>';
+        }).join('') + '</div><p class="hint">הסרנו את הרקע הלבן כדי שהלוגו ייראה נכון על הכובע</p>';
+        if (L.lowq) h += '<div class="warnbox"><span>הקובץ קטן (' + L.w + '×' + L.h + ' פיקסלים), והלוגו עלול לצאת לא חד. אם יש לכם קובץ גדול יותר (לפחות 600 פיקסלים), עדיף להעלות אותו. אפשר גם להמשיך, ונתקן בסקיצה.</span></div>';
+        h += captionHTML(x) + '<div id="smallbox">' + smallBox(x, G) + '</div>';
+      }
+      h += '<p class="hint">שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים</p>';
+      goOn = !!x.logoId; go = x.logoId ? 'בחרתי' : 'מעלים קודם';
     }
     if (name === 'cap') {
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
@@ -424,20 +568,26 @@ button{cursor:pointer}
         }).join('') + '</div>';
     }
     if (name === 'thread') {
-      q = ['באיזה צבע לרקום?', 'לוחצים על צבע החוט'];
-      h = '<div class="grid gthr">' + THREADS.map(function (t) { return tile('data-thread="' + t.code + '"', x.thread === t.code, '<span class="chip" style="--c:' + t.hex + '"></span><small>' + esc(t.name) + '</small>'); }).join('') + '</div>';
+      // (9) recommended: the threads that stand out most on this cap; "won't show" for the ones too close to it
+      q = ['באיזה צבע לרקום?', 'סימנו את הצבעים שהכי בולטים על ' + v.name];
+      var ranked = THREADS.map(function (t) { return { t: t, c: contrast(t.hex, v.hex) }; }).sort(function (a, b) { return b.c - a.c; }), top = ranked.slice(0, 4).map(function (r) { return r.t.code; });
+      h = '<div class="grid gthr">' + THREADS.map(function (t) {
+        var c = contrast(t.hex, v.hex), tag = top.indexOf(t.code) >= 0 ? '<i class="rec">מומלץ</i>' : c < 1.45 ? '<i class="low">לא יבלוט</i>' : '';
+        return tile('data-thread="' + t.code + '"' + (c < 1.45 ? ' data-low="1"' : ''), x.thread === t.code, '<span class="chip" style="--c:' + t.hex + '">' + tag + '</span><small>' + esc(t.name) + '</small>');
+      }).join('') + '</div>';
     }
-    if (name === 'place') { // one screen: drag the design anywhere in the area, resize with the handle, the slider or two fingers
+    if (name === 'place') {
       q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה מגדילים ומסובבים' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה מגדילים ומסובבים'];
-      h = '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
+      h = '<div id="smallbox">' + smallBox(x, G) + '</div>' +
+        '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
         '<div class="slider"><span>↺</span><input type="range" id="rot" min="-180" max="180" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><span>↻</span><output id="rotv"></output></div>' +
         '<div class="poschips"><button class="cat" data-straight="1">ישר</button>' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'more') {
       q = ['לרקום עוד משהו?', 'עוד רקמה במקום נוסף, +₪' + EXTRA + ' לכל מקום'];
-      h = '<div class="rows">' + SIDES.filter(function (s) { return done().indexOf(s) < 0 || s !== done()[0]; }).map(function (s) { // every side but the first one designed
+      h = '<div class="rows">' + SIDES.filter(function (s) { return done().indexOf(s) < 0 || s !== done()[0]; }).map(function (s) {
         var has = done().indexOf(s) >= 0, xi = S.items[s];
-        return row('data-side="' + s + '"', has, '<span class="ico cap">' + capSVG(v, s, xi) + '</span>', LABEL[s], has ? (xi.type === 'text' ? '"' + esc(xi.text) + '"' : xi.type === 'logo' ? 'הלוגו שלכם' : esc((GAL.find(function (g) { return g.id === xi.id; }) || {}).short || '')) : 'שם, תאריך, לוגו קטן', has ? 'לשנות' : '+₪' + EXTRA);
+        return row('data-side="' + s + '"', has, '<span class="ico cap">' + capSVG(v, s, xi) + '</span>', LABEL[s], has ? esc(describe(xi)) : 'שם, תאריך, לוגו קטן', has ? 'לשנות' : '+₪' + EXTRA);
       }).join('') + '</div>';
       go = done().length > 1 ? 'המשך' : 'לא, תודה';
     }
@@ -460,7 +610,7 @@ button{cursor:pointer}
     $('stepl').textContent = STEP_NAME[name] + (S.side !== 'front' && stepI < 5 ? ' · ' + LABEL[S.side] : '');
     $('progi').style.width = Math.round((stepI + 1) / STEPS.length * 100) + '%';
     drawPreview(pop);
-    bind();
+    bind(); commit();
   }
   function setGo(label, on, gold) {
     var pc = perCap();
@@ -468,104 +618,169 @@ button{cursor:pointer}
     $('go').disabled = !on; $('go').classList.toggle('gold', !!gold);
     $('orderp').textContent = '₪' + pc * S.qty;
   }
-  function textOk(x) { return !!(x.text || '').trim() && !(hasHeb(x.text) && hasLat(x.text)); }
+  function mixed(x) { var a = lines(x).join(' '); return hasHeb(a) && hasLat(a); }
+  function textOk(x) { return lines(x).length > 0 && !mixed(x); }
+  function describe(x) {
+    if (x.type === 'gallery') return ((GAL.find(function (g) { return g.id === x.id; }) || {}).short || '') + (hasCap(x) ? ' + "' + x.cap.text.trim() + '"' : '');
+    if (x.type === 'logo') return 'הלוגו שלכם' + (x.clean !== false && LOGOS[x.logoId] && LOGOS[x.logoId].clean ? ' (רקע נוקה)' : '') + (hasCap(x) ? ' + "' + x.cap.text.trim() + '"' : '');
+    return lines(x).map(function (l) { return '"' + l + '"'; }).join(' / ') + ' · ' + FONTS[x.font].name + (x.arc && lines(x).length < 2 ? ' · קשת ' + (x.arc > 0 ? 'למעלה ' : 'למטה ') + Math.abs(x.arc) + '%' : '');
+  }
   function orderHTML(withEdit) {
     var v = cur(), l = done(), h = '<div class="lines"><div class="line"><span class="t">' + esc(M.shapes[v.shape].name) + '<small>' + esc(v.name) + '</small></span><span class="p">₪' + PRICE[v.shape] + '</span>' + (withEdit ? '<button class="edit" data-edit="cap">לשנות</button>' : '') + '</div>';
     l.forEach(function (s, i) {
-      var x = S.items[s], d = x.type === 'gallery' ? (GAL.find(function (g) { return g.id === x.id; }) || {}).short : x.type === 'text' ? '"' + x.text + '" · ' + FONTS[x.font].name + (x.arc ? ' · קשת ' + (x.arc > 0 ? 'למעלה ' : 'למטה ') + Math.abs(x.arc) + '%' : '') : 'הלוגו שלכם';
-      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(d) + (x.type !== 'logo' ? ' · חוט ' + thr(x.thread).name : '') + '</small></span><span class="p">+₪' + (i === 0 ? (S.qty === 1 ? Math.max.apply(null, l.map(function (q) { return ADD[S.items[q].type]; })) : perCap() - PRICE[v.shape] - EXTRA * (l.length - 1)) : EXTRA) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
+      var x = S.items[s], G = geo(v, s), sw = smallWarn(x, G);
+      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? ' · חוט ' + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">+₪' + (i === 0 ? (S.qty === 1 ? Math.max.apply(null, l.map(function (q) { return typePrice(S.items[q]); })) : perCap() - PRICE[v.shape] - EXTRA * (l.length - 1)) : EXTRA) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
     });
     h += '<div class="line"><span class="t">כמות</span><span class="p">× ' + S.qty + '</span>' + (withEdit ? '<button class="edit" data-edit="qty">לשנות</button>' : '') + '</div></div>';
     return h + '<div class="total"><span>סה״כ</span><span>₪' + perCap() * S.qty + '</span></div><p class="hint">אחרי ההזמנה שולחים סקיצה ב-WhatsApp, ורוקמים רק אחרי שתאשרו</p>';
   }
 
+  /* ---------- the logo (1, 3): white background removed, empty margins trimmed, a note when the file is small ---------- */
+  function prepLogo(file, done2) {
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var W = im.naturalWidth, H = im.naturalHeight, sc = Math.min(1, 900 / Math.max(W, H)), w = Math.max(1, Math.round(W * sc)), h = Math.max(1, Math.round(H * sc));
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var c = cv.getContext('2d'); c.drawImage(im, 0, 0, w, h);
+        var orig = cv.toDataURL('image/png'), d = c.getImageData(0, 0, w, h), px = d.data, near = function (i) { return px[i + 3] > 0 && px[i] > 232 && px[i + 1] > 232 && px[i + 2] > 232; };
+        // a white background = most of the border is (near) white and opaque
+        var border = 0, white = 0, i, x2, y2;
+        for (x2 = 0; x2 < w; x2++) { [0, h - 1].forEach(function (yy) { border++; if (near((yy * w + x2) * 4)) white++; }); }
+        for (y2 = 0; y2 < h; y2++) { [0, w - 1].forEach(function (xx) { border++; if (near((y2 * w + xx) * 4)) white++; }); }
+        var clean = null, cw = w, ch = h;
+        if (white / border > 0.8) { // flood from the edges over near-white pixels only: white inside the logo stays
+          var seen = new Uint8Array(w * h), st = [];
+          for (x2 = 0; x2 < w; x2++) { st.push(x2, (h - 1) * w + x2); }
+          for (y2 = 0; y2 < h; y2++) { st.push(y2 * w, y2 * w + w - 1); }
+          while (st.length) {
+            var p = st.pop(); if (seen[p]) continue; seen[p] = 1; i = p * 4; if (!near(i)) continue;
+            px[i + 3] = 0; var px2 = p % w, py2 = (p / w) | 0;
+            if (px2 > 0) st.push(p - 1); if (px2 < w - 1) st.push(p + 1); if (py2 > 0) st.push(p - w); if (py2 < h - 1) st.push(p + w);
+          }
+          // trim the now-empty margins, so size and position are of the logo itself
+          var minX = w, minY = h, maxX = -1, maxY = -1;
+          for (y2 = 0; y2 < h; y2++) for (x2 = 0; x2 < w; x2++) if (px[(y2 * w + x2) * 4 + 3] > 10) { if (x2 < minX) minX = x2; if (x2 > maxX) maxX = x2; if (y2 < minY) minY = y2; if (y2 > maxY) maxY = y2; }
+          if (maxX >= minX) {
+            c.putImageData(d, 0, 0); cw = maxX - minX + 1; ch = maxY - minY + 1;
+            var cv2 = document.createElement('canvas'); cv2.width = cw; cv2.height = ch; cv2.getContext('2d').drawImage(cv, minX, minY, cw, ch, 0, 0, cw, ch);
+            clean = cv2.toDataURL('image/png');
+          }
+        }
+        done2({ orig: orig, clean: clean, w: W, h: H, cw: cw, ch: ch, lowq: Math.max(W, H) < 400 || Math.min(W, H) < 120 });
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
   /* ---------- taps ---------- */
   function keep(fn) { var sc = $('tiles').scrollTop; fn(); $('tiles').scrollTop = sc; }
+  function newItem(t) { return { type: t, id: null, text: '', text2: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', scale: t === 'text' ? 0.72 : 0.5, pos: 'c', dx: 0, dy: 0, logoId: null, cap: null }; }
   function bind() {
-    var T = $('tiles'), x = it();
+    var T = $('tiles'), x = it(), G = geo(cur(), S.side);
     T.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () {
       var t = b.dataset.type, prev = S.items[S.side];
-      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', scale: t === 'text' ? 0.72 : 0.5, pos: 'c', dx: 0, dy: 0, logo: null };
-      show('design'); // one tap = the next question
+      if (!prev || prev.type !== t) S.items[S.side] = newItem(t);
+      show('design');
+    }; });
+    T.querySelectorAll('[data-quick]').forEach(function (b) { b.onclick = function () { // the same cap and design, ready to change
+      var p = quickPicks()[+b.dataset.quick];
+      S.variant = p.v.id; S.shape = p.v.shape; S.capTab = p.v.shape; S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place');
+      toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
     }; });
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
     T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; keep(function () { render(true); }); }; });
     bindFonts();
     T.querySelectorAll('[data-firstside]').forEach(function (b) { b.onclick = function () { S.side = b.dataset.firstside; render(true); }; });
-    T.querySelectorAll('[data-arc]').forEach(function (b) { b.onclick = function () { // straight / arc up / arc down
+    T.querySelectorAll('[data-arc]').forEach(function (b) { b.onclick = function () {
       var sg = +b.dataset.arc; x.arc = sg ? sg * (Math.abs(x.arc || 0) || 45) : 0;
       T.querySelectorAll('[data-arc]').forEach(function (c) { c.classList.toggle('on', c === b); }); $('arcrow').hidden = !sg;
-      fitInside(x, geo(cur(), S.side)); drawPreview(true);
+      fitInside(x, G); drawPreview(true); commit();
     }; });
-    var am = $('arcamt'); if (am) am.oninput = function () { x.arc = Math.sign(x.arc || 1) * +am.value; fitInside(x, geo(cur(), S.side)); drawPreview(false); };
-    var tx = $('txt'); if (tx) tx.oninput = function () { // typing: only the font samples and the cap change, the field (and the keyboard) stay
-      var was = fontsFor(x.text).length; x.text = tx.value;
-      if (fontsFor(x.text).indexOf(FONTS[x.font]) < 0) x.font = FONTS.indexOf(fontsFor(x.text)[0]);
+    var am = $('arcamt'); if (am) { am.oninput = function () { x.arc = Math.sign(x.arc || 1) * +am.value; fitInside(x, G); drawPreview(false); }; am.onchange = commit; }
+    function typed() { // typing: only the font samples, the warnings and the cap change; the field (and the keyboard) stay
+      if (fontsFor(lines(x).join(' ')).indexOf(FONTS[x.font]) < 0) x.font = FONTS.indexOf(fontsFor(lines(x).join(' '))[0]);
       $('fontgrid').innerHTML = fontTiles(x); bindFonts();
-      $('mixwarn').hidden = !(hasHeb(x.text) && hasLat(x.text));
-      fitInside(x, geo(cur(), S.side)); drawPreview(false);
-      setGo(textOk(x) ? 'בחרתי' : 'כותבים קודם', textOk(x));
-    };
+      $('mixwarn').hidden = !mixed(x);
+      fitInside(x, G); drawPreview(false); bindSmall();
+      setGo(textOk(x) ? 'בחרתי' : 'כותבים קודם', textOk(x)); persist();
+    }
+    var tx = $('txt'); if (tx) { tx.oninput = function () { x.text = tx.value; typed(); }; tx.onchange = commit; }
+    var tx2 = $('txt2'); if (tx2) { tx2.oninput = function () { x.text2 = tx2.value; typed(); }; tx2.onchange = commit; }
+    var a2 = $('add2'); if (a2) a2.onclick = function () { x.line2 = true; x.arc = 0; render(); var f2 = $('txt2'); if (f2) f2.focus(); };
+    var d2 = $('del2'); if (d2) d2.onclick = function () { x.text2 = ''; x.line2 = false; fitInside(x, G); render(true); };
+    var ac = $('addcap'); if (ac) ac.onclick = function () { x.cap = { text: '', open: true }; render(); var f3 = $('captxt'); if (f3) f3.focus(); };
+    var ct = $('captxt'); if (ct) { ct.oninput = function () { x.cap.text = ct.value; x.cap.font = null; fitInside(x, G); drawPreview(false); bindSmall(); setGo('בחרתי', true); persist(); }; ct.onchange = commit; }
+    var dc = $('delcap'); if (dc) dc.onclick = function () { x.cap = null; fitInside(x, G); render(true); };
     var fi = $('file'); if (fi) fi.onchange = function () {
-      var f = fi.files[0]; if (!f) return; var r = new FileReader();
-      r.onload = function () { var im = new Image(); im.onload = function () { x.logo = r.result; x.ar = im.naturalWidth / im.naturalHeight; render(true); }; im.src = r.result; };
-      r.readAsDataURL(f);
+      var f = fi.files[0]; if (!f) return;
+      if (!/^image\/(png|jpeg)$/.test(f.type)) { toast('אפשר להעלות רק PNG או JPG'); return; }
+      prepLogo(f, function (L) { var id = 'L' + Date.now(); LOGOS = {}; LOGOS[id] = L; persistLogos(); x.logoId = id; x.clean = true; x.dx = x.dy = 0; render(true); });
     };
+    T.querySelectorAll('[data-clean]').forEach(function (b) { b.onclick = function () { x.clean = b.dataset.clean === 'true'; fitInside(x, G); render(true); }; });
     T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { S.capTab = b.dataset.captab; render(); }; });
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
-    T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); }; });
-    var ro = $('rot'); if (ro) ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, geo(cur(), S.side)); drawPreview(false); };
-    T.querySelectorAll('[data-straight]').forEach(function (b) { b.onclick = function () { x.rot = 0; fitInside(x, geo(cur(), S.side)); drawPreview(true); }; });
-    var sl = $('scale'); if (sl) sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, geo(cur(), S.side)); drawPreview(false); };
-    T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, geo(cur(), S.side), POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); }; });
+    T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); if (b.dataset.low) toast('הצבע הזה כמעט לא ייראה על הכובע'); }; });
+    var ro = $('rot'); if (ro) { ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, G); drawPreview(false); }; ro.onchange = commit; }
+    T.querySelectorAll('[data-straight]').forEach(function (b) { b.onclick = function () { x.rot = 0; fitInside(x, G); drawPreview(true); commit(); }; });
+    var sl = $('scale'); if (sl) { sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, G); drawPreview(false); }; sl.onchange = commit; }
+    T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, G, POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); commit(); }; });
     T.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { stack.push({ step: 'more', side: S.side }); S.side = b.dataset.side; stepI = STEPS.indexOf('type'); render(true); }; });
     T.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { S.qty = Math.max(1, Math.min(23, S.qty + +b.dataset.q)); render(); }; });
     T.querySelectorAll('[data-qset]').forEach(function (b) { b.onclick = function () { S.qty = +b.dataset.qset; render(); }; });
-    T.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = 'front'; show(b.dataset.edit); }; });
+    T.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = done()[0] || 'front'; show(b.dataset.edit); }; });
     T.querySelectorAll('[data-editside]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = b.dataset.editside; show('design'); }; });
+    bindSmall();
+  }
+  function bindSmall() { // "make the letters just big enough"
+    var b = $('fixsmall'); if (!b) return;
+    b.onclick = function () { var x = it(), G = geo(cur(), S.side), lc = letterCm(x, G); if (!lc) return; x.scale = Math.min(1, (x.scale || 0.72) * MIN_LETTER / lc + 0.005); fitInside(x, G); drawPreview(true); commit(); };
   }
   function bindFonts() {
     var x = it();
     $('tiles').querySelectorAll('[data-font]').forEach(function (b) { b.onclick = function () {
       x.font = +b.dataset.font; fitInside(x, geo(cur(), S.side));
       $('tiles').querySelectorAll('[data-font]').forEach(function (c) { c.classList.toggle('on', c === b); });
-      drawPreview(true);
+      drawPreview(true); bindSmall(); commit();
     }; });
   }
   $('go').onclick = function () {
     var name = STEPS[stepI];
     if (name === 'sum') { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
-    if (name === 'place' && done().length > 1) { stack.push({ step: 'place', side: S.side }); S.side = done()[0]; stepI = STEPS.indexOf('more'); render(true); return; } // back to the first place, the cap shows it
+    if (name === 'place' && done().length > 1) { stack.push({ step: 'place', side: S.side }); S.side = done()[0]; stepI = STEPS.indexOf('more'); render(true); return; }
     show(nextAfter(name));
   };
   $('back').onclick = function () { var p = stack.pop(); if (!p) return; S.side = p.side; stepI = STEPS.indexOf(p.step); render(true); };
+  $('undo').onclick = undo;
   $('order').onclick = function () {
-    $('sheetin').innerHTML = '<h2>ההזמנה שלי</h2>' + (done().length ? orderHTML(false) : '<p class="hint">עוד לא בחרתם רקמה</p>') + '<button class="go" style="width:100%;margin-top:14px" id="closesheet">להמשיך לעצב</button>';
+    $('sheetin').innerHTML = '<h2>ההזמנה שלי</h2>' + (done().length ? orderHTML(false) : '<p class="hint">עוד לא בחרתם רקמה</p>') +
+      '<button class="go" style="width:100%;margin-top:14px" id="closesheet">להמשיך לעצב</button><button class="restart" id="restart">להתחיל מחדש</button>';
     $('sheet').hidden = false; $('closesheet').onclick = closeSheet;
+    $('restart').onclick = function () { if (confirm('למחוק את העיצוב ולהתחיל מחדש?')) startOver(); };
   };
   function closeSheet() { $('sheet').hidden = true; }
   $('sheet').onclick = function (e) { if (e.target.id === 'sheet') closeSheet(); };
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
-  /* on the cap: one finger moves the design, the gold circle resizes it, the white circle rotates it,
-     two fingers resize and rotate together (like a photo on a phone); all clamped to the embroidery area */
+  /* on the cap: one finger moves the design, the corner circle resizes and turns it, two fingers do both */
   var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var drag = null, pts = {}, pinch = null, edge = false;
   function clampScale(s) { return Math.max(0.25, Math.min(1, s)); }
   function ang(ax, ay, bx, by) { return Math.atan2(by - ay, bx - ax) * 180 / Math.PI; }
   $('preview').addEventListener('pointerdown', function (e) {
-    if (!editable() || (e.target.closest && e.target.closest('.zoom'))) return;
+    if (!editable()) return;
     e.preventDefault(); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     var x = it(), ids = Object.keys(pts);
-    if (ids.length === 2) { // second finger: pinch and turn
+    if (ids.length === 2) {
       showSel(); var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: x.scale || 0.72, a: ang(a.x, a.y, b.x, b.y), r: x.rot || 0 }; drag = null; return;
     }
     var svg = $('preview').querySelector('svg'), m = svg && svg.getScreenCTM(); if (!m) return;
     var G = geo(cur(), S.side), cx = (G.cx + (x.dx || 0) * G.k) * m.a + m.e, cy = (G.cy + (x.dy || 0) * G.k) * m.d + m.f;
-    var mode = e.target.closest && e.target.closest('.handle') ? 'both' : 'move'; // the one corner circle: size and angle together
+    var mode = e.target.closest && e.target.closest('.handle') ? 'both' : 'move';
     showSel();
     drag = { mode: mode, x: e.clientX, y: e.clientY, dx: x.dx || 0, dy: x.dy || 0, s: x.scale || 0.72, r: x.rot || 0, k: G.k * m.a, cx: cx, cy: cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy) || 1, a0: ang(cx, cy, e.clientX, e.clientY) };
-    drawPreview(false); // the thin frame shows as soon as the design is touched
+    drawPreview(false);
   });
   window.addEventListener('pointermove', function (e) {
     if (!editable() || !pts[e.pointerId]) return;
@@ -578,24 +793,17 @@ button{cursor:pointer}
     }
     if (!drag) return;
     if (drag.mode === 'both') { x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0); rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0); }
-    else if (drag.mode === 'rot') rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0);
-    else { // move; at the edge of the embroidery area say so, instead of the design just stopping
+    else {
       var wx = drag.dx + (e.clientX - drag.x) / drag.k, wy = drag.dy + (e.clientY - drag.y) / drag.k, rm = room(x, G);
       edge = Math.abs(wy) > rm.y + 0.05 || Math.abs(wx) > rm.x + 0.05;
       x.dx = wx; x.dy = wy; x.pos = 'free';
     }
     fitInside(x, G); drawPreview(false);
   });
-  $('preview').addEventListener('click', function (e) { // − / + and ↺ ↻ on the cap
-    var b = e.target.closest && e.target.closest('[data-z],[data-r]'); if (!b || !editable()) return;
-    var x = it();
-    if (b.dataset.z) x.scale = clampScale((x.scale || 0.72) + 0.08 * +b.dataset.z); else rotTo(x, (x.rot || 0) + +b.dataset.r);
-    S.touched = true; fitInside(x, geo(cur(), S.side)); drawPreview(false);
-  });
   function up(e) {
-    if ((drag || pinch) && !S.touched) { S.touched = true; setTimeout(function () { drawPreview(false); }, 0); }
+    if ((drag || pinch) && !S.touched) { S.touched = true; }
     edge = false; var had = !!(drag || pinch); delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (!Object.keys(pts).length) drag = null;
-    if (had && !drag && !pinch) { drawPreview(false); hideSelLater(); } // the dashed area goes, the frame fades a moment later
+    if (had && !drag && !pinch) { drawPreview(false); hideSelLater(); bindSmall(); commit(); }
   }
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   $('preview').style.touchAction = 'none';
@@ -607,7 +815,9 @@ button{cursor:pointer}
     GAL = d[1].map(function (g) { var m = g.s.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100]; var parts = g.n.split(/\s+-\s+/), heb = parts.find(function (x) { return /[֐-׿]/.test(x); }); return { id: String(g.id), c: g.c, m: g.m, s: g.s, vb: vb, dw: g.dw || 0, short: (heb || parts[0]).replace(/\s*\d+(\.\d+)?\s*cm$/i, '').trim() }; });
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
+    var back = restore();
     $('loading').remove(); render();
+    if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; });
 })();
 </script>
