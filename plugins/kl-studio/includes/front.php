@@ -426,11 +426,21 @@ button{cursor:pointer}
     if (x.type === 'gallery') return '<g class="deco" style="color:' + (sz.g.m ? col : 'inherit') + ';' + sh + '">' + sz.g.s.replace('<svg', '<svg x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '"') + '</g>';
     if (x.type === 'logo') return x.logo ? '<image class="deco" href="' + x.logo + '" x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '" style="' + sh + '"/>' : '';
     var tAttr = 'font-family="' + esc(sz.fo.css) + '" font-weight="' + sz.fo.w + '" font-size="' + sz.fs.toFixed(1) + '" fill="' + col + '" style="' + sh + (x.text && x.text.trim() ? '' : ';opacity:.45') + '"';
-    if (x.arc && sz.sag > 0.5) { // the letters sit on an arc through the box: up = a rainbow, down = a smile
-      var up = x.arc > 0, s = sz.sag, w = sz.w * 1.02, R = (w * w / 4 + s * s) / (2 * s), id = 'arc' + (++arcN);
-      var y0 = up ? cy + s / 2 : cy - s / 2; // the chord; the arc bulges up or down from it by s
-      var d = 'M' + (cx - w / 2) + ',' + y0 + ' A' + R + ',' + R + ' 0 0,' + (up ? 1 : 0) + ' ' + (cx + w / 2) + ',' + y0;
-      return '<g class="deco"><defs><path id="' + id + '" d="' + d + '"/></defs><text ' + tAttr + ' dominant-baseline="central"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(sz.txt) + '</textPath></text></g>';
+    if (x.arc && sz.sag > 0.5) {
+      /* the letters on an arc, placed one by one (1.12: on some phones, Safari among them, Hebrew on an SVG textPath came out
+         reversed). Visual order is worked out here: Hebrew runs right to left, digit/Latin runs keep their own order. */
+      var up = x.arc > 0, s = sz.sag, w = sz.w, R = (w * w / 4 + s * s) / (2 * s);
+      var toks = sz.txt.match(/[0-9A-Za-z]+|[\s\S]/g) || [], vis = (hasHeb(sz.txt) ? toks.reverse() : toks).join('');
+      var chars = Array.from(vis); measure.font = sz.fo.w + ' ' + sz.fs + 'px ' + sz.fo.css;
+      var ws = chars.map(function (c) { return measure.measureText(c).width; }), sum = ws.reduce(function (a, b) { return a + b; }, 0) || 1, k = w / sum;
+      var ccy = up ? cy - s / 2 + R : cy + s / 2 - R, pos = -w / 2, out = '';
+      chars.forEach(function (c, i) {
+        var cw = ws[i] * k, d = pos + cw / 2, th = d / R; pos += cw;
+        if (!c.trim()) return;
+        var px = cx + R * Math.sin(th), py = up ? ccy - R * Math.cos(th) : ccy + R * Math.cos(th), deg = (up ? th : -th) * 180 / Math.PI;
+        out += '<text x="' + px.toFixed(1) + '" y="' + py.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" transform="rotate(' + deg.toFixed(2) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')">' + esc(c) + '</text>';
+      });
+      return '<g class="deco" ' + tAttr + '>' + out + '</g>';
     }
     return '<text class="deco" x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" direction="rtl" ' + tAttr + '>' + esc(sz.txt) + '</text>';
   }
