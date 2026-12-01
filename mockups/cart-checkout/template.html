@@ -1,0 +1,354 @@
+<title>סל וקופה מהירים</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: the page around the frames is a short brief (why, what changes, decisions); the frames are live prototypes of the site in the "סמטה" look. One visual world: the site is white, so the page stays light in both themes. */
+:root{
+  --ink:#171717; --paper:#FFFFFF; --gold:#AE8E42; --cream:#F4EEE1; --line:#DDD3BD;
+  --muted:#6B6B69; --red:#C21A1A; --soft:#F4F4F2; --ok:#2F5A2A;
+  --f:"Heebo","Arial Hebrew",Arial,sans-serif;
+  --r:4px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--soft);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;direction:rtl}
+.brief{max-width:1120px;margin:0 auto;padding-block:40px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--muted)}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--gold)}
+h1{font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1.08;margin:10px 0 12px;text-wrap:balance}
+h1 .dot,h2 .dot{color:var(--gold)}
+h2{font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
+.lead{font-size:18px;max-width:64ch;margin:0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line);margin-top:24px}
+.nums div{padding:14px 0 14px 16px;border-bottom:1px solid var(--line);display:grid;gap:2px;min-width:0}
+.nums b{font-weight:900;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:var(--muted)}
+.stage{padding-block:8px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stage-in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;justify-content:center}
+.fcap{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.phone{width:375px;max-width:100%;border:10px solid var(--ink);border-radius:34px;background:var(--paper);overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.45)}
+.desk-scroll{max-width:100%;overflow-x:auto}
+.desk{width:980px;border:1px solid #CFC6B2;background:var(--paper);overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.35)}
+.desk .chrome{height:28px;background:#EDEBE6;display:flex;align-items:center;gap:6px;padding:0 10px}
+.desk .chrome i{width:10px;height:10px;border-radius:50%;background:#CFCBC2;display:block}
+.screen{height:740px;overflow-y:auto;overflow-x:hidden;container-type:inline-size;position:relative;background:var(--paper);scrollbar-width:thin}
+.desk .screen{height:760px}
+.sec{max-width:1120px;margin:0 auto;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--ink);margin-top:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px}
+th,td{text-align:right;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:500;color:var(--muted)}
+td:first-child{font-weight:500;white-space:nowrap}
+td.why{color:var(--muted);font-size:14px}
+.qs{display:grid;gap:0;border-top:1px solid var(--ink);margin-top:14px;background:var(--paper)}
+.qs>div{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:16px 12px;border-bottom:1px solid var(--line)}
+.qs b.n{font-weight:900;font-size:22px;line-height:1.1;color:var(--gold)}
+.qs p{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:70ch}
+.foot{font-size:13px;color:var(--muted);padding-block:20px 48px}
+
+/* ===== Site inside the frames ("סמטה") ===== */
+.s{font-family:var(--f);color:var(--ink);background:var(--paper);min-height:100%;display:flex;flex-direction:column}
+.s button{font-family:inherit;cursor:pointer}
+.s .ann{background:var(--ink);color:var(--gold);font-size:12px;font-weight:500;text-align:center;padding:7px 12px;letter-spacing:.02em}
+.s .hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+.s .wm{display:flex;align-items:center;gap:8px}
+.s .wm .lion{width:26px;height:28px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.s .wm .word{width:118px;height:13px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.s .wm .gd{width:6px;height:6px;border-radius:50%;background:var(--gold);align-self:flex-end;margin-bottom:2px}
+.s .bag{width:38px;height:38px;border-radius:var(--r);background:var(--ink);color:#fff;display:grid;place-items:center;position:relative;font-size:16px}
+.s .bag em{position:absolute;top:-6px;right:-6px;background:var(--gold);color:var(--ink);font-style:normal;font-size:11px;font-weight:700;width:18px;height:18px;border-radius:50%;display:grid;place-items:center}
+.s .menu{width:22px;height:14px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);position:relative}
+.s .menu::after{content:"";position:absolute;inset:3.5px 0 auto;border-top:3px solid var(--ink)}
+.s main{flex:1;padding:18px 16px 28px}
+.s .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.s h3{font-weight:900;font-size:28px;line-height:1.1;margin:0}
+.s h3 .dot{color:var(--gold)}
+.s .steps{display:flex;gap:6px;font-size:12px;font-weight:500;color:var(--muted);align-items:center}
+.s .steps b{color:var(--ink);font-weight:700}
+.s .steps i{width:14px;height:1px;background:var(--line);display:block}
+.s .back{font-size:13px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.s .free{margin:14px 0 4px;border:1px solid var(--line);padding:10px 12px;display:grid;gap:7px;font-size:14px}
+.s .free b{font-weight:700}
+.s .bar{height:4px;background:var(--soft);position:relative;overflow:hidden}
+.s .bar span{position:absolute;inset:0 0 0 auto;background:var(--gold);transition:width .35s ease}
+.s .free.done{border-color:var(--ink)}
+.s .free.done .bar span{background:var(--ink)}
+.s .items{display:grid;border-top:1px solid var(--line);margin-top:14px}
+.s .it{display:grid;grid-template-columns:76px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.s .ph{width:76px;aspect-ratio:1;max-width:100%;background-size:cover;background-position:center;background-color:#fff}
+.s .it .nm{font-weight:500;font-size:15px;line-height:1.3}
+.s .it .mt{font-size:13px;color:var(--muted)}
+.s .it .pr{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s .it .row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.s .qty{display:inline-flex;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;height:34px}
+.s .qty button{width:32px;border:0;background:var(--paper);font-size:18px;line-height:1}
+.s .qty output{min-width:28px;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.s .rm{background:none;border:0;padding:0;font-size:13px;color:var(--muted);text-decoration:underline}
+.s .ups{margin-top:18px}
+.s .ups h4{font-weight:500;font-size:15px;margin:0 0 8px}
+.s .ups .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px}
+.s .uc{border:1px solid var(--line);padding:8px;display:grid;gap:4px;align-content:start;min-width:0}
+.s .uc .ph{width:100%}
+.s .uc .nm{font-size:13px;font-weight:500;line-height:1.3}
+.s .uc .pr{font-size:13px;font-weight:700}
+.s .uc button{margin-top:4px;height:32px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);font-weight:700;font-size:13px}
+.s .uc button:hover{background:var(--ink);color:#fff}
+.s .cols{display:grid;gap:22px}
+.s .cols>*{min-width:0}
+.s .sum{border:1px solid var(--line);padding:14px;display:grid;gap:10px;align-content:start}
+.s .sum h4{font-weight:900;font-size:18px;margin:0}
+.s .ln{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.s .ln span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.s .ln small{display:block;font-size:12px;color:var(--muted)}
+.s .ln.tot{border-top:1px solid var(--line);padding-top:10px;font-weight:900;font-size:20px}
+.s .link{background:none;border:0;padding:0;font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;justify-self:start}
+.s .coupon{display:flex;gap:6px}
+.s input,.s select{font-family:inherit;font-size:15px;height:44px;border:1px solid #BFB6A3;border-radius:var(--r);padding:0 12px;width:100%;background:var(--paper);color:var(--ink);min-width:0}
+.s input:focus,.s select:focus,.s button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.s .coupon button{height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);font-weight:700;white-space:nowrap}
+.s .cta{height:52px;width:100%;border:0;border-radius:var(--r);background:var(--ink);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.s .cta:hover{background:#000}
+.s .trust{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.s .trust span::before{content:"✓ ";color:var(--ink)}
+.s .help{font-size:13px;color:var(--muted)}
+.s .help b{color:var(--ink);font-weight:500}
+.s .stick{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;z-index:2}
+.s .stick .t{display:grid;line-height:1.15}
+.s .stick .t small{font-size:12px;color:var(--muted)}
+.s .stick .t b{font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.s .stick .cta{flex:1;height:48px;font-size:16px}
+.s .note{font-size:13px;background:var(--cream);padding:10px 12px;border-right:2px solid var(--gold)}
+/* checkout */
+.s .ostog{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid var(--line);background:var(--paper);padding:12px;font-size:15px;margin-top:12px;border-radius:0}
+.s .ostog b{font-weight:900;font-variant-numeric:tabular-nums}
+.s .mini{display:grid;gap:8px}
+.s .mini .mi{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.s .mini .ph{width:44px}
+.s .blk{display:grid;gap:10px;padding-top:18px}
+.s .blk h4{font-weight:500;font-size:17px;margin:0;display:flex;gap:8px;align-items:baseline}
+.s .blk h4 i{font-style:normal;font-weight:900;color:var(--gold);font-size:14px}
+.s .opt{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper);text-align:right;width:100%;font-size:15px;color:var(--ink)}
+.s .opt .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink);margin-top:2px;display:grid;place-items:center}
+.s .opt.on{border-color:var(--ink);background:var(--cream)}
+.s .opt.on .rd::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.s .opt .ttl{font-weight:500}
+.s .opt small{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.s .opt .px{font-weight:700;white-space:nowrap}
+.s .opt .px.gratis{color:var(--ok)}
+.s .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--ink);color:var(--gold);padding:1px 6px;margin-inline-start:6px;vertical-align:2px}
+.s .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s label.f{display:grid;gap:4px;font-size:13px;font-weight:500}
+.s label.f span em{color:var(--red);font-style:normal}
+.s .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.s .chk input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--ink)}
+.s .paylogos{font-size:12px;color:var(--muted)}
+.s .done{border:1px solid var(--ink);padding:12px;font-size:14px}
+.s .ftr{background:var(--ink);color:var(--cream);font-size:12px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px}
+.s .ftr b{color:var(--gold);font-weight:500}
+.s .sumbody[hidden]{display:none}
+@container (min-width:720px){
+  .s main{padding:28px 40px 48px}
+  .s h3{font-size:36px}
+  .s .cols{grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start}
+  .s .side{position:sticky;top:16px}
+  .s .stick{display:none}
+  .s .ostog{display:none}
+  .s .sumbody[hidden]{display:grid}
+  .s .desk-only{display:flex}
+}
+@container (max-width:719px){ .s .desk-only{display:none} .s .side .cta{display:none} }
+@media (prefers-reduced-motion:reduce){ .s .bar span{transition:none} }
+/*IMAGES*/
+</style>
+
+<header class="brief">
+  <div class="eyebrow">כתרליון · הדמיה לאישור · שלב 2 בתוכנית הצמיחה</div>
+  <h1>סל וקופה מהירים<span class="dot">.</span></h1>
+  <p class="lead">זו הדמיה חיה, ושום דבר באתר עוד לא השתנה. אפשר ללחוץ: לשנות כמות, להוסיף מוצר, לעבור לקופה ולבחור איך לקבל את ההזמנה. Bit, תקבול, PayPal והאיסוף העצמי ממשיכים לעבוד כמו היום. משתנים רק הסדר, הטקסטים והעיצוב.</p>
+  <div class="nums">
+    <div><b>79%</b><span>ממי שפתחו סל לא המשיכו לקופה (2.11–9.11)</span></div>
+    <div><b>2,697px</b><span>המרחק בטלפון עד "שליחת הזמנה" היום, בערך 3 מסכים וחצי</span></div>
+    <div><b>8 מתוך 8</b><span>מי שהגיעו לקופה הגיעו מהטלפון</span></div>
+    <div><b>27%</b><span>מההזמנות הן איסוף עצמי מהחנות</span></div>
+  </div>
+</header>
+
+<section class="stage" aria-label="הדמיה">
+  <div class="stage-in">
+    <div>
+      <p class="fcap"><span>טלפון, 375px</span><span>מתחיל עם כובע אחד, ₪149</span></p>
+      <div class="phone"><div class="screen" id="fPhone"></div></div>
+    </div>
+    <div class="desk-scroll">
+      <p class="fcap"><span>מחשב</span><span>אותו קוד, פריסה של שתי עמודות</span></p>
+      <div class="desk"><div class="chrome"><i></i><i></i><i></i></div><div class="screen" id="fDesk"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>מה משתנה<span class="dot">.</span></h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>איפה</th><th>היום באתר</th><th>בהדמיה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td>ראש הסל</td><td>כותרת, פס שלבים בשתי שורות ושלוש שורות אמון. המוצר הראשון מתחיל בערך ב-600px</td><td>כותרת ושלבים בשורה אחת, והמוצרים מיד מתחת לפס המשלוח החינם</td><td class="why">רואים מה בסל בלי לגלול</td></tr>
+      <tr><td>כמות</td><td>שדה מספר וכפתור "לעדכן סל קניות" שצריך ללחוץ עליו</td><td>כפתורי − ו-+, והסכום מתעדכן מיד</td><td class="why">פחות צעדים, ואין כפתור אפור שנראה מושבת</td></tr>
+      <tr><td>קופון</td><td>שדה קופון גדול באמצע הסל, וגם קופסה בראש הקופה</td><td>קישור קטן "יש לכם קוד הנחה?" ליד הסיכום, ונפתח רק בלחיצה</td><td class="why">שדה קופון בולט שולח אנשים לחפש קוד בגוגל, ושם הם נוטשים</td></tr>
+      <tr><td>משלוח בסל</td><td>שלוש אפשרויות, אחת באנגלית ("Free shipping"), ושליח ב-₪35 מוצג גם כשהמשלוח חינם. מתחת: "אפשרויות המשלוח יעודכנו..." וקישור כחול "חישוב המשלוח"</td><td>שורה אחת: "נבחר בשלב הבא", ומתחתיה המחירים בקצרה. הבחירה עצמה רק בקופה</td><td class="why">הסל צריך להוביל לקופה, לא להציג החלטה מבלבלת</td></tr>
+      <tr><td>השלמה למשלוח חינם</td><td>הפס מראה כמה חסר, אבל לא מציע מה להוסיף</td><td>מתחת לפס: 3 מוצרים שמשלימים ל-₪249, עם "+ הוספה" בלחיצה</td><td class="why">מגדיל את ההזמנה הממוצעת. מי שקונה כובע ב-₪149 רואה מה עוד שווה להוסיף</td></tr>
+      <tr><td>פס קבוע בטלפון</td><td>"מעבר לתשלום" רק בסוף העמוד</td><td>פס קבוע בתחתית עם הסכום והכפתור, בסל ובקופה</td><td class="why">הכפתור תמיד במרחק לחיצה</td></tr>
+      <tr><td>סדר הקופה</td><td>פרטים, מדינה, טלפון ואימייל, ורק אחרי סיכום ההזמנה בוחרים משלוח</td><td>קודם "איך לקבל?" (איסוף, שליח, חו"ל), אחר כך פרטים, אחר כך תשלום</td><td class="why">ההחלטה הראשונה קובעת אילו שדות צריך. באיסוף אין כתובת בכלל</td></tr>
+      <tr><td>מדינה</td><td>שדה "מדינה / אזור" לכולם</td><td>מוסתר. מופיע רק כשבוחרים משלוח לחו"ל</td><td class="why">שדה אחד פחות ל-95% מהלקוחות</td></tr>
+      <tr><td>סיכום ההזמנה בטלפון</td><td>טבלה ארוכה באמצע הקופה</td><td>שורה מקופלת בראש הקופה: "סיכום הזמנה · ₪X", ונפתחת בלחיצה</td><td class="why">מקצר את הקופה בחצי מסך</td></tr>
+      <tr><td>תשלום</td><td>ארבעה כרטיסים, Bit ראשון</td><td>אותם ארבעה. Bit ראשון ומסומן "הכי מהיר"</td><td class="why">ב-Bit נוטשים 9% בשלב התשלום, ובאשראי 22%</td></tr>
+      <tr><td>תיבות סימון</td><td>"קראתי ואני מסכים" מופיע פעמיים, ו"אני מאשר קבלת מסרים שיווקים" מסומן מראש</td><td>תנאי השימוש פעם אחת. הדיוור לא מסומן מראש, עם טקסט שמסביר מה מקבלים</td><td class="why">כפילות מבלבלת. סימון מראש של דיוור כנראה לא תקין לפי חוק הספאם</td></tr>
+      <tr><td>תמונת מוצר</td><td>בסל של המנהל, למוצר הראשון ("כובע מודה אני") מוצג ריבוע ריק</td><td>לבדוק ולתקן בזמן הבנייה</td><td class="why">ריבוע ריק נראה כמו תקלה</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sec">
+  <h2>צריך החלטה שלך<span class="dot">.</span></h2>
+  <div class="qs">
+    <div><b class="n">1</b><div><b>חסר שקל אחד: כובע ב-₪149 ועוד כובע צמר ב-₪99 יוצאים ₪248.</b><p>ההשלמה הכי טבעית לכובע לא מגיעה למשלוח חינם. אפשר להוריד את הסף ל-₪245 או ל-₪240, או להשאיר ₪249. מה מתאים לך?</p></div></div>
+    <div><b class="n">2</b><div><b>אילו מוצרים להציע להשלמה?</b><p>בהדמיה: חולצת "שושן צחור" ₪150, כובע צמר ₪99 ופוטר ₪270. אפשר גם לבחור לפי מה שנמכר הכי טוב, או לפי מלאי שרוצים להזיז.</p></div></div>
+    <div><b class="n">3</b><div><b>הדיוור לא מסומן מראש.</b><p>היום התיבה מסומנת. מוצע להשאיר אותה ריקה, עם הטקסט "רוצים לשמוע ראשונים על דרופים והטבות?". כדאי לבדוק עם עורך דין מה נדרש לפי חוק הספאם.</p></div></div>
+  </div>
+  <p class="foot">איך זה נבנה: הסל והקופה הקלאסיים של WooCommerce נשארים, ומשתנים רק ה-CSS, קטעי קוד קטנים ו-JavaScript. לכן התשלום בתקבול, Bit, PayPal, Google Pay והמדידה החדשה ב-GA4 וב-Meta ממשיכים לעבוד. אחרי אישור: בונים, בודקים כאורח בטלפון ובמחשב עד מסך התשלום, ומעלים לאתר החי עם גיבוי מאותו יום.</p>
+</section>
+
+<script>
+(function(){
+  var PRODUCTS = {
+    cap:   {name:"כובע מודה אני", meta:"Dad Cap · שחור משופשף", price:149, img:"im-cap"},
+    shirt: {name:"חולצה עם הדפס פרח שושן צחור", meta:"M · לבן", price:150, img:"im-shirt"},
+    beanie:{name:"כובע צמר כתרליון", meta:"שחור · מידה אחת", price:99, img:"im-beanie"},
+    sweat: {name:"פוטר כתרליון בצבע אפור", meta:"חלק · L", price:270, img:"im-sweat"}
+  };
+  var FREE = 249, COURIER = 35, ABROAD = 150;
+  var ils = function(n){ return "₪" + n.toLocaleString("he-IL"); };
+
+  function App(el, isDesk){
+    var st = { view:"cart", items:[{id:"cap", qty:1}], coupon:false, delivery:"pickup", pay:"bit", sumOpen:false, placed:false, note:false };
+    function sub(){ return st.items.reduce(function(a,i){ return a + PRODUCTS[i.id].price*i.qty; },0); }
+    function count(){ return st.items.reduce(function(a,i){ return a + i.qty; },0); }
+    function ship(){ var s=sub(); if(st.delivery==="pickup") return 0; if(st.delivery==="abroad") return ABROAD; return s>=FREE?0:COURIER; }
+    function shell(inner, stickLabel, stickTotal, stickAct){
+      return '<div class="s">'+
+        '<div class="ann">משלוח חינם מעל ₪249 ✱ איסוף עצמי מנחלת בנימין 13 ✱ עיצוב אישי</div>'+
+        '<div class="hdr"><div class="menu" aria-hidden="true"></div><div class="wm" aria-label="KETERLION"><span class="lion im-lion"></span><span class="word im-word"></span><span class="gd"></span></div><div class="bag" aria-label="סל"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M2 5h12l-1 12H3z"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg><em>'+count()+'</em></div></div>'+
+        '<main>'+inner+'</main>'+
+        (stickLabel ? '<div class="stick"><div class="t"><small>'+stickLabel+'</small><b>'+stickTotal+'</b></div><button class="cta" data-a="'+stickAct+'">'+(stickAct==="go"?"מעבר לתשלום":"לתשלום "+stickTotal)+'</button></div>' : '')+
+        '<div class="ftr"><span>KETERLION · It\'s All In Your Head</span><b>הדמיה</b></div>'+
+      '</div>';
+    }
+    function freeBox(){
+      var s=sub(), left=FREE-s, pct=Math.min(100, Math.round(s/FREE*100));
+      if(left>0) return '<div class="free"><div>עוד <b>'+ils(left)+'</b> ויש לכם משלוח חינם עד הבית</div><div class="bar"><span style="width:'+pct+'%"></span></div></div>';
+      return '<div class="free done"><div><b>יש לכם משלוח חינם עד הבית</b> ✓</div><div class="bar"><span style="width:100%"></span></div></div>';
+    }
+    function cartView(){
+      var s=sub(), left=FREE-s;
+      var items = st.items.map(function(i){ var p=PRODUCTS[i.id];
+        return '<div class="it"><div class="ph '+p.img+'" role="img" aria-label="'+p.name+'"></div>'+
+          '<div><div class="nm">'+p.name+'</div><div class="mt">'+p.meta+'</div>'+
+          '<div class="row"><span class="qty"><button data-a="dec" data-id="'+i.id+'" aria-label="פחות">−</button><output>'+i.qty+'</output><button data-a="inc" data-id="'+i.id+'" aria-label="עוד">+</button></span><button class="rm" data-a="rm" data-id="'+i.id+'">הסרה</button></div></div>'+
+          '<div class="pr">'+ils(p.price*i.qty)+'</div></div>';
+      }).join("") || '<p class="note">הסל ריק. <button class="link" data-a="reset">להחזיר את הכובע</button></p>';
+      var ups = "";
+      if(left>0){
+        var cands = ["shirt","beanie","sweat"].filter(function(id){ return !st.items.some(function(i){return i.id===id;}); });
+        if(cands.length) ups = '<div class="ups"><h4>להשלים ל-₪249 ולקבל משלוח חינם</h4><div class="row">'+cands.map(function(id){ var p=PRODUCTS[id], ok=(s+p.price)>=FREE;
+          return '<div class="uc"><div class="ph '+p.img+'" role="img" aria-label="'+p.name+'"></div><div class="nm">'+p.name+'</div><div class="pr">'+ils(p.price)+(ok?' · <span style="color:var(--ok)">משלוח חינם</span>':' · חסר '+ils(FREE-s-p.price))+'</div><button data-a="add" data-id="'+id+'">+ הוספה</button></div>'; }).join("")+'</div></div>';
+      }
+      var side = '<aside class="side"><div class="sum"><h4>סיכום</h4>'+
+        '<div class="ln"><span>סכום ביניים ('+count()+' פריטים)</span><span>'+ils(s)+'</span></div>'+
+        '<div class="ln"><span>משלוח<small>איסוף מהחנות חינם · שליח ₪35 · חינם מעל ₪249</small></span><span>נבחר בשלב הבא</span></div>'+
+        (st.coupon ? '<div class="coupon"><input id="cp'+(isDesk?'d':'p')+'" placeholder="קוד הנחה" aria-label="קוד הנחה"><button data-a="noop">החלה</button></div>' : '<button class="link" data-a="coupon">יש לכם קוד הנחה?</button>')+
+        '<div class="ln tot"><span>סה"כ</span><span>'+ils(s)+'</span></div>'+
+        '<button class="cta" data-a="go">מעבר לתשלום ←</button>'+
+        '<div class="trust"><span>תשלום מאובטח: Bit, אשראי, Google Pay או PayPal</span><span>משלוח עד 5 ימי עסקים</span><span>איסוף עצמי, נחלת בנימין 13</span></div>'+
+        '</div></aside>';
+      var inner = '<div class="top"><h3>הסל שלכם<span class="dot">.</span></h3><div class="steps"><b>סל</b><i></i><span>פרטים</span><i></i><span>תשלום</span></div></div>'+
+        '<div class="cols"><div>'+freeBox()+'<div class="items">'+items+'</div>'+ups+'</div>'+side+'</div>';
+      return shell(inner, st.items.length?'סה"כ, לפני משלוח':'', ils(s), "go");
+    }
+    function opt(key, ttl, small, price, isFree, extra){
+      return '<button class="opt'+(st.delivery===key?' on':'')+'" data-a="del" data-id="'+key+'" aria-pressed="'+(st.delivery===key)+'"><span class="rd"></span><span><span class="ttl">'+ttl+(extra||'')+'</span><small>'+small+'</small></span><span class="px'+(isFree?' gratis':'')+'">'+price+'</span></button>';
+    }
+    function payOpt(key, ttl, small, extra){
+      return '<button class="opt'+(st.pay===key?' on':'')+'" data-a="pay" data-id="'+key+'" aria-pressed="'+(st.pay===key)+'"><span class="rd"></span><span><span class="ttl">'+ttl+(extra||'')+'</span><small>'+small+'</small></span><span></span></button>';
+    }
+    function checkoutView(){
+      var s=sub(), sh=ship(), tot=s+sh, sid=isDesk?'d':'p';
+      var courierFree = s>=FREE;
+      var mini = '<div class="mini">'+st.items.map(function(i){ var p=PRODUCTS[i.id]; return '<div class="mi"><div class="ph '+p.img+'"></div><span>'+p.name+' × '+i.qty+'</span><b>'+ils(p.price*i.qty)+'</b></div>'; }).join("")+'</div>';
+      var sumLines = '<div class="ln"><span>סכום ביניים</span><span>'+ils(s)+'</span></div>'+
+        '<div class="ln"><span>משלוח</span><span>'+(sh===0?'חינם':ils(sh))+'</span></div>'+
+        '<div class="ln tot"><span>סה"כ</span><span>'+ils(tot)+'</span></div>';
+      var addr = '';
+      if(st.delivery==="courier") addr = '<label class="f"><span>עיר <em>*</em></span><input id="city'+sid+'" value="תל אביב-יפו"></label><div class="two"><label class="f"><span>רחוב ומספר <em>*</em></span><input id="st'+sid+'" value="שינקין 12"></label><label class="f"><span>דירה</span><input id="ap'+sid+'" placeholder="לא חובה"></label></div>';
+      if(st.delivery==="abroad") addr = '<label class="f"><span>מדינה <em>*</em></span><select id="co'+sid+'"><option>ארצות הברית</option><option>בריטניה</option><option>צרפת</option><option>גרמניה</option></select></label><label class="f"><span>כתובת מלאה <em>*</em></span><input id="ad'+sid+'" placeholder="רחוב, מספר, עיר, מיקוד"></label>';
+      var pickupInfo = st.delivery==="pickup" ? '<p class="note">איסוף מהחנות בנחלת בנימין 13, תל אביב. 10:00–19:00, שישי עד 15:00. אין צורך בכתובת.</p>' : '';
+      var main = '<button class="ostog" data-a="sum" aria-expanded="'+st.sumOpen+'"><span>סיכום הזמנה · '+count()+' פריטים '+(st.sumOpen?'▴':'▾')+'</span><b>'+ils(tot)+'</b></button>'+
+        (st.sumOpen?'<div class="sum" style="margin-top:8px">'+mini+sumLines+'</div>':'')+
+        '<div class="blk"><h4><i>1</i>איך לקבל את ההזמנה?</h4>'+
+          opt("pickup","איסוף עצמי מהחנות","נחלת בנימין 13, תל אביב","חינם",true)+
+          opt("courier","שליח עד הבית","עד 5 ימי עסקים"+(courierFree?"":" · חינם מעל ₪249"), courierFree?"חינם":ils(COURIER), courierFree)+
+          opt("abroad","משלוח לחו\"ל","לכל העולם",ils(ABROAD),false)+
+          pickupInfo+
+        '</div>'+
+        '<div class="blk"><h4><i>2</i>הפרטים שלכם</h4>'+
+          '<div class="two"><label class="f"><span>שם פרטי <em>*</em></span><input id="fn'+sid+'" value="נועה"></label><label class="f"><span>שם משפחה <em>*</em></span><input id="ln'+sid+'" value="לוי"></label></div>'+
+          '<div class="two"><label class="f"><span>טלפון <em>*</em></span><input id="ph'+sid+'" inputmode="tel" dir="ltr" value="050-0000000"></label><label class="f"><span>אימייל <em>*</em></span><input id="em'+sid+'" inputmode="email" dir="ltr" value="noa@example.com"></label></div>'+
+          addr+
+          (st.note?'<label class="f"><span>הערה להזמנה</span><input id="nt'+sid+'" placeholder="למשל: זו מתנה"></label>':'<button class="link" data-a="note">+ הערה להזמנה</button>')+
+        '</div>'+
+        '<div class="blk"><h4><i>3</i>תשלום</h4>'+
+          payOpt("bit","Bit","תשלום מהיר מהטלפון",'<span class="tag">הכי מהיר</span>')+
+          payOpt("card","כרטיס אשראי","עמוד תשלום מאובטח")+
+          payOpt("gpay","Google Pay","")+
+          payOpt("paypal","PayPal","")+
+          '<label class="chk"><input type="checkbox" id="mk'+sid+'"><span>רוצים לשמוע ראשונים על דרופים והטבות? (אפשר להסיר בכל רגע)</span></label>'+
+          '<label class="chk"><input type="checkbox" id="tc'+sid+'" checked><span>קראתי ואני מסכים/ה ל<u>תנאי השימוש</u> <em style="color:var(--red);font-style:normal">*</em></span></label>'+
+          (st.placed?'<div class="done"><b>בהדמיה לא נשלחת הזמנה.</b> באתר הלקוח עובר מכאן לתשלום ב-'+({bit:"Bit",card:"עמוד האשראי של תקבול",gpay:"Google Pay",paypal:"PayPal"})[st.pay]+'.</div>':'')+
+          '<div class="help">שאלה לפני שמזמינים? <b>כתבו לנו ב-WhatsApp</b></div>'+
+        '</div>';
+      var side = '<aside class="side"><div class="sum desk-only" style="flex-direction:column"><h4>סיכום הזמנה</h4>'+mini+sumLines+'<button class="cta" data-a="place">לתשלום '+ils(tot)+'</button><div class="trust"><span>תשלום מאובטח</span><span>משלוח עד 5 ימי עסקים</span></div></div></aside>';
+      var inner = '<div class="top"><h3>קופה<span class="dot">.</span></h3><div class="steps"><button class="back" data-a="back">סל</button><i></i><b>פרטים ותשלום</b></div></div>'+
+        '<div class="cols"><div>'+main+'</div>'+side+'</div>';
+      return shell(inner, 'סה"כ'+(sh?', כולל משלוח':''), ils(tot), "place");
+    }
+    function render(keepScroll){
+      var y = el.scrollTop;
+      el.innerHTML = st.view==="cart" ? cartView() : checkoutView();
+      el.scrollTop = keepScroll ? y : 0;
+    }
+    el.addEventListener("click", function(e){
+      var b = e.target.closest("[data-a]"); if(!b) return;
+      var a=b.getAttribute("data-a"), id=b.getAttribute("data-id"), keep=true;
+      var it = st.items.filter(function(i){return i.id===id;})[0];
+      if(a==="inc" && it) it.qty++;
+      else if(a==="dec" && it){ it.qty--; if(it.qty<1) st.items=st.items.filter(function(i){return i!==it;}); }
+      else if(a==="rm") st.items=st.items.filter(function(i){return i.id!==id;});
+      else if(a==="add") st.items.push({id:id, qty:1});
+      else if(a==="reset") st.items=[{id:"cap",qty:1}];
+      else if(a==="coupon") st.coupon=true;
+      else if(a==="go"){ if(!st.items.length) return; st.view="checkout"; st.placed=false; keep=false; }
+      else if(a==="back"){ st.view="cart"; keep=false; }
+      else if(a==="del"){ st.delivery=id; st.placed=false; }
+      else if(a==="pay"){ st.pay=id; st.placed=false; }
+      else if(a==="sum") st.sumOpen=!st.sumOpen;
+      else if(a==="note") st.note=true;
+      else if(a==="place") st.placed=true;
+      else return;
+      render(keep);
+      if(a==="place"){ var d=el.querySelector(".done"); if(d) d.scrollIntoView({block:"center",behavior:"smooth"}); }
+    });
+    render(false);
+  }
+  App(document.getElementById("fPhone"), false);
+  App(document.getElementById("fDesk"), true);
+})();
+</script>
