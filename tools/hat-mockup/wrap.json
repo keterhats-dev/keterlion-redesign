@@ -1,0 +1,16 @@
+{"designs":[
+ {"file":"zakeke/gt-white.png","w_mm":65,"h_mm":7,"theta":0,"y":{"0":0.39,"-90":0.37,"90":0.37,"180":0.39,"-30":0.40}},
+ {"file":"zakeke/lion2-white.png","w_mm":26,"h_mm":26,"theta":-100,"y":{"0":0.6,"-90":0.6,"90":0.6,"180":0.6,"-30":0.56}}
+],
+"views":[
+ {"image":"plain-vardi-atik.jpg","alpha":-30,"tilt":9,"scale_row":0.5,"R_mm":84,"out":"v0-34.jpg"},
+ {"image":"sides/1-front-1024.png","alpha":0,"scale_row":0.5,"R_mm":80,"out":"v1-front.jpg"},
+ {"image":"sides/2-side.png","alpha":-90,"scale_row":0.5,"R_mm":88,"out":"v2-side.jpg"},
+ {"image":"sides/3-back.png","alpha":180,"scale_row":0.5,"R_mm":80,"out":"v3-back.jpg"},
+ {"image":"sides/4-side.png","alpha":90,"scale_row":0.5,"R_mm":88,"out":"v4-side.jpg"}
+]}
+
+
+
+
+
