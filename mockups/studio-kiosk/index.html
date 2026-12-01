@@ -141,6 +141,43 @@ button{cursor:pointer}
   .tiles{grid-column:2;grid-row:4}
   .bar{grid-column:2;grid-row:5}
 }
+/* 1.12 (the owner: "the choices under the cap are a bit small on the phone... bigger, but not at the cost of the cap";
+   "the thread colour circles look a bit dated"): less empty space around the cap (same cap size), slimmer header,
+   question and button, and bigger tiles: 2 per row on a phone */
+.top{height:50px}
+.preview{height:29vh;max-height:300px;margin-top:2px}
+.preview::after{bottom:6px}
+.q{padding:8px 18px 6px}
+.q h1{font-size:24px}
+.q p{font-size:13.5px;margin-top:3px}
+.tiles{padding:4px 14px 12px}
+.bar{padding:8px 14px 10px}
+.go{min-height:54px}
+.gbig{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.gbig{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gbig .tile{padding:6px 6px 10px}
+.gbig .tile b{font-size:15px}
+.gbig .tile .art{aspect-ratio:1.25}
+.gbig .tile .art svg{max-width:86%;max-height:86%}
+.gbig .fontsample{font-size:30px;height:58px}
+.gbig .tile small{font-size:13px}
+/* thread colours: cards that look like thread, not plain dots */
+.gthr{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gthr .tile{padding:5px 5px 8px;gap:6px}
+.chip{display:block;width:100%;aspect-ratio:1.15;border-radius:14px;background-color:var(--c);
+  background-image:repeating-linear-gradient(118deg,rgba(255,255,255,.13) 0 1.5px,rgba(0,0,0,0) 1.5px 5px),linear-gradient(155deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(0,0,0,.14));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -6px 10px rgba(0,0,0,.08)}
+.gthr .tile small{font-size:12.5px;font-weight:500;color:var(--ink)}
+.gthr .tile.on::after{top:10px;left:10px}
+@media (max-height:700px){.preview{height:25vh}.q h1{font-size:21px}}
+/* the size label sits under the cap, not on it */
+.preview{padding-bottom:20px;box-sizing:border-box}
+.preview::after{bottom:16px}
+@media (min-width:820px){.preview{padding-bottom:24px}.preview svg{width:auto;height:auto;max-width:88%;max-height:calc(100vh - 150px)}}
+@media (min-width:820px){
+  .preview,.preview.placing{height:auto;max-height:none;min-height:0;align-items:center;justify-content:center;overflow:hidden}
+  .preview svg{width:auto;height:auto;max-width:92%;max-height:calc(100vh - 140px)}
+}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -185,7 +222,7 @@ button{cursor:pointer}
   /* ---------- the cap with its embroidery (same geometry as the plugin, from cap-model.json) ---------- */
   function geo(v, side) {
     var sh = M.shapes[v.shape].sides[side], c = side === 'front' ? v.front : [sh.cx, sh.cy];
-    var vb = (v.vb && v.vb[side]) || sh.vb || [112, 112, 800, 800], p = vb[2] * 0.06;
+    var vb = (v.vb && v.vb[side]) || sh.vb || [112, 112, 800, 800], p = vb[2] * 0.025; // a thin white margin: the cap fills its box (1.12: bigger choices without a smaller cap)
     return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k: (v.ppcm && v.ppcm[side]) || sh.ppcm, vb: [vb[0] - p, vb[1] - p, vb[2] + 2 * p, vb[3] + 2 * p], maxW: sh.maxW, maxH: sh.maxH };
   }
   var measure = document.createElement('canvas').getContext('2d');
@@ -225,12 +262,12 @@ button{cursor:pointer}
   function drawPreview(pop) {
     var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : '');
     if (placing() && sz) { // the embroidery area (dashed), a frame around the design and a round handle to resize it
-      var u = G.vb[2] / ($('preview').clientHeight || 300), aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 5 * u;
+      var osv = $('preview').querySelector('svg'), u = G.vb[2] / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300), aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 5 * u;
       var ink = light(v.hex) ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.75)', hx = cx - sz.w / 2 - pad, hy = cy + sz.h / 2 + pad;
-      svg = svg.replace('</svg>',
+      var cut = svg.lastIndexOf('</svg>'); svg = svg.slice(0, cut) + ( // before the cap's own closing tag (a book design is an svg of its own)
         '<rect x="' + (G.cx - aw / 2) + '" y="' + (G.cy - ah / 2) + '" width="' + aw + '" height="' + ah + '" fill="none" stroke="' + ink + '" stroke-width="' + 1.3 * u + '" stroke-dasharray="' + 5 * u + ' ' + 4 * u + '" rx="' + 4 * u + '"/>' +
-        '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="#AE8E42" stroke-width="' + 1.8 * u + '" rx="' + 3 * u + '"/>' +
-        '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 20 * u + '" fill="rgba(0,0,0,0)"/><circle cx="' + hx + '" cy="' + hy + '" r="' + 11 * u + '" fill="#111" stroke="#fff" stroke-width="' + 2 * u + '"/>' +
+        '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="#AE8E42" stroke-width="' + 2.2 * u + '" rx="' + 3 * u + '"/>' +
+        '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 20 * u + '" fill="rgba(0,0,0,0)"/><circle cx="' + hx + '" cy="' + hy + '" r="' + 12 * u + '" fill="#AE8E42" stroke="#fff" stroke-width="' + 2 * u + '"/>' +
         '<path d="M' + (hx - 4 * u) + ',' + (hy + 4 * u) + ' L' + (hx + 4 * u) + ',' + (hy - 4 * u) + ' M' + (hx - 4 * u) + ',' + (hy) + ' L' + (hx - 4 * u) + ',' + (hy + 4 * u) + ' L' + (hx) + ',' + (hy + 4 * u) + ' M' + (hx + 4 * u) + ',' + (hy) + ' L' + (hx + 4 * u) + ',' + (hy - 4 * u) + ' L' + (hx) + ',' + (hy - 4 * u) + '" stroke="#fff" stroke-width="' + 1.5 * u + '" fill="none"/></g></svg>');
     }
     $('preview').innerHTML = svg + '<span class="ptag">' + LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ') + '</span>';
@@ -292,13 +329,13 @@ button{cursor:pointer}
       q = ['בחרו עיצוב', 'לוחצים על עיצוב ורואים אותו על הכובע'];
       var list = GAL.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; });
       h = '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
-        '<div class="grid g3">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art">' + g.s + '</span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
+        '<div class="grid gbig">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art">' + g.s + '</span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
       goOn = !!x.id; go = x.id ? 'בחרתי' : 'בוחרים עיצוב';
     }
     if (name === 'design' && x.type === 'text') {
       q = ['מה כותבים?', 'כותבים, ולוחצים על הגופן שאוהבים'];
       h = '<input class="field" id="txt" maxlength="18" placeholder="כותבים כאן" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
-        '<div class="grid g3" id="fontgrid">' + fontTiles(x) + '</div><p class="hint warn" id="mixwarn"' + (hasHeb(x.text) && hasLat(x.text) ? '' : ' hidden') + '>עברית או אנגלית, לא שתיהן יחד</p>';
+        '<div class="grid gbig" id="fontgrid">' + fontTiles(x) + '</div><p class="hint warn" id="mixwarn"' + (hasHeb(x.text) && hasLat(x.text) ? '' : ' hidden') + '>עברית או אנגלית, לא שתיהן יחד</p>';
       goOn = textOk(x); go = goOn ? 'בחרתי' : 'כותבים קודם';
     }
     if (name === 'design' && x.type === 'logo') {
@@ -310,16 +347,16 @@ button{cursor:pointer}
     if (name === 'cap') {
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
       h = '<div class="cats">' + Object.keys(M.shapes).map(function (k) { return '<button class="cat' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '">' + esc(M.shapes[k].name) + ' · ₪' + PRICE[k] + '</button>'; }).join('') + '</div>' +
-        '<div class="grid g3">' + VAR.filter(function (q2) { return q2.shape === S.capTab; }).map(function (cv) {
+        '<div class="grid gbig">' + VAR.filter(function (q2) { return q2.shape === S.capTab; }).map(function (cv) {
           return tile('data-variant="' + cv.id + '"', cv.id === S.variant, '<span class="img">' + capSVG(cv, 'front', S.items.front) + '</span><b>' + esc(cv.name) + '</b>');
         }).join('') + '</div>';
     }
     if (name === 'thread') {
       q = ['באיזה צבע לרקום?', 'לוחצים על צבע החוט'];
-      h = '<div class="grid g4">' + THREADS.map(function (t) { return tile('data-thread="' + t.code + '"', x.thread === t.code, '<span class="sw" style="background:' + t.hex + '"></span><small>' + esc(t.name) + '</small>'); }).join('') + '</div>';
+      h = '<div class="grid gthr">' + THREADS.map(function (t) { return tile('data-thread="' + t.code + '"', x.thread === t.code, '<span class="chip" style="--c:' + t.hex + '"></span><small>' + esc(t.name) + '</small>'); }).join('') + '</div>';
     }
     if (name === 'place') { // one screen: drag the design anywhere in the area, resize with the handle, the slider or two fingers
-      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול השחור משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול השחור משנים גודל'];
+      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול הזהוב משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול הזהוב משנים גודל'];
       h = '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
         '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
