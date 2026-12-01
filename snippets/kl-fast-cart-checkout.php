@@ -55,7 +55,11 @@ add_filter( 'woocommerce_cart_item_thumbnail', function ( $html ) {
 
 /* ---------- cart: one shipping line instead of the method list ---------- */
 add_action( 'woocommerce_cart_totals_before_order_total', function () {
-	echo '<tr class="kl-ship-later"><th>משלוח</th><td data-title="משלוח">נבחר בשלב הבא<small>איסוף מהחנות חינם · שליח ₪35 · חינם מעל ₪' . (int) KL_FREE_SHIPPING_MIN . '</small></td></tr>';
+	$promo = function_exists( 'kl_chanuka_on' ) && kl_chanuka_on();
+	$small = ! $promo
+		? 'איסוף מהחנות חינם · שליח ₪35 · חינם מעל ₪' . (int) KL_FREE_SHIPPING_MIN
+		: 'איסוף מהחנות או שליח עד הבית, חינם';
+	echo '<tr class="kl-ship-later"><th>משלוח</th><td data-title="משלוח">נבחר בשלב הבא<small>' . esc_html( $small ) . '</small></td></tr>';
 } );
 
 /* ---------- cart: products that complete the free-delivery amount ---------- */
@@ -64,6 +68,9 @@ add_action( 'woocommerce_after_cart_table', function () {
 		return;
 	}
 	$sub  = (float) WC()->cart->get_displayed_subtotal();
+	if ( function_exists( 'kl_chanuka_on' ) && kl_chanuka_on() ) {
+		return; // Hanukkah: every order ships free
+	}
 	$left = KL_FREE_SHIPPING_MIN - $sub;
 	if ( $left <= 0 ) {
 		return;
@@ -275,8 +282,8 @@ jQuery(function ($) {
 	var $deliver = $('#kl-deliver'), $opts = $deliver.find('.kl-opts');
 	var TITLES = {
 		local_pickup: ['איסוף עצמי מהחנות', 'נחלת בנימין 13, תל אביב'],
-		free_shipping: ['שליח עד הבית', 'עד 5 ימי עסקים'],
-		datalogics_door2door: ['שליח עד הבית', 'עד 5 ימי עסקים · חינם מעל ₪249'],
+		free_shipping: ['שליח עד הבית', 'עד 4 ימי עסקים'],
+		datalogics_door2door: ['שליח עד הבית', 'עד 4 ימי עסקים · חינם מעל ₪249'],
 		flat_rate: ['משלוח לחו״ל', 'לפי המדינה שבחרתם']
 	};
 	function country() { return String($('#billing_country').val() || 'IL'); }

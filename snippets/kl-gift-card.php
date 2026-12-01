@@ -14,6 +14,52 @@ if ( ! defined( 'KL_GIFT_CARD_ID' ) ) {
 	define( 'KL_GIFT_CARD_ID', 25801 );
 }
 
+/* ---------- custom amount ("סכום אחר", variation 25823). PW issues the card for the cart item's regular price ---------- */
+if ( ! defined( 'KL_GC_CUSTOM_VAR' ) ) {
+	define( 'KL_GC_CUSTOM_VAR', 25823 );
+	define( 'KL_GC_MIN', 50 );
+	define( 'KL_GC_MAX', 2000 );
+}
+if ( ! function_exists( 'kl_gc_posted_amount' ) ) {
+	function kl_gc_posted_amount() {
+		if ( ! isset( $_REQUEST['kl_gc_amount'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return 0;
+		}
+		return round( (float) str_replace( array( ',', '₪', ' ' ), '', wp_unslash( $_REQUEST['kl_gc_amount'] ) ) ); // phpcs:ignore
+	}
+}
+add_filter( 'woocommerce_add_to_cart_validation', function ( $ok, $product_id, $qty, $variation_id = 0 ) {
+	if ( (int) $variation_id !== KL_GC_CUSTOM_VAR ) {
+		return $ok;
+	}
+	$a = kl_gc_posted_amount();
+	if ( $a < KL_GC_MIN || $a > KL_GC_MAX ) {
+		wc_add_notice( sprintf( 'בחרו סכום בין ₪%d ל-₪%s', KL_GC_MIN, number_format( KL_GC_MAX ) ), 'error' );
+		return false;
+	}
+	return $ok;
+}, 10, 4 );
+add_filter( 'woocommerce_add_cart_item_data', function ( $data, $product_id, $variation_id ) {
+	if ( (int) $variation_id === KL_GC_CUSTOM_VAR ) {
+		$data['kl_gc_amount'] = kl_gc_posted_amount();
+	}
+	return $data;
+}, 10, 3 );
+add_action( 'woocommerce_before_calculate_totals', function ( $cart ) {
+	foreach ( $cart->get_cart() as $item ) {
+		if ( ! empty( $item['kl_gc_amount'] ) ) {
+			$item['data']->set_regular_price( $item['kl_gc_amount'] );
+			$item['data']->set_price( $item['kl_gc_amount'] );
+		}
+	}
+}, 20 );
+add_filter( 'woocommerce_get_item_data', function ( $rows, $item ) {
+	if ( ! empty( $item['kl_gc_amount'] ) ) {
+		$rows[] = array( 'name' => 'סכום', 'value' => wc_price( $item['kl_gc_amount'] ) );
+	}
+	return $rows;
+}, 10, 2 );
+
 add_action( 'template_redirect', function () {
 	if ( is_page( 'gift-card' ) && 'publish' === get_post_status( KL_GIFT_CARD_ID ) ) {
 		wp_safe_redirect( get_permalink( KL_GIFT_CARD_ID ), 301 );
@@ -33,6 +79,10 @@ add_action( 'wp_head', function () {
 .kl-gc-chips button{height:44px;min-width:76px;padding:0 16px;border:1px solid #171717;border-radius:4px;background:#fff;color:#171717;font-family:Heebo,sans-serif;font-weight:700;font-size:16px;cursor:pointer}
 .kl-gc-chips button[aria-pressed="true"]{background:#171717;color:#fff}
 .kl-gc-chips button:focus-visible{outline:3px solid #AE8E42;outline-offset:1px}
+.kl-gc-other{display:grid;gap:4px;margin:-4px 0 14px;max-width:260px}
+.kl-gc-other[hidden]{display:none}
+.kl-gc-other label{font-family:Heebo,sans-serif;font-weight:500;font-size:14px;color:#171717}
+.kl-gc-other input{min-height:46px;border:1px solid #171717;border-radius:4px;padding:0 12px;font-size:18px;font-weight:700;font-family:Heebo,sans-serif;direction:ltr;text-align:left}
 .single-product.postid-<?php echo (int) KL_GIFT_CARD_ID; ?> table.variations select,
 .single-product.postid-<?php echo (int) KL_GIFT_CARD_ID; ?> table.variations .reset_variations{position:absolute !important;width:1px !important;height:1px !important;opacity:0 !important;pointer-events:none}
 .single-product.postid-<?php echo (int) KL_GIFT_CARD_ID; ?> .pwgc-field-container{margin:0 0 12px}
@@ -77,7 +127,20 @@ jQuery(function ($) {
 		$('<button type="button"></button>').text(v).attr('data-v', v).attr('aria-pressed', 'false').appendTo($chips);
 	});
 	$sel.after($chips);
-	function sync() { var cur = $sel.val(); $chips.find('button').each(function () { $(this).attr('aria-pressed', $(this).data('v') === cur ? 'true' : 'false'); }); }
+	var $other = $('<div class="kl-gc-other" hidden><label for="kl_gc_amount">הסכום (₪50 עד ₪2,000)</label><input type="number" id="kl_gc_amount" name="kl_gc_amount" min="50" max="2000" step="1" inputmode="numeric" placeholder="למשל 250"></div>');
+	$chips.after($other);
+	function sync() {
+		var cur = $sel.val();
+		$chips.find('button').each(function () { $(this).attr('aria-pressed', $(this).data('v') === cur ? 'true' : 'false'); });
+		var custom = cur === 'סכום אחר';
+		$other.prop('hidden', !custom);
+		$other.find('input').prop('required', custom);
+		if (custom) { setTimeout(function () { $other.find('input').trigger('focus'); }, 50); }
+	}
+	$other.on('input', 'input', function () {
+		var v = parseInt(this.value, 10);
+		$('form.variations_form .single_variation .price').html(v ? '<span class="woocommerce-Price-amount amount">₪' + v.toLocaleString('he-IL') + '</span>' : '');
+	});
 	$chips.on('click', 'button', function () { $sel.val($(this).data('v')).trigger('change'); sync(); });
 	$sel.on('change', sync); sync();
 
