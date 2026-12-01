@@ -58,7 +58,7 @@
   function geo(side, v) {
     v = v || variant();
     var sd = C.shapes[v.shape].sides[side];
-    var c = side === 'front' ? v.front : [sd.cx, sd.cy];
+    var c = side === 'front' ? v.front : (v.c && v.c[side]) || [sd.cx, sd.cy]; // per photo when measured (back: above the strap opening)
     var k = (v.ppcm && v.ppcm[side]) || sd.ppcm; // px per cm, measured from the cap's real width in this photo
     return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k: k, maxW: sd.maxW, maxH: sd.maxH };
   }

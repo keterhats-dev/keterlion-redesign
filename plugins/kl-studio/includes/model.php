@@ -48,6 +48,7 @@ function kls_variants() {
 			'front' => array_map( 'floatval', $v['front'] ),
 			'vb'    => isset( $v['vb'] ) ? $v['vb'] : null, // crop per side, so the cap fills the frame
 			'ppcm'  => isset( $v['ppcm'] ) ? $v['ppcm'] : null, // px per cm per side, from the cap's width in each photo
+			'c'     => isset( $v['c'] ) ? $v['c'] : null, // the area's centre per side in this photo (back: centred, above the strap opening)
 			'price' => (float) wc_get_price_to_display( $p ),
 			'stock' => $p->is_in_stock() && $p->is_purchasable(),
 			'img'   => $img,

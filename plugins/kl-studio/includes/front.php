@@ -102,7 +102,7 @@ add_action( 'template_redirect', function () {
 		do_action( 'litespeed_control_set_nocache', 'kl-studio kiosk prototype' );
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
-		echo str_replace( '<meta charset="utf-8">', '<meta charset="utf-8"><script>window.KLS_BASE=' . wp_json_encode( KLS_URL . 'assets/' ) . ';</script>', kls_kiosk_prototype_html() ); // phpcs:ignore
+		echo str_replace( '<meta charset="utf-8">', '<meta charset="utf-8"><script>window.KLS_BASE=' . wp_json_encode( KLS_URL . 'assets/' ) . ';window.KLS_VER=' . wp_json_encode( KLS_VERSION ) . ';</script>', kls_kiosk_prototype_html() ); // phpcs:ignore
 		exit;
 	}
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -416,7 +416,7 @@ button{cursor:pointer}
   function thr(code) { return THREADS.find(function (t) { return t.code === code; }) || THREADS[0]; }
   function it() { return S.items[S.side]; }
   function lines(x) { return [(x.text || '').trim(), (x.text2 || '').trim()].filter(Boolean); }
-  function hasCap(x) { return !!(x && x.cap && (x.cap.text || '').trim()); }
+  function hasCap() { return false; } // text under a design was taken out (1.12)
   function filled(x) { return !!x && (x.type === 'gallery' ? !!x.id : x.type === 'text' ? lines(x).length > 0 : !!x.logoId); }
   function done() { return SIDES.filter(function (s) { return filled(S.items[s]); }); }
   function hasHeb(t) { return /[֐-׿]/.test(t || ''); }
@@ -424,12 +424,12 @@ button{cursor:pointer}
   function fontsFor(t) { return hasHeb(t) ? FONTS.filter(function (f) { return f.he; }) : hasLat(t) ? FONTS.filter(function (f) { return !f.he; }) : FONTS; }
   function logoSrc(x) { var L = LOGOS[x.logoId]; return L ? (x.clean !== false && L.clean ? L.clean : L.orig) : ''; }
   function logoAr(x) { var L = LOGOS[x.logoId]; return L ? (x.clean !== false && L.clean ? L.cw / L.ch : L.w / L.h) : 1; }
-  // a design + text on the same place costs as the dearer of the two (1.12, the owner: a book design with text = as text, ₪79)
-  function typePrice(x) { return hasCap(x) ? Math.max(ADD[x.type], ADD.text) : ADD[x.type]; }
+  // one thing per place: a book design, a text or a logo (1.12, the owner: no text under a design or a logo)
+  function typePrice(x) { return ADD[x.type]; }
 
   /* ---------- the cap with its embroidery (same geometry as the plugin, from cap-model.json) ---------- */
   function geo(v, side) {
-    var sh = M.shapes[v.shape].sides[side], c = side === 'front' ? v.front : [sh.cx, sh.cy];
+    var sh = M.shapes[v.shape].sides[side], c = side === 'front' ? v.front : (v.c && v.c[side]) || [sh.cx, sh.cy]; // per photo when measured (back: centred, above the strap opening)
     var vb = (v.vb && v.vb[side]) || sh.vb || [112, 112, 800, 800], p = vb[2] * 0.025;
     return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k: (v.ppcm && v.ppcm[side]) || sh.ppcm, vb: [vb[0] - p, vb[1] - p, vb[2] + 2 * p, vb[3] + 2 * p], maxW: sh.maxW, maxH: sh.maxH };
   }
@@ -631,12 +631,6 @@ button{cursor:pointer}
     var all = lines(x).join(' '), fl = fontsFor(all), sample = (x.text || '').trim() || 'כתרליון';
     return fl.map(function (f) { var i = FONTS.indexOf(f); return tile('data-font="' + i + '"', x.font === i, '<span class="fontsample" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(f.he || hasLat(sample) ? sample.slice(0, 8) : 'Abc') + '</span><small>' + esc(f.name) + '</small>'); }).join('');
   }
-  // the caption under a book design or a logo (6): a link, then a field
-  function captionHTML(x) {
-    if (!hasCap(x) && !(x.cap && x.cap.open)) return '<button type="button" class="addline" id="addcap">+ להוסיף טקסט מתחת ' + (x.type === 'logo' ? 'ללוגו' : 'לעיצוב') + '</button>';
-    return '<div class="capfield"><input class="field small" id="captxt" maxlength="18" placeholder="טקסט מתחת, למשל שם או שנה" value="' + esc((x.cap && x.cap.text) || '') + '" autocomplete="off"><button type="button" class="xbtn" id="delcap" aria-label="להסיר את הטקסט">✕</button></div>' +
-      '<p class="hint" style="margin-top:2px">באותו מקום, ' + (ADD.text > ADD[x.type] ? 'המחיר כמו של טקסט (+₪' + ADD.text + ')' : 'בלי תוספת') + '</p>';
-  }
   /* (7) quick start: ready-made caps. The choice of designs and colours is a placeholder until the owner picks the best sellers */
   /* "caps designed here" (1.12, the owner: "show caps people designed, ready made from what they designed"): a tap loads the
      same design onto the cap. In the prototype these are EXAMPLES put together from the book; in the real tool they come from
@@ -673,7 +667,7 @@ button{cursor:pointer}
     if (name === 'design' && x.type === 'gallery') {
       q = ['בחרו עיצוב', 'לוחצים על עיצוב ורואים אותו על הכובע'];
       var list = GAL.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; });
-      h = (x.id ? captionHTML(x) + '<div id="smallbox">' + smallBox(x, G) + '</div>' : '') +
+      h =
         '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
         '<div class="grid gbig">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art">' + g.s + '</span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
       goOn = !!x.id; go = x.id ? 'בחרתי' : 'בוחרים עיצוב';
@@ -702,7 +696,7 @@ button{cursor:pointer}
           return '<button class="bgopt' + ((x.clean !== false) === o[0] ? ' on' : '') + '" data-clean="' + o[0] + '"><span class="chk"><img src="' + o[2] + '" alt=""></span><span>' + o[1] + '</span></button>';
         }).join('') + '</div><p class="hint">הסרנו את הרקע הלבן כדי שהלוגו ייראה נכון על הכובע</p>';
         if (L.lowq) h += '<div class="warnbox"><span>הקובץ קטן (' + L.w + '×' + L.h + ' פיקסלים), והלוגו עלול לצאת לא חד. אם יש לכם קובץ גדול יותר (לפחות 600 פיקסלים), עדיף להעלות אותו. אפשר גם להמשיך, ונתקן בסקיצה.</span></div>';
-        h += captionHTML(x) + '<div id="smallbox">' + smallBox(x, G) + '</div>';
+        h += '';
       }
       h += '<p class="hint">שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים</p>';
       goOn = !!x.logoId; go = x.logoId ? 'בחרתי' : 'מעלים קודם';
@@ -857,9 +851,6 @@ button{cursor:pointer}
     var tx2 = $('txt2'); if (tx2) { tx2.oninput = function () { x.text2 = tx2.value; typed(); }; tx2.onchange = commit; }
     var a2 = $('add2'); if (a2) a2.onclick = function () { x.line2 = true; x.arc = 0; render(); var f2 = $('txt2'); if (f2) f2.focus(); };
     var d2 = $('del2'); if (d2) d2.onclick = function () { x.text2 = ''; x.line2 = false; fitInside(x, G); render(true); };
-    var ac = $('addcap'); if (ac) ac.onclick = function () { x.cap = { text: '', open: true }; render(); var f3 = $('captxt'); if (f3) f3.focus(); };
-    var ct = $('captxt'); if (ct) { ct.oninput = function () { x.cap.text = ct.value; x.cap.font = null; fitInside(x, G); drawPreview(false); bindSmall(); setGo('בחרתי', true); persist(); }; ct.onchange = commit; }
-    var dc = $('delcap'); if (dc) dc.onclick = function () { x.cap = null; fitInside(x, G); render(true); };
     var fi = $('file'); if (fi) fi.onchange = function () {
       var f = fi.files[0]; if (!f) return;
       if (!/^image\/(png|jpeg)$/.test(f.type)) { toast('אפשר להעלות רק PNG או JPG'); return; }
@@ -956,9 +947,9 @@ button{cursor:pointer}
   $('preview').style.touchAction = 'none';
 
   /* ---------- load ---------- */
-  Promise.all([fetch(BASE + 'data/cap-model.json').then(function (r) { return r.json(); }), fetch(BASE + 'data/gallery.json').then(function (r) { return r.json(); })]).then(function (d) {
+  Promise.all([fetch(BASE + 'data/cap-model.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); }), fetch(BASE + 'data/gallery.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); })]).then(function (d) {
     M = d[0];
-    VAR = M.variants.map(function (v) { return { id: v.id, shape: v.shape, slug: v.slug, name: v.name, hex: v.hex, front: v.front, vb: v.vb, ppcm: v.ppcm }; });
+    VAR = M.variants.map(function (v) { return { id: v.id, shape: v.shape, slug: v.slug, name: v.name, hex: v.hex, front: v.front, vb: v.vb, ppcm: v.ppcm, c: v.c }; });
     GAL = d[1].map(function (g) { var m = g.s.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100]; var parts = g.n.split(/\s+-\s+/), heb = parts.find(function (x) { return /[֐-׿]/.test(x); }); return { id: String(g.id), c: g.c, m: g.m, s: g.s, vb: vb, dw: g.dw || 0, short: (heb || parts[0]).replace(/\s*\d+(\.\d+)?\s*cm$/i, '').trim() }; });
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
