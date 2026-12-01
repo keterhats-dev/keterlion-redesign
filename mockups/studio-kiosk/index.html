@@ -184,6 +184,9 @@ button{cursor:pointer}
 .zoom button:active{transform:scale(.94)}
 .phint{position:absolute;z-index:3;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:up .4s var(--ease) both}
 .preview{touch-action:none}
+/* the size-and-position close-up: as wide as the screen, as low as the embroidery area */
+.preview.placing{height:auto;max-height:none;min-height:0;padding-bottom:22px}
+.preview.placing svg{width:100%;height:auto;aspect-ratio:auto;max-height:44vh}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -267,9 +270,11 @@ button{cursor:pointer}
     if (x.type === 'logo') return x.logo ? '<image class="deco" href="' + x.logo + '" x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '" style="' + sh + '"/>' : '';
     return '<text class="deco" x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" direction="rtl" font-family="' + esc(sz.fo.css) + '" font-weight="' + sz.fo.w + '" font-size="' + sz.fs.toFixed(1) + '" fill="' + col + '" style="' + sh + (x.text && x.text.trim() ? '' : ';opacity:.45') + '">' + esc(sz.txt) + '</text>';
   }
-  function capSVG(v, side, x, cls) {
-    var G = geo(v, side);
-    return '<svg viewBox="' + G.vb.join(' ') + '" aria-hidden="true"><image href="' + BASE + 'caps/' + v.id + '-' + side + '.jpg" width="' + IMG + '" height="' + IMG + '"/>' + (x ? decoSVG(x, G).replace('class="deco"', 'class="deco ' + (cls || '') + '"') : '') + '</svg>';
+  // the size-and-position screen: a close-up of the embroidery area, so every centimetre of movement is big on screen
+  function zoomVB(G) { var w = G.maxW * G.k * 1.12, h = Math.max(G.maxH * G.k * 1.9, w * 0.62); return [G.cx - w / 2, G.cy - h / 2, w, h]; } // wide and low, like the area
+  function capSVG(v, side, x, cls, zoom) {
+    var G = geo(v, side), vb = zoom ? zoomVB(G) : G.vb;
+    return '<svg viewBox="' + vb.join(' ') + '" aria-hidden="true"><image href="' + BASE + 'caps/' + v.id + '-' + side + '.jpg" width="' + IMG + '" height="' + IMG + '"/>' + (x ? decoSVG(x, G).replace('class="deco"', 'class="deco ' + (cls || '') + '"') : '') + '</svg>';
   }
   function placing() { return STEPS[stepI] === 'place' && !!it(); }
   // the design can be moved and resized on the cap from the moment it is there (1.12, the owner: 'from the start')
@@ -281,16 +286,16 @@ button{cursor:pointer}
   function showSel() { clearTimeout(selT); sel = true; }
   function hideSelLater() { clearTimeout(selT); selT = setTimeout(function () { sel = false; if (!drag && !pinch) drawPreview(false); }, 2200); }
   function drawPreview(pop) {
-    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : '');
+    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : '', placing()), vbw = placing() ? zoomVB(G)[2] : G.vb[2];
     var on = editable() && sz && (sel || placing());
     if (on) {
-      var osv = $('preview').querySelector('svg'), u = G.vb[2] / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
+      var osv = $('preview').querySelector('svg'), u = vbw / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
       var aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 4 * u;
       var ink = light(v.hex) ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.55)', line = light(v.hex) ? 'rgba(17,17,17,.7)' : 'rgba(255,255,255,.9)';
       var hx = cx + sz.w / 2 + pad, hy = cy + sz.h / 2 + pad, moving = !!(drag || pinch);
       var cut = svg.lastIndexOf('</svg>'); // before the cap's own closing tag (a book design is an svg of its own)
       svg = svg.slice(0, cut) +
-        (moving ? '<rect x="' + (G.cx - aw / 2) + '" y="' + (G.cy - ah / 2) + '" width="' + aw + '" height="' + ah + '" fill="none" stroke="' + ink + '" stroke-width="' + u + '" stroke-dasharray="' + 4 * u + ' ' + 4 * u + '" rx="' + 6 * u + '"/>' : '') +
+        (moving || placing() ? '<rect x="' + (G.cx - aw / 2) + '" y="' + (G.cy - ah / 2) + '" width="' + aw + '" height="' + ah + '" fill="none" stroke="' + ink + '" stroke-width="' + u + '" stroke-dasharray="' + 4 * u + ' ' + 4 * u + '" rx="' + 6 * u + '"/>' : '') +
         '<g transform="rotate(' + (x.rot || 0) + ' ' + cx + ' ' + cy + ')">' +
         '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="' + line + '" stroke-width="' + u + '" rx="' + 4 * u + '"/>' +
         '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 18 * u + '" fill="rgba(0,0,0,0)"/>' +
@@ -300,6 +305,7 @@ button{cursor:pointer}
     }
     var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ');
     if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול מגדילים ומסובבים' : 'גוררים את העיצוב · מהעיגול מגדילים ומסובבים';
+    if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
     $('preview').innerHTML = svg + '<span class="ptag">' + tagT + '</span>';
     $('preview').classList.toggle('placing', placing());
     var rs = $('rot'); if (rs && x) { rs.value = x.rot || 0; $('rotv').textContent = (x.rot || 0) + '°'; }
@@ -444,7 +450,7 @@ button{cursor:pointer}
     var T = $('tiles'), x = it();
     T.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () {
       var t = b.dataset.type, prev = S.items[S.side];
-      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', scale: 0.72, pos: 'c', dx: 0, dy: 0, logo: null };
+      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', scale: t === 'text' ? 0.72 : 0.5, pos: 'c', dx: 0, dy: 0, logo: null };
       show('design'); // one tap = the next question
     }; });
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
@@ -502,7 +508,7 @@ button{cursor:pointer}
   /* on the cap: one finger moves the design, the gold circle resizes it, the white circle rotates it,
      two fingers resize and rotate together (like a photo on a phone); all clamped to the embroidery area */
   var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  var drag = null, pts = {}, pinch = null;
+  var drag = null, pts = {}, pinch = null, edge = false;
   function clampScale(s) { return Math.max(0.25, Math.min(1, s)); }
   function ang(ax, ay, bx, by) { return Math.atan2(by - ay, bx - ax) * 180 / Math.PI; }
   $('preview').addEventListener('pointerdown', function (e) {
@@ -531,7 +537,11 @@ button{cursor:pointer}
     if (!drag) return;
     if (drag.mode === 'both') { x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0); rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0); }
     else if (drag.mode === 'rot') rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0);
-    else { x.dx = drag.dx + (e.clientX - drag.x) / drag.k; x.dy = drag.dy + (e.clientY - drag.y) / drag.k; x.pos = 'free'; }
+    else { // move; at the edge of the embroidery area say so, instead of the design just stopping
+      var wx = drag.dx + (e.clientX - drag.x) / drag.k, wy = drag.dy + (e.clientY - drag.y) / drag.k, rm = room(x, G);
+      edge = Math.abs(wy) > rm.y + 0.05 || Math.abs(wx) > rm.x + 0.05;
+      x.dx = wx; x.dy = wy; x.pos = 'free';
+    }
     fitInside(x, G); drawPreview(false);
   });
   $('preview').addEventListener('click', function (e) { // − / + and ↺ ↻ on the cap
@@ -542,7 +552,7 @@ button{cursor:pointer}
   });
   function up(e) {
     if ((drag || pinch) && !S.touched) { S.touched = true; setTimeout(function () { drawPreview(false); }, 0); }
-    var had = !!(drag || pinch); delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (!Object.keys(pts).length) drag = null;
+    edge = false; var had = !!(drag || pinch); delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (!Object.keys(pts).length) drag = null;
     if (had && !drag && !pinch) { drawPreview(false); hideSelLater(); } // the dashed area goes, the frame fades a moment later
   }
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
