@@ -533,3 +533,33 @@ html.kls-m-lock #pojo-a11y-toolbar .pojo-a11y-toolbar-toggle{position:fixed!impo
 }
 /* the standalone page (no theme): a clean white document */
 html.kls-standalone,html.kls-standalone body{margin:0;padding:0;background:#fff}
+
+/* ===== Design first, then play with the cap (1.12.2026) ===== */
+#kl-studio .kls-types-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#kl-studio.kls .kls-types-big .kls-type{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 12px;text-align:center}
+#kl-studio .kls-types-big .kls-type svg{width:26px;height:26px;color:var(--kls-black)}
+#kl-studio.kls.kls-m .kls-types-big .kls-type b{font-size:15px}
+#kl-studio.kls.kls-m .kls-types-big .kls-type small{display:block;font-size:11.5px}
+#kl-studio .kls-center-row{display:flex;justify-content:center;gap:18px;margin-top:10px}
+/* play: tabs under the cap */
+#kl-studio .kls-tabs{display:flex;gap:2px;background:var(--kls-stage);border-radius:999px;padding:3px}
+#kl-studio.kls .kls-tab{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 4px;min-height:0;font-size:13px;font-weight:500;color:var(--kls-grey);white-space:nowrap;cursor:pointer}
+#kl-studio.kls .kls-tab:hover{background:transparent;color:var(--kls-black)}
+#kl-studio.kls .kls-tab.on{background:#fff;color:var(--kls-black);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#kl-studio .kls-tabbody{padding-top:10px;min-height:86px}
+#kl-studio .kls-tabnote{text-align:center;font-size:13px;color:var(--kls-grey);margin:6px 0 0}
+#kl-studio.kls .kls-tabbody .kls-threads{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;overflow:visible}
+#kl-studio.kls .kls-tabbody .kls-sizer{margin-top:0}
+#kl-studio .kls-move{display:flex;align-items:center;gap:8px;margin-top:8px}
+#kl-studio.kls .kls-move button[data-mv]{width:40px;height:40px;min-height:0;border-radius:50%;border:1px solid var(--kls-edge);background:#fff;font-size:17px;line-height:1;padding:0;color:var(--kls-black)}
+#kl-studio .kls-move button[data-mv]:active{background:var(--kls-stage)}
+#kl-studio .kls-move .kls-link{margin-inline-start:6px}
+/* the embroidered places under the cap, and "+ another place" */
+#kl-studio.kls.kls-m .kls-views{margin:4px auto 0}
+#kl-studio .kls-views .kls-add{color:var(--kls-black);font-weight:500}
+@media (max-height:780px){
+  #kl-studio.kls .kls-tab{font-size:12px;padding:7px 2px}
+  #kl-studio .kls-tabbody{min-height:72px;padding-top:8px}
+  #kl-studio.kls .kls-move button[data-mv]{width:36px;height:36px}
+  #kl-studio.kls .kls-types-big .kls-type{padding:10px 4px 8px}
+}
