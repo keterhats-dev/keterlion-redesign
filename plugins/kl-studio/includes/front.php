@@ -331,6 +331,15 @@ button{cursor:pointer}
 .zoom button:active{transform:scale(.94)}
 .phint{position:absolute;z-index:3;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:up .4s var(--ease) both}
 .preview{touch-action:none}
+/* curved text: three small choices under the field */
+.arcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-2px 0 8px}
+.arc{border:1px solid var(--line);background:var(--white);border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:500;color:var(--sub);transition:border-color .2s,color .2s}
+.arc.on{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#arcrow{margin:-2px 0 8px}
+/* the first design on any side: a quiet segmented row above the choices */
+.sidepick{display:flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px;margin:0 0 12px}
+.sp{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 2px;font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap}
+.sp.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -392,8 +401,12 @@ button{cursor:pointer}
     var fo = FONTS[x.font] || FONTS[0], txt = (x.text || '').trim() || (fo.he ? 'הטקסט שלכם' : 'Your text'), fs = Math.min(ah, 2.4 * G.k) / 0.72;
     measure.font = fo.w + ' ' + fs + 'px ' + fo.css; var tw = measure.measureText(txt).width;
     if (tw > aw) { fs *= aw / tw; tw = aw; }
-    return { w: tw * f, h: fs * 0.72 * f, fs: fs * f, fo: fo, txt: txt };
+    // curved text (1.12): the arc's rise (sagitta) is a share of the width; letters + rise must fit the area's height
+    var sag = Math.abs(x.arc || 0) / 100 * tw * 0.32, th = fs * 0.72 + sag;
+    if (th > ah) { var k = ah / th; fs *= k; tw *= k; sag *= k; }
+    return { w: tw * f, h: (fs * 0.72 + sag) * f, fs: fs * f, fo: fo, txt: txt, sag: sag * f, lh: fs * 0.72 * f };
   }
+  var arcN = 0; // unique ids for the arc paths
   /* the free room around the design, in cm, and the position presets (share of that room) */
   // the box a rotated design takes (1.12, the owner: "rotate the logo right and left")
   function turned(x, sz) { var a = (x.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return { w: sz.w * c + sz.h * s, h: sz.w * s + sz.h * c }; }
@@ -412,7 +425,14 @@ button{cursor:pointer}
     var col = thr(x.thread).hex, sh = 'filter:drop-shadow(0 1.2px 1.2px rgba(0,0,0,.4))', cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k;
     if (x.type === 'gallery') return '<g class="deco" style="color:' + (sz.g.m ? col : 'inherit') + ';' + sh + '">' + sz.g.s.replace('<svg', '<svg x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '"') + '</g>';
     if (x.type === 'logo') return x.logo ? '<image class="deco" href="' + x.logo + '" x="' + (cx - sz.w / 2) + '" y="' + (cy - sz.h / 2) + '" width="' + sz.w + '" height="' + sz.h + '" style="' + sh + '"/>' : '';
-    return '<text class="deco" x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" direction="rtl" font-family="' + esc(sz.fo.css) + '" font-weight="' + sz.fo.w + '" font-size="' + sz.fs.toFixed(1) + '" fill="' + col + '" style="' + sh + (x.text && x.text.trim() ? '' : ';opacity:.45') + '">' + esc(sz.txt) + '</text>';
+    var tAttr = 'font-family="' + esc(sz.fo.css) + '" font-weight="' + sz.fo.w + '" font-size="' + sz.fs.toFixed(1) + '" fill="' + col + '" style="' + sh + (x.text && x.text.trim() ? '' : ';opacity:.45') + '"';
+    if (x.arc && sz.sag > 0.5) { // the letters sit on an arc through the box: up = a rainbow, down = a smile
+      var up = x.arc > 0, s = sz.sag, w = sz.w * 1.02, R = (w * w / 4 + s * s) / (2 * s), id = 'arc' + (++arcN);
+      var y0 = up ? cy + s / 2 : cy - s / 2; // the chord; the arc bulges up or down from it by s
+      var d = 'M' + (cx - w / 2) + ',' + y0 + ' A' + R + ',' + R + ' 0 0,' + (up ? 1 : 0) + ' ' + (cx + w / 2) + ',' + y0;
+      return '<g class="deco"><defs><path id="' + id + '" d="' + d + '"/></defs><text ' + tAttr + ' dominant-baseline="central"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(sz.txt) + '</textPath></text></g>';
+    }
+    return '<text class="deco" x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" direction="rtl" ' + tAttr + '>' + esc(sz.txt) + '</text>';
   }
   // the size-and-position screen: a close-up of the embroidery area, so every centimetre of movement is big on screen
   function zoomVB(G) { var w = G.maxW * G.k * 1.12, h = Math.max(G.maxH * G.k * 1.9, w * 0.62); return [G.cx - w / 2, G.cy - h / 2, w, h]; } // wide and low, like the area
@@ -474,7 +494,7 @@ button{cursor:pointer}
   }
   function nextAfter(name) { // the order of the questions; thread only when it matters; the cap is asked once
     if (name === 'type') return 'design';
-    if (name === 'design') return S.side === 'front' && !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'place');
+    if (name === 'design') return !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'place'); // the cap is asked once, after the first design (on any side)
     if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'place'; }
     if (name === 'thread') return 'place';
     if (name === 'place') return 'more';
@@ -500,8 +520,11 @@ button{cursor:pointer}
     n = 0;
     if (name === 'type') {
       var others = done().filter(function (s) { return s !== S.side; }).length;
-      q = S.side === 'front' ? ['מה רוקמים על הכובע?', 'בוחרים אחת, ורואים אותה מיד על הכובע'] : ['מה רוקמים ' + ON[S.side] + '?', 'כל מקום נוסף +₪' + EXTRA];
-      h = '<div class="rows">' + [['gallery', 'ספר הרקמות', 'עשרות עיצובים ישראליים שלנו'], ['text', 'שם או טקסט', 'כותבים, ובוחרים גופן'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים לרקמה']].map(function (t) {
+      var firstOne = !done().length;
+      q = firstOne ? ['מה רוקמים על הכובע?', 'בוחרים אחת, ורואים אותה מיד על הכובע'] : ['מה רוקמים ' + ON[S.side] + '?', 'כל מקום נוסף +₪' + EXTRA];
+      // the first design can go on any side (1.12): a quiet row, the front already chosen; a tap turns the cap
+      h = (firstOne ? '<div class="sidepick" role="radiogroup" aria-label="איפה רוקמים">' + SIDES.map(function (s) { return '<button class="sp' + (S.side === s ? ' on' : '') + '" data-firstside="' + s + '" role="radio" aria-checked="' + (S.side === s) + '">' + LABEL[s] + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="rows">' + [['gallery', 'ספר הרקמות', 'עשרות עיצובים ישראליים שלנו'], ['text', 'שם או טקסט', 'כותבים, ובוחרים גופן'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים לרקמה']].map(function (t) {
         return row('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span>', t[1], t[2], '+₪' + (others ? EXTRA : ADD[t[0]]));
       }).join('') + '</div><p class="hint">אין מינימום. אפשר להזמין גם כובע אחד.</p>';
       goOn = false; go = 'בוחרים אחת למעלה';
@@ -516,6 +539,11 @@ button{cursor:pointer}
     if (name === 'design' && x.type === 'text') {
       q = ['מה כותבים?', 'כותבים, ולוחצים על הגופן שאוהבים'];
       h = '<input class="field" id="txt" maxlength="18" placeholder="כותבים כאן" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
+        '<div class="arcs">' + [[0, 'ישר', 'M4,14 H28'], [1, 'קשת למעלה', 'M4,18 Q16,4 28,18'], [-1, 'קשת למטה', 'M4,8 Q16,22 28,8']].map(function (a) {
+          var on = Math.sign(x.arc || 0) === a[0];
+          return '<button class="arc' + (on ? ' on' : '') + '" data-arc="' + a[0] + '"><svg viewBox="0 0 32 24" width="32" height="24"><path d="' + a[2] + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + a[1] + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="slider" id="arcrow"' + (x.arc ? '' : ' hidden') + '><span>מעט</span><input type="range" id="arcamt" min="15" max="100" step="1" value="' + Math.abs(x.arc || 45) + '" aria-label="כמה עיגול"><span>הרבה</span></div>' +
         '<div class="grid gbig" id="fontgrid">' + fontTiles(x) + '</div><p class="hint warn" id="mixwarn"' + (hasHeb(x.text) && hasLat(x.text) ? '' : ' hidden') + '>עברית או אנגלית, לא שתיהן יחד</p>';
       goOn = textOk(x); go = goOn ? 'בחרתי' : 'כותבים קודם';
     }
@@ -529,7 +557,7 @@ button{cursor:pointer}
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
       h = '<div class="cats">' + Object.keys(M.shapes).map(function (k) { return '<button class="cat' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '">' + esc(M.shapes[k].name) + ' · ₪' + PRICE[k] + '</button>'; }).join('') + '</div>' +
         '<div class="grid gbig">' + VAR.filter(function (q2) { return q2.shape === S.capTab; }).map(function (cv) {
-          return tile('data-variant="' + cv.id + '"', cv.id === S.variant, '<span class="img">' + capSVG(cv, 'front', S.items.front) + '</span><b>' + esc(cv.name) + '</b>');
+          return tile('data-variant="' + cv.id + '"', cv.id === S.variant, '<span class="img">' + capSVG(cv, S.side, S.items[S.side]) + '</span><b>' + esc(cv.name) + '</b>');
         }).join('') + '</div>';
     }
     if (name === 'thread') {
@@ -543,8 +571,8 @@ button{cursor:pointer}
         '<div class="poschips"><button class="cat" data-straight="1">ישר</button>' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'more') {
-      q = ['לרקום עוד משהו?', 'עוד רקמה בצד או מאחור, +₪' + EXTRA + ' לכל מקום'];
-      h = '<div class="rows">' + SIDES.filter(function (s) { return s !== 'front'; }).map(function (s) {
+      q = ['לרקום עוד משהו?', 'עוד רקמה במקום נוסף, +₪' + EXTRA + ' לכל מקום'];
+      h = '<div class="rows">' + SIDES.filter(function (s) { return done().indexOf(s) < 0 || s !== done()[0]; }).map(function (s) { // every side but the first one designed
         var has = done().indexOf(s) >= 0, xi = S.items[s];
         return row('data-side="' + s + '"', has, '<span class="ico cap">' + capSVG(v, s, xi) + '</span>', LABEL[s], has ? (xi.type === 'text' ? '"' + esc(xi.text) + '"' : xi.type === 'logo' ? 'הלוגו שלכם' : esc((GAL.find(function (g) { return g.id === xi.id; }) || {}).short || '')) : 'שם, תאריך, לוגו קטן', has ? 'לשנות' : '+₪' + EXTRA);
       }).join('') + '</div>';
@@ -581,7 +609,7 @@ button{cursor:pointer}
   function orderHTML(withEdit) {
     var v = cur(), l = done(), h = '<div class="lines"><div class="line"><span class="t">' + esc(M.shapes[v.shape].name) + '<small>' + esc(v.name) + '</small></span><span class="p">₪' + PRICE[v.shape] + '</span>' + (withEdit ? '<button class="edit" data-edit="cap">לשנות</button>' : '') + '</div>';
     l.forEach(function (s, i) {
-      var x = S.items[s], d = x.type === 'gallery' ? (GAL.find(function (g) { return g.id === x.id; }) || {}).short : x.type === 'text' ? '"' + x.text + '" · ' + FONTS[x.font].name : 'הלוגו שלכם';
+      var x = S.items[s], d = x.type === 'gallery' ? (GAL.find(function (g) { return g.id === x.id; }) || {}).short : x.type === 'text' ? '"' + x.text + '" · ' + FONTS[x.font].name + (x.arc ? ' · קשת ' + (x.arc > 0 ? 'למעלה ' : 'למטה ') + Math.abs(x.arc) + '%' : '') : 'הלוגו שלכם';
       h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(d) + (x.type !== 'logo' ? ' · חוט ' + thr(x.thread).name : '') + '</small></span><span class="p">+₪' + (i === 0 ? (S.qty === 1 ? Math.max.apply(null, l.map(function (q) { return ADD[S.items[q].type]; })) : perCap() - PRICE[v.shape] - EXTRA * (l.length - 1)) : EXTRA) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
     });
     h += '<div class="line"><span class="t">כמות</span><span class="p">× ' + S.qty + '</span>' + (withEdit ? '<button class="edit" data-edit="qty">לשנות</button>' : '') + '</div></div>';
@@ -600,6 +628,13 @@ button{cursor:pointer}
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
     T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; keep(function () { render(true); }); }; });
     bindFonts();
+    T.querySelectorAll('[data-firstside]').forEach(function (b) { b.onclick = function () { S.side = b.dataset.firstside; render(true); }; });
+    T.querySelectorAll('[data-arc]').forEach(function (b) { b.onclick = function () { // straight / arc up / arc down
+      var sg = +b.dataset.arc; x.arc = sg ? sg * (Math.abs(x.arc || 0) || 45) : 0;
+      T.querySelectorAll('[data-arc]').forEach(function (c) { c.classList.toggle('on', c === b); }); $('arcrow').hidden = !sg;
+      fitInside(x, geo(cur(), S.side)); drawPreview(true);
+    }; });
+    var am = $('arcamt'); if (am) am.oninput = function () { x.arc = Math.sign(x.arc || 1) * +am.value; fitInside(x, geo(cur(), S.side)); drawPreview(false); };
     var tx = $('txt'); if (tx) tx.oninput = function () { // typing: only the font samples and the cap change, the field (and the keyboard) stay
       var was = fontsFor(x.text).length; x.text = tx.value;
       if (fontsFor(x.text).indexOf(FONTS[x.font]) < 0) x.font = FONTS.indexOf(fontsFor(x.text)[0]);
@@ -637,7 +672,7 @@ button{cursor:pointer}
   $('go').onclick = function () {
     var name = STEPS[stepI];
     if (name === 'sum') { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
-    if (name === 'place' && S.side !== 'front') { stack.push({ step: 'place', side: S.side }); S.side = 'front'; stepI = STEPS.indexOf('more'); render(true); return; }
+    if (name === 'place' && done().length > 1) { stack.push({ step: 'place', side: S.side }); S.side = done()[0]; stepI = STEPS.indexOf('more'); render(true); return; } // back to the first place, the cap shows it
     show(nextAfter(name));
   };
   $('back').onclick = function () { var p = stack.pop(); if (!p) return; S.side = p.side; stepI = STEPS.indexOf(p.step); render(true); };
