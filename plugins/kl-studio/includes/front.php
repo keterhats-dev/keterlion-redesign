@@ -153,122 +153,146 @@ function kls_kiosk_prototype_html() {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Arimo:wght@700&family=Frank+Ruhl+Libre:wght@700;900&family=David+Libre:wght@700&family=Assistant:wght@700&family=Noto+Sans+Hebrew:wght@700&family=Suez+One&family=Secular+One&family=Rubik:wght@700&family=Bellefair&family=Playpen+Sans+Hebrew:wght@700&family=Archivo:wght@800&family=Tinos:wght@700&family=Anton&family=Arvo:wght@700&display=swap">
 <style>
-/* KIOSK prototype (1.12.2026, the owner: "it should feel like McDonald's on a touch screen where you order a custom cap").
-   One question per screen · big picture tiles · one tap chooses · a big button moves on · "my order" always in view.
-   No swiping, no dragging needed. */
-:root{--black:#171717;--white:#fff;--gold:#AE8E42;--grey:#6B6B69;--edge:#E7E4DD;--soft:#F5F4F1;color-scheme:light}
+/* KIOSK prototype (1.12.2026, the owner: "it should feel like McDonald's on a touch screen where you order a custom cap";
+   then: "the direction is good, only the design is a bit old and not modern").
+   One question per screen · big tiles · one tap chooses · one big button moves on · "my order" always in view.
+   Modern skin: white, hairlines and soft shadows, big right-aligned titles, a thin progress bar, a pill button with the price. */
+:root{--ink:#111;--sub:#6E6E6A;--line:#ECEAE5;--soft:#F5F4F1;--gold:#AE8E42;--white:#fff;--r:22px;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:var(--white);color:var(--black);font-family:'Heebo',system-ui,sans-serif;direction:rtl;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;margin:0;background:var(--white);color:var(--ink);font-family:'Heebo',system-ui,sans-serif;direction:rtl;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
-/* header: back · step · my order */
-.top{flex:none;display:flex;align-items:center;gap:8px;height:54px;padding:0 10px;padding-top:env(safe-area-inset-top,0px)}
-.ib{width:42px;height:42px;border:0;background:var(--soft);border-radius:50%;display:grid;place-items:center;flex:none}
+/* header */
+.top{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;padding-top:env(safe-area-inset-top,0px)}
+.ib{width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ib:active{background:var(--soft)}
 .ib:disabled{visibility:hidden}
-.steps{flex:1;display:flex;gap:4px;justify-content:center}
-.steps i{flex:1;max-width:34px;height:4px;border-radius:4px;background:var(--edge)}
-.steps i.on{background:var(--black)}
-.order{flex:none;border:0;background:var(--black);color:var(--white);border-radius:999px;height:42px;padding:0 14px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-.order small{font-weight:400;font-size:12px;opacity:.75}
+.stepl{flex:1;font-size:13px;font-weight:500;color:var(--sub);letter-spacing:.02em}
+.order{flex:none;border:1px solid var(--line);background:var(--white);border-radius:999px;height:40px;padding:0 6px 0 14px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.order i{font-style:normal;background:var(--ink);color:var(--white);border-radius:999px;height:30px;min-width:30px;padding:0 10px;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.prog{flex:none;height:3px;background:var(--line);margin:0 16px;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .4s var(--ease)}
 /* the cap: always in view, the live result of every tap */
-.preview{flex:none;position:relative;height:30vh;min-height:170px;max-height:300px;display:flex;justify-content:center}
-.preview svg{height:100%;aspect-ratio:1;display:block}
+.preview{flex:none;position:relative;height:31vh;min-height:170px;max-height:310px;display:flex;justify-content:center;margin-top:4px}
+.preview::after{content:"";position:absolute;bottom:14px;left:50%;width:46%;height:16px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.10),transparent);pointer-events:none}
+.preview svg{position:relative;z-index:1;height:100%;aspect-ratio:1;display:block}
 .preview svg>image{mix-blend-mode:multiply}
-.ptag{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--grey);white-space:nowrap;background:rgba(255,255,255,.9);padding:2px 10px;border-radius:999px}
-.pop{animation:pop .25s ease-out both;transform-box:fill-box;transform-origin:center}
-@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.ptag{position:absolute;z-index:2;bottom:0;left:50%;transform:translateX(-50%);font-size:12px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pop{animation:pop .3s var(--ease) both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 /* the question */
-.q{flex:none;padding:8px 16px 8px;text-align:center}
-.q h1{font-size:24px;font-weight:800;margin:0;line-height:1.2;letter-spacing:-.01em}
-.q p{margin:3px 0 0;color:var(--grey);font-size:14px}
-/* the answers: big tiles */
-.tiles{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;-webkit-overflow-scrolling:touch}
+.q{flex:none;padding:14px 18px 10px}
+.q h1{font-size:27px;font-weight:800;margin:0;line-height:1.12;letter-spacing:-.02em}
+.q p{margin:5px 0 0;color:var(--sub);font-size:14.5px;line-height:1.4}
+/* the answers */
+.tiles{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
 .grid{display:grid;gap:10px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tile{position:relative;border:2px solid var(--edge);background:var(--white);border-radius:18px;padding:10px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;transition:transform .08s,border-color .12s}
-.tile:active{transform:scale(.96)}
-.tile.on{border-color:var(--black)}
-.tile.on::after{content:"✓";position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:50%;background:var(--black);color:var(--white);font-size:14px;font-weight:700;display:grid;place-items:center}
-.tile b{font-size:15px;font-weight:700;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile small{font-size:12px;color:var(--grey);line-height:1.25}
-.tile .pr{font-size:13px;font-weight:600;color:var(--black)}
-.tile .img{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:var(--soft);overflow:hidden}
+.tile{position:relative;border:1px solid var(--line);background:var(--white);border-radius:var(--r);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .15s var(--ease),box-shadow .2s,border-color .2s;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0) * 25ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tile:active{transform:scale(.97)}
+.tile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 10px 24px rgba(0,0,0,.08)}
+.tile.on::after{content:"";position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.tile b{font-size:14px;font-weight:600;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile small{font-size:12px;color:var(--sub);line-height:1.25}
+.tile .pr{font-size:12.5px;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
+.tile .img{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
 .tile .img svg{width:100%;height:100%;display:block}
 .tile .img svg>image{mix-blend-mode:multiply}
-.tile .art{width:100%;aspect-ratio:1.4;display:grid;place-items:center;color:var(--black)}
-.tile .art svg{max-width:80%;max-height:80%}
-.big .tile{padding:18px 10px;gap:6px}
-.big .tile .ico{width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
-.big .tile .ico svg{width:30px;height:30px}
-.big .tile b{font-size:17px}
-.sw{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);max-width:64px}
-.fontsample{font-size:26px;line-height:1.3;height:46px;display:grid;place-items:center;max-width:100%;overflow:hidden;white-space:nowrap}
-/* category tabs, like the kiosk menu */
-.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;position:sticky;top:0;background:var(--white);z-index:2}
+.tile .art{width:100%;aspect-ratio:1.35;display:grid;place-items:center;color:var(--ink)}
+.tile .art svg{max-width:72%;max-height:72%}
+/* list rows (the first question, "more"): modern cards with an icon, a title and the price */
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{position:relative;display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--white);border-radius:var(--r);padding:14px 16px;text-align:right;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .15s var(--ease),box-shadow .2s,border-color .2s;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
+.row:active{transform:scale(.98)}
+.row.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 10px 24px rgba(0,0,0,.08)}
+.row .ico{width:52px;height:52px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none}
+.row .ico svg{width:26px;height:26px}
+.row .ico.cap{width:64px;height:64px;background:var(--white)}
+.row .ico.cap svg{width:100%;height:100%}
+.row .ico.cap svg>image{mix-blend-mode:multiply}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.row .tx b{font-size:17px;font-weight:700}
+.row .tx small{font-size:13px;color:var(--sub)}
+.row .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.row .chev{color:var(--sub);flex:none}
+.sw{width:100%;max-width:54px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);margin:4px 0 2px}
+.fontsample{font-size:24px;line-height:1.3;height:44px;display:grid;place-items:center;max-width:100%;overflow:hidden;white-space:nowrap}
+/* category chips */
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;position:sticky;top:-6px;background:linear-gradient(var(--white) 80%,rgba(255,255,255,0));z-index:2}
 .cats::-webkit-scrollbar{display:none}
-.cat{flex:none;border:0;background:var(--soft);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;white-space:nowrap}
-.cat.on{background:var(--black);color:var(--white)}
-.field{width:100%;border:2px solid var(--black);border-radius:16px;padding:14px 16px;font-size:20px;text-align:center;margin-bottom:12px;background:var(--white)}
-.field:focus{outline:none}
-.upload{width:100%;border:2px dashed var(--black);border-radius:18px;background:var(--soft);padding:26px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.upload b{font-size:18px}
-.hint{font-size:13px;color:var(--grey);text-align:center;margin:10px 0 0}
+.cat{flex:none;border:1px solid var(--line);background:var(--white);border-radius:999px;padding:8px 15px;font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.cat.on{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.field{width:100%;border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:20px;font-weight:600;text-align:center;margin-bottom:12px;background:var(--soft);transition:border-color .2s,background .2s}
+.field:focus{outline:none;border-color:var(--ink);background:var(--white)}
+.upload{width:100%;border:1.5px dashed #CFCBC2;border-radius:var(--r);background:var(--soft);padding:28px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.upload .ico{width:56px;height:56px;border-radius:50%;background:var(--white);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.upload .ico svg{width:26px;height:26px}
+.upload b{font-size:17px}
+.upload small{color:var(--sub);font-size:12.5px;text-align:center}
+.hint{font-size:13px;color:var(--sub);text-align:center;margin:12px 0 0}
+.warn{color:#C21A1A}
 /* quantity */
-.qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 14px}
-.qty button{width:64px;height:64px;border-radius:50%;border:2px solid var(--black);background:var(--white);font-size:30px;line-height:1}
-.qty output{font-size:44px;font-weight:800;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;justify-content:center;gap:22px;margin:2px 0 16px}
+.qty button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--white);font-size:26px;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.qty button:active{background:var(--soft)}
+.qty output{font-size:46px;font-weight:800;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 /* summary */
-.lines{border:2px solid var(--edge);border-radius:18px;padding:6px 14px}
-.line{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--edge);font-size:15px}
+.lines{border:1px solid var(--line);border-radius:var(--r);padding:4px 16px}
+.line{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .line:last-child{border-bottom:0}
-.line .t{flex:1;min-width:0}
-.line .t small{display:block;color:var(--grey);font-size:12.5px}
+.line .t{flex:1;min-width:0;font-weight:600}
+.line .t small{display:block;color:var(--sub);font-size:12.5px;font-weight:400}
 .line .p{font-weight:600;font-variant-numeric:tabular-nums}
-.edit{border:0;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
-.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:14px 4px 0}
-/* bottom: the big button */
-.bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 12px;border-top:1px solid var(--edge)}
-.price{display:flex;flex-direction:column;line-height:1.15;min-width:74px}
-.price b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
-.price small{font-size:12px;color:var(--grey)}
-.go{flex:1;border:0;background:var(--black);color:var(--white);border-radius:18px;min-height:58px;font-size:18px;font-weight:700}
-.go:disabled{opacity:.3}
-.go.gold{background:var(--gold);color:var(--black)}
+.edit{border:0;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.total{display:flex;justify-content:space-between;font-size:21px;font-weight:800;padding:14px 4px 0;letter-spacing:-.01em}
+/* bottom: one big pill button with the price */
+.bar{flex:none;padding:10px 16px 14px;background:linear-gradient(rgba(255,255,255,0),var(--white) 30%)}
+.go{width:100%;border:0;background:var(--ink);color:var(--white);border-radius:999px;min-height:58px;padding:0 10px 0 24px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:opacity .2s,transform .15s var(--ease)}
+.go:active{transform:scale(.98)}
+.go:disabled{opacity:.25;box-shadow:none}
+.go .gp{background:rgba(255,255,255,.14);border-radius:999px;height:42px;padding:0 16px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:16px}
+.go.gold{background:var(--gold);color:var(--ink)}
+.go.gold .gp{background:rgba(0,0,0,.1)}
 /* my order (sheet) */
-.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
-.sheet{background:var(--white);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto}
-.sheet h2{margin:0 0 10px;font-size:22px}
-.loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--grey);font-size:16px;background:var(--white);z-index:30}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--black);color:var(--white);padding:10px 18px;border-radius:999px;font-size:14px;z-index:25;white-space:nowrap}
-@media (max-height:700px){.preview{height:26vh;min-height:150px}.q h1{font-size:21px}.q p{font-size:13px}.go{min-height:52px}}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:flex-end;animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--white);width:100%;border-radius:26px 26px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto;animation:up .3s var(--ease) both}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sheet h2{margin:0 0 12px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px;background:var(--white);z-index:30}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 18px;border-radius:999px;font-size:14px;z-index:25;white-space:nowrap;animation:up .3s var(--ease) both}
+@media (max-height:700px){.preview{height:26vh;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* tablet / computer: the cap on one side, the answers on the other */
 @media (min-width:820px){
-  .app{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;max-width:1100px;margin:0 auto}
-  .top{grid-column:1/-1}
-  .preview{grid-column:1;grid-row:2/5;height:auto;max-height:none;align-items:center}
-  .preview svg{width:90%;height:auto}
-  .q{grid-column:2;grid-row:2;align-self:end}
-  .tiles{grid-column:2;grid-row:3}
-  .bar{grid-column:2;grid-row:4}
-  .app{grid-template-rows:auto auto 1fr auto}
+  .app{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto auto 1fr auto;max-width:1120px;margin:0 auto;column-gap:24px}
+  .top,.prog{grid-column:1/-1}
+  .preview{grid-column:1;grid-row:3/6;height:auto;max-height:none;align-items:center}
+  .preview svg{width:88%;height:auto}
+  .q{grid-column:2;grid-row:3}
+  .tiles{grid-column:2;grid-row:4}
+  .bar{grid-column:2;grid-row:5}
 }
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
 <div class="app" id="app">
   <div class="top">
-    <button class="ib" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="steps" id="steps"></div>
-    <button class="order" id="order"><span>ההזמנה שלי</span><small id="orderp"></small></button>
+    <button class="ib" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="stepl" id="stepl"></span>
+    <button class="order" id="order"><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
+  <div class="prog"><i id="progi"></i></div>
   <div class="preview" id="preview"></div>
   <div class="q"><h1 id="qt"></h1><p id="qs"></p></div>
   <div class="tiles" id="tiles"></div>
-  <div class="bar"><div class="price"><b id="price"></b><small id="psub"></small></div><button class="go" id="go"></button></div>
+  <div class="bar"><button class="go" id="go"></button></div>
 </div>
 <div class="sheetbg" id="sheet" hidden><div class="sheet" id="sheetin"></div></div>
 
@@ -282,7 +306,7 @@ button{cursor:pointer}
     .map(function (f) { return { name: f[0], css: f[1], w: f[2], he: !!f[3] }; });
   var SIDES = ['front', 'right', 'left', 'back'], LABEL = { front: 'חזית', right: 'צד ימין', left: 'צד שמאל', back: 'מאחור' }, ON = { front: 'בחזית', right: 'בצד הימני', left: 'בצד השמאלי', back: 'מאחור' };
   var PRICE = { dad: 100, baseball: 109 }, ADD = { gallery: 50, text: 79, logo: 129 }, EXTRA = 35;
-  var SIZES = [['s', 'קטן', 0.6], ['m', 'בינוני', 0.8], ['l', 'גדול', 1]]; // share of the embroidery area
+  var SIZES = [['s', 'קטן', 0.5], ['m', 'בינוני', 0.72], ['l', 'גדול', 1]]; // share of the biggest size that fits
   var M, VAR = [], GAL = [], CATS = [];
   var S = { shape: 'dad', variant: null, items: {}, side: 'front', qty: 1, cat: 'הכול', capTab: 'dad' };
   var $ = function (id) { return document.getElementById(id); };
@@ -303,20 +327,26 @@ button{cursor:pointer}
     return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k: (v.ppcm && v.ppcm[side]) || sh.ppcm, vb: [vb[0] - p, vb[1] - p, vb[2] + 2 * p, vb[3] + 2 * p], maxW: sh.maxW, maxH: sh.maxH };
   }
   var measure = document.createElement('canvas').getContext('2d');
-  function sizeOf(x, G) { // the design's box in photo px
+  /* the design's box in photo px. "Large" = the biggest that fits the embroidery area (for text: letters up to 2.4 cm);
+     medium and small are fixed shares of it, so the three sizes always really differ (1.12: with a long text they were all the same) */
+  function sizeOf(x, G) {
     var aw = G.maxW * G.k, ah = G.maxH * G.k, f = (SIZES.find(function (s) { return s[0] === x.size; }) || SIZES[1])[2];
     if (x.type === 'gallery') {
       var g = GAL.find(function (q) { return q.id === x.id; }); if (!g) return null;
-      var w = Math.min(aw, (g.dw ? g.dw / 10 : G.maxW * 0.5) * G.k) * (f / 0.8), h = w * g.vb[3] / g.vb[2];
-      if (w > aw) { w = aw; h = w * g.vb[3] / g.vb[2]; } if (h > ah) { h = ah; w = h * g.vb[2] / g.vb[3]; }
-      return { w: w, h: h, g: g };
+      var w = aw, h = w * g.vb[3] / g.vb[2]; if (h > ah) { h = ah; w = h * g.vb[2] / g.vb[3]; }
+      return { w: w * f, h: h * f, g: g };
     }
-    if (x.type === 'logo') { var lw = aw * f * 0.7, lh = lw / (x.ar || 1); if (lh > ah) { lh = ah; lw = lh * (x.ar || 1); } return { w: lw, h: lh }; }
-    var fo = FONTS[x.font] || FONTS[0], txt = (x.text || '').trim() || (fo.he ? 'הטקסט שלכם' : 'Your text'), fs = Math.min(ah * 0.75, 2 * G.k) * f / 0.72;
+    if (x.type === 'logo') { var lw = aw, lh = lw / (x.ar || 1); if (lh > ah) { lh = ah; lw = lh * (x.ar || 1); } return { w: lw * f, h: lh * f }; }
+    var fo = FONTS[x.font] || FONTS[0], txt = (x.text || '').trim() || (fo.he ? 'הטקסט שלכם' : 'Your text'), fs = Math.min(ah, 2.4 * G.k) / 0.72;
     measure.font = fo.w + ' ' + fs + 'px ' + fo.css; var tw = measure.measureText(txt).width;
-    if (tw > aw * 0.95) { fs *= aw * 0.95 / tw; tw = aw * 0.95; }
-    return { w: tw, h: fs * 0.72, fs: fs, fo: fo, txt: txt };
+    if (tw > aw) { fs *= aw / tw; tw = aw; }
+    return { w: tw * f, h: fs * 0.72 * f, fs: fs * f, fo: fo, txt: txt };
   }
+  /* the free room around the design, in cm, and the position presets (share of that room) */
+  function room(x, G) { var sz = sizeOf(x, G); return sz ? { x: Math.max(0, (G.maxW * G.k - sz.w) / 2 / G.k), y: Math.max(0, (G.maxH * G.k - sz.h) / 2 / G.k) } : { x: 0, y: 0 }; }
+  var POS = [['c', 'באמצע', 0, 0], ['u', 'למעלה', 0, -1], ['d', 'למטה', 0, 1], ['r', 'ימינה', 1, 0], ['l', 'שמאלה', -1, 0]];
+  function placeAt(x, G, p) { var r = room(x, G); x.dx = p[2] * r.x; x.dy = p[3] * r.y; x.pos = p[0]; }
+  function fitInside(x, G) { var r = room(x, G); x.dx = Math.max(-r.x, Math.min(r.x, x.dx || 0)); x.dy = Math.max(-r.y, Math.min(r.y, x.dy || 0)); }
   function decoSVG(x, G) {
     if (!x || !x.type) return '';
     var sz = sizeOf(x, G); if (!sz) return '';
@@ -342,7 +372,8 @@ button{cursor:pointer}
   }
 
   /* ---------- the screens: one question each ---------- */
-  var STEPS = ['type', 'design', 'cap', 'thread', 'size', 'more', 'qty', 'sum'], stepI = 0, stack = [];
+  var STEPS = ['type', 'design', 'cap', 'thread', 'size', 'pos', 'more', 'qty', 'sum'], stepI = 0, stack = [];
+  var STEP_NAME = { type: 'הרקמה', design: 'הרקמה', cap: 'הכובע', thread: 'צבע החוט', size: 'גודל', pos: 'מיקום', more: 'עוד רקמה', qty: 'כמות', sum: 'סיכום' };
   function needThread() { var x = it(); if (!x || x.type === 'logo') return false; if (x.type === 'gallery') { var g = GAL.find(function (q) { return q.id === x.id; }); return !!(g && g.m); } return true; }
   function show(name, noPush) {
     if (!noPush && STEPS[stepI] !== name) stack.push({ step: STEPS[stepI], side: S.side });
@@ -354,9 +385,9 @@ button{cursor:pointer}
     if (name === 'design') return S.side === 'front' && !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'size');
     if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'size'; }
     if (name === 'thread') return 'size';
-    if (name === 'size') return 'more';
+    if (name === 'size') return 'pos';
+    if (name === 'pos') return 'more';
     if (name === 'more') return 'qty';
-    if (name === 'qty') return 'sum';
     return 'sum';
   }
   var ICON = {
@@ -364,37 +395,44 @@ button{cursor:pointer}
     text: '<svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     logo: '<svg viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  function tile(attrs, on, inner) { return '<button class="tile' + (on ? ' on' : '') + '" ' + attrs + '>' + inner + '</button>'; }
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var n = 0; // tile index, for the staggered entrance
+  function tile(attrs, on, inner) { return '<button class="tile' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + inner + '</button>'; }
+  function row(attrs, on, ico, title, sub, price) { return '<button class="row' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + ico + '<span class="tx"><b>' + title + '</b><small>' + sub + '</small></span><span class="pr">' + price + '</span>' + CHEV + '</button>'; }
+  function fontTiles(x) {
+    var fl = fontsFor(x.text), sample = (x.text || '').trim() || 'כתרליון';
+    return fl.map(function (f) { var i = FONTS.indexOf(f); return tile('data-font="' + i + '"', x.font === i, '<span class="fontsample" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(f.he || hasLat(sample) ? sample.slice(0, 8) : 'Abc') + '</span><small>' + esc(f.name) + '</small>'); }).join('');
+  }
 
   function render(pop) {
-    var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך ←', goOn = true, gold = false;
+    var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
+    n = 0;
     if (name === 'type') {
-      q = S.side === 'front' ? ['מה רוקמים על הכובע?', 'לוחצים על אחת האפשרויות'] : ['מה רוקמים ' + ON[S.side] + '?', 'כל מקום נוסף +₪' + EXTRA];
-      h = '<div class="grid g3 big">' + [['gallery', 'ספר הרקמות', 'עיצובים שלנו'], ['text', 'שם או טקסט', 'בגופן שבוחרים'], ['logo', 'הלוגו שלכם', 'מעלים קובץ']].map(function (t) {
-        return tile('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small><span class="pr">' + (done().filter(function (s) { return s !== S.side; }).length ? '+₪' + EXTRA : '+₪' + ADD[t[0]]) + '</span>');
+      var others = done().filter(function (s) { return s !== S.side; }).length;
+      q = S.side === 'front' ? ['מה רוקמים על הכובע?', 'בוחרים אחת, ורואים אותה מיד על הכובע'] : ['מה רוקמים ' + ON[S.side] + '?', 'כל מקום נוסף +₪' + EXTRA];
+      h = '<div class="rows">' + [['gallery', 'ספר הרקמות', 'עשרות עיצובים ישראליים שלנו'], ['text', 'שם או טקסט', 'כותבים, ובוחרים גופן'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים לרקמה']].map(function (t) {
+        return row('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span>', t[1], t[2], '+₪' + (others ? EXTRA : ADD[t[0]]));
       }).join('') + '</div><p class="hint">אין מינימום. אפשר להזמין גם כובע אחד.</p>';
-      goOn = false; go = 'בוחרים למעלה';
+      goOn = false; go = 'בוחרים אחת למעלה';
     }
     if (name === 'design' && x.type === 'gallery') {
       q = ['בחרו עיצוב', 'לוחצים על עיצוב ורואים אותו על הכובע'];
       var list = GAL.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; });
       h = '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
         '<div class="grid g3">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art">' + g.s + '</span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
-      goOn = !!x.id; go = x.id ? 'זה! ←' : 'בוחרים עיצוב';
+      goOn = !!x.id; go = x.id ? 'בחרתי' : 'בוחרים עיצוב';
     }
     if (name === 'design' && x.type === 'text') {
       q = ['מה כותבים?', 'כותבים, ולוחצים על הגופן שאוהבים'];
-      var fl = fontsFor(x.text), sample = (x.text || '').trim() || 'כתרליון';
-      h = '<input class="field" id="txt" maxlength="18" placeholder="כותבים כאן" value="' + esc(x.text || '') + '" autocomplete="off">' +
-        '<div class="grid g3" id="fontgrid">' + fl.map(function (f) { var i = FONTS.indexOf(f); return tile('data-font="' + i + '"', x.font === i, '<span class="fontsample" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(f.he || hasLat(sample) ? sample.slice(0, 8) : 'Abc') + '</span><small>' + esc(f.name) + '</small>'); }).join('') + '</div>' +
-        (hasHeb(x.text) && hasLat(x.text) ? '<p class="hint" style="color:#C21A1A">עברית או אנגלית, לא שתיהן יחד</p>' : '');
-      goOn = !!(x.text || '').trim() && !(hasHeb(x.text) && hasLat(x.text)); go = goOn ? 'זה! ←' : 'כותבים קודם';
+      h = '<input class="field" id="txt" maxlength="18" placeholder="כותבים כאן" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
+        '<div class="grid g3" id="fontgrid">' + fontTiles(x) + '</div><p class="hint warn" id="mixwarn"' + (hasHeb(x.text) && hasLat(x.text) ? '' : ' hidden') + '>עברית או אנגלית, לא שתיהן יחד</p>';
+      goOn = textOk(x); go = goOn ? 'בחרתי' : 'כותבים קודם';
     }
     if (name === 'design' && x.type === 'logo') {
       q = ['הלוגו שלכם', 'PNG או JPG. בסקיצה נכין אותו לרקמה'];
-      h = '<label class="upload"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span class="ico" style="width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center">' + ICON.logo + '</span><b>' + (x.logo ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>עד 10MB · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים</small></label>' +
+      h = '<label class="upload"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span class="ico">' + ICON.logo + '</span><b>' + (x.logo ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>עד 10MB · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים</small></label>' +
         '<p class="hint">שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים</p>';
-      goOn = !!x.logo; go = x.logo ? 'זה! ←' : 'מעלים קודם';
+      goOn = !!x.logo; go = x.logo ? 'בחרתי' : 'מעלים קודם';
     }
     if (name === 'cap') {
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
@@ -408,20 +446,27 @@ button{cursor:pointer}
       h = '<div class="grid g4">' + THREADS.map(function (t) { return tile('data-thread="' + t.code + '"', x.thread === t.code, '<span class="sw" style="background:' + t.hex + '"></span><small>' + esc(t.name) + '</small>'); }).join('') + '</div>';
     }
     if (name === 'size') {
-      q = ['באיזה גודל?', 'רוצים להזיז? גוררים את העיצוב על הכובע'];
-      var G = geo(v, S.side);
+      q = ['באיזה גודל?', 'לוחצים על הגודל שנראה הכי טוב'];
       h = '<div class="grid g3">' + SIZES.map(function (s) {
-        var tmp = Object.assign({}, x, { size: s[0] }), sz = sizeOf(tmp, G);
-        return tile('data-size="' + s[0] + '"', (x.size || 'm') === s[0], '<span class="img">' + capSVG(v, S.side, Object.assign(tmp, { dx: 0, dy: 0 })) + '</span><b>' + s[1] + '</b><small>' + (sz ? (sz.w / G.k).toFixed(1) + ' ס״מ' : '') + '</small>');
-      }).join('') + '</div><p class="hint">אפשר גם לגרור את העיצוב על הכובע למעלה</p>';
+        var tmp = Object.assign({}, x, { size: s[0], dx: 0, dy: 0 }), sz = sizeOf(tmp, G);
+        return tile('data-size="' + s[0] + '"', (x.size || 'm') === s[0], '<span class="img">' + capSVG(v, S.side, tmp) + '</span><b>' + s[1] + '</b><small>' + (sz ? (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : '') + '</small>');
+      }).join('') + '</div>';
+    }
+    if (name === 'pos') {
+      q = ['איפה על ה' + LABEL[S.side] + '?', 'לוחצים על מיקום, או גוררים את העיצוב על הכובע'];
+      var r = room(x, G);
+      h = '<div class="grid g3">' + POS.filter(function (p) { return p[0] === 'c' || (p[2] ? r.x > 0.2 : r.y > 0.2); }).map(function (p) {
+        var tmp = Object.assign({}, x); placeAt(tmp, G, p);
+        return tile('data-pos="' + p[0] + '"', (x.pos || 'c') === p[0], '<span class="img">' + capSVG(v, S.side, tmp) + '</span><b>' + p[1] + '</b>');
+      }).join('') + '</div>' + (r.x <= 0.2 && r.y <= 0.2 ? '<p class="hint">העיצוב ממלא את כל האזור. כדי להזיז אותו, בוחרים גודל קטן יותר</p>' : '');
     }
     if (name === 'more') {
       q = ['לרקום עוד משהו?', 'עוד רקמה בצד או מאחור, +₪' + EXTRA + ' לכל מקום'];
-      h = '<div class="grid g3">' + SIDES.filter(function (s) { return s !== 'front'; }).map(function (s) {
-        var has = done().indexOf(s) >= 0;
-        return tile('data-side="' + s + '"', has, '<span class="img">' + capSVG(v, s, S.items[s]) + '</span><b>' + LABEL[s] + '</b><span class="pr">' + (has ? 'לשנות' : '+₪' + EXTRA) + '</span>');
+      h = '<div class="rows">' + SIDES.filter(function (s) { return s !== 'front'; }).map(function (s) {
+        var has = done().indexOf(s) >= 0, xi = S.items[s];
+        return row('data-side="' + s + '"', has, '<span class="ico cap">' + capSVG(v, s, xi) + '</span>', LABEL[s], has ? (xi.type === 'text' ? '"' + esc(xi.text) + '"' : xi.type === 'logo' ? 'הלוגו שלכם' : esc((GAL.find(function (g) { return g.id === xi.id; }) || {}).short || '')) : 'שם, תאריך, לוגו קטן', has ? 'לשנות' : '+₪' + EXTRA);
       }).join('') + '</div>';
-      go = done().length > 1 ? 'המשך ←' : 'לא, תודה ←';
+      go = done().length > 1 ? 'המשך' : 'לא, תודה';
     }
     if (name === 'qty') {
       q = ['כמה כובעים?', 'אותו עיצוב. ככל שיותר, כל כובע זול יותר'];
@@ -433,17 +478,24 @@ button{cursor:pointer}
     }
     if (name === 'sum') {
       q = ['ההזמנה שלכם', 'בודקים שהכול נכון'];
-      h = orderHTML(true); go = 'הוספה לסל · ₪' + perCap() * S.qty; gold = true;
+      h = orderHTML(true); go = 'הוספה לסל'; gold = true;
     }
     $('qt').textContent = q[0]; $('qs').textContent = q[1];
     $('tiles').innerHTML = h;
-    $('go').textContent = go; $('go').disabled = !goOn; $('go').classList.toggle('gold', gold);
+    setGo(go, goOn, gold);
     $('back').disabled = stack.length === 0;
-    $('steps').innerHTML = ['type', 'cap', 'size', 'qty', 'sum'].map(function (s, i) { var at = [0, 2, 4, 6, 7][i]; return '<i class="' + (stepI >= at ? 'on' : '') + '"></i>'; }).join('');
-    var pc = perCap(); $('price').textContent = '₪' + pc * S.qty; $('psub').textContent = S.qty > 1 ? S.qty + ' × ₪' + pc : 'כובע אחד'; $('orderp').textContent = '₪' + pc * S.qty;
+    $('stepl').textContent = STEP_NAME[name] + (S.side !== 'front' && stepI < 6 ? ' · ' + LABEL[S.side] : '');
+    $('progi').style.width = Math.round((stepI + 1) / STEPS.length * 100) + '%';
     drawPreview(pop);
     bind();
   }
+  function setGo(label, on, gold) {
+    var pc = perCap();
+    $('go').innerHTML = '<span>' + label + (on && !gold ? ' ←' : '') + '</span><span class="gp">₪' + pc * S.qty + '</span>';
+    $('go').disabled = !on; $('go').classList.toggle('gold', !!gold);
+    $('orderp').textContent = '₪' + pc * S.qty;
+  }
+  function textOk(x) { return !!(x.text || '').trim() && !(hasHeb(x.text) && hasLat(x.text)); }
   function orderHTML(withEdit) {
     var v = cur(), l = done(), h = '<div class="lines"><div class="line"><span class="t">' + esc(M.shapes[v.shape].name) + '<small>' + esc(v.name) + '</small></span><span class="p">₪' + PRICE[v.shape] + '</span>' + (withEdit ? '<button class="edit" data-edit="cap">לשנות</button>' : '') + '</div>';
     l.forEach(function (s, i) {
@@ -455,20 +507,24 @@ button{cursor:pointer}
   }
 
   /* ---------- taps ---------- */
+  function keep(fn) { var sc = $('tiles').scrollTop; fn(); $('tiles').scrollTop = sc; }
   function bind() {
     var T = $('tiles'), x = it();
     T.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () {
       var t = b.dataset.type, prev = S.items[S.side];
-      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', size: 'm', dx: 0, dy: 0, logo: null };
+      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', size: 'm', pos: 'c', dx: 0, dy: 0, logo: null };
       show('design'); // one tap = the next question
     }; });
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
-    T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; var sc = T.scrollTop; render(true); $('tiles').scrollTop = sc; }; });
-    T.querySelectorAll('[data-font]').forEach(function (b) { b.onclick = function () { x.font = +b.dataset.font; var sc = T.scrollTop; render(true); $('tiles').scrollTop = sc; }; });
-    var tx = $('txt'); if (tx) tx.oninput = function () {
+    T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; keep(function () { render(true); }); }; });
+    bindFonts();
+    var tx = $('txt'); if (tx) tx.oninput = function () { // typing: only the font samples and the cap change, the field (and the keyboard) stay
       var was = fontsFor(x.text).length; x.text = tx.value;
       if (fontsFor(x.text).indexOf(FONTS[x.font]) < 0) x.font = FONTS.indexOf(fontsFor(x.text)[0]);
-      var pos = tx.selectionStart; render(); var t2 = $('txt'); t2.focus(); t2.setSelectionRange(pos, pos);
+      $('fontgrid').innerHTML = fontTiles(x); bindFonts();
+      $('mixwarn').hidden = !(hasHeb(x.text) && hasLat(x.text));
+      fitInside(x, geo(cur(), S.side)); drawPreview(false);
+      setGo(textOk(x) ? 'בחרתי' : 'כותבים קודם', textOk(x));
     };
     var fi = $('file'); if (fi) fi.onchange = function () {
       var f = fi.files[0]; if (!f) return; var r = new FileReader();
@@ -476,19 +532,32 @@ button{cursor:pointer}
       r.readAsDataURL(f);
     };
     T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { S.capTab = b.dataset.captab; render(); }; });
-    T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; var sc = T.scrollTop; render(true); $('tiles').scrollTop = sc; }; });
-    T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; render(true); }; });
-    T.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { x.size = b.dataset.size; render(true); }; });
+    T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
+    T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); }; });
+    T.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () {
+      x.size = b.dataset.size; var p = POS.find(function (q) { return q[0] === x.pos; }); var G = geo(cur(), S.side);
+      if (p) placeAt(x, G, p); else fitInside(x, G); // keep the chosen position, inside the area
+      render(true);
+    }; });
+    T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, geo(cur(), S.side), POS.find(function (q) { return q[0] === b.dataset.pos; })); render(true); }; });
     T.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { stack.push({ step: 'more', side: S.side }); S.side = b.dataset.side; stepI = STEPS.indexOf('type'); render(true); }; });
     T.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { S.qty = Math.max(1, Math.min(23, S.qty + +b.dataset.q)); render(); }; });
     T.querySelectorAll('[data-qset]').forEach(function (b) { b.onclick = function () { S.qty = +b.dataset.qset; render(); }; });
     T.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = 'front'; show(b.dataset.edit); }; });
     T.querySelectorAll('[data-editside]').forEach(function (b) { b.onclick = function () { closeSheet(); S.side = b.dataset.editside; show('design'); }; });
   }
+  function bindFonts() {
+    var x = it();
+    $('tiles').querySelectorAll('[data-font]').forEach(function (b) { b.onclick = function () {
+      x.font = +b.dataset.font; fitInside(x, geo(cur(), S.side));
+      $('tiles').querySelectorAll('[data-font]').forEach(function (c) { c.classList.toggle('on', c === b); });
+      drawPreview(true);
+    }; });
+  }
   $('go').onclick = function () {
     var name = STEPS[stepI];
     if (name === 'sum') { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
-    if (name === 'size' && S.side !== 'front') { stack.push({ step: 'size', side: S.side }); S.side = 'front'; stepI = STEPS.indexOf('more'); render(true); return; }
+    if (name === 'pos' && S.side !== 'front') { stack.push({ step: 'pos', side: S.side }); S.side = 'front'; stepI = STEPS.indexOf('more'); render(true); return; }
     show(nextAfter(name));
   };
   $('back').onclick = function () { var p = stack.pop(); if (!p) return; S.side = p.side; stepI = STEPS.indexOf(p.step); render(true); };
@@ -500,10 +569,10 @@ button{cursor:pointer}
   $('sheet').onclick = function (e) { if (e.target.id === 'sheet') closeSheet(); };
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
-  /* drag on the big cap: optional, only where it makes sense (size step) */
+  /* drag on the big cap: optional, in the size and position steps */
   var drag = null;
   $('preview').addEventListener('pointerdown', function (e) {
-    if (STEPS[stepI] !== 'size' || !it()) return;
+    var st = STEPS[stepI]; if ((st !== 'size' && st !== 'pos') || !it()) return;
     var svg = $('preview').querySelector('svg'); if (!svg) return; var m = svg.getScreenCTM(); if (!m) return;
     drag = { x: e.clientX, y: e.clientY, dx: it().dx || 0, dy: it().dy || 0, k: geo(cur(), S.side).k * m.a };
     e.preventDefault();
@@ -512,9 +581,9 @@ button{cursor:pointer}
     if (!drag) return; var x = it(), G = geo(cur(), S.side), sz = sizeOf(x, G);
     var mx = Math.max(0, (G.maxW * G.k - sz.w) / 2 / G.k), my = Math.max(0, (G.maxH * G.k - sz.h) / 2 / G.k);
     x.dx = Math.max(-mx, Math.min(mx, drag.dx + (e.clientX - drag.x) / drag.k)); x.dy = Math.max(-my, Math.min(my, drag.dy + (e.clientY - drag.y) / drag.k));
-    drawPreview(false);
+    x.pos = 'drag'; drawPreview(false);
   });
-  window.addEventListener('pointerup', function () { drag = null; });
+  window.addEventListener('pointerup', function () { if (drag && STEPS[stepI] === 'pos') render(false); drag = null; }); // the position tiles: none chosen after a drag
   $('preview').style.touchAction = 'none';
 
   /* ---------- load ---------- */
