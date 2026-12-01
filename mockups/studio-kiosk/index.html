@@ -178,6 +178,12 @@ button{cursor:pointer}
   .preview,.preview.placing{height:auto;max-height:none;min-height:0;align-items:center;justify-content:center;overflow:hidden}
   .preview svg{width:auto;height:auto;max-width:92%;max-height:calc(100vh - 140px)}
 }
+/* − / + on the cap, and the one-time hint */
+.zoom{position:absolute;z-index:3;left:14px;bottom:24px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.95);font-size:20px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--ink)}
+.zoom button:active{transform:scale(.94)}
+.phint{position:absolute;z-index:3;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:up .4s var(--ease) both}
+.preview{touch-action:none}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -242,11 +248,18 @@ button{cursor:pointer}
     return { w: tw * f, h: fs * 0.72 * f, fs: fs * f, fo: fo, txt: txt };
   }
   /* the free room around the design, in cm, and the position presets (share of that room) */
-  function room(x, G) { var sz = sizeOf(x, G); return sz ? { x: Math.max(0, (G.maxW * G.k - sz.w) / 2 / G.k), y: Math.max(0, (G.maxH * G.k - sz.h) / 2 / G.k) } : { x: 0, y: 0 }; }
+  // the box a rotated design takes (1.12, the owner: "rotate the logo right and left")
+  function turned(x, sz) { var a = (x.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return { w: sz.w * c + sz.h * s, h: sz.w * s + sz.h * c }; }
+  function room(x, G) { var sz = sizeOf(x, G); if (!sz) return { x: 0, y: 0 }; var b = turned(x, sz); return { x: Math.max(0, (G.maxW * G.k - b.w) / 2 / G.k), y: Math.max(0, (G.maxH * G.k - b.h) / 2 / G.k) }; }
+  function rotTo(x, deg) { deg = ((deg + 540) % 360) - 180; if (Math.abs(deg) < 4) deg = 0; x.rot = Math.round(deg); } // snaps straight near 0°
   var POS = [['c', 'באמצע', 0, 0], ['u', 'למעלה', 0, -1], ['d', 'למטה', 0, 1], ['r', 'ימינה', 1, 0], ['l', 'שמאלה', -1, 0]];
   function placeAt(x, G, p) { var r = room(x, G); x.dx = p[2] * r.x; x.dy = p[3] * r.y; x.pos = p[0]; }
   function fitInside(x, G) { var r = room(x, G); x.dx = Math.max(-r.x, Math.min(r.x, x.dx || 0)); x.dy = Math.max(-r.y, Math.min(r.y, x.dy || 0)); }
   function decoSVG(x, G) {
+    var d = decoInner(x, G); if (!d || !x.rot) return d;
+    return '<g transform="rotate(' + x.rot + ' ' + (G.cx + (x.dx || 0) * G.k) + ' ' + (G.cy + (x.dy || 0) * G.k) + ')">' + d + '</g>';
+  }
+  function decoInner(x, G) {
     if (!x || !x.type) return '';
     var sz = sizeOf(x, G); if (!sz) return '';
     var col = thr(x.thread).hex, sh = 'filter:drop-shadow(0 1.2px 1.2px rgba(0,0,0,.4))', cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k;
@@ -259,19 +272,37 @@ button{cursor:pointer}
     return '<svg viewBox="' + G.vb.join(' ') + '" aria-hidden="true"><image href="' + BASE + 'caps/' + v.id + '-' + side + '.jpg" width="' + IMG + '" height="' + IMG + '"/>' + (x ? decoSVG(x, G).replace('class="deco"', 'class="deco ' + (cls || '') + '"') : '') + '</svg>';
   }
   function placing() { return STEPS[stepI] === 'place' && !!it(); }
+  // the design can be moved and resized on the cap from the moment it is there (1.12, the owner: 'from the start')
+  function editable() { var st = STEPS[stepI], x = it(); return ['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && !!x && (x.type === 'gallery' ? !!x.id : x.type === 'logo' ? !!x.logo : true); }
+  /* the cap stays clean (1.12, the owner: "the tool takes over the whole preview, it should look light, pleasant, simple
+     and modern"): only while the design is touched (or on the size-and-position screen) a thin frame with ONE small corner
+     circle shows (drag it: size and angle together); the embroidery area shows only while moving */
+  var sel = false, selT = 0;
+  function showSel() { clearTimeout(selT); sel = true; }
+  function hideSelLater() { clearTimeout(selT); selT = setTimeout(function () { sel = false; if (!drag && !pinch) drawPreview(false); }, 2200); }
   function drawPreview(pop) {
     var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : '');
-    if (placing() && sz) { // the embroidery area (dashed), a frame around the design and a round handle to resize it
-      var osv = $('preview').querySelector('svg'), u = G.vb[2] / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300), aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 5 * u;
-      var ink = light(v.hex) ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.75)', hx = cx - sz.w / 2 - pad, hy = cy + sz.h / 2 + pad;
-      var cut = svg.lastIndexOf('</svg>'); svg = svg.slice(0, cut) + ( // before the cap's own closing tag (a book design is an svg of its own)
-        '<rect x="' + (G.cx - aw / 2) + '" y="' + (G.cy - ah / 2) + '" width="' + aw + '" height="' + ah + '" fill="none" stroke="' + ink + '" stroke-width="' + 1.3 * u + '" stroke-dasharray="' + 5 * u + ' ' + 4 * u + '" rx="' + 4 * u + '"/>' +
-        '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="#AE8E42" stroke-width="' + 2.2 * u + '" rx="' + 3 * u + '"/>' +
-        '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 20 * u + '" fill="rgba(0,0,0,0)"/><circle cx="' + hx + '" cy="' + hy + '" r="' + 12 * u + '" fill="#AE8E42" stroke="#fff" stroke-width="' + 2 * u + '"/>' +
-        '<path d="M' + (hx - 4 * u) + ',' + (hy + 4 * u) + ' L' + (hx + 4 * u) + ',' + (hy - 4 * u) + ' M' + (hx - 4 * u) + ',' + (hy) + ' L' + (hx - 4 * u) + ',' + (hy + 4 * u) + ' L' + (hx) + ',' + (hy + 4 * u) + ' M' + (hx + 4 * u) + ',' + (hy) + ' L' + (hx + 4 * u) + ',' + (hy - 4 * u) + ' L' + (hx) + ',' + (hy - 4 * u) + '" stroke="#fff" stroke-width="' + 1.5 * u + '" fill="none"/></g></svg>');
+    var on = editable() && sz && (sel || placing());
+    if (on) {
+      var osv = $('preview').querySelector('svg'), u = G.vb[2] / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
+      var aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 4 * u;
+      var ink = light(v.hex) ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.55)', line = light(v.hex) ? 'rgba(17,17,17,.7)' : 'rgba(255,255,255,.9)';
+      var hx = cx + sz.w / 2 + pad, hy = cy + sz.h / 2 + pad, moving = !!(drag || pinch);
+      var cut = svg.lastIndexOf('</svg>'); // before the cap's own closing tag (a book design is an svg of its own)
+      svg = svg.slice(0, cut) +
+        (moving ? '<rect x="' + (G.cx - aw / 2) + '" y="' + (G.cy - ah / 2) + '" width="' + aw + '" height="' + ah + '" fill="none" stroke="' + ink + '" stroke-width="' + u + '" stroke-dasharray="' + 4 * u + ' ' + 4 * u + '" rx="' + 6 * u + '"/>' : '') +
+        '<g transform="rotate(' + (x.rot || 0) + ' ' + cx + ' ' + cy + ')">' +
+        '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="' + line + '" stroke-width="' + u + '" rx="' + 4 * u + '"/>' +
+        '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 18 * u + '" fill="rgba(0,0,0,0)"/>' +
+        '<circle cx="' + hx + '" cy="' + hy + '" r="' + 8 * u + '" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="' + 0.8 * u + '" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"/>' +
+        '<path d="M' + (hx - 3 * u) + ',' + (hy + 1 * u) + ' A' + 3.2 * u + ',' + 3.2 * u + ' 0 1,1 ' + (hx + 1 * u) + ',' + (hy + 3 * u) + '" stroke="#111" stroke-width="' + 1.1 * u + '" fill="none" stroke-linecap="round"/></g>' +
+        '</g></svg>';
     }
-    $('preview').innerHTML = svg + '<span class="ptag">' + LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ') + '</span>';
+    var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ');
+    if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול מגדילים ומסובבים' : 'גוררים את העיצוב · מהעיגול מגדילים ומסובבים';
+    $('preview').innerHTML = svg + '<span class="ptag">' + tagT + '</span>';
     $('preview').classList.toggle('placing', placing());
+    var rs = $('rot'); if (rs && x) { rs.value = x.rot || 0; $('rotv').textContent = (x.rot || 0) + '°'; }
     var sl = $('scale'); if (sl && x) { sl.value = Math.round((x.scale || 0.72) * 100); $('scalev').textContent = sz ? (sz.w / G.k).toFixed(1) + ' ס״מ' : ''; }
   }
 
@@ -356,9 +387,10 @@ button{cursor:pointer}
       h = '<div class="grid gthr">' + THREADS.map(function (t) { return tile('data-thread="' + t.code + '"', x.thread === t.code, '<span class="chip" style="--c:' + t.hex + '"></span><small>' + esc(t.name) + '</small>'); }).join('') + '</div>';
     }
     if (name === 'place') { // one screen: drag the design anywhere in the area, resize with the handle, the slider or two fingers
-      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול הזהוב משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול הזהוב משנים גודל'];
+      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה מגדילים ומסובבים' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה מגדילים ומסובבים'];
       h = '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
-        '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
+        '<div class="slider"><span>↺</span><input type="range" id="rot" min="-180" max="180" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><span>↻</span><output id="rotv"></output></div>' +
+        '<div class="poschips"><button class="cat" data-straight="1">ישר</button>' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'more') {
       q = ['לרקום עוד משהו?', 'עוד רקמה בצד או מאחור, +₪' + EXTRA + ' לכל מקום'];
@@ -434,6 +466,8 @@ button{cursor:pointer}
     T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { S.capTab = b.dataset.captab; render(); }; });
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
     T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); }; });
+    var ro = $('rot'); if (ro) ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, geo(cur(), S.side)); drawPreview(false); };
+    T.querySelectorAll('[data-straight]').forEach(function (b) { b.onclick = function () { x.rot = 0; fitInside(x, geo(cur(), S.side)); drawPreview(true); }; });
     var sl = $('scale'); if (sl) sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, geo(cur(), S.side)); drawPreview(false); };
     T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, geo(cur(), S.side), POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); }; });
     T.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { stack.push({ step: 'more', side: S.side }); S.side = b.dataset.side; stepI = STEPS.indexOf('type'); render(true); }; });
@@ -465,34 +499,52 @@ button{cursor:pointer}
   $('sheet').onclick = function (e) { if (e.target.id === 'sheet') closeSheet(); };
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
-  /* the size-and-position screen: one finger anywhere on the cap moves the design, the round handle resizes it,
-     two fingers pinch to resize (all clamped to the embroidery area) */
+  /* on the cap: one finger moves the design, the gold circle resizes it, the white circle rotates it,
+     two fingers resize and rotate together (like a photo on a phone); all clamped to the embroidery area */
   var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var drag = null, pts = {}, pinch = null;
   function clampScale(s) { return Math.max(0.25, Math.min(1, s)); }
+  function ang(ax, ay, bx, by) { return Math.atan2(by - ay, bx - ax) * 180 / Math.PI; }
   $('preview').addEventListener('pointerdown', function (e) {
-    if (!placing()) return;
+    if (!editable() || (e.target.closest && e.target.closest('.zoom'))) return;
     e.preventDefault(); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     var x = it(), ids = Object.keys(pts);
-    if (ids.length === 2) { // second finger: pinch
-      var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: x.scale || 0.72 }; drag = null; return;
+    if (ids.length === 2) { // second finger: pinch and turn
+      showSel(); var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: x.scale || 0.72, a: ang(a.x, a.y, b.x, b.y), r: x.rot || 0 }; drag = null; return;
     }
     var svg = $('preview').querySelector('svg'), m = svg && svg.getScreenCTM(); if (!m) return;
     var G = geo(cur(), S.side), cx = (G.cx + (x.dx || 0) * G.k) * m.a + m.e, cy = (G.cy + (x.dy || 0) * G.k) * m.d + m.f;
-    var onHandle = e.target.closest && e.target.closest('.handle');
-    drag = { mode: onHandle ? 'size' : 'move', x: e.clientX, y: e.clientY, dx: x.dx || 0, dy: x.dy || 0, s: x.scale || 0.72, k: G.k * m.a, cx: cx, cy: cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 };
+    var mode = e.target.closest && e.target.closest('.handle') ? 'both' : 'move'; // the one corner circle: size and angle together
+    showSel();
+    drag = { mode: mode, x: e.clientX, y: e.clientY, dx: x.dx || 0, dy: x.dy || 0, s: x.scale || 0.72, r: x.rot || 0, k: G.k * m.a, cx: cx, cy: cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy) || 1, a0: ang(cx, cy, e.clientX, e.clientY) };
+    drawPreview(false); // the thin frame shows as soon as the design is touched
   });
   window.addEventListener('pointermove', function (e) {
-    if (!placing() || !pts[e.pointerId]) return;
+    if (!editable() || !pts[e.pointerId]) return;
     pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     var x = it(), G = geo(cur(), S.side), ids = Object.keys(pts);
-    if (pinch && ids.length >= 2) { var a = pts[ids[0]], b = pts[ids[1]]; x.scale = clampScale(pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d); fitInside(x, G); drawPreview(false); return; }
+    if (pinch && ids.length >= 2) {
+      var a = pts[ids[0]], b = pts[ids[1]];
+      x.scale = clampScale(pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d); rotTo(x, pinch.r + ang(a.x, a.y, b.x, b.y) - pinch.a);
+      fitInside(x, G); drawPreview(false); return;
+    }
     if (!drag) return;
-    if (drag.mode === 'size') x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0);
-    else { x.dx = drag.dx + (e.clientX - drag.x) / drag.k; x.dy = drag.dy + (e.clientY - drag.y) / drag.k; }
-    x.pos = 'free'; fitInside(x, G); drawPreview(false);
+    if (drag.mode === 'both') { x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0); rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0); }
+    else if (drag.mode === 'rot') rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0);
+    else { x.dx = drag.dx + (e.clientX - drag.x) / drag.k; x.dy = drag.dy + (e.clientY - drag.y) / drag.k; x.pos = 'free'; }
+    fitInside(x, G); drawPreview(false);
   });
-  function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (!Object.keys(pts).length) drag = null; }
+  $('preview').addEventListener('click', function (e) { // − / + and ↺ ↻ on the cap
+    var b = e.target.closest && e.target.closest('[data-z],[data-r]'); if (!b || !editable()) return;
+    var x = it();
+    if (b.dataset.z) x.scale = clampScale((x.scale || 0.72) + 0.08 * +b.dataset.z); else rotTo(x, (x.rot || 0) + +b.dataset.r);
+    S.touched = true; fitInside(x, geo(cur(), S.side)); drawPreview(false);
+  });
+  function up(e) {
+    if ((drag || pinch) && !S.touched) { S.touched = true; setTimeout(function () { drawPreview(false); }, 0); }
+    var had = !!(drag || pinch); delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (!Object.keys(pts).length) drag = null;
+    if (had && !drag && !pinch) { drawPreview(false); hideSelLater(); } // the dashed area goes, the frame fades a moment later
+  }
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   $('preview').style.touchAction = 'none';
 
