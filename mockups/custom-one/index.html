@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עיצוב אישי: בלוק אחד</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!-- Mockup only (user 29.11.2026): the whole custom design page as ONE block. "מה מעצבים?" (כובע / חולצה / פוטר / שרוול ארוך)
+     at the top; the same image and the same options area change by the item. Hat data (shapes, colours, images, prices) read
+     from the live page on 29.11.2026; nothing on the site was changed. Buttons only show what would open. -->
+<style>
+:root{--ink:#171717;--muted:#6B6B69;--line:#DDD3BD;--gold:#AE8E42;--cream:#F4EEE1;--soft:#F4F4F2}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;background:#fff;font-family:Heebo,sans-serif;color:var(--ink)}
+.mnote{background:#FAF8F3;border-bottom:1px solid var(--line);padding:12px 16px;font-size:14px;color:var(--muted);text-align:center;line-height:1.6}
+.mnote b{color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 40px}
+.kl-tag{display:inline-block;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;padding:1px 7px;line-height:1.6}
+#one h1{font-size:40px;font-weight:900;line-height:1.05;margin:0 0 6px}
+#one h1 em{font-style:normal;color:var(--gold)}
+#one .sub{font-size:17px;font-weight:500;color:var(--muted);margin:0 0 18px}
+#one .lbl{font-weight:900;font-size:15px;margin:0 0 10px}
+#one .lbl span{color:var(--muted);font-weight:500}
+/* what are we designing */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 24px}
+.kind{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink);text-align:right}
+.kind img{width:56px;height:56px;object-fit:contain;flex:0 0 56px}
+.kind b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+.kind small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.kind .kl-tag{position:absolute;top:-10px;left:10px}
+.kind .ck{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center}
+.kind.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kind.on .ck{display:grid}
+.kind.on .kl-tag{display:none}
+.kind:hover{border-color:var(--ink)}
+/* image + options */
+.main{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
+.pv{position:relative;aspect-ratio:1/1;border:1px solid #EEE9DD;display:grid;place-items:center;background:#fff}
+.pv img{width:86%;height:86%;object-fit:contain;transition:opacity .18s}
+.pv img.out{opacity:0}
+.chip{position:absolute;top:12px;right:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;display:flex;align-items:center;gap:8px}
+.chip i{width:14px;height:14px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 1.5px #fff}
+.side{position:absolute;top:12px;left:12px;display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.side button{border:0;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer}
+.side button.on{background:var(--ink);color:#fff}
+.opts h2{font-size:28px;font-weight:900;margin:0 0 4px;line-height:1.1}
+.opts h2 em{font-style:normal;color:var(--gold)}
+.opts .what{font-size:15px;color:var(--muted);margin:0 0 20px}
+.step{margin-bottom:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:52px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.seg button b{font-size:16px;font-weight:700}
+.seg button em{font-style:normal;font-size:14px}
+.seg button.on{background:var(--ink);color:#fff}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.colors{display:flex;flex-wrap:wrap;gap:9px}
+.color{position:relative;width:42px;height:42px;border-radius:50%;border:0;padding:3px;background:#fff;box-shadow:inset 0 0 0 1px #CFC6B2;cursor:pointer;flex:0 0 42px}
+.color i{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center}
+.color.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.size{min-height:46px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0}
+.size.on{background:var(--ink);color:#fff}
+.bar{display:flex;align-items:center;gap:16px;margin-top:6px}
+.price{font-size:24px;font-weight:900;white-space:nowrap}
+.price small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.go{flex:1;max-width:340px;min-height:58px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.go:disabled{background:#BDBDBA;border-color:#BDBDBA;cursor:default}
+.list{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;line-height:2}
+.list a{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold);text-decoration:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:900px){.main{gap:28px}}
+@media (max-width:767px){
+  .wrap{padding-top:18px}
+  #one h1{font-size:30px}
+  #one .sub{font-size:15px;margin-bottom:14px}
+  .kinds{gap:6px;margin-bottom:14px}
+  .kind{flex-direction:column;gap:2px;padding:6px 4px 7px;text-align:center}
+  .kind img{width:52px;height:52px;flex-basis:auto}
+  .kind b{font-size:13px}
+  .kind small{display:none}
+  .kind .kl-tag{top:-9px;left:auto;right:3px;font-size:10px;padding:0 5px}
+  .kind .ck{top:3px;left:3px;width:16px;height:16px;font-size:9px}
+  .main{display:block}
+  .pv{margin-bottom:16px}
+  .opts h2,.opts .what{display:none}
+  .colors{flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+  .colors::-webkit-scrollbar{display:none}
+  .color{width:38px;height:38px;flex-basis:38px}
+  .sizes{grid-template-columns:repeat(6,1fr);gap:5px}
+  .size{min-height:44px;font-size:13px}
+  .bar{position:sticky;bottom:0;background:#fff;padding:10px 0 12px;border-top:1px solid var(--line);margin-top:0}
+  .go{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="mnote">הדמיה בלבד, אפשר ללחוץ. <b>גרסה ד׳: הכול בבלוק אחד</b>. בוחרים למעלה מה מעצבים (כובע, חולצה, פוטר, שרוול ארוך), ואותה תמונה ואותן אפשרויות מתחלפות.<br>הצבעים, התמונות והמחירים של הכובעים נלקחו מהאתר. באתר עצמו לא שונה כלום.</div>
+<div class="wrap">
+<section id="one">
+  <h1>עיצוב אישי<em>.</em></h1>
+  <p class="sub">הלוגו או הטקסט שלכם, גם פריט אחד</p>
+  <div class="lbl">מה מעצבים?</div>
+  <div class="kinds" role="radiogroup" aria-label="מה מעצבים"></div>
+  <div class="main">
+    <div class="pv"><img id="img" alt=""><div class="chip"><i id="dot"></i><span id="cname"></span></div><div class="side" id="side"></div></div>
+    <div class="opts">
+      <h2><span id="title"></span><em>.</em></h2>
+      <p class="what" id="what"></p>
+      <div id="steps"></div>
+      <div class="bar"><div class="price" id="price"></div><button type="button" class="go" id="go"></button></div>
+      <div class="list">✓ בלי מינימום, גם פריט אחד<br>✓ תקועים? <a href="#" onclick="return false">כתבו לנו ב-WhatsApp</a></div>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+(function () {
+  var U = 'https://keterlion.com/wp-content/uploads/2025/12/', SS = 'Screenshot-2025-12-23-';
+  var IMG = '../custom-apparel/img/';
+  // hat: read from the live page 29.11.2026 (pa_hat-shape x pa_color-customize, in stock). [name, swatch, image]
+  var HAT = [
+    { n: 'Dad Cap', d: 'גזרה נמוכה ורכה', p: 100, colors: [
+      ['שחור', SS + '094328.png', 'צבע-שחור-2.png'], ['אדום', SS + '095444.png', '1-600x600.png'], ['בורדו', SS + '095526.png', 'צבע-בורדו-2.png'],
+      ['בז\'', SS + '095316.png', 'צבע-בז-1.png'], ['בז\' כהה', SS + '095402.png', 'צבע-בז-גוון-חום-3.png'], ['ורוד חזק', SS + '095114.png', 'צבע-ורוד-1.png'],
+      ['ורוד עתיק', SS + '095027.png', 'צבע-ורוד-בהיר-1.png'], ['חום', SS + '094939.png', 'צבע-אפור-חאקי-1.png'], ['חום', SS + '095234.png', 'צבע-חום-3.png'],
+      ['ירוק', SS + '094818.png', 'צבע-ירוק-1.png'], ['ירוק זית', SS + '094414.png', 'צבע-ירוק-חאקי-3.png'], ['כאמל', SS + '094859.png', 'צבע-צהוב-חרדל-3.png'],
+      ['כחול נייבי', SS + '094638.png', 'צבע-כחול-3.png'], ['לבן', SS + '094727.png', 'צבע-לבן-2.png'], ['סגול', SS + '094553.png', 'צבע-סגול-בהיר-3.png'],
+      ['סגול פסטל', SS + '094458.png', 'צבע-סגול-3.png'], ['שמנת', SS + '094037.png', 'צבע-בז-גוון-לבן-1.png'], ['תכלת', SS + '094147.png', 'צבע-תכלת-4.png']] },
+    { n: 'בייסבול', d: 'גזרה גבוהה ומובנית', p: 109, colors: [
+      ['שחור', SS + '094328.png', '../../2026/11/kl-baseball-black.png'], ['אפור', SS + '093242.png', 'Front-1.png'], ['ירוק', SS + '093523.png', '4-1.png'],
+      ['בז׳', 'Capture-2025-12-23-142110.png', '6-1.png'], ['כחול נייבי', SS + '093636.png', '2-1.png'], ['חום', SS + '093426.png', '2-4.png'],
+      ['כתום', SS + '093725.png', '2-2-1.png'], ['לבן', SS + '093826.png', '2-3-1.png']] }
+  ];
+  var SIZES = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+  var TEE = { black: 'שחור', white: 'לבן', brown: 'חום', sage: 'ירוק מרווה', skyblue: 'תכלת', lavender: 'סגול בהיר' };
+  var G = [
+    { k: 'tee', n: 'חולצה', small: 'טי רחבה', what: 'חולצת טי רחבה · הדפס בחזית ובגב', p: 119, isNew: false,
+      colors: Object.keys(TEE).map(function (c) { return [TEE[c], 'url(\'' + IMG + 'kl-custom-tee-' + c + '-swatch.jpg\')', IMG + 'kl-custom-tee-' + c + '-front.jpg', IMG + 'kl-custom-tee-' + c + '-back.jpg']; }) },
+    { k: 'sweat', n: 'פוטר', small: 'הדפס בחזית ובגב', what: 'פוטר · הדפס בחזית ובגב', p: 270, isNew: true,
+      colors: [['אפור', '#969594', 'gry'], ['חום', '#4F3C32', 'brn'], ['ירוק', '#365D52', 'grn'], ['שחור', '#2E2D2E', 'blk']].map(function (c) { return [c[0], c[1], IMG + 'sweat-' + c[2] + '-1-plain-600x600.jpg', IMG + 'sweat-' + c[2] + '-3-back-600x600.jpg']; }) },
+    { k: 'ls', n: 'שרוול ארוך', small: 'הדפס בחזית ובגב', what: 'חולצת שרוול ארוך · הדפס בחזית ובגב', p: 219, isNew: true,
+      colors: [['בז\'', '#E5D5CA', 'bge'], ['לבן', '#F6F2EF', 'wht'], ['שחור', '#262526', 'blk']].map(function (c) { return [c[0], c[1], IMG + 'ls-' + c[2] + '-1-front-600x600.jpg', IMG + 'ls-' + c[2] + '-2-back-600x600.jpg']; }) }
+  ];
+  function hu(f) { return encodeURI(f.indexOf('../') === 0 ? U + f : U + f).replace('/2025/12/../../2026/11/', '/2026/11/'); }
+  function bgOf(v) { return v.indexOf('url(') === 0 ? 'background-image:' + v : (v.charAt(0) === '#' ? 'background:' + v : 'background-image:url(\'' + hu(v) + '\')'); }
+
+  var st = { k: 'hat', shape: 0, hc: 0, g: 0, c: 0, side: 'front', size: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var kinds = document.querySelector('.kinds');
+  var items = [{ k: 'hat', n: 'כובע', small: 'Dad Cap או בייסבול', img: hu(HAT[0].colors[0][2]) }].concat(G.map(function (g, i) { return { k: g.k, n: g.n, small: g.small, img: g.colors[0][2], isNew: g.isNew, gi: i }; }));
+  items.forEach(function (it) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'kind'; b.dataset.k = it.k; b.setAttribute('role', 'radio');
+    b.innerHTML = (it.isNew ? '<span class="kl-tag">חדש</span>' : '') + '<span class="ck">✓</span><img src="' + it.img + '" alt=""><span><b>' + it.n + '</b><small>' + it.small + '</small></span>';
+    b.onclick = function () { if (st.k === it.k) return; st.k = it.k; st.c = 0; st.side = 'front'; st.size = null; if (it.gi != null) st.g = it.gi; render(); };
+    kinds.appendChild(b);
+  });
+
+  function setImg(src, alt) {
+    var img = $('img'); if (img.dataset.src === src) return;
+    img.dataset.src = src; img.classList.add('out');
+    var pre = new Image(); pre.onload = pre.onerror = function () { img.src = src; img.alt = alt; requestAnimationFrame(function () { img.classList.remove('out'); }); }; pre.src = src;
+  }
+  function colorRow(list, cur, pick) {
+    var w = document.createElement('div'); w.className = 'colors'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'צבע');
+    list.forEach(function (c, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'color' + (i === cur ? ' on' : '');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === cur); b.setAttribute('aria-label', c[0]); b.title = c[0];
+      b.innerHTML = '<i style="' + bgOf(c[1]) + '"></i>'; b.onclick = function () { pick(i); }; w.appendChild(b);
+    });
+    return w;
+  }
+  function step(label, el) { var s = document.createElement('div'); s.className = 'step'; s.innerHTML = '<div class="lbl">' + label + '</div>'; s.appendChild(el); return s; }
+
+  function render() {
+    kinds.querySelectorAll('.kind').forEach(function (b) { var on = b.dataset.k === st.k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    var steps = $('steps'); steps.innerHTML = ''; var sd = $('side'); sd.innerHTML = '';
+    var go = $('go');
+    if (st.k === 'hat') {
+      var sh = HAT[st.shape], c = sh.colors[st.hc];
+      $('title').textContent = 'כובע בעיצוב אישי'; $('what').textContent = 'Dad Cap או בייסבול';
+      var seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'radiogroup');
+      HAT.forEach(function (s, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = i === st.shape ? 'on' : '';
+        b.innerHTML = '<b>' + s.n + '</b><em>₪' + s.p + '</em>';
+        b.onclick = function () { st.shape = i; var name = sh.colors[st.hc][0]; var j = HAT[i].colors.findIndex(function (x) { return x[0] === name; }); st.hc = j < 0 ? 0 : j; render(); };
+        seg.appendChild(b);
+      });
+      var s1 = step('1. בוחרים גזרה', seg); var h = document.createElement('div'); h.className = 'hint'; h.textContent = sh.d; s1.appendChild(h); steps.appendChild(s1);
+      steps.appendChild(step('2. בוחרים צבע <span>· ' + c[0] + '</span>', colorRow(sh.colors, st.hc, function (i) { st.hc = i; render(); })));
+      setImg(hu(c[2]), sh.n + ', ' + c[0]);
+      $('dot').setAttribute('style', bgOf(c[1])); $('cname').textContent = sh.n + ' · ' + c[0];
+      $('price').innerHTML = '₪' + sh.p;
+      go.disabled = false; go.textContent = 'התחילו לעצב ←';
+      go.onclick = function () { alert('בהדמיה: נפתח Zakeke של הכובע, ' + sh.n + ', ' + c[0] + ' (המסלול הקיים)'); };
+    } else {
+      var g = G[st.g], gc = g.colors[st.c];
+      $('title').textContent = g.n === 'חולצה' ? 'חולצה בעיצוב אישי' : (g.n === 'פוטר' ? 'פוטר בעיצוב אישי' : 'חולצת שרוול ארוך בעיצוב אישי');
+      $('what').textContent = g.what;
+      [['front', 'חזית'], ['back', 'גב']].forEach(function (s) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = s[1]; b.className = st.side === s[0] ? 'on' : '';
+        b.onclick = function () { st.side = s[0]; render(); }; sd.appendChild(b);
+      });
+      steps.appendChild(step('1. בוחרים צבע <span>· ' + gc[0] + '</span>', colorRow(g.colors, st.c, function (i) { st.c = i; render(); })));
+      var sz = document.createElement('div'); sz.className = 'sizes'; sz.setAttribute('role', 'radiogroup');
+      SIZES.forEach(function (s) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (st.size === s ? ' on' : ''); b.textContent = s;
+        b.onclick = function () { st.size = s; render(); }; sz.appendChild(b);
+      });
+      steps.appendChild(step('2. בוחרים מידה' + (st.size ? ' <span>· ' + st.size + '</span>' : ''), sz));
+      setImg(st.side === 'front' ? gc[2] : gc[3], g.n + ', ' + gc[0]);
+      $('dot').setAttribute('style', bgOf(gc[1])); $('cname').textContent = g.n + ' · ' + gc[0];
+      $('price').innerHTML = '₪' + g.p + '<small>+ ₪100 הדפס</small>';
+      go.disabled = !st.size; go.textContent = st.size ? 'התחילו לעצב ←' : 'בחרו מידה';
+      go.onclick = function () { alert('בהדמיה: נפתח Zakeke עבור ' + $('title').textContent + ', ' + gc[0] + ', ' + st.size); };
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
