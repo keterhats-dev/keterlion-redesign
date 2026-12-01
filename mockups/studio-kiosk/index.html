@@ -277,7 +277,7 @@ button{cursor:pointer}
   function fontsFor(t) { return hasHeb(t) ? FONTS.filter(function (f) { return f.he; }) : hasLat(t) ? FONTS.filter(function (f) { return !f.he; }) : FONTS; }
   function logoSrc(x) { var L = LOGOS[x.logoId]; return L ? (x.clean !== false && L.clean ? L.clean : L.orig) : ''; }
   function logoAr(x) { var L = LOGOS[x.logoId]; return L ? (x.clean !== false && L.clean ? L.cw / L.ch : L.w / L.h) : 1; }
-  // a design + text on the same place costs as the dearer of the two (a placeholder until the owner decides)
+  // a design + text on the same place costs as the dearer of the two (1.12, the owner: a book design with text = as text, ₪79)
   function typePrice(x) { return hasCap(x) ? Math.max(ADD[x.type], ADD.text) : ADD[x.type]; }
 
   /* ---------- the cap with its embroidery (same geometry as the plugin, from cap-model.json) ---------- */
