@@ -120,7 +120,16 @@ button{cursor:pointer}
 .sheet h2{margin:0 0 12px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px;background:var(--white);z-index:30}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 18px;border-radius:999px;font-size:14px;z-index:25;white-space:nowrap;animation:up .3s var(--ease) both}
-@media (max-height:700px){.preview{height:26vh;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
+/* size and position: a bigger cap to work on, a slider, quick position chips */
+.preview.placing{height:44vh;max-height:440px;cursor:grab}
+.preview .handle{cursor:nesw-resize}
+.slider{display:flex;align-items:center;gap:10px;padding:6px 2px 4px}
+.slider span{font-size:13px;color:var(--sub);flex:none}
+.slider input{flex:1;accent-color:var(--ink);height:28px}
+.slider output{flex:none;min-width:58px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.poschips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+@media (max-height:700px){.preview.placing{height:38vh}}
+&;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* tablet / computer: the cap on one side, the answers on the other */
 @media (min-width:820px){
@@ -159,7 +168,7 @@ button{cursor:pointer}
     .map(function (f) { return { name: f[0], css: f[1], w: f[2], he: !!f[3] }; });
   var SIDES = ['front', 'right', 'left', 'back'], LABEL = { front: 'חזית', right: 'צד ימין', left: 'צד שמאל', back: 'מאחור' }, ON = { front: 'בחזית', right: 'בצד הימני', left: 'בצד השמאלי', back: 'מאחור' };
   var PRICE = { dad: 100, baseball: 109 }, ADD = { gallery: 50, text: 79, logo: 129 }, EXTRA = 35;
-  var SIZES = [['s', 'קטן', 0.5], ['m', 'בינוני', 0.72], ['l', 'גדול', 1]]; // share of the biggest size that fits
+  // size: x.scale, 0.25–1 of the biggest size that fits the embroidery area (default 0.72)
   var M, VAR = [], GAL = [], CATS = [];
   var S = { shape: 'dad', variant: null, items: {}, side: 'front', qty: 1, cat: 'הכול', capTab: 'dad' };
   var $ = function (id) { return document.getElementById(id); };
@@ -183,7 +192,7 @@ button{cursor:pointer}
   /* the design's box in photo px. "Large" = the biggest that fits the embroidery area (for text: letters up to 2.4 cm);
      medium and small are fixed shares of it, so the three sizes always really differ (1.12: with a long text they were all the same) */
   function sizeOf(x, G) {
-    var aw = G.maxW * G.k, ah = G.maxH * G.k, f = (SIZES.find(function (s) { return s[0] === x.size; }) || SIZES[1])[2];
+    var aw = G.maxW * G.k, ah = G.maxH * G.k, f = x.scale || 0.72; // any size the customer chooses: 25%–100% of the biggest that fits
     if (x.type === 'gallery') {
       var g = GAL.find(function (q) { return q.id === x.id; }); if (!g) return null;
       var w = aw, h = w * g.vb[3] / g.vb[2]; if (h > ah) { h = ah; w = h * g.vb[2] / g.vb[3]; }
@@ -212,9 +221,21 @@ button{cursor:pointer}
     var G = geo(v, side);
     return '<svg viewBox="' + G.vb.join(' ') + '" aria-hidden="true"><image href="' + BASE + 'caps/' + v.id + '-' + side + '.jpg" width="' + IMG + '" height="' + IMG + '"/>' + (x ? decoSVG(x, G).replace('class="deco"', 'class="deco ' + (cls || '') + '"') : '') + '</svg>';
   }
+  function placing() { return STEPS[stepI] === 'place' && !!it(); }
   function drawPreview(pop) {
-    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G);
-    $('preview').innerHTML = capSVG(v, S.side, x, pop ? 'pop' : '') + '<span class="ptag">' + LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ') + '</span>';
+    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : '');
+    if (placing() && sz) { // the embroidery area (dashed), a frame around the design and a round handle to resize it
+      var u = G.vb[2] / ($('preview').clientHeight || 300), aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 5 * u;
+      var ink = light(v.hex) ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.75)', hx = cx - sz.w / 2 - pad, hy = cy + sz.h / 2 + pad;
+      svg = svg.replace('</svg>',
+        '<rect x="' + (G.cx - aw / 2) + '" y="' + (G.cy - ah / 2) + '" width="' + aw + '" height="' + ah + '" fill="none" stroke="' + ink + '" stroke-width="' + 1.3 * u + '" stroke-dasharray="' + 5 * u + ' ' + 4 * u + '" rx="' + 4 * u + '"/>' +
+        '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="#AE8E42" stroke-width="' + 1.8 * u + '" rx="' + 3 * u + '"/>' +
+        '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 20 * u + '" fill="rgba(0,0,0,0)"/><circle cx="' + hx + '" cy="' + hy + '" r="' + 11 * u + '" fill="#111" stroke="#fff" stroke-width="' + 2 * u + '"/>' +
+        '<path d="M' + (hx - 4 * u) + ',' + (hy + 4 * u) + ' L' + (hx + 4 * u) + ',' + (hy - 4 * u) + ' M' + (hx - 4 * u) + ',' + (hy) + ' L' + (hx - 4 * u) + ',' + (hy + 4 * u) + ' L' + (hx) + ',' + (hy + 4 * u) + ' M' + (hx + 4 * u) + ',' + (hy) + ' L' + (hx + 4 * u) + ',' + (hy - 4 * u) + ' L' + (hx) + ',' + (hy - 4 * u) + '" stroke="#fff" stroke-width="' + 1.5 * u + '" fill="none"/></g></svg>');
+    }
+    $('preview').innerHTML = svg + '<span class="ptag">' + LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ') + '</span>';
+    $('preview').classList.toggle('placing', placing());
+    var sl = $('scale'); if (sl && x) { sl.value = Math.round((x.scale || 0.72) * 100); $('scalev').textContent = sz ? (sz.w / G.k).toFixed(1) + ' ס״מ' : ''; }
   }
 
   /* ---------- price (as in the plugin) ---------- */
@@ -225,8 +246,8 @@ button{cursor:pointer}
   }
 
   /* ---------- the screens: one question each ---------- */
-  var STEPS = ['type', 'design', 'cap', 'thread', 'size', 'pos', 'more', 'qty', 'sum'], stepI = 0, stack = [];
-  var STEP_NAME = { type: 'הרקמה', design: 'הרקמה', cap: 'הכובע', thread: 'צבע החוט', size: 'גודל', pos: 'מיקום', more: 'עוד רקמה', qty: 'כמות', sum: 'סיכום' };
+  var STEPS = ['type', 'design', 'cap', 'thread', 'place', 'more', 'qty', 'sum'], stepI = 0, stack = [];
+  var STEP_NAME = { type: 'הרקמה', design: 'הרקמה', cap: 'הכובע', thread: 'צבע החוט', place: 'גודל ומיקום', more: 'עוד רקמה', qty: 'כמות', sum: 'סיכום' };
   function needThread() { var x = it(); if (!x || x.type === 'logo') return false; if (x.type === 'gallery') { var g = GAL.find(function (q) { return q.id === x.id; }); return !!(g && g.m); } return true; }
   function show(name, noPush) {
     if (!noPush && STEPS[stepI] !== name) stack.push({ step: STEPS[stepI], side: S.side });
@@ -235,11 +256,10 @@ button{cursor:pointer}
   }
   function nextAfter(name) { // the order of the questions; thread only when it matters; the cap is asked once
     if (name === 'type') return 'design';
-    if (name === 'design') return S.side === 'front' && !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'size');
-    if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'size'; }
-    if (name === 'thread') return 'size';
-    if (name === 'size') return 'pos';
-    if (name === 'pos') return 'more';
+    if (name === 'design') return S.side === 'front' && !S.capChosen ? 'cap' : (needThread() ? 'thread' : 'place');
+    if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'place'; }
+    if (name === 'thread') return 'place';
+    if (name === 'place') return 'more';
     if (name === 'more') return 'qty';
     return 'sum';
   }
@@ -298,20 +318,10 @@ button{cursor:pointer}
       q = ['באיזה צבע לרקום?', 'לוחצים על צבע החוט'];
       h = '<div class="grid g4">' + THREADS.map(function (t) { return tile('data-thread="' + t.code + '"', x.thread === t.code, '<span class="sw" style="background:' + t.hex + '"></span><small>' + esc(t.name) + '</small>'); }).join('') + '</div>';
     }
-    if (name === 'size') {
-      q = ['באיזה גודל?', 'לוחצים על הגודל שנראה הכי טוב'];
-      h = '<div class="grid g3">' + SIZES.map(function (s) {
-        var tmp = Object.assign({}, x, { size: s[0], dx: 0, dy: 0 }), sz = sizeOf(tmp, G);
-        return tile('data-size="' + s[0] + '"', (x.size || 'm') === s[0], '<span class="img">' + capSVG(v, S.side, tmp) + '</span><b>' + s[1] + '</b><small>' + (sz ? (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : '') + '</small>');
-      }).join('') + '</div>';
-    }
-    if (name === 'pos') {
-      q = ['איפה על ה' + LABEL[S.side] + '?', 'לוחצים על מיקום, או גוררים את העיצוב על הכובע'];
-      var r = room(x, G);
-      h = '<div class="grid g3">' + POS.filter(function (p) { return p[0] === 'c' || (p[2] ? r.x > 0.2 : r.y > 0.2); }).map(function (p) {
-        var tmp = Object.assign({}, x); placeAt(tmp, G, p);
-        return tile('data-pos="' + p[0] + '"', (x.pos || 'c') === p[0], '<span class="img">' + capSVG(v, S.side, tmp) + '</span><b>' + p[1] + '</b>');
-      }).join('') + '</div>' + (r.x <= 0.2 && r.y <= 0.2 ? '<p class="hint">העיצוב ממלא את כל האזור. כדי להזיז אותו, בוחרים גודל קטן יותר</p>' : '');
+    if (name === 'place') { // one screen: drag the design anywhere in the area, resize with the handle, the slider or two fingers
+      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול השחור משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול השחור משנים גודל'];
+      h = '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
+        '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'more') {
       q = ['לרקום עוד משהו?', 'עוד רקמה בצד או מאחור, +₪' + EXTRA + ' לכל מקום'];
@@ -337,7 +347,7 @@ button{cursor:pointer}
     $('tiles').innerHTML = h;
     setGo(go, goOn, gold);
     $('back').disabled = stack.length === 0;
-    $('stepl').textContent = STEP_NAME[name] + (S.side !== 'front' && stepI < 6 ? ' · ' + LABEL[S.side] : '');
+    $('stepl').textContent = STEP_NAME[name] + (S.side !== 'front' && stepI < 5 ? ' · ' + LABEL[S.side] : '');
     $('progi').style.width = Math.round((stepI + 1) / STEPS.length * 100) + '%';
     drawPreview(pop);
     bind();
@@ -365,7 +375,7 @@ button{cursor:pointer}
     var T = $('tiles'), x = it();
     T.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () {
       var t = b.dataset.type, prev = S.items[S.side];
-      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', size: 'm', pos: 'c', dx: 0, dy: 0, logo: null };
+      if (!prev || prev.type !== t) S.items[S.side] = { type: t, id: null, text: '', font: 0, thread: light(cur().hex) ? '2150' : '2149', scale: 0.72, pos: 'c', dx: 0, dy: 0, logo: null };
       show('design'); // one tap = the next question
     }; });
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
@@ -387,12 +397,8 @@ button{cursor:pointer}
     T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { S.capTab = b.dataset.captab; render(); }; });
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
     T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); }; });
-    T.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () {
-      x.size = b.dataset.size; var p = POS.find(function (q) { return q[0] === x.pos; }); var G = geo(cur(), S.side);
-      if (p) placeAt(x, G, p); else fitInside(x, G); // keep the chosen position, inside the area
-      render(true);
-    }; });
-    T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, geo(cur(), S.side), POS.find(function (q) { return q[0] === b.dataset.pos; })); render(true); }; });
+    var sl = $('scale'); if (sl) sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, geo(cur(), S.side)); drawPreview(false); };
+    T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, geo(cur(), S.side), POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); }; });
     T.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { stack.push({ step: 'more', side: S.side }); S.side = b.dataset.side; stepI = STEPS.indexOf('type'); render(true); }; });
     T.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { S.qty = Math.max(1, Math.min(23, S.qty + +b.dataset.q)); render(); }; });
     T.querySelectorAll('[data-qset]').forEach(function (b) { b.onclick = function () { S.qty = +b.dataset.qset; render(); }; });
@@ -410,7 +416,7 @@ button{cursor:pointer}
   $('go').onclick = function () {
     var name = STEPS[stepI];
     if (name === 'sum') { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
-    if (name === 'pos' && S.side !== 'front') { stack.push({ step: 'pos', side: S.side }); S.side = 'front'; stepI = STEPS.indexOf('more'); render(true); return; }
+    if (name === 'place' && S.side !== 'front') { stack.push({ step: 'place', side: S.side }); S.side = 'front'; stepI = STEPS.indexOf('more'); render(true); return; }
     show(nextAfter(name));
   };
   $('back').onclick = function () { var p = stack.pop(); if (!p) return; S.side = p.side; stepI = STEPS.indexOf(p.step); render(true); };
@@ -422,21 +428,35 @@ button{cursor:pointer}
   $('sheet').onclick = function (e) { if (e.target.id === 'sheet') closeSheet(); };
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
-  /* drag on the big cap: optional, in the size and position steps */
-  var drag = null;
+  /* the size-and-position screen: one finger anywhere on the cap moves the design, the round handle resizes it,
+     two fingers pinch to resize (all clamped to the embroidery area) */
+  var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var drag = null, pts = {}, pinch = null;
+  function clampScale(s) { return Math.max(0.25, Math.min(1, s)); }
   $('preview').addEventListener('pointerdown', function (e) {
-    var st = STEPS[stepI]; if ((st !== 'size' && st !== 'pos') || !it()) return;
-    var svg = $('preview').querySelector('svg'); if (!svg) return; var m = svg.getScreenCTM(); if (!m) return;
-    drag = { x: e.clientX, y: e.clientY, dx: it().dx || 0, dy: it().dy || 0, k: geo(cur(), S.side).k * m.a };
-    e.preventDefault();
+    if (!placing()) return;
+    e.preventDefault(); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var x = it(), ids = Object.keys(pts);
+    if (ids.length === 2) { // second finger: pinch
+      var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: x.scale || 0.72 }; drag = null; return;
+    }
+    var svg = $('preview').querySelector('svg'), m = svg && svg.getScreenCTM(); if (!m) return;
+    var G = geo(cur(), S.side), cx = (G.cx + (x.dx || 0) * G.k) * m.a + m.e, cy = (G.cy + (x.dy || 0) * G.k) * m.d + m.f;
+    var onHandle = e.target.closest && e.target.closest('.handle');
+    drag = { mode: onHandle ? 'size' : 'move', x: e.clientX, y: e.clientY, dx: x.dx || 0, dy: x.dy || 0, s: x.scale || 0.72, k: G.k * m.a, cx: cx, cy: cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 };
   });
   window.addEventListener('pointermove', function (e) {
-    if (!drag) return; var x = it(), G = geo(cur(), S.side), sz = sizeOf(x, G);
-    var mx = Math.max(0, (G.maxW * G.k - sz.w) / 2 / G.k), my = Math.max(0, (G.maxH * G.k - sz.h) / 2 / G.k);
-    x.dx = Math.max(-mx, Math.min(mx, drag.dx + (e.clientX - drag.x) / drag.k)); x.dy = Math.max(-my, Math.min(my, drag.dy + (e.clientY - drag.y) / drag.k));
-    x.pos = 'drag'; drawPreview(false);
+    if (!placing() || !pts[e.pointerId]) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var x = it(), G = geo(cur(), S.side), ids = Object.keys(pts);
+    if (pinch && ids.length >= 2) { var a = pts[ids[0]], b = pts[ids[1]]; x.scale = clampScale(pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d); fitInside(x, G); drawPreview(false); return; }
+    if (!drag) return;
+    if (drag.mode === 'size') x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0);
+    else { x.dx = drag.dx + (e.clientX - drag.x) / drag.k; x.dy = drag.dy + (e.clientY - drag.y) / drag.k; }
+    x.pos = 'free'; fitInside(x, G); drawPreview(false);
   });
-  window.addEventListener('pointerup', function () { if (drag && STEPS[stepI] === 'pos') render(false); drag = null; }); // the position tiles: none chosen after a drag
+  function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (!Object.keys(pts).length) drag = null; }
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   $('preview').style.touchAction = 'none';
 
   /* ---------- load ---------- */
