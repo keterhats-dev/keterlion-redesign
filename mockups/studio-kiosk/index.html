@@ -243,6 +243,11 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .still .tile,.still .row,.still .qt{animation:none}
 .gbig .tile{content-visibility:auto;contain-intrinsic-size:auto 170px} /* designs below the screen are drawn only when scrolled to (3.12) */
 .gbig .tile{animation:none} /* 3.12 (the owner: "the first tap is slow"): the book's 67 tiles appear at once, ready to tap; the rise ran up to 1.7 s and the lower tiles were still invisible or moving */
+/* 3.12 (the owner: "in the book on the phone, the pictures a bit smaller, say 3 in a row"): the book only (the fonts stay 2) */
+.gbig.gbook{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gbook .tile{padding:4px 4px 7px;contain-intrinsic-size:auto 125px}
+.gbook .tile .art{aspect-ratio:1.1}
+.gbook .tile b{font-size:12.5px;line-height:1.2}
 /* 3.12 (the owner: "always be able to browse between all four sides"): arrows on both sides of the cap, four dots on top */
 .vnav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .vnav:active{background:var(--soft)}
@@ -1009,7 +1014,7 @@ html.embed #ideasTop{display:none}
       var list = GAL.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; });
       h =
         '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
-        '<div class="grid gbig">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art"><img src="' + galImg(g) + '" alt="" decoding="async"></span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
+        '<div class="grid gbig gbook">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art"><img src="' + galImg(g) + '" alt="" decoding="async"></span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
       goOn = !!x.id; go = x.id ? 'בחרתי' : 'בוחרים עיצוב';
     }
     if (name === 'design' && x.type === 'text') {
