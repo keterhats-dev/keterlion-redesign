@@ -172,8 +172,20 @@ button{cursor:pointer}
 .stepl{flex:1;font-size:13px;font-weight:500;color:var(--sub);letter-spacing:.02em}
 .order{flex:none;border:1px solid var(--line);background:var(--white);border-radius:999px;height:40px;padding:0 6px 0 14px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .order i{font-style:normal;background:var(--ink);color:var(--white);border-radius:999px;height:30px;min-width:30px;padding:0 10px;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.prog{flex:none;height:3px;background:var(--line);margin:0 16px;border-radius:3px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .4s var(--ease)}
+/* the steps (3.12, the owner: "a way for the customer to understand in the experience what they will choose later"):
+   all five always in view, the current one dark, the ones done with a tick (a tap goes back to them), the rest still ahead */
+.prog{flex:none;display:flex;margin:0 10px;padding:2px 0 4px}
+.ps{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;font-size:11px;font-weight:500;color:var(--sub);min-width:0}
+.ps::before{content:"";position:absolute;top:9px;left:50%;width:100%;height:1px;background:var(--line);z-index:0}
+.ps:first-child::before{display:none}
+.ps.done::before,.ps.now::before{background:var(--ink)}
+.ps i{position:relative;z-index:1;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--white);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;line-height:1;transition:background .25s var(--ease),border-color .25s var(--ease)}
+.ps.now{color:var(--ink);font-weight:700}
+.ps.now i{border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,17,17,.08)}
+.ps.now i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.ps.done{color:var(--ink)}
+.ps.done i{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.ps:disabled{cursor:default}
 /* the cap: always in view, the live result of every tap */
 .preview{flex:none;position:relative;height:31vh;min-height:170px;max-height:310px;display:flex;justify-content:center;margin-top:4px}
 .preview::after{content:"";position:absolute;bottom:14px;left:50%;width:46%;height:16px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.10),transparent);pointer-events:none}
@@ -279,7 +291,7 @@ button{cursor:pointer}
 .capswap .dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
 .capswap b{margin-inline-start:auto;font-weight:500;text-decoration:underline;text-decoration-color:#AE8E42;text-underline-offset:3px}
 @media (max-height:700px){.preview.placing{height:38vh}}
-&;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
+@media (max-height:700px){.preview{height:26vh;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* tablet / computer: the cap on one side, the answers on the other */
 @media (min-width:820px){
@@ -388,7 +400,7 @@ button{cursor:pointer}
     <button class="undo" id="undo" hidden aria-label="ביטול הפעולה האחרונה">↶ ביטול</button>
     <button class="order" id="order"><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
-  <div class="prog"><i id="progi"></i></div>
+  <nav class="prog" id="prog" aria-label="השלבים"></nav>
   <div class="preview" id="preview"></div>
   <div class="q"><h1 id="qt"></h1><p id="qs"></p></div>
   <div class="tiles" id="tiles"></div>
@@ -754,10 +766,24 @@ button{cursor:pointer}
     setGo(go, goOn, gold);
     $('back').disabled = stack.length === 0;
     $('stepl').textContent = STEP_NAME[name] + (S.side !== 'front' && stepI < 5 ? ' · ' + LABEL[S.side] : '');
-    $('progi').style.width = Math.round((stepI + 1) / STEPS.length * 100) + '%';
+    renderProg(name);
     drawPreview(pop);
     bind(); commit();
   }
+  /* the step bar: five stages a customer understands; "more" (another place) still counts as placing, the summary as the quantity */
+  var PROG = [['רקמה', 'design', ['type', 'design']], ['כובע', 'cap', ['cap']], ['חוט', 'thread', ['thread']], ['מיקום', 'place', ['place', 'more']], ['כמות', 'qty', ['qty', 'sum']]];
+  function renderProg(name) {
+    var at = PROG.findIndex(function (p) { return p[2].indexOf(name) >= 0; }), first = done()[0];
+    $('prog').innerHTML = PROG.map(function (p, i) {
+      var st = i < at ? 'done' : i === at ? 'now' : '', skip = p[1] === 'thread' && i < at && first && !needThreadOn(first);
+      var can = i < at && !!first && !skip;
+      return '<button class="ps ' + st + '" data-prog="' + p[1] + '"' + (can ? '' : ' disabled') + (i === at ? ' aria-current="step"' : '') + '><i>' + (st === 'done' ? (skip ? '–' : '✓') : st ? '' : i + 1) + '</i>' + p[0] + '</button>';
+    }).join('');
+    $('prog').querySelectorAll('.ps:not(:disabled)').forEach(function (b) {
+      b.onclick = function () { closeSheet(); S.side = done()[0] || S.side; show(b.dataset.prog); };
+    });
+  }
+  function needThreadOn(side) { var keep = S.side; S.side = side; var r = needThread(); S.side = keep; return r; }
   function setGo(label, on, gold) {
     var pc = perCap();
     $('go').innerHTML = '<span>' + label + (on && !gold ? ' ←' : '') + '</span><span class="gp">₪' + pc * S.qty + '</span>';
