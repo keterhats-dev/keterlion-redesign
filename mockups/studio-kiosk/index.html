@@ -910,7 +910,7 @@ html.embed #ideasTop{display:none}
     }).filter(Boolean);
   }
 
-  var lastScreen = '';
+  var lastScreen = '', shownAt = 0;
   var viewSide = null; // a place of the cap shown only to look at (3.12); null = the place being designed
   function turnView(d) { var i = SIDES.indexOf(S.side); goSide(SIDES[(i + d + SIDES.length) % SIDES.length]); }
   function render(pop) {
@@ -1012,7 +1012,7 @@ html.embed #ideasTop{display:none}
     renderBelow();
     // the same screen drawn again after a tap (a design, a colour): no entrance animation, so the tiles stay still under the finger
     // (3.12, the owner: "in the book you have to tap almost twice before a design is chosen")
-    $('tiles').classList.toggle('still', name === lastScreen); lastScreen = name;
+    $('tiles').classList.toggle('still', name === lastScreen); if (name !== lastScreen) shownAt = Date.now(); lastScreen = name;
     $('tiles').innerHTML = h;
     setGo(go, goOn, gold);
     $('stepl').textContent = STEP_NAME[name] + (S.side !== 'front' && stepI < 5 ? ' · ' + LABEL[S.side] : '');
@@ -1083,11 +1083,25 @@ html.embed #ideasTop{display:none}
   };
   /* the sheet goes down with its handle: a tap on it, or pulling it down (3.12, the owner: "always a way to put the options away
      and go back to the bar at the bottom") */
-  var pull = null;
-  $('sheetp').addEventListener('pointerdown', function (e) { if (e.target.closest('.grabl,.q')) pull = { y: e.clientY, t: e.target.closest('.grabl') }; });
-  $('sheetp').addEventListener('pointerup', function (e) {
-    if (!pull) return; var dy = e.clientY - pull.y, tap = pull.t && Math.abs(dy) < 8; pull = null;
-    if (dy > 40 || tap) finish();
+  // the sheet follows the finger down (3.12, the owner on a phone: "it does not come down")
+  var pull = null, SP = $('sheetp');
+  SP.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest('.grabl,.q,.sdone') || e.target.closest('.sdone')) return;
+    pull = { y: e.clientY, dy: 0, t: !!e.target.closest('.grabl') }; try { SP.setPointerCapture(e.pointerId); } catch (er) {}
+    SP.style.transition = 'none';
+  });
+  SP.addEventListener('pointermove', function (e) { if (!pull) return; pull.dy = Math.max(0, e.clientY - pull.y); SP.style.transform = pull.dy ? 'translateY(' + pull.dy + 'px)' : ''; });
+  function letGo(e) {
+    if (!pull) return; var p = pull, close = p.dy > 60 || (p.t && p.dy < 8 && e.type === 'pointerup'); pull = null;
+    SP.style.transition = 'transform .2s var(--ease)';
+    if (close) { SP.style.transform = 'translateY(100%)'; setTimeout(function () { SP.style.transition = SP.style.transform = ''; finish(); }, 180); }
+    else SP.style.transform = '';
+  }
+  SP.addEventListener('pointerup', letGo); SP.addEventListener('pointercancel', letGo);
+  // a tap on the cap above the sheet puts "what to embroider" and the order away (on the other sheets the cap is for the design)
+  $('stagew').addEventListener('click', function (e) {
+    var n = STEPS[stepI]; if (Date.now() - shownAt < 400) return; // the tap that opened the sheet
+    if ((n === 'type' || n === 'sum') && !e.target.closest('.tools,.vnav')) finish();
   });
   function needThreadOn(side) { var keep = S.side; S.side = side; var r = needThread(); S.side = keep; return r; }
   function setGo(label, on, gold) {
