@@ -278,6 +278,10 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .qt .img svg{width:100%;height:100%;display:block}
 .qt b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qt small{font-size:12px;color:var(--sub)}
+.qt .img.idea{position:relative;overflow:hidden;display:block}
+.qt .idea img{position:absolute;display:block;max-width:none}
+.qt .idea img.art{object-fit:contain}
+.qt.more .img{display:grid;place-items:center;background:var(--soft);border-radius:10px;font-size:15px;font-weight:700;line-height:1.3;text-align:center}
 .chip{position:relative}
 .chip i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
 .chip i.rec{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -576,14 +580,60 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     return g.img;
   }
   function capNamed(name) { return VAR.find(function (q) { return q.shape === 'dad' && q.name.indexOf(name) === 0; }) || VAR[0]; }
+  /* 3.12 (the owner: "take from Zakeke real designs people made, there is consent"; "yes, the 10"): caps customers ordered
+     through Zakeke, rebuilt from our book or as text in our nearest font (orders 25531, 25310, 23656, 23619, 23606, 23605, 23579,
+     23569, 23555, 23619). No private names and no other brands' logos. The crown of order 23527 is not in our book, so the
+     second cap of order 23619 ("HUBBY") took its place. Fonts: "51" Times, WIFEY / HUBBY / Keep it simple Arial, "A" Block,
+     the Hebrew lines Ariel (the English handwriting of "Keep it simple" has no match among our embroidery fonts). */
+  var REAL = [
+    [22565, { type: 'text', text: '51', font: 13, thread: '2149', scale: 0.8 }],
+    [22605, { type: 'gallery', id: '88424', thread: '2149', scale: 0.34 }, 'ציפור'],
+    [22606, { type: 'gallery', id: '88454', thread: '2149', scale: 0.3 }, 'מגן דוד'],
+    [22604, { type: 'text', text: 'WIFEY', font: 12, thread: '2149', scale: 0.5 }],
+    [22604, { type: 'text', text: 'להתרגש', text2: 'ממה שיש', font: 0, thread: '2242', scale: 0.55 }],
+    [22565, { type: 'gallery', id: '88455', thread: '2150', scale: 0.55 }, 'מנורה'],
+    [22594, { type: 'text', text: 'Keep it simple', font: 12, thread: '2149', scale: 0.62 }],
+    [22564, { type: 'gallery', id: '88479', thread: '2149', scale: 0.52 }, 'חמסה'],
+    [22604, { type: 'text', text: 'A', font: 11, thread: '2149', scale: 0.95 }],
+    [22603, { type: 'text', text: 'HUBBY', font: 12, thread: '2149', scale: 0.5 }]
+  ];
+  /* ideas from the book: every design once, on Dad Caps of many colours (the categories take turns, so the row is varied),
+     with the thread that stands out most among the usual ones; multicoloured designs go on light caps. Shown as two images
+     (the cap photo and the design in its thread colour), so 60+ caps stay light on a phone. */
+  var IDEAS = null;
+  function bookIdeas() {
+    if (IDEAS) return IDEAS;
+    var caps = VAR.filter(function (v) { return v.shape === 'dad'; }), lightCaps = caps.filter(function (v) { return light(v.hex); });
+    var byCat = {}; GAL.forEach(function (g) { (byCat[g.c] = byCat[g.c] || []).push(g); });
+    var order = [], more = true, k = 0;
+    while (more) { more = false; CATS.forEach(function (c) { if (byCat[c] && byCat[c][k]) { order.push(byCat[c][k]); more = true; } }); k++; }
+    var usual = ['2149', '2150', '2275', '2073', '2182', '2005', '2166'];
+    IDEAS = order.map(function (g, i) {
+      var pool = g.m ? caps : (lightCaps.length ? lightCaps : caps); if (!pool.length) return null;
+      var v = pool[(i * 7) % pool.length];
+      var thread = usual.map(function (c) { return thr(c); }).sort(function (a, b) { return contrast(b.hex, v.hex) - contrast(a.hex, v.hex); })[0].code;
+      var o = newItem('gallery'); o.id = g.id; o.thread = thread; o.scale = 0.5;
+      return { v: v, item: o, g: g, title: g.short };
+    }).filter(Boolean);
+    return IDEAS;
+  }
+  function galImgIn(g, hex) { // the design as an image in a thread colour (one blob per design and colour)
+    var key = 'img' + hex; if (!g[key]) { var s = g.s.replace(/currentColor/g, hex); if (s.indexOf('xmlns=') < 0) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); g[key] = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })); }
+    return g[key];
+  }
+  function ideaArt(p) { // the cap photo cropped like the preview, and the design on it, in % of the frame
+    var G = geo(p.v, 'front'), vb = G.vb, sz = sizeOf(p.item, G); if (!sz) return '';
+    var pc = function (a, b) { return (a / b * 100).toFixed(2) + '%'; };
+    return '<img class="cap" alt="" decoding="async" loading="lazy" src="' + BASE + 'caps/' + p.v.id + '-front.jpg" style="width:' + pc(IMG, vb[2]) + ';left:' + pc(-vb[0], vb[2]) + ';top:' + pc(-vb[1], vb[3]) + '">' +
+      '<img class="art" alt="" decoding="async" src="' + galImgIn(p.g, thr(p.item.thread).hex) + '" style="width:' + pc(sz.w, vb[2]) + ';height:' + pc(sz.h, vb[3]) + ';left:' + pc(G.cx - sz.w / 2 - vb[0], vb[2]) + ';top:' + pc(G.cy - sz.h / 2 - vb[1], vb[3]) + '">';
+  }
   function quickPicks() {
-    var monos = GAL.filter(function (g) { return g.m; }), used = {}, gs = [];
-    monos.forEach(function (g) { if (gs.length < 4 && !used[g.c]) { used[g.c] = 1; gs.push(g); } });
-    var caps = [['שחור', '2149'], ['לבן', '2150'], ['נייבי', '2275'], ['בז', '2150']], out = [];
-    gs.forEach(function (g, i) { var o = newItem('gallery'); o.id = g.id; o.thread = caps[i][1]; out.push({ v: capNamed(caps[i][0]), item: o, title: g.short }); });
-    var t1 = newItem('text'); t1.text = 'אחי'; t1.font = 5; t1.arc = 45; t1.thread = '2149'; out.splice(1, 0, { v: capNamed('שחור'), item: t1, title: '"אחי" בקשת' });
-    var t2 = newItem('text'); t2.text = 'יעל'; t2.text2 = '2026'; t2.font = 1; t2.thread = '2073'; out.splice(3, 0, { v: capNamed('לבן'), item: t2, title: 'שם ושנה' });
-    return out;
+    return REAL.map(function (r) {
+      var v = VAR.find(function (q) { return q.id === r[0]; }); if (!v) return null; // a cap that is not on sale now is left out
+      if (r[1].type === 'gallery' && !GAL.some(function (g) { return g.id === r[1].id; })) return null;
+      var o = newItem(r[1].type); Object.keys(r[1]).forEach(function (k) { o[k] = r[1][k]; });
+      return { v: v, item: o, title: r[2] || '"' + [o.text, o.text2].filter(Boolean).join(' ') + '"' };
+    }).filter(Boolean);
   }
 
   var lastScreen = '';
@@ -601,9 +651,14 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
           return row('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span>', t[1], t[2], '+₪' + (others ? EXTRA : ADD[t[0]]));
         }).join('') + '</div>';
       if (firstOne && S.side === 'front') {
-        h += '<div class="qhead">כובעים שעיצבו אצלנו <small>לוחצים, ומתחילים מאותו עיצוב · דוגמאות</small></div><div class="quick">' + quickPicks().map(function (p, i) {
+        h += '<div class="qhead">כובעים שעיצבו אצלנו <small>עיצובים אמיתיים של לקוחות · לוחצים ומתחילים מהם</small></div><div class="quick">' + quickPicks().map(function (p, i) {
           return '<button class="qt" data-quick="' + i + '" style="--i:' + (n++) + '"><span class="img">' + capSVG(p.v, 'front', p.item) + '</span><b>' + esc(p.title) + '</b><small>' + esc(p.v.name) + '</small></button>';
         }).join('') + '</div>';
+        // 3.12 (the owner: "a slider with lots of options from the book, choices you can actually make"): ready caps from the book
+        var ideas = bookIdeas();
+        h += '<div class="qhead">רעיונות מספר הרקמות <small>' + ideas.length + ' כובעים מוכנים · לוחצים ומשנים מה שרוצים</small></div><div class="quick">' + ideas.map(function (p, i) {
+          return '<button class="qt" data-idea="' + i + '"><span class="img idea">' + ideaArt(p) + '</span><b>' + esc(p.title) + '</b><small>' + esc(p.v.name) + '</small></button>';
+        }).join('') + '<button class="qt more" data-type="gallery"><span class="img"><span>לכל<br>ספר הרקמות ←</span></span><b>' + GAL.length + ' עיצובים</b><small>על כל כובע</small></button></div>';
       }
       h += '<p class="hint">אין מינימום. אפשר להזמין גם כובע אחד.</p>';
       goOn = false; go = 'בוחרים אחת למעלה';
@@ -794,6 +849,11 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     }; });
     T.querySelectorAll('[data-quick]').forEach(function (b) { b.onclick = function () { // the same cap and design, ready to change
       var p = quickPicks()[+b.dataset.quick];
+      S.variant = p.v.id; S.shape = p.v.shape; S.capTab = p.v.shape; S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place');
+      toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
+    }; });
+    T.querySelectorAll('[data-idea]').forEach(function (b) { b.onclick = function () { // a ready cap from the book
+      var p = bookIdeas()[+b.dataset.idea];
       S.variant = p.v.id; S.shape = p.v.shape; S.capTab = p.v.shape; S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place');
       toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
     }; });
