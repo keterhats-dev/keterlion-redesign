@@ -314,14 +314,14 @@ button{cursor:pointer}
 .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px;background:var(--white);z-index:30}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 18px;border-radius:16px;font-size:14px;z-index:25;white-space:normal;max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.35;animation:up .3s var(--ease) both}
 /* size and position: a bigger cap to work on, a slider, quick position chips */
-.preview.placing{height:44vh;max-height:440px;cursor:grab}
+.preview.placing{cursor:grab} /* 3.12 (the owner, with phone screenshots): the cap keeps one size on every screen; it used to grow by half on size and position, so the front looked close-up next to the other screens */
 .preview .handle{cursor:nesw-resize}
 .slider{display:flex;align-items:center;gap:10px;padding:6px 2px 4px}
 .slider span{font-size:13px;color:var(--sub);flex:none}
 .slider input{flex:1;accent-color:var(--ink);height:28px}
 .slider output{flex:none;min-width:58px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .poschips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
-@media (max-height:700px){.preview.placing{height:38vh}}
+/* (the size-and-position screen no longer has its own height) */
 @media (max-height:700px){.preview{height:26vh;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* tablet / computer: the cap on one side, the answers on the other */
@@ -338,7 +338,7 @@ button{cursor:pointer}
    "the thread colour circles look a bit dated"): less empty space around the cap (same cap size), slimmer header,
    question and button, and bigger tiles: 2 per row on a phone */
 .top{height:50px}
-.preview{height:29vh;max-height:300px;margin-top:2px}
+.preview{height:33vh;max-height:330px;margin-top:2px}
 .preview::after{bottom:6px}
 .q{padding:8px 18px 6px}
 .q h1{font-size:24px}
@@ -366,7 +366,7 @@ button{cursor:pointer}
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -6px 10px rgba(0,0,0,.08)}
 .gthr .tile small{font-size:12.5px;font-weight:500;color:var(--ink)}
 .gthr .tile.on::after{top:10px;left:10px}
-@media (max-height:700px){.preview{height:25vh}.q h1{font-size:21px}}
+@media (max-height:700px){.preview{height:28vh}.q h1{font-size:21px}}
 /* the size label sits under the cap, not on it */
 .preview{padding-bottom:20px;box-sizing:border-box}
 .preview::after{bottom:16px}
