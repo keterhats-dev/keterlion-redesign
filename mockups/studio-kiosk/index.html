@@ -314,6 +314,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .bcart{position:relative;min-width:96px;justify-content:flex-end}
 .bcart i{position:absolute;top:-6px;left:auto;right:-7px;min-width:16px;height:16px;border-radius:999px;background:#fff;color:var(--ink);font:700 10px/16px Heebo;text-align:center;font-style:normal;padding:0 3px;box-sizing:border-box}
 .top{padding-top:0}
+html.embed .brand{display:none} /* inside the custom-design page (3.12) */
 /* 3.12 (the owner: "the top bar still needs precision in the centring and the design"; "the cart icon runs over something"):
    both bars are three columns that never overlap. Brand bar: back to the site · logo · cart. Top bar: back · the tools,
    centred · my order. The tools and the order are one family: the same 44 px height, light grey, rounded 14 px */
@@ -707,7 +708,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
         '<div class="rows">' + [['gallery', 'ספר הרקמות', 'עשרות עיצובים ישראליים שלנו'], ['text', 'שם או טקסט', 'שורה אחת או שתיים, בגופן שבוחרים'], ['logo', 'הלוגו שלכם', 'מעלים קובץ, ואנחנו מכינים לרקמה']].map(function (t) {
           return row('data-type="' + t[0] + '"', x && x.type === t[0], '<span class="ico">' + ICON[t[0]] + '</span>', t[1], t[2], '+₪' + (others ? EXTRA : ADD[t[0]]));
         }).join('') + '</div>';
-      if (firstOne && S.side === 'front') {
+      if (firstOne && S.side === 'front' && !(CFG && CFG.embed)) { // inside the custom-design page its own sliders are right there
         h += '<div class="qhead">כובעים שעיצבו אצלנו <small>עיצובים אמיתיים של לקוחות · לוחצים ומתחילים מהם</small></div><div class="quick">' + quickPicks().map(function (p, i) {
           return '<button class="qt" data-quick="' + i + '" style="--i:' + (n++) + '"><span class="img">' + capSVG(p.v, 'front', p.item) + '</span><b>' + esc(p.title) + '</b><small>' + esc(p.v.name) + '</small></button>';
         }).join('') + '</div>';
@@ -1106,7 +1107,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     }).then(function (d) {
       setGo('נוסף לסל ✓', false, true);
       try { localStorage.removeItem(KEY); } catch (e) {} // the design is in the cart now; the next visit starts fresh
-      location.href = d.cart_url || CFG.cart;
+      (CFG.embed ? window.top : window).location.href = d.cart_url || CFG.cart; // inside the page: the whole page goes to the cart
     }).catch(function (e) {
       adding = false; render();
       toast(e && e.message ? e.message : 'לא הצלחנו להוסיף לסל. נסו שוב.');
@@ -1231,9 +1232,24 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }, { passive: false });
   $('preview').style.touchAction = 'none';
 
+  /* inside the custom-design page (3.12): the page draws its two sliders from the tool's own lists and loads a tapped cap here */
+  window.klsTiles = function () {
+    return {
+      real: quickPicks().map(function (p) { return { html: capSVG(p.v, 'front', p.item), title: p.title, sub: p.v.name }; }),
+      ideas: bookIdeas().map(function (p) { return { html: ideaArt(p), title: p.title, sub: p.v.name, cat: p.g.c }; }),
+      cats: CATS.slice(), total: GAL.length
+    };
+  };
+  window.klsLoad = function (kind, i) {
+    var p = kind === 'real' ? quickPicks()[i] : bookIdeas()[i]; if (!p) return;
+    closeSheet(); stack.push({ step: STEPS[stepI], side: S.side }); S.side = 'front';
+    S.variant = p.v.id; S.shape = p.v.shape; S.capTab = p.v.shape; S.items.front = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place');
+    toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
+  };
   /* the brand bar: "back to the site" goes to the page the customer came from on this site (else the home page), the logo to
      the home page, the bag to the cart with the number of items. On the site the plugin sends the addresses and the logo files */
   function setupBrand() {
+    if (CFG && CFG.embed) { document.documentElement.classList.add('embed'); return; } // inside the custom-design page: the site's header is right above, no brand bar
     var home = (CFG && CFG.home) || '../../', ref = '';
     try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && r.pathname !== location.pathname) ref = r.href; } catch (e) {}
     $('bexit').href = ref || home; $('blogo').href = home; $('bcart').href = (CFG && CFG.cart) || home;
@@ -1255,7 +1271,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
-    setupBrand(); $('loading').remove(); render();
+    setupBrand(); $('loading').remove(); render(); window.klsReady = true;
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; });
 })();
