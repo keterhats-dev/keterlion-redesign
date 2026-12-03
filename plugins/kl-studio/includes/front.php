@@ -673,8 +673,9 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }
   function nextAfter(name) {
     if (name === 'type') return 'design';
-    // the cap screen follows every design (3.12, the owner: "when I go back after a design it skips the cap step"); it matches the step bar
-    if (name === 'design') return 'cap';
+    // the cap screen follows the first design, also when going back to it (3.12); a design on another place of the cap does not ask
+    // for the cap again (3.12, the owner: "it asks again which cap, but a cap was already chosen"): the change-cap row is always on top
+    if (name === 'design') return done().some(function (s) { return s !== S.side; }) ? (needThread() ? 'thread' : 'place') : 'cap';
     if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'place'; }
     if (name === 'thread') return 'place';
     if (name === 'place') return 'more';
