@@ -300,7 +300,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .order{height:38px;padding:0 4px 0 12px;gap:7px;font-size:13.5px;font-weight:600;box-shadow:none;margin-inline-start:0}
 .order i{height:30px;padding:0 10px;font-size:13.5px}
 .prog{padding:10px 0 6px}
-@media (max-width:360px){.tools .tb{width:44px}.order>span{display:none}.order{padding:0 4px}}
+@media (max-width:360px){.tools .tb{width:44px}}
 /* 3.12 (the owner: "it looks like a page that is not part of the site, you can't go back to the site's pages"): a thin black
    brand bar like the site's: back to the page you came from, the logo to the home page, and the site's cart */
 .brand{position:relative;flex:none;height:40px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
@@ -314,6 +314,25 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .bcart{position:relative;min-width:96px;justify-content:flex-end}
 .bcart i{position:absolute;top:-6px;left:auto;right:-7px;min-width:16px;height:16px;border-radius:999px;background:#fff;color:var(--ink);font:700 10px/16px Heebo;text-align:center;font-style:normal;padding:0 3px;box-sizing:border-box}
 .top{padding-top:0}
+/* 3.12 (the owner: "the top bar still needs precision in the centring and the design"; "the cart icon runs over something"):
+   both bars are three columns that never overlap. Brand bar: back to the site · logo · cart. Top bar: back · the tools,
+   centred · my order. The tools and the order are one family: the same 44 px height, light grey, rounded 14 px */
+.brand{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.brand .bexit{justify-self:start;min-width:0;white-space:nowrap}
+.brand .blogo{position:static;transform:none;justify-self:center}
+.brand .bcart{justify-self:end;min-width:0;width:36px;height:36px;justify-content:center}
+.brand .bcart i{top:2px;right:0}
+.blogo #bmark{height:11px}.blogo #blion{height:20px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;height:60px;padding:0 10px}
+.top>#back{justify-self:start}
+.top>.tools{justify-self:center;height:44px;box-sizing:border-box}
+.top>.stepl{display:none}
+.top>.order{justify-self:end;height:44px;min-width:64px;border:0;background:var(--ink);color:var(--white);border-radius:14px;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:none}
+.top>.order>span{order:2;font-size:9.5px;font-weight:500;line-height:1;opacity:.75;white-space:nowrap}
+.top>.order i{order:1;height:auto;min-width:0;padding:0;background:none;border-radius:0;font-size:15px;font-weight:800;line-height:1}
+.tools .tb{width:48px;height:38px;gap:3px}
+.tools .tb span{font-size:9.5px;line-height:1}
+@media (max-width:380px){.brand .bexit span{display:none}.tools .tb{width:44px}.top>.order{padding:0 9px}}
 @media (min-width:820px){
   .app{grid-template-rows:auto auto auto auto 1fr auto}
   .brand{grid-column:1/-1}
