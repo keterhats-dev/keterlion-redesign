@@ -47,7 +47,7 @@ function kls_ajax_cart() {
 		if ( ! empty( $line['kls']['design']['items'] ) ) { // a designed cap: short, in the customer's words (the cart page keeps the production details)
 			$labels = kls_sides();
 			foreach ( $line['kls']['design']['items'] as $side => $it ) {
-				$t = kls_find( kls_threads(), 'code', $it['thread'] ?? '' );
+				$t = kls_colour( $it['thread'] ?? '' );
 				if ( 'gallery' === $it['type'] ) {
 					$g = kls_gallery()[ $it['id'] ] ?? null;
 					$what = 'ספר הרקמות: ' . ( $g ? kls_design_name( $g ) : '' );
@@ -56,7 +56,7 @@ function kls_ajax_cart() {
 				} else {
 					$what = 'הלוגו שלכם';
 				}
-				$info[] = $labels[ $side ] . ': ' . $what . ( $t && 'logo' !== $it['type'] ? ', חוט ' . $t['name'] : '' );
+				$info[] = kls_side_label( $side, $line['kls']['design'] ) . ': ' . $what . ( $t && 'logo' !== $it['type'] ? ( empty( $it['print'] ) ? ', חוט ' : ', צבע ' ) . $t['name'] : ( 'logo' === $it['type'] && ! empty( $it['print'] ) ? ', בצבע מלא' : '' ) );
 			}
 		} else {
 			foreach ( apply_filters( 'woocommerce_get_item_data', array(), $line ) as $d ) {
@@ -83,6 +83,7 @@ function kls_ajax_cart() {
 			'each'  => (float) $p->get_price(),
 			'total' => (float) $line['line_total'] + (float) $line['line_tax'],
 			'max'   => ! empty( $line['kls'] ) ? (int) kls_settings()['max_qty'] : 0,
+			'per'   => kls_is_shirt( $line['kls']['design'] ?? null ) ? 'לחולצה' : 'לכובע',
 		);
 	}
 	wp_send_json_success( array(
@@ -165,7 +166,7 @@ function kls_ajax_add_to_cart() {
 	$s   = kls_settings();
 	$qty = isset( $raw['qty'] ) ? (int) $raw['qty'] : 1;
 	if ( $qty < 1 || $qty > (int) $s['max_qty'] ) {
-		kls_fail( sprintf( 'אפשר להזמין כאן עד %d כובעים. לכמות גדולה יותר יש מחירון לעסקים.', (int) $s['max_qty'] ) );
+		kls_fail( sprintf( 'אפשר להזמין כאן עד %d ' . ( kls_is_shirt( $design ) ? 'חולצות' : 'כובעים' ) . '. לכמות גדולה יותר יש מחירון לעסקים.', (int) $s['max_qty'] ) );
 	}
 	$previews  = isset( $_POST['previews'] ) ? json_decode( wp_unslash( $_POST['previews'] ), true ) : array(); // phpcs:ignore
 	$variation = wc_get_product( $design['variation'] );

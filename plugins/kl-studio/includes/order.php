@@ -12,7 +12,7 @@ add_action( 'woocommerce_checkout_create_order_line_item', function ( $item, $ca
 	$design = $values['kls']['design'];
 	$labels = kls_sides();
 	foreach ( $design['items'] as $side => $it ) {
-		$item->add_meta_data( $labels[ $side ], kls_describe( $it ) );
+		$item->add_meta_data( kls_side_label( $side, $design ), kls_describe( $it ) );
 	}
 	$files = kls_build_order_files( $design, $values['kls']['previews'] ?? array(), $values['kls']['key'] );
 	$item->add_meta_data( '_kls_design', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ) );
@@ -33,7 +33,7 @@ function kls_build_order_files( $design, $previews, $key ) {
 			$v = $row;
 		}
 	}
-	$shape = $model['shapes'][ $v ? $v['shape'] : 'dad' ];
+	$shape = kls_is_shirt( $design ) ? array( 'sides' => kls_shirt_area() ) : $model['shapes'][ $v ? $v['shape'] : 'dad' ];
 	foreach ( $design['items'] as $side => $it ) {
 		$row = array();
 		if ( 'logo' === $it['type'] ) {
@@ -72,7 +72,7 @@ function kls_build_order_files( $design, $previews, $key ) {
 function kls_production_svg( $side, $it, $area ) {
 	$maxW = (float) $area['maxW'] * 10;
 	$maxH = (float) $area['maxH'] * 10;
-	$t    = kls_find( kls_threads(), 'code', $it['thread'] ?? '' );
+	$t    = kls_colour( $it['thread'] ?? '' );
 	$col  = $t ? $t['hex'] : '#000000';
 	$head = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_sides()[ $side ] . ' · ' . kls_describe( $it ) ) ) . ' -->' . "\n";
 	if ( 'gallery' === $it['type'] ) {
@@ -149,7 +149,7 @@ function kls_placement_svg( $side, $it, $area, $design_svg ) {
 	$y     = $H / 2 + (float) ( $it['dy'] ?? 0 ) * 10 - $h / 2;
 	$inner = preg_replace( '/^.*?(<svg xmlns)/s', '$1', $design_svg );
 	$inner = preg_replace( '/width="[\d.]+mm" height="[\d.]+mm"/', 'x="' . round( $x, 2 ) . '" y="' . round( $y, 2 ) . '" width="' . $w . '" height="' . $h . '"', $inner, 1 );
-	return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_sides()[ $side ] . ' · אזור הרקמה ' . $area['maxW'] . '×' . $area['maxH'] . ' ס״מ · ' . kls_position_text( $it ) ) ) . ' -->' . "\n"
+	return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_sides()[ $side ] . ( empty( $it['print'] ) ? ' · אזור הרקמה ' : ' · אזור ההדפס ' ) . $area['maxW'] . '×' . $area['maxH'] . ' ס״מ · ' . kls_position_text( $it ) ) ) . ' -->' . "\n"
 		. '<svg xmlns="http://www.w3.org/2000/svg" width="' . $W . 'mm" height="' . $H . 'mm" viewBox="0 0 ' . $W . ' ' . $H . '">'
 		. '<rect x="0.25" y="0.25" width="' . ( $W - 0.5 ) . '" height="' . ( $H - 0.5 ) . '" fill="none" stroke="#999" stroke-width="0.5" stroke-dasharray="2 2"/>'
 		. '<path d="M' . ( $W / 2 ) . ',0 V' . $H . ' M0,' . ( $H / 2 ) . ' H' . $W . '" stroke="#ccc" stroke-width="0.3"/>'
@@ -166,12 +166,12 @@ add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
 	echo '<div class="kls-admin-files" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">';
 	foreach ( $files as $side => $f ) {
 		echo '<div style="border:1px solid #ddd;padding:6px;width:180px;text-align:center;background:#fff">';
-		echo '<strong>' . esc_html( $labels[ $side ] ?? $side ) . '</strong><br>';
+		echo '<strong>' . esc_html( kls_side_label( $side, json_decode( (string) $item->get_meta( '_kls_design' ), true ) ) ) . '</strong><br>';
 		if ( ! empty( $f['preview'] ) ) {
 			echo '<a href="' . esc_url( $f['preview'] ) . '" target="_blank"><img src="' . esc_url( $f['preview'] ) . '" style="width:100%;height:auto" alt=""></a><br>';
 		}
 		if ( ! empty( $f['svg'] ) ) {
-			echo '<a href="' . esc_url( $f['svg'] ) . '" download>קובץ לרקמה (SVG)</a><br>';
+			echo '<a href="' . esc_url( $f['svg'] ) . '" download>קובץ להפקה (SVG)</a><br>';
 		}
 		if ( ! empty( $f['placement'] ) ) {
 			echo '<a href="' . esc_url( $f['placement'] ) . '" download>מיקום באזור (SVG)</a><br>';

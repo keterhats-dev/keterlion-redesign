@@ -28,7 +28,7 @@ add_filter( 'woocommerce_get_item_data', function ( $data, $line ) {
 	}
 	$labels = kls_sides();
 	foreach ( $line['kls']['design']['items'] as $side => $it ) {
-		$data[] = array( 'key' => $labels[ $side ], 'value' => esc_html( kls_describe( $it ) ), 'display' => esc_html( kls_describe( $it ) ) );
+		$data[] = array( 'key' => kls_side_label( $side, $line['kls']['design'] ), 'value' => esc_html( kls_describe( $it ) ), 'display' => esc_html( kls_describe( $it ) ) );
 	}
 	return $data;
 }, 10, 2 );
@@ -40,7 +40,7 @@ add_filter( 'woocommerce_cart_item_thumbnail', function ( $thumb, $line ) {
 	}
 	$p   = $line['kls']['previews'];
 	$url = $p['front'] ?? reset( $p );
-	return '<img src="' . esc_url( $url ) . '" alt="הכובע שעיצבתם" width="300" height="200" style="object-fit:contain;background:#fff">';
+	return '<img src="' . esc_url( $url ) . '" alt="' . ( kls_is_shirt( $line['kls']['design'] ?? null ) ? 'החולצה שעיצבתם' : 'הכובע שעיצבתם' ) . '" width="300" height="200" style="object-fit:contain;background:#fff">';
 }, 10, 2 );
 
 /** Quantity limit for designed caps (above it: the B2B price list). */

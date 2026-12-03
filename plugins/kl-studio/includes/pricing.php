@@ -13,6 +13,9 @@ function kls_clean_design( $raw ) {
 	if ( ! is_array( $raw ) ) {
 		return new WP_Error( 'kls', 'העיצוב לא הגיע. רעננו את הדף ונסו שוב.' );
 	}
+	if ( kls_is_shirt( $raw ) ) { // the shirt (3.12): its own variations, sides and colours (below)
+		return kls_clean_shirt( $raw );
+	}
 	$variants = kls_variants();
 	$vid      = isset( $raw['variation'] ) ? (int) $raw['variation'] : 0;
 	if ( ! isset( $variants[ $vid ] ) ) {
@@ -128,6 +131,9 @@ function kls_clamp( $v, $min, $max ) {
 /** Price of one cap: the cap itself + decoration, by quantity. */
 function kls_unit_price( $design, $qty, $base ) {
 	$s     = kls_settings();
+	if ( kls_is_shirt( $design ) ) { // one price for the print, on one side or both, at any quantity
+		return (float) $base + ( $design['items'] ? (float) $s['shirt_print'] : 0 );
+	}
 	$items = $design['items'];
 	if ( ! $items ) {
 		return (float) $base;
@@ -174,7 +180,14 @@ function kls_describe( $side_item ) {
 }
 
 function kls_describe_design( $side_item ) {
-	$t = kls_find( kls_threads(), 'code', $side_item['thread'] ?? '' );
+	$t = kls_colour( $side_item['thread'] ?? '' );
+	if ( ! empty( $side_item['print'] ) ) { // a shirt: printed in full colour
+		if ( 'logo' === $side_item['type'] ) {
+			return 'הדפסה: הלוגו של הלקוח בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)';
+		}
+		$f = kls_find( kls_fonts(), 'id', $side_item['font'] );
+		return 'הדפסה: "' . $side_item['text'] . '"' . ( ! empty( $side_item['text2'] ) ? ' / "' . $side_item['text2'] . '" (שתי שורות)' : '' ) . ( ! empty( $side_item['arc'] ) ? ', בקשת ' . ( $side_item['arc'] > 0 ? 'למעלה' : 'למטה' ) . ' ' . abs( $side_item['arc'] ) . '%' : '' ) . ', גופן ' . ( $f ? $f['name'] : $side_item['font'] ) . ', צבע ' . ( $t ? $t['name'] . ' ' . $t['hex'] : '' ) . ', אות ' . $side_item['h'] . ' ס״מ, רוחב ' . $side_item['w'] . ' ס״מ';
+	}
 	switch ( $side_item['type'] ) {
 		case 'gallery':
 			$g = kls_gallery()[ $side_item['id'] ] ?? null;
@@ -187,4 +200,203 @@ function kls_describe_design( $side_item ) {
 			return 'הלוגו של הלקוח, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)';
 	}
 	return '';
+}
+
+
+/**
+ * The shirt in the same tool (3.12.2026, the owner approved mockups/studio-shirt/v2: "כן, לבנות").
+ * Product "חולצה בעיצוב אישי" (slug custom-shirt): 6 colours × S–3XL, each a variation.
+ * Front and back only; a text or a logo, printed in full colour (no embroidery book); the print costs the same on one side
+ * or both (₪100 by default, settings 'shirt_print'). No quantity discount: none was set for shirts.
+ */
+
+/** The print area of the shirt, in cm (A3). Same keys as the cap model's sides. */
+function kls_shirt_area() {
+	return array(
+		'front' => array( 'maxW' => 30, 'maxH' => 40 ),
+		'back'  => array( 'maxW' => 30, 'maxH' => 40 ),
+	);
+}
+
+/** The print's colours: the thread names with a P before the code, and gold. The kiosk keeps the same list. */
+function kls_inks() {
+	$out = array();
+	foreach ( kls_threads() as $t ) {
+		$out[] = array( 'code' => 'P' . $t['code'], 'name' => $t['name'], 'hex' => $t['hex'] );
+	}
+	$out[] = array( 'code' => 'PGLD', 'name' => 'זהב', 'hex' => '#AE8E42' );
+	return $out;
+}
+
+/** A thread or an ink, by its code. */
+function kls_colour( $code ) {
+	return kls_find( kls_threads(), 'code', $code ) ?: kls_find( kls_inks(), 'code', $code );
+}
+
+function kls_is_shirt( $design ) {
+	return is_array( $design ) && 'shirt' === ( $design['product'] ?? '' );
+}
+
+/** A side's name: on a shirt the back is "גב". */
+function kls_side_label( $side, $design = null ) {
+	if ( 'back' === $side && kls_is_shirt( $design ) ) {
+		return 'גב';
+	}
+	$l = kls_sides();
+	return $l[ $side ] ?? $side;
+}
+
+function kls_shirt_product() {
+	static $p = null;
+	if ( null === $p ) {
+		$id = (int) apply_filters( 'kls_shirt_product_id', 0 );
+		if ( ! $id ) {
+			$post = get_page_by_path( 'custom-shirt', OBJECT, 'product' );
+			$id   = $post ? $post->ID : 0;
+		}
+		$p = $id ? wc_get_product( $id ) : false;
+		if ( $p && ! $p->is_type( 'variable' ) ) {
+			$p = false;
+		}
+	}
+	return $p;
+}
+
+/** [ variation id => [ colour, colour_name, size, stock, price ] ], in the product's order. */
+function kls_shirt_variants() {
+	static $out = null;
+	if ( null !== $out ) {
+		return $out;
+	}
+	$out = array();
+	$p   = kls_shirt_product();
+	if ( ! $p ) {
+		return $out;
+	}
+	$size_names = array( 's' => 'S', 'm' => 'M', 'l' => 'L', 'xl' => 'XL', 'xxl' => '2XL', '2xl' => '2XL', '3xl' => '3XL', 'xxxl' => '3XL' );
+	foreach ( $p->get_children() as $vid ) {
+		$v = wc_get_product( $vid );
+		if ( ! $v || ! $v->is_purchasable() || 'publish' !== get_post_status( $vid ) ) {
+			continue;
+		}
+		$a      = $v->get_attributes();
+		$colour = (string) ( $a['pa_shirt-color'] ?? '' );
+		$size   = (string) ( $a['pa_hat-size'] ?? '' );
+		if ( '' === $colour || '' === $size ) {
+			continue;
+		}
+		$term        = get_term_by( 'slug', $colour, 'pa_shirt-color' );
+		$out[ $vid ] = array(
+			'colour'      => $colour,
+			'colour_name' => $term ? $term->name : $colour,
+			'size'        => $size_names[ strtolower( $size ) ] ?? strtoupper( $size ),
+			'stock'       => $v->is_in_stock(),
+			'price'       => (float) $v->get_price(),
+		);
+	}
+	return $out;
+}
+
+/** For the kiosk: the colours, each with its photos, sizes (variation ids) and stock. */
+function kls_shirt_colors() {
+	$hex = array( 'black' => '#171717', 'white' => '#F4F4F2', 'brown' => '#563E32', 'sage' => '#B3B19C', 'skyblue' => '#B1C4DA', 'lavender' => '#B9B6CA' );
+	$out = array();
+	foreach ( kls_shirt_variants() as $vid => $v ) {
+		$c = $v['colour'];
+		if ( ! isset( $out[ $c ] ) ) {
+			$img = array();
+			foreach ( array( 'front', 'back' ) as $side ) { // photos in the media library: kl-shirt-black-front.jpg …
+				$img[ $side ] = kls_media_url( 'kl-shirt-' . $c . '-' . $side ) ?: KLS_URL . 'assets/shirts/' . $c . '-' . $side . '.jpg';
+			}
+			$out[ $c ] = array( 'slug' => $c, 'name' => $v['colour_name'], 'hex' => $hex[ $c ] ?? '#DDDDDD', 'price' => $v['price'], 'img' => $img, 'sizes' => array(), 'stock' => array() );
+		}
+		$out[ $c ]['sizes'][ $v['size'] ] = $vid;
+		$out[ $c ]['stock'][ $v['size'] ] = $v['stock'];
+	}
+	return array_values( $out );
+}
+
+/** A shirt design from the kiosk, checked. Same shape as a cap's, with 'product' => 'shirt'. */
+function kls_clean_shirt( $raw ) {
+	$variants = kls_shirt_variants();
+	$vid      = isset( $raw['variation'] ) ? (int) $raw['variation'] : 0;
+	if ( ! isset( $variants[ $vid ] ) ) {
+		return new WP_Error( 'kls', 'החולצה שבחרתם כבר לא זמינה. בחרו צבע או מידה אחרים.' );
+	}
+	if ( ! $variants[ $vid ]['stock'] ) {
+		return new WP_Error( 'kls', 'המידה הזאת אזלה בצבע הזה. בחרו מידה אחרת.' );
+	}
+	$s     = kls_settings();
+	$area  = kls_shirt_area();
+	$items = array();
+	foreach ( $area as $side => $a ) {
+		if ( empty( $raw['items'][ $side ] ) || ! is_array( $raw['items'][ $side ] ) ) {
+			continue;
+		}
+		$it   = $raw['items'][ $side ];
+		$type = isset( $it['type'] ) ? (string) $it['type'] : '';
+		if ( 'text' === $type ) {
+			$text  = trim( sanitize_text_field( wp_unslash( (string) ( $it['text'] ?? '' ) ) ) );
+			$text2 = trim( sanitize_text_field( wp_unslash( (string) ( $it['text2'] ?? '' ) ) ) );
+			if ( '' === $text ) {
+				$text  = $text2;
+				$text2 = '';
+			}
+			if ( '' === $text ) {
+				continue;
+			}
+			foreach ( array( $text, $text2 ) as $line ) {
+				$len = function_exists( 'mb_strlen' ) ? mb_strlen( $line ) : strlen( $line );
+				if ( $len > (int) $s['text_max'] ) {
+					return new WP_Error( 'kls', sprintf( 'כל שורה עד %d תווים.', (int) $s['text_max'] ) );
+				}
+			}
+			$all = $text . ' ' . $text2;
+			$fnt = kls_find( kls_fonts(), 'id', $it['font'] ?? '' );
+			$ink = (string) ( $it['thread'] ?? '' );
+			if ( ! $fnt || ! kls_find( kls_inks(), 'code', $ink ) ) {
+				return new WP_Error( 'kls', 'הגופן או הצבע לא תקינים.' );
+			}
+			if ( preg_match( '/\p{Hebrew}/u', $all ) && preg_match( '/[A-Za-z]/', $all ) ) {
+				return new WP_Error( 'kls', 'אפשר להדפיס עברית או אנגלית, לא את שתיהן יחד.' );
+			}
+			if ( ( empty( $fnt['he'] ) && preg_match( '/\p{Hebrew}/u', $all ) ) || ( empty( $fnt['en'] ) && preg_match( '/[A-Za-z]/', $all ) ) ) {
+				return new WP_Error( 'kls', sprintf( 'בגופן %s אין את האותיות האלה. בחרו גופן אחר.', $fnt['name'] ) );
+			}
+			$two            = '' !== $text2;
+			$items[ $side ] = array(
+				'type'   => 'text',
+				'print'  => 1,
+				'text'   => $text,
+				'text2'  => $text2,
+				'font'   => (string) $it['font'],
+				'thread' => $ink,
+				'h'      => kls_clamp( $it['h'] ?? 0, 0.5, $two ? $a['maxH'] / 2.32 : $a['maxH'] ),
+				'arc'    => $two ? 0 : (int) kls_clamp( $it['arc'] ?? 0, -100, 100 ),
+				'w'      => kls_clamp( $it['w'] ?? 0, 0.5, $a['maxW'] ),
+			);
+		} elseif ( 'logo' === $type ) {
+			$token = isset( $it['token'] ) ? (string) $it['token'] : '';
+			if ( ! kls_upload_path( $token ) ) {
+				return new WP_Error( 'kls', 'הלוגו שהעליתם לא נמצא. העלו אותו שוב.' );
+			}
+			$items[ $side ] = array(
+				'type'  => 'logo',
+				'print' => 1,
+				'token' => $token,
+				'w'     => kls_clamp( $it['w'] ?? 0, 1.5, $a['maxW'] ),
+			);
+		} elseif ( '' !== $type ) {
+			return new WP_Error( 'kls', 'על חולצה מדפיסים טקסט או לוגו.' );
+		}
+	}
+	if ( ! $items ) {
+		return new WP_Error( 'kls', 'עוד לא בחרתם מה להדפיס על החולצה.' );
+	}
+	foreach ( $items as $side => &$it ) {
+		$it['dx'] = kls_clamp( $raw['items'][ $side ]['dx'] ?? 0, -$area[ $side ]['maxW'] / 2, $area[ $side ]['maxW'] / 2 );
+		$it['dy'] = kls_clamp( $raw['items'][ $side ]['dy'] ?? 0, -$area[ $side ]['maxH'] / 2, $area[ $side ]['maxH'] / 2 );
+	}
+	unset( $it );
+	return array( 'product' => 'shirt', 'variation' => $vid, 'items' => $items );
 }

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>הדמיה: חולצה בעיצוב אישי, באותו כלי של הכובע</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Arvo:wght@700&display=swap">
+<style>
+/* 3.12 (the owner): "can you make the same tool for the shirt?". The approved shirt spec (5.11 + mockups/studio-shirt, 3.12)
+   in the kiosk as it is now (hatstore style, 0.11): front and back, text or logo (no book), print up to A3, 6 colours, S–3XL,
+   ₪119 + ₪100 for the print (one or two prints, same price) */
+:root{--ink:#171717;--gold:#AE8E42;--line:#DDD3BD;--sub:#6B6B69;--soft:#F3F2EF}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d7d1;font-family:Heebo,system-ui,sans-serif;color:var(--ink)}
+.row{display:flex;gap:18px;padding:18px;align-items:flex-start}
+.ph{width:390px;height:844px;background:#fff;border-radius:26px;overflow:hidden;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.cap{font:600 13px Heebo;color:#555;text-align:center;margin:8px 0 0;width:390px;line-height:1.4}
+.brand{height:40px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px;font-size:13px;flex:none}
+.brand b{font:700 14px Arvo,Georgia,serif;letter-spacing:.08em}.brand b i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-inline-start:5px}
+.brand span:last-child{justify-self:end}
+.thumbs{display:flex;gap:6px;padding:8px 10px 6px;flex:none}
+.thumbs div{width:84px;height:58px;box-shadow:inset 0 0 0 1px var(--line);border-bottom:3px solid transparent;position:relative;overflow:hidden;display:grid;place-items:center}
+.thumbs div img{height:54px}
+.thumbs div.on{box-shadow:inset 0 0 0 1px var(--ink);border-bottom-color:var(--ink)}
+.thumbs div i{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.thumbs small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;color:var(--sub);background:rgba(255,255,255,.85)}
+.stage{flex:1;position:relative;display:grid;place-items:center;min-height:0}
+.stage>img{width:96%;max-height:100%;object-fit:contain}
+.tools{position:absolute;top:6px;right:10px;display:flex;flex-direction:column;gap:8px}
+.tools div{width:44px;height:48px;border-radius:10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;gap:1px}
+.tools small{font-size:8.5px;color:var(--sub)}
+.area{position:absolute;left:50%;transform:translateX(-50%);border:2px dashed var(--gold);background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:13px}
+.area em{font-style:normal;font-size:28px;line-height:1;font-weight:400}
+.tag{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:12.5px;color:var(--sub)}
+.print{position:absolute;left:50%;transform:translateX(-50%);text-align:center;line-height:1}
+.sel{outline:1.5px dashed rgba(174,142,66,.95);outline-offset:6px}
+.below{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 8px;flex:none}
+.below .l{display:flex;flex-direction:column;gap:6px}
+.below .l span{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
+.below .l i{width:34px;height:34px;background:var(--soft);border-radius:8px;display:grid;place-items:center;font-style:normal}
+.below .pr b{display:block;font-size:26px;font-weight:700;line-height:1.1;text-align:left}
+.below .pr small{font-size:12.5px;color:var(--sub)}
+.bar3{display:grid;grid-template-columns:1fr 1fr 1.25fr;height:66px;border-top:1px solid var(--line);flex:none}
+.bar3 div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;border-left:1px solid var(--line)}
+.bar3 em{font-style:normal;font-size:20px;line-height:1}
+.bar3 .buy{background:var(--ink);color:#fff;flex-direction:row;font-size:16px;font-weight:700;border:0}
+/* sheets */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:0 0 12px;z-index:5}
+.grab{width:44px;height:5px;border-radius:3px;background:#ddd;margin:9px auto 24px}
+.sd{position:absolute;top:8px;left:12px;background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13.5px}
+.sheet h3{margin:0 0 10px;text-align:center;font-weight:900;font-size:21px}
+.sheet .in{padding:0 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two div{background:var(--soft);border-radius:12px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.two div em{font-style:normal;font-size:22px}
+.two div b{font-size:15px}.two div small{font-size:12.5px;color:var(--sub)}
+.note{text-align:center;font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.tabs{display:flex;gap:6px;padding:12px 16px 0;overflow:hidden}
+.tabs div{flex:none;min-width:64px;background:var(--soft);border-radius:10px;padding:7px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:500}
+.tabs div em{font-style:normal;font-size:15px;font-weight:700;line-height:1}
+.tabs div.on{background:#fff;box-shadow:inset 0 0 0 1px var(--ink);border-bottom:3px solid var(--ink)}
+.field{background:var(--soft);border-radius:10px;padding:13px 14px;font-size:18px;margin-bottom:8px}
+.ctl{display:grid;grid-template-columns:1fr 132px;gap:8px}
+.ctl .dd{background:var(--soft);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;font-size:16px}
+.ctl .stp{background:var(--soft);border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-weight:700}
+.ctl .stp i{font-style:normal;width:30px;height:30px;display:grid;place-items:center;font-size:18px;font-weight:400}
+.ctl .stp span{background:#fff;border-radius:6px;padding:4px 8px;font-size:15px}
+.colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.colors i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.colors i.on{outline:2px solid var(--ink);outline-offset:2px}
+.lbl{font-size:13px;color:var(--sub);margin:12px 0 6px;display:flex;justify-content:space-between}
+.ptype{display:flex;gap:6px}
+.ptype span{flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;font-weight:500}
+.ptype span img{height:40px;width:66px;object-fit:cover}
+.ptype span small{color:var(--sub);font-size:11.5px;font-weight:400}
+.ptype span.on{border:2px solid var(--ink)}
+.gsh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.gsh div{position:relative;text-align:center;font-size:12.5px}
+.gsh img{width:100%;aspect-ratio:1;object-fit:contain;display:block;box-shadow:inset 0 0 0 1px var(--line)}
+.gsh .ok{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px}
+.gsh div.on img{box-shadow:inset 0 0 0 2px var(--ink)}
+.sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sizes span{border:1px solid var(--ink);border-radius:4px;height:42px;display:grid;place-items:center;font-weight:700;font-size:14px}
+.sizes span.on{background:var(--ink);color:#fff}
+.qrow{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:4px;padding:6px 6px 6px 14px;margin-top:12px}
+.qrow>span{font-size:15px;font-weight:500;padding-inline-start:8px}
+.qrow .cq{display:flex;align-items:center}
+.qrow .cq b{width:44px;height:44px;background:#fff;border-radius:4px;display:grid;place-items:center;font-weight:400;font-size:22px}
+.qrow .cq output{min-width:44px;text-align:center;font-weight:700;font-size:18px}
+.sum{margin-top:12px;font-size:14.5px}
+.sum div{display:flex;justify-content:space-between;padding:3px 2px}
+.sum .big{font-size:21px;font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.go{margin:12px 16px 0;height:54px;border-radius:4px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.mk{position:absolute;left:10px;right:10px;background:#fff8e6;border:1px dashed var(--gold);font-size:11.5px;padding:4px 8px;text-align:center;z-index:9;line-height:1.35}
+</style>
+
+<div class="row">
+
+<!-- 1. the start: the shirt, front and back, the dashed A3 area -->
+<div>
+<div class="ph">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span>🛍</span></div>
+  <div class="thumbs"><div class="on"><img src="../zakeke-shirts/out/black-front.jpg"><small>חזית</small></div><div><img src="../zakeke-shirts/out/black-back.jpg"><small>גב</small></div></div>
+  <div class="stage">
+    <img src="../zakeke-shirts/out/black-front.jpg">
+    <div class="tools"><div>☺<small>רעיונות</small></div><div style="opacity:.35">↶<small>ביטול</small></div><div>↻<small>מההתחלה</small></div><div>⇪<small>תמונה</small></div></div>
+    <div class="area" style="top:31%;width:150px;height:196px;color:#fff"><em>+</em>להדפיס כאן</div>
+    <div class="tag">חזית · אזור הדפס עד A3, 30 × 40 ס"מ</div>
+  </div>
+  <div class="below"><div class="l"><span><i>+</i>להדפיס בחזית</span></div><div class="pr"><b>₪119</b><small>חולצה בלי הדפס</small></div></div>
+  <div class="bar3"><div><em>+</em>להוסיף הדפס</div><div><em>↻</em>להחליף מוצר</div><div class="buy">הוספה לסל ‹</div></div>
+</div>
+<p class="cap">1. בכניסה: החולצה גדולה, ומעליה שני צדדים: חזית וגב.<br>אזור ההדפס (A3) מסומן בקו זהב, ולחיצה על + פותחת את האפשרויות</p>
+</div>
+
+<!-- 2. what to print -->
+<div>
+<div class="ph">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span>🛍</span></div>
+  <div class="thumbs"><div class="on"><img src="../zakeke-shirts/out/black-front.jpg"><small>חזית</small></div><div><img src="../zakeke-shirts/out/black-back.jpg"><small>גב</small></div></div>
+  <div class="stage" style="align-items:start"><img src="../zakeke-shirts/out/black-front.jpg" style="height:330px;width:auto"></div>
+  <div class="sheet">
+    <div class="grab"></div><span class="sd">✕ סגירה</span>
+    <h3>מה מדפיסים?</h3>
+    <div class="in">
+      <div class="two"><div><em>Aא</em><b>טקסט</b><small>שם, מילה, משפט</small></div><div><em>⇪</em><b>הלוגו או התמונה שלכם</b><small>PNG או JPG, בצבע מלא</small></div></div>
+      <p class="note">הדפס ₪100. חזית, גב או שניהם, באותו מחיר</p>
+    </div>
+  </div>
+</div>
+<p class="cap">2. "מה מדפיסים?": טקסט או לוגו (בלי ספר הרקמות, כמו שאישרת).<br>הדפס בצבע מלא, אז גם תמונה עובדת</p>
+</div>
+
+<!-- 3. text on the shirt -->
+<div>
+<div class="ph">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span>🛍</span></div>
+  <div class="thumbs"><div class="on"><img src="../zakeke-shirts/out/sage-front.jpg"><small>חזית</small><i></i></div><div><img src="../zakeke-shirts/out/sage-back.jpg"><small>גב</small></div></div>
+  <div class="stage" style="align-items:start">
+    <img src="../zakeke-shirts/out/sage-front.jpg" style="height:330px;width:auto">
+    <div class="print sel" style="top:96px;font-weight:900;font-size:40px;color:#171717">יאללה<div style="font:700 10px Heebo;letter-spacing:.35em;margin-top:4px">TEL AVIV</div></div>
+  </div>
+  <div class="sheet">
+    <div class="grab"></div><span class="sd">סיום ✓</span>
+    <div class="in" style="padding-top:2px">
+      <div class="field">יאללה</div>
+      <div class="ctl"><div class="dd"><span>Heebo Black</span><span>⌄</span></div><div class="stp"><i>+</i><span>21</span><i>−</i></div></div>
+      <div class="lbl"><span>צבע הטקסט</span><span>שחור</span></div>
+      <div class="colors"><i class="on" style="background:#171717"></i><i style="background:#fff"></i><i style="background:#AE8E42"></i><i style="background:#C21A1A"></i><i style="background:#1F4FB5"></i><i style="background:#1E7A3C"></i><i style="background:#EE86B2"></i><i style="background:#EE7A1E"></i><i style="background:#6A3C99"></i><i style="background:#F4EEE1"></i></div>
+    </div>
+    <div class="tabs"><div class="on"><em>Aא</em>טקסט</div><div><em>●</em>צבע</div><div><em>⌒</em>קשת</div><div><em>≡</em>שתי שורות</div><div><em>✥</em>מיקום</div></div>
+  </div>
+  <div class="mk" style="top:300px">הגודל בס"מ, עד 30 ס"מ רוחב. מיקום: באמצע החזה, בצד הלב, למעלה, למטה</div>
+</div>
+<p class="cap">3. טקסט: אותן לשוניות של הכובע. במקום "צבע חוט" יש "צבע",<br>כל צבע שרוצים (זה הדפס, לא חוט)</p>
+</div>
+
+<!-- 4. the shirt colour, then size and quantity in the order -->
+<div>
+<div class="ph">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span>🛍</span></div>
+  <div class="thumbs"><div class="on"><img src="../zakeke-shirts/out/sage-front.jpg"><small>חזית</small><i></i></div><div><img src="../zakeke-shirts/out/sage-back.jpg"><small>גב</small><i></i></div></div>
+  <div class="stage" style="align-items:start"><img src="../zakeke-shirts/out/sage-front.jpg" style="height:200px;width:auto"><div class="print" style="top:58px;font-weight:900;font-size:24px">יאללה</div></div>
+  <div class="sheet" style="top:270px">
+    <div class="grab"></div><span class="sd">✕ סגירה</span>
+    <h3>מידה וכמות</h3>
+    <div class="in">
+      <div class="lbl" style="margin-top:0"><span>מידה</span><span style="text-decoration:underline">טבלת מידות</span></div>
+      <div class="sizes"><span>S</span><span>M</span><span class="on">L</span><span>XL</span><span>2XL</span><span>3XL</span></div>
+      <div class="qrow"><span>כמות</span><div class="cq"><b>−</b><output>1</output><b>+</b></div></div>
+      <div class="sum">
+        <div><span>חולצה · ירוק מרווה · L</span><span>₪119</span></div>
+        <div><span>הדפס · חזית וגב</span><span>₪100</span></div>
+        <div class="big"><span>סה"כ</span><span>₪219</span></div>
+      </div>
+    </div>
+    <div class="go">הוספה לסל</div>
+  </div>
+  <div class="mk" style="top:226px">צבע החולצה: ב"להחליף מוצר" (6 צבעים). המידה נבחרת בהזמנה, לפני הסל</div>
+</div>
+<p class="cap">4. "הוספה לסל" פותח מידה וכמות, עם פירוט המחיר.<br>אחרי ההוספה נפתח הסל בצד, כמו בכובע</p>
+</div>
+
+</div>
+
+<div class="row">
+<!-- 5. change product: the shirt colours -->
+<div>
+<div class="ph">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span>🛍</span></div>
+  <div class="thumbs"><div class="on"><img src="../zakeke-shirts/out/sage-front.jpg"><small>חזית</small><i></i></div><div><img src="../zakeke-shirts/out/sage-back.jpg"><small>גב</small></div></div>
+  <div class="stage" style="align-items:start"><img src="../zakeke-shirts/out/sage-front.jpg" style="height:130px;width:auto"></div>
+  <div class="sheet" style="top:206px">
+    <div class="grab"></div><span class="sd">סיום ✓</span>
+    <h3 style="text-align:right;padding:0 16px">להחליף מוצר</h3>
+    <div class="in">
+      <div class="ptype"><span><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg">Dad Cap<small>₪100</small></span><span><img src="../../plugins/kl-studio/assets/caps/22547-front.jpg">בייסבול<small>₪109</small></span><span class="on"><img src="../zakeke-shirts/out/black-front.jpg" style="object-fit:contain">חולצה<small>₪119</small></span></div>
+      <div class="lbl"><span>6 צבעים · S עד 3XL</span><span>העיצוב עובר איתכם</span></div>
+      <div class="gsh">
+        <div><img src="../zakeke-shirts/out/black-front.jpg">שחור</div>
+        <div><img src="../zakeke-shirts/out/white-front.jpg">לבן</div>
+        <div><img src="../zakeke-shirts/out/brown-front.jpg">חום</div>
+        <div class="on"><span class="ok">✓</span><img src="../zakeke-shirts/out/sage-front.jpg">ירוק מרווה</div>
+        <div><img src="../zakeke-shirts/out/skyblue-front.jpg">תכלת</div>
+        <div><img src="../zakeke-shirts/out/lavender-front.jpg">סגול בהיר</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap">5. "להחליף מוצר" בחולצה: 6 הצבעים, והעיצוב נשאר.<br>מעבר מכובע לחולצה לוקח את הטקסט או הלוגו (ספר הרקמות נשאר בכובע)</p>
+</div>
+
+<!-- 6. computer -->
+<div style="flex:1">
+<div class="ph" style="width:1000px;height:600px;border-radius:14px">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span>🛍</span></div>
+  <div style="flex:1;display:grid;grid-template-columns:90px 1fr 340px;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;padding:16px 0"><div class="thumbs" style="flex-direction:column;padding:0"><div class="on" style="width:64px;height:64px"><img src="../zakeke-shirts/out/sage-front.jpg"><i></i></div><div style="width:64px;height:64px"><img src="../zakeke-shirts/out/sage-back.jpg"></div></div></div>
+    <div class="stage"><img src="../zakeke-shirts/out/sage-front.jpg" style="height:520px;width:auto"><div class="print sel" style="top:150px;font-weight:900;font-size:56px">יאללה</div></div>
+    <div style="border-inline-start:1px solid var(--line);display:flex;flex-direction:column;padding:18px 22px;gap:4px;font-size:14px">
+      <b style="font-size:22px;font-weight:900">עיצוב אישי</b><span style="color:var(--sub)">חולצה · ירוק מרווה</span>
+      <div class="lbl" style="margin-top:14px"><b style="color:var(--ink);font-weight:500">המוצר</b></div>
+      <div class="ptype"><span><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg">Dad Cap</span><span><img src="../../plugins/kl-studio/assets/caps/22547-front.jpg">בייסבול</span><span class="on"><img src="../zakeke-shirts/out/black-front.jpg" style="object-fit:contain">חולצה</span></div>
+      <div class="colors" style="margin-top:10px"><i style="background:#141414"></i><i style="background:#F6F6F2"></i><i style="background:#5A3A22"></i><i class="on" style="background:#AEB49A"></i><i style="background:#A9C8E6"></i><i style="background:#C9B8E0"></i></div>
+      <div class="lbl" style="margin-top:16px"><b style="color:var(--ink);font-weight:500">הצדדים</b></div>
+      <div style="display:flex;justify-content:space-between;padding:8px;background:var(--soft);border-radius:6px"><span>חזית</span><span style="color:var(--sub)">"יאללה"</span><span style="border:1px solid var(--ink);border-radius:4px;padding:2px 10px;font-weight:700">לשנות</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px"><span>גב</span><span style="color:var(--sub)">ריק</span><span style="border:1px solid var(--ink);border-radius:4px;padding:2px 10px;font-weight:700">+ להדפיס</span></div>
+      <div style="margin-top:auto;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:24px">₪219</b></div>
+      <div class="go" style="margin:6px 0 0">הוספה לסל</div>
+    </div>
+  </div>
+</div>
+<p class="cap" style="width:auto">6. במחשב: אותו פאנל של הכובע, עם החולצה, הצבעים ושני הצדדים</p>
+</div>
+</div>

@@ -9,6 +9,7 @@ function kls_defaults() {
 		'product_id'  => 22544,           // "כובע מותאם אישית": the variations (shape × colour) are the caps we sell
 		'type_price'  => array( 'gallery' => 50, 'text' => 79, 'logo' => 129 ), // one cap: added to the cap price, by the dearest decoration
 		'extra'       => 35,              // every decorated side after the first, per cap
+		'shirt_print' => 100,             // the shirt's print, front, back or both (3.12.2026)
 		'tiers'       => '2-5:50, 6-9:10, 10-23:0', // quantity: added to the cap price, includes one decoration of any type
 		'max_qty'     => 23,
 		'text_max'    => 18,
