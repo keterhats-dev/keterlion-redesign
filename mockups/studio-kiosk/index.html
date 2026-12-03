@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <title>עיצוב אישי לכובעים – קיוסק</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Arimo:wght@700&family=Frank+Ruhl+Libre:wght@700;900&family=David+Libre:wght@700&family=Assistant:wght@700&family=Noto+Sans+Hebrew:wght@700&family=Suez+One&family=Secular+One&family=Rubik:wght@700&family=Bellefair&family=Playpen+Sans+Hebrew:wght@700&family=Archivo:wght@800&family=Tinos:wght@700&family=Anton&family=Arvo:wght@700&display=swap">
 <style>
 /* KIOSK prototype (1.12.2026, the owner: "it should feel like McDonald's on a touch screen where you order a custom cap";
@@ -198,6 +198,8 @@ button{cursor:pointer}
 .zoom button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.95);font-size:20px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--ink)}
 .zoom button:active{transform:scale(.94)}
 .phint{position:absolute;z-index:3;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:up .4s var(--ease) both}
+/* 3.12 (the owner: "sometimes I tap back and the screen zooms in, and it is hard to get out"): a quick second tap was a double-tap zoom. Like an app: no double-tap zoom anywhere, no page pinch (Safari ignores maximum-scale, so gesturestart is stopped too); the cap keeps its own pinch */
+html,body,button,input,label,.tiles{touch-action:manipulation}
 .preview{touch-action:none}
 /* curved text: three small choices under the field */
 .arcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-2px 0 8px}
@@ -211,6 +213,28 @@ button{cursor:pointer}
 /* 1.12: warnings, two lines, text under a design, logo background, caps designed here, recommended threads, undo */
 .undo{flex:none;border:1px solid var(--line);background:var(--white);border-radius:999px;height:34px;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
 .undo:active{background:var(--soft)}
+/* 3.12 (the owner: "always a button at the top to undo and go back to the start"; "an option to download or send a picture
+   of the design"): three small icon buttons with a word under each, always there; undo is greyed when there is nothing to undo */
+.top{gap:2px}
+.tb{width:46px;height:46px;border-radius:12px;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center}
+.tb span{font-size:10px;font-weight:500;line-height:1;color:var(--sub)}
+.tb:disabled{visibility:visible;opacity:.3}
+.stepl{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.order{margin-inline-start:6px}
+@media (max-width:480px){.stepl{flex:1 1 0;visibility:hidden}}
+.shot{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 12px}
+.shotbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shotbtns .go{min-height:50px}
+.shapes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.shp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-align:center}
+.shp .img{width:100%;aspect-ratio:1.5;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.shp .img svg{width:78%;height:auto;aspect-ratio:1}
+.shp .img svg>image{mix-blend-mode:multiply}
+.shp b{font-size:16px;font-weight:700}
+.shp small{font-size:12.5px;color:var(--sub)}
+.shp .pr{font-size:13px;font-weight:600;margin-top:2px}
+.shp.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.shotbtns .sec{background:var(--white);color:var(--ink);border:1px solid var(--ink)}
 .ptag.warn{color:#B4231B;font-weight:600}
 .warnbox{display:flex;flex-direction:column;gap:8px;background:#FFF5F3;border:1px solid #F3CFC9;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#8A1F17;line-height:1.4}
 .warnbox button{align-self:flex-start;border:0;background:#B4231B;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
@@ -250,7 +274,9 @@ button{cursor:pointer}
   <div class="top">
     <button class="ib" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="stepl" id="stepl"></span>
-    <button class="undo" id="undo" hidden aria-label="ביטול הפעולה האחרונה">↶ ביטול</button>
+    <button class="ib tb" id="undo" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ביטול</span></button>
+    <button class="ib tb" id="restartTop" aria-label="להתחיל מחדש" title="להתחיל מחדש"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>מההתחלה</span></button>
+    <button class="ib tb" id="shareTop" aria-label="תמונה של העיצוב: לשמור או לשלוח" title="לשמור או לשלוח תמונה"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>תמונה</span></button>
     <button class="order" id="order"><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
   <nav class="prog" id="prog" aria-label="השלבים"></nav>
@@ -410,11 +436,11 @@ button{cursor:pointer}
         '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="' + line + '" stroke-width="' + u + '" rx="' + 4 * u + '"/>' +
         '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 18 * u + '" fill="rgba(0,0,0,0)"/>' +
         '<circle cx="' + hx + '" cy="' + hy + '" r="' + 8 * u + '" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="' + 0.8 * u + '" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"/>' +
-        '<path d="M' + (hx - 3 * u) + ',' + (hy + 1 * u) + ' A' + 3.2 * u + ',' + 3.2 * u + ' 0 1,1 ' + (hx + 1 * u) + ',' + (hy + 3 * u) + '" stroke="#111" stroke-width="' + 1.1 * u + '" fill="none" stroke-linecap="round"/></g>' +
+        '<path d="M' + (hx - 3 * u) + ',' + (hy - 3 * u) + ' L' + (hx + 3 * u) + ',' + (hy + 3 * u) + ' M' + (hx - 3 * u) + ',' + (hy - 0.6 * u) + ' V' + (hy - 3 * u) + ' H' + (hx - 0.6 * u) + ' M' + (hx + 3 * u) + ',' + (hy + 0.6 * u) + ' V' + (hy + 3 * u) + ' H' + (hx + 0.6 * u) + '" stroke="#111" stroke-width="' + 1.1 * u + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' + // a resize arrow (3.12: the circle only resizes)
         '</g></svg>';
     }
     var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
-    if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול מגדילים ומסובבים' : 'מעבירים את העכבר על העיצוב · גלגלת או העיגול בפינה משנים גודל';
+    if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול בפינה מגדילים ומקטינים' : 'מעבירים את העכבר על העיצוב · גלגלת או העיגול בפינה משנים גודל';
     var sw = x && filled(x) && smallWarn(x, G);
     if (sw) { tagT = 'האותיות קטנות מדי לרקמה (' + sw.toFixed(1) + ' ס״מ, צריך לפחות ' + MIN_LETTER + ')'; warnTag = true; }
     if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
@@ -460,7 +486,7 @@ button{cursor:pointer}
   /* ---------- undo (8): a light history of the designs and the cap ---------- */
   var hist = [];
   function snapState() { return JSON.stringify({ items: S.items, variant: S.variant, shape: S.shape }); }
-  function commit() { var s = snapState(); if (s !== hist[hist.length - 1]) { hist.push(s); if (hist.length > 40) hist.shift(); } $('undo').hidden = hist.length < 2; persist(); }
+  function commit() { var s = snapState(); if (s !== hist[hist.length - 1]) { hist.push(s); if (hist.length > 40) hist.shift(); } $('undo').disabled = hist.length < 2; persist(); }
   function undo() {
     if (hist.length < 2) return; hist.pop(); var d = JSON.parse(hist[hist.length - 1]);
     S.items = d.items; S.variant = d.variant; S.shape = d.shape;
@@ -479,8 +505,8 @@ button{cursor:pointer}
   }
   function nextAfter(name) {
     if (name === 'type') return 'design';
-    // the cap is asked after the first design, every time (1.12: with saved progress a returning customer skipped it); not again for an extra side
-    if (name === 'design') return !done().some(function (s) { return s !== S.side; }) ? 'cap' : (needThread() ? 'thread' : 'place');
+    // the cap screen follows every design (3.12, the owner: "when I go back after a design it skips the cap step"); it matches the step bar
+    if (name === 'design') return 'cap';
     if (name === 'cap') { S.capChosen = true; return needThread() ? 'thread' : 'place'; }
     if (name === 'thread') return 'place';
     if (name === 'place') return 'more';
@@ -572,7 +598,8 @@ button{cursor:pointer}
     }
     if (name === 'cap') {
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
-      h = '<div class="cats">' + Object.keys(M.shapes).map(function (k) { return '<button class="cat' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '">' + esc(M.shapes[k].name) + ' · ₪' + PRICE[k] + '</button>'; }).join('') + '</div>' +
+      // 3.12 (the owner: "instead of only the words baseball / dad cap, an icon that shows the type, so the difference is clear"): two cards with the cap seen from the side, its short description and price
+      h = '<div class="shapes">' + Object.keys(M.shapes).map(function (k) { var rep = VAR.find(function (q2) { return q2.shape === k && q2.name.indexOf('שחור') === 0; }) || VAR.find(function (q2) { return q2.shape === k; }); return '<button class="shp' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><span class="img">' + capSVG(rep, 'right', null) + '</span><b>' + esc(M.shapes[k].name) + '</b><small>' + esc(M.shapes[k].desc || '') + '</small><span class="pr">₪' + PRICE[k] + '</span></button>'; }).join('') + '</div>' +
         '<div class="grid gbig">' + VAR.filter(function (q2) { return q2.shape === S.capTab; }).map(function (cv) {
           return tile('data-variant="' + cv.id + '"', cv.id === S.variant, '<span class="img">' + capSVG(cv, S.side, S.items[S.side]) + '</span><b>' + esc(cv.name) + '</b>');
         }).join('') + '</div>';
@@ -587,7 +614,7 @@ button{cursor:pointer}
       }).join('') + '</div>';
     }
     if (name === 'place') {
-      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה מגדילים ומסובבים' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה מגדילים ומסובבים'];
+      q = ['גודל ומיקום', touch ? 'גוררים באצבע · מהעיגול בפינה משנים גודל · מסובבים בפס למטה' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה משנים גודל · מסובבים בפס למטה'];
       h = '<div id="smallbox">' + smallBox(x, G) + '</div>' +
         '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
         '<div class="slider"><span>↺</span><input type="range" id="rot" min="-180" max="180" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><span>↻</span><output id="rotv"></output></div>' +
@@ -741,7 +768,8 @@ button{cursor:pointer}
       prepLogo(f, function (L) { var id = 'L' + Date.now(); LOGOS = {}; LOGOS[id] = L; persistLogos(); x.logoId = id; x.clean = true; x.dx = x.dy = 0; render(true); });
     };
     T.querySelectorAll('[data-clean]').forEach(function (b) { b.onclick = function () { x.clean = b.dataset.clean === 'true'; fitInside(x, G); render(true); }; });
-    T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { S.capTab = b.dataset.captab; render(); }; });
+    // a tap on a type also puts the same colour in that type on the cap, so the difference shows at once
+    T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { var k = b.dataset.captab, same = VAR.find(function (q2) { return q2.shape === k && q2.name === cur().name; }); S.capTab = k; if (same && same.shape !== cur().shape) { S.variant = same.id; S.shape = k; keep(function () { render(true); }); } else render(); }; });
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
     T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); if (b.dataset.low) toast('הצבע הזה כמעט לא ייראה על הכובע'); }; });
     var ro = $('rot'); if (ro) { ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, G); drawPreview(false); }; ro.onchange = commit; }
@@ -784,6 +812,79 @@ button{cursor:pointer}
   };
   function closeSheet() { $('sheet').hidden = true; }
   $('sheet').onclick = function (e) { if (e.target.id === 'sheet') closeSheet(); };
+
+  /* 3.12: start over from the top, asked in the sheet (not a browser pop-up) */
+  $('restartTop').onclick = function () {
+    $('sheetin').innerHTML = '<h2>להתחיל מחדש?</h2><p class="hint" style="text-align:start">העיצוב הנוכחי יימחק, וחוזרים למסך הראשון.</p>' +
+      '<div class="shotbtns"><button class="go" id="yesrestart">כן, מההתחלה</button><button class="go sec" id="closesheet">לא, להמשיך</button></div>';
+    $('sheet').hidden = false; $('closesheet').onclick = closeSheet; $('yesrestart').onclick = startOver;
+  };
+
+  /* 3.12: a picture of the design to keep or send (WhatsApp, etc.): every embroidered side of the cap on white, with the
+     cap's name and the brand. Drawn from the same SVG as the preview; the cap photo and the text's font are put inside it
+     first (a picture made from SVG cannot load them on its own) */
+  var fontCache = {};
+  function toDataURL(blob) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.readAsDataURL(blob); }); }
+  function fontCSS(fo) {
+    var fam = (fo.css.match(/'([^']+)'/) || [])[1]; if (!fam) return Promise.resolve('');
+    var key = fam + fo.w; if (fontCache[key]) return fontCache[key];
+    var url = 'https://fonts.googleapis.com/css2?family=' + fam.replace(/ /g, '+') + ':wght@' + fo.w + '&display=block';
+    return (fontCache[key] = fetch(url).then(function (r) { return r.text(); }).then(function (css) {
+      // only the Hebrew and Latin parts of the font (Google splits it by alphabet)
+      var blocks = [], re = /\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*(\{[^}]*\})/g, m;
+      while ((m = re.exec(css))) if (m[1] === 'hebrew' || m[1] === 'latin') blocks.push(m[2]);
+      if (!blocks.length) blocks = (css.match(/\{[^}]*\}/g) || []);
+      return Promise.all(blocks.map(function (b) {
+        var u = (b.match(/url\(([^)]+)\)/) || [])[1]; if (!u) return '';
+        return fetch(u).then(function (r) { return r.blob(); }).then(toDataURL).then(function (d) { return '@font-face' + b.replace(u, d); });
+      })).then(function (a) { return a.join(''); });
+    }).catch(function () { return ''; }));
+  }
+  function sideSVG(v, side, px) {
+    var x = S.items[side], svg = capSVG(v, side, x, ''), capUrl = BASE + 'caps/' + v.id + '-' + side + '.jpg';
+    var fo = x && x.type === 'text' ? FONTS[x.font] : null;
+    return Promise.all([fetch(capUrl).then(function (r) { return r.blob(); }).then(toDataURL), fo ? fontCSS(fo) : '']).then(function (r) {
+      svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" ').replace('href="' + capUrl + '"', 'href="' + r[0] + '"');
+      if (r[1]) svg = svg.replace(/(<svg [^>]*>)/, '$1<style>' + r[1] + '</style>');
+      return new Promise(function (ok, bad) {
+        var im = new Image(); im.onload = function () { ok(im); }; im.onerror = bad;
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    });
+  }
+  function designPicture() {
+    var v = cur(), sides = done().length ? done() : [S.side], n = sides.length, cols = n > 1 ? 2 : 1, rows = Math.ceil(n / cols);
+    var T = n > 1 ? 640 : 1080, W = cols * T, foot = 120, H = rows * T + foot;
+    return Promise.all(sides.map(function (s) { return sideSVG(v, s, T); })).then(function (ims) {
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      ims.forEach(function (im, i) {
+        var col = i % cols, row = Math.floor(i / cols), x0 = W - (col + 1) * T, y0 = row * T; // right to left
+        g.globalCompositeOperation = 'multiply'; g.drawImage(im, x0, y0, T, T); g.globalCompositeOperation = 'source-over';
+        if (n > 1) { g.fillStyle = '#6B6B69'; g.font = '500 26px Heebo'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText(LABEL[sides[i]], x0 + T / 2, y0 + 44); }
+      });
+      g.fillStyle = '#171717'; g.fillRect(0, H - foot, W, foot);
+      g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 38px Heebo';
+      g.fillText('העיצוב שלי · כתרליון', W - 40, H - foot + 54);
+      g.font = '400 26px Heebo'; g.fillStyle = '#F4EEE1'; g.fillText(M.shapes[v.shape].name + ' · ' + v.name, W - 40, H - foot + 94);
+      g.direction = 'ltr'; g.textAlign = 'left'; g.font = '700 28px Heebo'; g.fillStyle = '#AE8E42'; g.fillText('KETERLION', 40, H - foot + 72);
+      return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    });
+  }
+  $('shareTop').onclick = function () {
+    if (!done().length) { toast('בוחרים רקמה קודם, ואז אפשר לשמור תמונה'); return; }
+    $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><p class="hint" id="shotwait" style="text-align:start">מכינים את התמונה…</p>';
+    $('sheet').hidden = false;
+    designPicture().then(function (blob) {
+      var url = URL.createObjectURL(blob), file = new File([blob], 'keterlion-design.png', { type: 'image/png' });
+      var canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><img class="shot" src="' + url + '" alt="העיצוב על הכובע">' +
+        '<div class="shotbtns">' + (canShare ? '<button class="go" id="shotsend">לשלוח</button>' : '') + '<button class="go' + (canShare ? ' sec' : '') + '" id="shotsave">לשמור תמונה</button>' + (canShare ? '' : '<button class="go sec" id="closesheet">סגירה</button>') + '</div>';
+      if ($('closesheet')) $('closesheet').onclick = closeSheet;
+      $('shotsave').onclick = function () { var a = document.createElement('a'); a.href = url; a.download = 'keterlion-design.png'; document.body.appendChild(a); a.click(); a.remove(); };
+      if (canShare) $('shotsend').onclick = function () { navigator.share({ files: [file], title: 'העיצוב שלי · כתרליון' }).catch(function () {}); };
+    }).catch(function () { $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><p class="hint">לא הצלחנו להכין תמונה. נסו שוב.</p><button class="go" style="width:100%" id="closesheet">סגירה</button>'; $('closesheet').onclick = closeSheet; });
+  };
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
   /* on the cap: one finger moves the design, the corner circle resizes and turns it, two fingers do both */
@@ -811,11 +912,11 @@ button{cursor:pointer}
     var x = it(), G = geo(cur(), S.side), ids = Object.keys(pts);
     if (pinch && ids.length >= 2) {
       var a = pts[ids[0]], b = pts[ids[1]];
-      x.scale = clampScale(pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d); rotTo(x, pinch.r + ang(a.x, a.y, b.x, b.y) - pinch.a);
+      x.scale = clampScale(pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d); /* size only: no turning on the cap (3.12) */
       fitInside(x, G); drawPreview(false); return;
     }
     if (!drag) return;
-    if (drag.mode === 'both') { x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0); rotTo(x, drag.r + ang(drag.cx, drag.cy, e.clientX, e.clientY) - drag.a0); }
+    if (drag.mode === 'both') { x.scale = clampScale(drag.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0); }
     else {
       var wx = drag.dx + (e.clientX - drag.x) / drag.k, wy = drag.dy + (e.clientY - drag.y) / drag.k, rm = room(x, G);
       edge = Math.abs(wy) > rm.y + 0.05 || Math.abs(wx) > rm.x + 0.05;
@@ -847,6 +948,7 @@ button{cursor:pointer}
   }
   $('preview').addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && sel && !drag) hideSelLater(); });
   var wheelT = 0;
+  ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); }); // Safari: no page zoom (the cap has its own pinch)
   $('preview').addEventListener('wheel', function (e) {
     if (!editable()) return;
     e.preventDefault();
