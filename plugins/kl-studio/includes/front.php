@@ -869,6 +869,45 @@ html.embed #ideasTop{display:none}
   .app>.bar3{grid-column:2;grid-row:5}
   .app.first[data-step=type] .stagew::after{display:none}
 }
+/* on a computer (3.12, the owner: "the desktop version is not fitted well"; approved mockups/studio-desktop): the sides in a
+   column, the cap big, and a panel always open beside it (no sheet from below, no bar of three): what you design is in the
+   panel, the tabs above its content, and the price with "add to cart" always at its foot */
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:100px minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:none;margin:0;column-gap:0}
+  .app>.brand{grid-column:1/-1;grid-row:1}
+  .app>.thumbs{grid-column:1;grid-row:2/5;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;padding:22px 14px}
+  .app>.thumbs button{flex:none;width:68px;max-width:none;height:68px;border-bottom:0;border-radius:6px}
+  .app>.stagew{grid-column:2;grid-row:2/5;min-height:0}
+  .stagew>.top{inset:16px auto auto 16px}
+  .app>.sheetp{grid-column:3;grid-row:2;position:relative;left:auto;right:auto;bottom:auto;display:flex;max-height:none;height:auto;min-height:0;margin:0;border-radius:0;box-shadow:none;border-inline-start:1px solid var(--line);transform:none!important;transition:none;z-index:1}
+  .app[data-step=view]>.sheetp{display:flex}
+  .app[data-step=cap]>.sheetp,.app[data-step=sum]>.sheetp{max-height:none;height:auto}
+  .app[data-step=sum]>.sheetp{grid-row:2/5}
+  .app>.sheetp .grabl{display:none}
+  .app[data-step]>.sheetp .q{order:1;display:block;text-align:start;padding:24px 28px 8px}
+  .app>.sheetp .q h1{font-size:26px}
+  .app>.sheetp .prog{order:2;padding:4px 28px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .app>.sheetp .tiles{order:3;flex:1;min-height:0;overflow-y:auto;padding:14px 28px 20px}
+  .app>.sheetp .bar{order:4;padding:12px 28px 18px}
+  .app>.sheetp .sdone{top:22px;left:24px}
+  .app>.below,.app:not([data-step=view])>.below{grid-column:3;grid-row:3;display:flex;padding:14px 28px 4px;border-inline-start:1px solid var(--line);border-top:1px solid var(--line)}
+  .app>.below .links{display:none}
+  .app>.bar3,.app:not([data-step=view])>.bar3{grid-column:3;grid-row:4;display:block;height:auto;padding:8px 28px 20px;border:0;border-inline-start:1px solid var(--line)}
+  .app>.bar3 #bmore,.app>.bar3 #bcap{display:none}
+  .app>.bar3 .buy{width:100%;height:54px;border-radius:4px}
+  .app[data-step=sum]>.below,.app[data-step=sum]>.bar3{display:none}
+  .dsec{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:10px}
+  .dsec:first-child{border:0;margin:0;padding-top:2px}
+  .dsec h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font:500 16px Heebo;color:var(--ink)}
+  .dsec h2 small{font-size:13px;font-weight:400;color:var(--sub)}
+  .dsec .three{margin:0}
+  .drow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:14.5px}
+  .drow:last-child{border-bottom:0}
+  .drow b{font-weight:500;min-width:70px}
+  .drow span{flex:1;min-width:0;color:var(--sub);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drow button{flex:none;border:1px solid var(--ink);background:#fff;border-radius:4px;padding:6px 12px;font:700 13px Heebo;color:var(--ink);cursor:pointer}
+  .drow.on{background:var(--soft);margin:0 -10px;padding:10px;border-radius:6px;border-bottom:0}
+}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
@@ -934,6 +973,9 @@ html.embed #ideasTop{display:none}
   // one thing per place: a book design, a text or a logo (1.12, the owner: no text under a design or a logo)
   function typePrice(x) { return ADD[x.type]; }
   // the shirt in "change product" (3.12): its page and photos come from the site (KLS_CFG.shirt); here, the local mockup's
+  // a computer: the panel beside the cap instead of the sheet from below (3.12, mockups/studio-desktop)
+  var DESK = window.matchMedia('(min-width:900px)');
+  function sideDesc(o) { if (o.type === 'gallery') { var g = GAL.find(function (q2) { return q2.id === o.id; }); return 'ספר הרקמות: ' + (g ? g.short : ''); } return o.type === 'text' ? '"' + lines(o).join(' / ') + '"' : 'הלוגו שלכם'; }
   function shirtCfg() {
     var c = (window.KLS_CFG && KLS_CFG.shirt) || { url: '/product/custom-shirt/', imgs: ['../zakeke-shirts/out/black-front.jpg', '../zakeke-shirts/out/sage-front.jpg', '../zakeke-shirts/out/white-back.jpg'] };
     return { url: c.url, imgs: c.imgs || [], price: c.price || 119, total: c.total || 219 };
@@ -1251,6 +1293,27 @@ html.embed #ideasTop{display:none}
   var lastScreen = '', shownAt = 0;
   var viewSide = null; // a place of the cap shown only to look at (3.12); null = the place being designed
   function turnView(d) { var i = SIDES.indexOf(S.side); goSide(SIDES[(i + d + SIDES.length) % SIDES.length]); }
+  // the products and their colours: in "change product" (with every colour as a cap) and in the computer's panel (3.12)
+  function productHTML(v, grid) {
+    var capsOf = VAR.filter(function (q2) { return q2.shape === S.capTab; }), SH = shirtCfg();
+    var h = '<div class="ptype">' + Object.keys(M.shapes).map(function (k) {
+        var pv = VAR.find(function (q2) { return q2.shape === k && q2.name === v.name; }) || VAR.find(function (q2) { return q2.shape === k; });
+        return '<button type="button" class="' + (S.capTab === k ? 'on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><img alt="" src="' + BASE + 'caps/' + pv.id + '-front.jpg">' + esc(M.shapes[k].name) + '<small>₪' + PRICE[k] + '</small></button>';
+      }).join('') + (SH.url ? '<button type="button" class="' + (S.capTab === 'shirt' ? 'on' : '') + '" data-captab="shirt" aria-pressed="' + (S.capTab === 'shirt') + '">' + (SH.imgs[0] ? '<img alt="" src="' + esc(SH.imgs[0]) + '">' : '') + 'חולצה<small>₪' + SH.price + '</small></button>' : '') + '</div>';
+    if (S.capTab === 'shirt') {
+      // until our own shirt tool is built, the shirt opens the shirt page (Zakeke)
+      h += '<div class="cnt"><span>6 צבעים · S עד 3XL</span><span>הדפסה בחזית ובגב</span></div>' +
+        '<div class="gshirt">' + SH.imgs.map(function (u) { return '<img alt="" loading="lazy" src="' + esc(u) + '">'; }).join('') + '</div>' +
+        '<a class="shirtgo" href="' + esc(SH.url) + '" target="_top">לעצב חולצה · ₪' + SH.total + ' <span>←</span></a>' +
+        '<p class="hint">החולצה נפתחת בכלי החולצות. הכובע שעיצבתם נשמר כאן</p>';
+    } else h +=
+      '<div class="cdots">' + capsOf.map(function (cv) { return '<button type="button" class="' + (cv.id === S.variant ? 'on' : '') + '" data-variant="' + cv.id + '" style="background:' + cv.hex + '" aria-label="' + esc(cv.name) + '"></button>'; }).join('') + '</div>' +
+      '<div class="cnt"><span>' + capsOf.length + ' צבעים</span><span>העיצוב שלכם עובר איתכם</span></div>' +
+      (grid ? '<div class="gcap">' + capsOf.map(function (cv) {
+        return '<button type="button" data-variant="' + cv.id + '">' + (cv.id === S.variant ? '<span class="ok">✓</span>' : '') + '<span class="img">' + capSVG(cv, S.side, S.items[S.side]) + '</span><b>' + esc(M.shapes[cv.shape].name) + '</b><small>' + esc(cv.name) + '</small></button>';
+      }).join('') + '</div>' : '');
+    return h;
+  }
   function render(pop) {
     if (STEPS[stepI] !== lastScreen) viewSide = null; // a new screen shows the place being designed
     var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
@@ -1306,23 +1369,21 @@ html.embed #ideasTop{display:none}
       // the mockup's change-cap sheet: the type with its price, the colours as dots, the caps with the design on them
       // 3.12 (the owner): "change cap" is "change product": the shirt (and any other product we design) sits next to the caps
       q = ['להחליף מוצר', ''];
-      var capsOf = VAR.filter(function (q2) { return q2.shape === S.capTab; }), SH = shirtCfg();
-      h = '<div class="ptype">' + Object.keys(M.shapes).map(function (k) {
-          var pv = VAR.find(function (q2) { return q2.shape === k && q2.name === v.name; }) || VAR.find(function (q2) { return q2.shape === k; });
-          return '<button type="button" class="' + (S.capTab === k ? 'on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><img alt="" src="' + BASE + 'caps/' + pv.id + '-front.jpg">' + esc(M.shapes[k].name) + '<small>₪' + PRICE[k] + '</small></button>';
-        }).join('') + (SH.url ? '<button type="button" class="' + (S.capTab === 'shirt' ? 'on' : '') + '" data-captab="shirt" aria-pressed="' + (S.capTab === 'shirt') + '">' + (SH.imgs[0] ? '<img alt="" src="' + esc(SH.imgs[0]) + '">' : '') + 'חולצה<small>₪' + SH.price + '</small></button>' : '') + '</div>';
-      if (S.capTab === 'shirt') {
-        // until our own shirt tool is built, the shirt opens the shirt page (Zakeke)
-        h += '<div class="cnt"><span>6 צבעים · S עד 3XL</span><span>הדפסה בחזית ובגב</span></div>' +
-          '<div class="gshirt">' + SH.imgs.map(function (u) { return '<img alt="" loading="lazy" src="' + esc(u) + '">'; }).join('') + '</div>' +
-          '<a class="shirtgo" href="' + esc(SH.url) + '" target="_top">לעצב חולצה · ₪' + SH.total + ' <span>←</span></a>' +
-          '<p class="hint">החולצה נפתחת בכלי החולצות. הכובע שעיצבתם נשמר כאן</p>';
-      } else h +=
-        '<div class="cdots">' + capsOf.map(function (cv) { return '<button type="button" class="' + (cv.id === S.variant ? 'on' : '') + '" data-variant="' + cv.id + '" style="background:' + cv.hex + '" aria-label="' + esc(cv.name) + '"></button>'; }).join('') + '</div>' +
-        '<div class="cnt"><span>' + capsOf.length + ' צבעים</span><span>העיצוב שלכם עובר איתכם</span></div>' +
-        '<div class="gcap">' + capsOf.map(function (cv) {
-          return '<button type="button" data-variant="' + cv.id + '">' + (cv.id === S.variant ? '<span class="ok">✓</span>' : '') + '<span class="img">' + capSVG(cv, S.side, S.items[S.side]) + '</span><b>' + esc(M.shapes[cv.shape].name) + '</b><small>' + esc(cv.name) + '</small></button>';
-        }).join('') + '</div>';
+      h = productHTML(v, true);
+    }
+    if (name === 'view' && DESK.matches) {
+      // on a computer (3.12, the owner approved mockups/studio-desktop): no sheet from below, a panel always open beside the cap
+      // with the product, what to embroider here, and every side; the price and the cart at its foot
+      if (S.capTab !== 'shirt') S.capTab = v.shape;
+      q = ['עיצוב אישי', M.shapes[v.shape].name + ' · ' + v.name + ' · גם כובע אחד'];
+      h = '<section class="dsec"><h2>המוצר</h2>' + productHTML(v, false) + '</section>';
+      if (!filled(x)) h += '<section class="dsec"><h2>מה רוקמים ' + ON[S.side] + '?</h2><div class="three">' + [['gallery', 'ספר הרקמות'], ['text', 'טקסט'], ['logo', 'הלוגו שלכם']].map(function (t) {
+          return '<button type="button" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>+₪' + ADD[t[0]] + '</small></button>';
+        }).join('') + '</div></section>';
+      h += '<section class="dsec"><h2>הצדדים <small>אפשר לרקום בכל צד</small></h2><div class="drows">' + SIDES.map(function (s) {
+          var o = S.items[s], f = filled(o);
+          return '<div class="drow' + (s === S.side ? ' on' : '') + '"><b>' + LABEL[s] + '</b><span>' + (f ? esc(sideDesc(o)) : 'ריק') + '</span><button type="button" data-dside="' + s + '">' + (f ? 'לשנות' : '+ לרקום') + '</button></div>';
+        }).join('') + '</div></section><p class="hint">שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים</p>';
     }
     if (name === 'thread') {
       // (9) recommended: the threads that stand out most on this cap; "won't show" for the ones too close to it
@@ -1435,7 +1496,7 @@ html.embed #ideasTop{display:none}
   // the sheet follows the finger down (3.12, the owner on a phone: "it does not come down")
   var pull = null, SP = $('sheetp');
   SP.addEventListener('pointerdown', function (e) {
-    if (!e.target.closest('.grabl,.q,.sdone') || e.target.closest('.sdone')) return;
+    if (DESK.matches || !e.target.closest('.grabl,.q,.sdone') || e.target.closest('.sdone')) return; // a computer has no sheet to pull
     pull = { y: e.clientY, dy: 0, t: !!e.target.closest('.grabl') }; try { SP.setPointerCapture(e.pointerId); } catch (er) {}
     SP.style.transition = 'none';
   });
@@ -1524,6 +1585,10 @@ html.embed #ideasTop{display:none}
       var t = b.dataset.type, prev = S.items[S.side];
       if (!prev || prev.type !== t) S.items[S.side] = newItem(t);
       S.tab = 'text'; show('design');
+    }; });
+    T.querySelectorAll('[data-dside]').forEach(function (b) { b.onclick = function () { // the computer's panel: a side, to embroider or to change
+      var s = b.dataset.dside; if (s !== S.side) goSide(s);
+      if (filled(S.items[s])) { S.tab = 'text'; show('design'); } else render(false);
     }; });
     T.querySelectorAll('[data-quick]').forEach(function (b) { b.onclick = function () { // the same cap and design, ready to change
       var p = quickPicks()[+b.dataset.quick];
@@ -1974,6 +2039,7 @@ html.embed #ideasTop{display:none}
     var back = restore();
     if (CFG && CFG.embed) { stepI = STEPS.indexOf('view'); stack = []; } // inside the page: always the start (the next step goes full screen)
     setupBrand(); $('loading').remove(); render(); window.klsReady = true;
+    if (DESK.addEventListener) DESK.addEventListener('change', function () { render(false); }); // the window made wider or narrower
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
