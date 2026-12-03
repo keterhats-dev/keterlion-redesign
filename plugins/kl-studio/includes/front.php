@@ -287,9 +287,6 @@ button{cursor:pointer}
 .slider input{flex:1;accent-color:var(--ink);height:28px}
 .slider output{flex:none;min-width:58px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .poschips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
-.capswap{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border:1px solid #e4e4e0;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:#171717;text-align:start}
-.capswap .dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
-.capswap b{margin-inline-start:auto;font-weight:500;text-decoration:underline;text-decoration-color:#AE8E42;text-underline-offset:3px}
 @media (max-height:700px){.preview.placing{height:38vh}}
 @media (max-height:700px){.preview{height:26vh;min-height:150px}.q{padding-top:8px}.q h1{font-size:23px}.q p{font-size:13px}.go{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -371,17 +368,24 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 @media (max-width:480px){.stepl{flex:1 1 0;visibility:hidden}}
 .shot{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 12px}
 .shotbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.shotbtns .go{min-height:50px}
-.shapes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.shp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-align:center}
-.shp .img{width:100%;height:74px;display:flex;align-items:center;justify-content:center}
-.shp .img svg{width:120px;height:70px}
-.shp .img svg>image{mix-blend-mode:multiply}
-.shp b{font-size:16px;font-weight:700}
-.shp small{font-size:12.5px;color:var(--sub)}
-.shp .pr{font-size:13px;font-weight:600;margin-top:2px}
-.shp.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.shotbtns .go{min-height:50px;justify-content:center;padding:0 12px;text-align:center}
 .shotbtns .sec{background:var(--white);color:var(--ink);border:1px solid var(--ink)}
+/* 3.12 (the owner): the change-cap row sits at the top of every screen; the cap types are a small two-way switch, not tiles
+   like the colours; a screen drawn again after a tap has no entrance animation */
+.capswap{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:7px 12px;border:0;border-radius:10px;background:var(--soft);font:inherit;font-size:13.5px;color:var(--ink);text-align:start}
+.capswap .dot{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
+.capswap .cn{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.capswap b{margin-inline-start:auto;flex:none;font-weight:600;text-decoration:underline;text-decoration-color:#AE8E42;text-underline-offset:3px}
+.shapes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;background:var(--soft);border-radius:14px}
+.shp{display:flex;align-items:center;gap:6px;padding:6px 8px;border:0;border-radius:11px;background:none;text-align:start;min-width:0;color:var(--sub);transition:background .2s,box-shadow .2s}
+.shp .img{flex:none;width:52px;height:30px;display:block}
+.shp .img svg{width:52px;height:30px;display:block}
+.shp .tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.shp b{font-size:14px;font-weight:700;color:var(--ink)}
+.shp small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shp .pr{font-size:12px;font-weight:600;color:var(--ink)}
+.shp.on{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.still .tile,.still .row,.still .qt{animation:none}
 .ptag.warn{color:#B4231B;font-weight:600}
 .warnbox{display:flex;flex-direction:column;gap:8px;background:#FFF5F3;border:1px solid #F3CFC9;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#8A1F17;line-height:1.4}
 .warnbox button{align-self:flex-start;border:0;background:#B4231B;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
@@ -624,6 +628,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
       LOGOS = JSON.parse(localStorage.getItem(LKEY) || '{}') || {};
       if (!VAR.some(function (v) { return v.id === d.S.variant; })) return false;
       S = d.S; stepI = Math.max(0, Math.min(STEPS.length - 1, d.stepI || 0)); stack = d.stack || [];
+      SIDES.forEach(function (s) { if (S.items[s]) S.items[s].rot = 0; }); // no turning for now (3.12)
       SIDES.forEach(function (s) { var x = S.items[s]; if (x && x.type === 'logo' && x.logoId && !LOGOS[x.logoId]) delete S.items[s]; });
       return true;
     } catch (e) { return false; }
@@ -668,8 +673,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /* the cap types as line drawings from the side (3.12, the owner: "the photos look like the colours, the difference is still not clear"): low and soft against tall and structured, a gold mark for the height */
   var SHAPE_ICON = {
-    dad: '<svg viewBox="0 0 120 70" width="120" height="70"><path d="M8 58 H112" stroke="#DDD3BD" stroke-width="1"/><path d="M98 56 C98 40 84 30 64 30 C46 30 36 38 33 52 L33 56 Z" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><path d="M64 30 C58 38 56 47 57 56" fill="none" stroke="#171717" stroke-width="1.4"/><path d="M34 54 C24 55 14 58 8 64 C18 62 28 60 38 58" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><circle cx="66" cy="29.5" r="2" fill="#171717"/><path d="M114 30 V56" stroke="#AE8E42" stroke-width="1.6"/><path d="M111 30 H117 M111 56 H117" stroke="#AE8E42" stroke-width="1.6"/></svg>',
-    baseball: '<svg viewBox="0 0 120 70" width="120" height="70"><path d="M8 58 H112" stroke="#DDD3BD" stroke-width="1"/><path d="M98 56 C98 30 86 12 62 12 C48 12 40 18 38 26 L36 56 Z" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><path d="M62 12 C56 24 54 40 55 56" fill="none" stroke="#171717" stroke-width="1.4"/><path d="M37 54 L6 57 L8 61 L40 58" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><circle cx="64" cy="11.5" r="2" fill="#171717"/><path d="M114 12 V56" stroke="#AE8E42" stroke-width="1.6"/><path d="M111 12 H117 M111 56 H117" stroke="#AE8E42" stroke-width="1.6"/></svg>'
+    dad: '<svg viewBox="0 4 104 64" width="120" height="70"><path d="M4 58 H102" stroke="#DDD3BD" stroke-width="1"/><path d="M98 56 C98 40 84 30 64 30 C46 30 36 38 33 52 L33 56 Z" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><path d="M64 30 C58 38 56 47 57 56" fill="none" stroke="#171717" stroke-width="1.4"/><path d="M34 54 C24 55 14 58 8 64 C18 62 28 60 38 58" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><circle cx="66" cy="29.5" r="2" fill="#171717"/></svg>',
+    baseball: '<svg viewBox="0 4 104 64" width="120" height="70"><path d="M4 58 H102" stroke="#DDD3BD" stroke-width="1"/><path d="M98 56 C98 30 86 12 62 12 C48 12 40 18 38 26 L36 56 Z" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><path d="M62 12 C56 24 54 40 55 56" fill="none" stroke="#171717" stroke-width="1.4"/><path d="M37 54 L6 57 L8 61 L40 58" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><circle cx="64" cy="11.5" r="2" fill="#171717"/></svg>'
   };
   var n = 0;
   function tile(attrs, on, inner) { return '<button class="tile' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + inner + '</button>'; }
@@ -693,6 +698,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     return out;
   }
 
+  var lastScreen = '';
   function render(pop) {
     var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
     n = 0;
@@ -751,7 +757,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     if (name === 'cap') {
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
       // 3.12 (the owner: "instead of only the words baseball / dad cap, an icon that shows the type, so the difference is clear"): two cards with the cap seen from the side, its short description and price
-      h = '<div class="shapes">' + Object.keys(M.shapes).map(function (k) { var rep = VAR.find(function (q2) { return q2.shape === k && q2.name.indexOf('שחור') === 0; }) || VAR.find(function (q2) { return q2.shape === k; }); return '<button class="shp' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><span class="img">' + (SHAPE_ICON[k] || capSVG(rep, 'right', null)) + '</span><b>' + esc(M.shapes[k].name) + '</b><small>' + esc(M.shapes[k].desc || '') + '</small><span class="pr">₪' + PRICE[k] + '</span></button>'; }).join('') + '</div>' +
+      h = '<div class="shapes">' + Object.keys(M.shapes).map(function (k) { var rep = VAR.find(function (q2) { return q2.shape === k && q2.name.indexOf('שחור') === 0; }) || VAR.find(function (q2) { return q2.shape === k; }); return '<button class="shp' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><span class="img">' + (SHAPE_ICON[k] || capSVG(rep, 'right', null)) + '</span><span class="tx"><b>' + esc(M.shapes[k].name) + ' · ₪' + PRICE[k] + '</b><small>' + esc(M.shapes[k].desc || '') + '</small></span></button>'; }).join('') + '</div>' +
         '<div class="grid gbig">' + VAR.filter(function (q2) { return q2.shape === S.capTab; }).map(function (cv) {
           return tile('data-variant="' + cv.id + '"', cv.id === S.variant, '<span class="img">' + capSVG(cv, S.side, S.items[S.side]) + '</span><b>' + esc(cv.name) + '</b>');
         }).join('') + '</div>';
@@ -766,12 +772,11 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
       }).join('') + '</div>';
     }
     if (name === 'place') {
-      q = ['גודל ומיקום', touch ? 'גוררים באצבע · מהעיגול בפינה משנים גודל · מסובבים בפס למטה' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה משנים גודל · מסובבים בפס למטה'];
+      // 3.12 (the owner: "let's drop turning altogether for now"): size and place only
+      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה משנים גודל'];
       h = '<div id="smallbox">' + smallBox(x, G) + '</div>' +
         '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
-        '<div class="slider"><span>↺</span><input type="range" id="rot" min="-180" max="180" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><span>↻</span><output id="rotv"></output></div>' +
-        '<div class="poschips"><button class="cat" data-straight="1">ישר</button>' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-        '<button class="capswap" data-capedit="1"><span class="dot" style="background:' + v.hex + '"></span>' + esc(M.shapes[v.shape].name) + ' · ' + esc(v.name) + '<b>להחליף כובע</b></button>';
+        '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'more') {
       q = ['לרקום עוד משהו?', 'עוד רקמה במקום נוסף, +₪' + EXTRA + ' לכל מקום'];
@@ -793,7 +798,13 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
       q = ['ההזמנה שלכם', 'בודקים שהכול נכון'];
       h = orderHTML(true); go = 'הוספה לסל'; gold = true;
     }
+    // 3.12 (the owner: "the change-cap row at the top of the design panel, all the time"): on every screen once there is a design, except the cap screen itself and the summary
+    if (done().length && name !== 'cap' && name !== 'sum')
+      h = '<button class="capswap" data-capedit="1"><span class="dot" style="background:' + v.hex + '"></span><span class="cn">' + esc(M.shapes[v.shape].name) + ' · ' + esc(v.name) + '</span><b>להחליף כובע</b></button>' + h;
     $('qt').textContent = q[0]; $('qs').textContent = q[1];
+    // the same screen drawn again after a tap (a design, a colour): no entrance animation, so the tiles stay still under the finger
+    // (3.12, the owner: "in the book you have to tap almost twice before a design is chosen")
+    $('tiles').classList.toggle('still', name === lastScreen); lastScreen = name;
     $('tiles').innerHTML = h;
     setGo(go, goOn, gold);
     $('back').disabled = stack.length === 0;
@@ -925,7 +936,6 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
     T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); if (b.dataset.low) toast('הצבע הזה כמעט לא ייראה על הכובע'); }; });
     var ro = $('rot'); if (ro) { ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, G); drawPreview(false); }; ro.onchange = commit; }
-    T.querySelectorAll('[data-straight]').forEach(function (b) { b.onclick = function () { x.rot = 0; fitInside(x, G); drawPreview(true); commit(); }; });
     var sl = $('scale'); if (sl) { sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, G); drawPreview(false); }; sl.onchange = commit; }
     T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, G, POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); commit(); }; });
     T.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { stack.push({ step: 'more', side: S.side }); S.side = b.dataset.side; stepI = STEPS.indexOf('type'); render(true); }; });
