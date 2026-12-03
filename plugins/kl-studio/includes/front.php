@@ -570,7 +570,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }
   var SH = 'filter:drop-shadow(0 1.2px 1.2px rgba(0,0,0,.4))';
   function textEl(txt, fo, fs, px, py, col, extra) {
-    return '<text x="' + px + '" y="' + py + '" text-anchor="middle" dominant-baseline="central" direction="rtl" font-family="' + esc(fo.css) + '" font-weight="' + fo.w + '" font-size="' + fs.toFixed(1) + '" fill="' + col + '"' + (extra || '') + '>' + esc(txt) + '</text>';
+    return '<text x="' + px + '" y="' + py + '" text-anchor="middle" dominant-baseline="central" direction="' + (hasHeb(txt) ? 'rtl' : 'ltr') + '" font-family="' + esc(fo.css) + '" font-weight="' + fo.w + '" font-size="' + fs.toFixed(1) + '" fill="' + col + '"' + (extra || '') + '>' + esc(txt) + '</text>';
   }
   function decoInner(x, G) {
     if (!x || !x.type) return '';
@@ -847,8 +847,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     if (name === 'design' && x.type === 'text') {
       var two = !!(x.text2 || '').trim() || x.line2;
       q = ['מה כותבים?', 'כותבים, ולוחצים על הגופן שאוהבים'];
-      h = '<input class="field" id="txt" maxlength="18" placeholder="' + (two ? 'שורה ראשונה' : 'כותבים כאן') + '" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
-        (two ? '<div class="capfield"><input class="field" id="txt2" maxlength="18" placeholder="שורה שנייה" value="' + esc(x.text2 || '') + '" autocomplete="off" enterkeyhint="done"><button type="button" class="xbtn" id="del2" aria-label="להסיר את השורה השנייה">✕</button></div>'
+      h = '<input class="field" id="txt" dir="auto" maxlength="18" placeholder="' + (two ? 'שורה ראשונה' : 'כותבים כאן') + '" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
+        (two ? '<div class="capfield"><input class="field" id="txt2" dir="auto" maxlength="18" placeholder="שורה שנייה" value="' + esc(x.text2 || '') + '" autocomplete="off" enterkeyhint="done"><button type="button" class="xbtn" id="del2" aria-label="להסיר את השורה השנייה">✕</button></div>'
           : '<button type="button" class="addline" id="add2">+ שורה שנייה</button>') +
         (two ? '' : '<div class="arcs">' + [[0, 'ישר', 'M4,14 H28'], [1, 'קשת למעלה', 'M4,18 Q16,4 28,18'], [-1, 'קשת למטה', 'M4,8 Q16,22 28,8']].map(function (a) {
           var on = Math.sign(x.arc || 0) === a[0];

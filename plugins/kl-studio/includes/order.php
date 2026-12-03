@@ -101,7 +101,8 @@ function kls_production_svg( $side, $it, $area ) {
 		$sag  = abs( $arc ) / 100 * $tw * 0.32;
 		$h    = $two ? max( $lh * 2.32 + $lh * 0.6, 10 ) : max( $fs * 1.3 + $sag, 10 );
 		$W    = $maxW;
-		$attr = ' text-anchor="middle" direction="rtl" font-family="' . esc_attr( $f ? "'" . $f['hatch'] . "'," . $f['css'] : 'Arial' ) . '" font-weight="' . ( $f ? (int) $f['w'] : 900 ) . '" font-size="' . round( $fs, 2 ) . '" fill="' . esc_attr( $col ) . '"';
+		// right to left only for Hebrew (3.12: in English a full stop at the end came out at the start)
+		$attr = ' text-anchor="middle" direction="' . ( preg_match( '/\p{Hebrew}/u', $it['text'] . ( $it['text2'] ?? '' ) ) ? 'rtl' : 'ltr' ) . '" font-family="' . esc_attr( $f ? "'" . $f['hatch'] . "'," . $f['css'] : 'Arial' ) . '" font-weight="' . ( $f ? (int) $f['w'] : 900 ) . '" font-size="' . round( $fs, 2 ) . '" fill="' . esc_attr( $col ) . '"';
 		$body = '';
 		if ( $two ) { // two lines, the second under the first (kiosk: gap of 0.32 of a line)
 			$y1    = $h / 2 - ( $lh * 1.32 ) / 2;
@@ -113,7 +114,7 @@ function kls_production_svg( $side, $it, $area ) {
 			$ym    = $h / 2 + ( $arc > 0 ? $sag / 2 : -$sag / 2 );
 			$yc    = $ym + ( $arc > 0 ? -2 * $sag : 2 * $sag );
 			$body .= '<defs><path id="kls-arc" d="M' . round( $x0, 2 ) . ',' . round( $ym, 2 ) . ' Q' . round( $W / 2, 2 ) . ',' . round( $yc, 2 ) . ' ' . round( $x1, 2 ) . ',' . round( $ym, 2 ) . '"/></defs>';
-			$body .= '<text dominant-baseline="central"' . str_replace( ' direction="rtl"', '', $attr ) . '><textPath href="#kls-arc" startOffset="50%">' . esc_html( $it['text'] ) . '</textPath></text>';
+			$body .= '<text dominant-baseline="central"' . preg_replace( '/ direction="(rtl|ltr)"/', '', $attr ) . '><textPath href="#kls-arc" startOffset="50%">' . esc_html( $it['text'] ) . '</textPath></text>';
 		} else {
 			$body .= '<text x="' . ( $W / 2 ) . '" y="' . round( $h / 2, 2 ) . '" dominant-baseline="central"' . $attr . '>' . esc_html( $it['text'] ) . '</text>';
 		}
