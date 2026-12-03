@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KLS_VERSION', '0.8.1' );
+define( 'KLS_VERSION', '0.8.2' );
 define( 'KLS_FILE', __FILE__ );
 define( 'KLS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KLS_URL', plugin_dir_url( __FILE__ ) );

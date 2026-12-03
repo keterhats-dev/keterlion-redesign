@@ -1160,7 +1160,7 @@ html.embed #ideasTop{display:none}
     if (name === 'type') {
       var others = done().filter(function (s) { return s !== S.side; }).length, firstOne = !done().length;
       // the mockup's first sheet: three tiles in a row (the ready caps moved to the "רעיונות" tool on the cap)
-      q = firstOne ? ['מה רוקמים?', 'רקמה אמיתית · גם כובע אחד'] : ['מה רוקמים ' + ON[S.side] + '?', ''];
+      q = firstOne ? ['מה רוקמים?', ''] : ['מה רוקמים ' + ON[S.side] + '?', ''];
       h = '<div class="three">' + [['gallery', 'ספר הרקמות', GAL.length + ' עיצובים'], ['text', 'טקסט', 'שם, תאריך, מילה'], ['logo', 'הלוגו שלכם', 'מעלים קובץ']].map(function (t) {
         return '<button type="button" class="' + (x && x.type === t[0] ? 'on' : '') + '" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
       }).join('') + '</div>';
