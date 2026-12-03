@@ -408,7 +408,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .vdots i{width:7px;height:7px;border-radius:50%;background:var(--line);box-sizing:border-box}
 .vdots i.has{background:none;border:1.5px solid var(--ink)}
 .vdots i.on{background:var(--ink);border:0;width:18px;border-radius:4px}
-.ptag.back{cursor:pointer;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#AE8E42;text-underline-offset:3px;pointer-events:auto}
+.ptag.back{cursor:pointer;color:#fff;background:var(--ink);font-weight:600;font-size:13px;padding:6px 14px;border-radius:999px;bottom:-4px;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .ptag.warn{color:#B4231B;font-weight:600}
 .warnbox{display:flex;flex-direction:column;gap:8px;background:#FFF5F3;border:1px solid #F3CFC9;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#8A1F17;line-height:1.4}
 .warnbox button{align-self:flex-start;border:0;background:#B4231B;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
@@ -621,7 +621,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     var sw = x && filled(x) && smallWarn(x, G);
     if (sw) { tagT = 'האותיות קטנות מדי לרקמה (' + sw.toFixed(1) + ' ס״מ, צריך לפחות ' + MIN_LETTER + ')'; warnTag = true; }
     if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
-    if (look) { tagT = LABEL[vs] + (sz ? '' : ' · אין כאן רקמה') + ' · חזרה ל' + LABEL[S.side]; warnTag = false; }
+    // another place of the cap: a button to design it (3.12, the owner: "someone who turns to a side and wants to design it, let them")
+    if (look) { tagT = sz ? '✎ לשנות את הרקמה ' + ON[vs] : '+ לרקום ' + ON[vs] + (done().length ? ' · תוספת ₪' + EXTRA : ''); warnTag = false; }
     // the four places of the cap, always (3.12, the owner: "browse between all four sides"): arrows, a swipe, and four dots
     // (a filled dot = the place shown; a ring = a place with a design)
     var nav = '<button class="vnav vprev" data-vstep="-1" aria-label="הצד הקודם"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -1154,8 +1155,19 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   var swipe = null;
   $('preview').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-vstep],[data-vback]'); if (!b) return;
-    if (b.dataset.vstep) turnView(+b.dataset.vstep); else { viewSide = null; drawPreview(true); }
+    if (b.dataset.vstep) turnView(+b.dataset.vstep); else goSide(viewSide);
   });
+  // design the place being looked at: one with a design opens on the same kind of screen (or size and position),
+  // an empty one starts with "what to embroider"
+  function goSide(s) {
+    if (!s) return;
+    var st = STEPS[stepI], had = filled(S.items[s]);
+    stack.push({ step: st, side: S.side });
+    viewSide = null; S.side = s; sel = false;
+    stepI = STEPS.indexOf(had ? (['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && st !== 'cap' ? st : 'place') : 'type');
+    if (had && STEPS[stepI] === 'thread' && !needThread()) stepI = STEPS.indexOf('place');
+    lastScreen = ''; render(true); $('tiles').scrollTop = 0;
+  }
   $('preview').addEventListener('pointerup', function (e) {
     if (!swipe) return; var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turnView(dx < 0 ? 1 : -1); // right to left: a swipe to the left shows the next place
