@@ -230,7 +230,7 @@ button{cursor:pointer}
 .tile .img{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
 .tile .img svg{width:100%;height:100%;display:block}
 .tile .art{width:100%;aspect-ratio:1.35;display:grid;place-items:center;color:var(--ink)}
-.tile .art svg{max-width:72%;max-height:72%}
+.tile .art svg,.tile .art img{max-width:72%;max-height:72%}
 /* list rows (the first question, "more"): modern cards with an icon, a title and the price */
 .rows{display:flex;flex-direction:column;gap:10px}
 .row{position:relative;display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--white);border-radius:var(--r);padding:14px 16px;text-align:right;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .15s var(--ease),box-shadow .2s,border-color .2s;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
@@ -329,7 +329,8 @@ button{cursor:pointer}
 .gbig .tile{padding:6px 6px 10px}
 .gbig .tile b{font-size:15px}
 .gbig .tile .art{aspect-ratio:1.25}
-.gbig .tile .art svg{max-width:86%;max-height:86%}
+.gbig .tile .art svg,.gbig .tile .art img{max-width:86%;max-height:86%}
+.tile .art img{width:86%;height:86%;object-fit:contain;display:block}
 .gbig .fontsample{font-size:30px;height:58px}
 .gbig .tile small{font-size:13px}
 /* thread colours: cards that look like thread, not plain dots */
@@ -721,6 +722,17 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   /* "caps designed here" (1.12, the owner: "show caps people designed, ready made from what they designed"): a tap loads the
      same design onto the cap. In the prototype these are EXAMPLES put together from the book; in the real tool they come from
      real orders the owner picks, with the customer's consent. */
+  /* the book's tiles show each design as an image (3.12, the owner: "the first tap is still delayed"): 67 inline drawings
+     (~800KB) kept the phone busy right after the book opened, so the first tap waited. An image is decoded off the main
+     thread and only when it scrolls into view. Made once per design, in the ink colour; the cap itself keeps the drawing. */
+  function galImg(g) {
+    if (!g.img) {
+      var s = g.s.replace(/currentColor/g, '#171717');
+      if (s.indexOf('xmlns=') < 0) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      g.img = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
+    }
+    return g.img;
+  }
   function capNamed(name) { return VAR.find(function (q) { return q.shape === 'dad' && q.name.indexOf(name) === 0; }) || VAR[0]; }
   function quickPicks() {
     var monos = GAL.filter(function (g) { return g.m; }), used = {}, gs = [];
@@ -759,7 +771,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
       var list = GAL.filter(function (g) { return S.cat === 'הכול' || g.c === S.cat; });
       h =
         '<div class="cats">' + ['הכול'].concat(CATS).map(function (c) { return '<button class="cat' + (c === S.cat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
-        '<div class="grid gbig">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art">' + g.s + '</span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
+        '<div class="grid gbig">' + list.map(function (g) { return tile('data-id="' + g.id + '"', x.id === g.id, '<span class="art"><img src="' + galImg(g) + '" alt="" decoding="async"></span><b>' + esc(g.short) + '</b>'); }).join('') + '</div>';
       goOn = !!x.id; go = x.id ? 'בחרתי' : 'בוחרים עיצוב';
     }
     if (name === 'design' && x.type === 'text') {
