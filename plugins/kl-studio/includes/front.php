@@ -143,7 +143,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .card .img{display:block;position:relative;aspect-ratio:1;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .kll .card .img>svg{width:100%;height:100%;display:block}
 .kll .card .img>img{width:100%;height:100%;object-fit:contain;display:block}
-.kll .card .img.idea img{position:absolute;display:block;max-width:none}.kll .card .img.idea img.art{object-fit:contain}
+.kll .card .img.idea img{position:absolute;display:block;max-width:none;height:auto;object-fit:fill}.kll .card .img.idea img.art{object-fit:contain}
 .kll .card b{display:block;font-weight:500;font-size:12.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kll .card small{display:none}
 .kll .cats{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:0 16px}.kll .cats button{flex:none;border:1px solid var(--ink);border-radius:4px;padding:4px 10px;font:500 12.5px Heebo,sans-serif;background:#fff;color:var(--ink);cursor:pointer}.kll .cats button.on{background:var(--ink);color:#fff}
 .kll .wait{min-height:104px;display:grid;place-items:center;color:var(--sub);font-size:13px;width:100%}
