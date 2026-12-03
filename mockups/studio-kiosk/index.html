@@ -477,6 +477,52 @@ html.embed #ideasTop{display:none}
 .bar3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-left:1px solid var(--line);background:#fff;font:500 13px Heebo;color:var(--ink)}
 .bar3 .buy{flex-direction:row;background:var(--ink);color:#fff;font-size:16px;font-weight:700;border:0}
 .app:not([data-step=view]) .below,.app:not([data-step=view]) .bar3{display:none}
+/* the cart as a drawer in the tool (3.12, the owner, with hatstore screenshots): adding opens it with the real cart, the
+   brand bar's bag opens it too, and nothing takes you out of the design until checkout */
+.cartbg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);animation:fade .2s both}
+.cartbg[hidden]{display:none}
+.cartp{position:absolute;top:0;bottom:0;left:0;width:88%;max-width:420px;background:#fff;display:flex;flex-direction:column;box-shadow:6px 0 30px rgba(0,0,0,.2);animation:slin .28s var(--ease) both}
+@keyframes slin{from{transform:translateX(-100%)}to{transform:none}}
+.cartp header{flex:none;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.cartp header b{font-size:20px;font-weight:700}
+.cartp .cx{width:40px;height:40px;border:0;background:var(--soft);border-radius:50%;font-size:16px;color:var(--ink)}
+.cartl{flex:1;min-height:0;overflow-y:auto;padding:6px 16px}
+.cline{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cline img{width:96px;height:96px;object-fit:contain;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.cline b{display:block;font-size:15px;font-weight:700;line-height:1.3}
+.cline .s{font-size:13px;color:var(--sub);line-height:1.4}
+.cline .p{font-size:15px;font-weight:700;margin-top:4px}
+.cline .p small{font-weight:400;color:var(--sub);font-size:12.5px;margin-inline-start:6px}
+.cline .act{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.cline .del{width:42px;height:42px;border:0;background:var(--soft);border-radius:4px;display:grid;place-items:center;color:var(--ink)}
+.cline .cq{display:flex;align-items:center;background:var(--soft);border-radius:4px}
+.cline .cq button{width:42px;height:42px;border:0;background:none;font:400 20px Heebo;color:var(--ink)}
+.cline .cq button:disabled{opacity:.3}
+.cline .cq output{min-width:40px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.cartf{flex:none;background:var(--soft);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.cartf .tot{text-align:center;font-size:18px;font-weight:700}
+.cartf a,.cartf button{display:flex;align-items:center;justify-content:center;height:54px;border-radius:4px;font:700 16px Heebo;text-decoration:none}
+.cartf .ck{background:var(--ink);color:#fff;border:0}
+.cartf .more{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.cartf .all{height:auto;font-weight:500;font-size:13.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.cartl .hint{margin-top:30px}
+/* the order sheet as a quantity table (as in hatstore): the price per cap by quantity, an arrow on the row of the chosen quantity */
+.qtab{width:100%;max-width:330px;margin:4px auto 0;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.qtab td{padding:9px 12px;text-align:center}
+.qtab tr:nth-child(even) td{background:var(--soft)}
+.qtab tr.on td{background:var(--ink);color:#fff;font-weight:700}
+.qtab tr{cursor:pointer}
+.qtab td.a{width:24px;padding:0;background:none!important;color:var(--gold);font-weight:700;font-size:18px}
+.qtw{position:relative;margin:0 22px}
+.qtw .ar{position:absolute;color:var(--gold);font-weight:700;font-size:18px;transition:top .2s}
+.qrow{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:4px;padding:6px 6px 6px 14px;margin:14px 0 0}
+.qrow>span{font-size:15px;font-weight:500;padding-inline-start:8px}
+.qrow .cq{display:flex;align-items:center}
+.qrow .cq button{width:44px;height:44px;border:0;background:#fff;border-radius:4px;font:400 22px Heebo;color:var(--ink)}
+.qrow .cq output{min-width:44px;text-align:center;font-weight:700;font-size:18px}
+.qsum{margin:12px 0 0;font-size:15px}
+.qsum div{display:flex;justify-content:space-between;padding:3px 2px}
+.qsum .big{font-size:22px;font-weight:700}
 @media (min-width:820px){
   .app{grid-template-rows:auto auto 1fr auto auto}
   .app>.stagew{grid-row:3/6}
@@ -515,6 +561,7 @@ html.embed #ideasTop{display:none}
   </div>
 </div>
 <div class="sheetbg" id="sheet" hidden><div class="sheet" id="sheetin"></div></div>
+<div class="cartbg" id="cartd" hidden><aside class="cartp" role="dialog" aria-label="הסל"><header><b>הסל</b><button type="button" class="cx" id="cartx" aria-label="סגירה">✕</button></header><div class="cartl" id="cartl"></div><footer class="cartf" id="cartf"></footer></aside></div>
 
 <script>
 (function () {
@@ -729,6 +776,7 @@ html.embed #ideasTop{display:none}
   /* ---------- saving (4): the design is kept in this browser, so coming back continues where it stopped ---------- */
   var KEY = 'kls-kiosk-v1', LKEY = 'kls-kiosk-logos-v1';
   function persist() {
+    if (addedSnap && addedSnap === snapState()) return; // already in the cart: the next visit starts fresh
     try { localStorage.setItem(KEY, JSON.stringify({ S: S, stepI: stepI, stack: stack, t: Date.now() })); } catch (e) {}
   }
   function persistLogos() { try { localStorage.setItem(LKEY, JSON.stringify(LOGOS)); } catch (e) { try { localStorage.removeItem(LKEY); } catch (e2) {} } }
@@ -942,12 +990,14 @@ html.embed #ideasTop{display:none}
         '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'sum') { // the quantity and the order in one sheet (the mockup's "הוספה לסל")
-      q = ['ההזמנה שלכם', 'אותו עיצוב. ככל שיותר, כל כובע זול יותר'];
-      h = '<div class="qty"><button data-q="1" aria-label="יותר">+</button><output>' + S.qty + '</output><button data-q="-1" aria-label="פחות">−</button></div>' +
-        '<div class="grid g2">' + [[1, 1, 'כובע אחד'], [2, 5, '2–5 כובעים'], [6, 9, '6–9 כובעים'], [10, 23, '10–23 כובעים']].map(function (t) {
-          var save = S.qty, p; S.qty = t[0]; p = perCap(); S.qty = save;
-          return tile('data-qset="' + t[0] + '"', S.qty >= t[0] && S.qty <= t[1], '<b>' + t[2] + '</b><span class="pr">₪' + p + ' לכובע</span>');
-        }).join('') + '</div><p class="hint">24 ומעלה? יש מחירון לעסקים</p>' + orderHTML(true); go = 'הוספה לסל';
+      // as in hatstore (3.12): a table of the price per cap by quantity, the chosen row black with arrows, then the quantity
+      q = ['כמה כובעים?', 'אותו עיצוב. ככל שיותר, כל כובע זול יותר'];
+      h = '<table class="qtab"><tbody>' + [[1, 1, 'כובע אחד'], [2, 5, '2–5 כובעים'], [6, 9, '6–9 כובעים'], [10, 23, '10–23 כובעים']].map(function (t) {
+          var save = S.qty, p, on = S.qty >= t[0] && S.qty <= t[1]; S.qty = t[0]; p = perCap(); S.qty = save;
+          return '<tr class="' + (on ? 'on' : '') + '" data-qset="' + t[0] + '"><td class="a">' + (on ? '←' : '') + '</td><td>' + t[2] + '</td><td>₪' + p + ' לכובע</td><td class="a">' + (on ? '→' : '') + '</td></tr>';
+        }).join('') + '</tbody></table><p class="hint">24 ומעלה? יש מחירון לעסקים</p>' +
+        '<div class="qrow"><span>כמות</span><div class="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>' + S.qty + '</output><button type="button" data-q="1" aria-label="יותר">+</button></div></div>' +
+        orderHTML(true); go = 'הוספה לסל';
       // the logo rule the plugin asks the customer to accept (settings.php kls_logo_rules): adding to the cart accepts it
       if (done().some(function (s) { return S.items[s].type === 'logo'; })) h += '<p class="hint">אחרי ההזמנה בודקים כל לוגו. אם הוא לא מתאים לרקמה, נחזור אליכם ב-WhatsApp ונתאים אותו יחד. אם לא נמצא פתרון, תקבלו החזר כספי</p>';
     }
@@ -1299,14 +1349,52 @@ html.embed #ideasTop{display:none}
       fd.append('previews', JSON.stringify(previews));
       return post(CFG.ajax.add, fd);
     }).then(function (d) {
-      setGo('נוסף לסל ✓', false, false);
+      adding = false;
       try { localStorage.removeItem(KEY); } catch (e) {} // the design is in the cart now; the next visit starts fresh
-      (CFG.embed ? window.top : window).location.href = d.cart_url || CFG.cart; // inside the page: the whole page goes to the cart
+      addedSnap = snapState();
+      if (CFG.embed || !CFG.ajax.cart) { window.top.location.href = d.cart_url || CFG.cart; return; } // inside the page: the whole page goes to the cart
+      // the cart opens as a drawer here, with the line just added (3.12, as in hatstore); the design stays on the screen
+      stepI = STEPS.indexOf('view'); render(false); openCart();
     }).catch(function (e) {
       adding = false; render();
       toast(e && e.message ? e.message : 'לא הצלחנו להוסיף לסל. נסו שוב.');
     });
   }
+
+  /* ---------- the cart drawer (3.12): the real cart of the site, without leaving the tool ---------- */
+  var addedSnap = null; // the design that went to the cart is not saved again for the next visit
+  var TRASH = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function cartCall(o) {
+    var fd = new FormData(); fd.append('nonce', CFG.nonce); Object.keys(o || {}).forEach(function (k) { fd.append(k, o[k]); });
+    return post(CFG.ajax.cart, fd);
+  }
+  function openCart() {
+    $('cartd').hidden = false;
+    if (!CFG || !CFG.ajax || !CFG.ajax.cart) { $('cartl').innerHTML = '<p class="hint">בהדמיה אין סל אמיתי. באתר כאן נפתח הסל עם הכובעים שהוספתם</p>'; $('cartf').innerHTML = ''; return; }
+    $('cartl').innerHTML = '<p class="hint">טוענים את הסל…</p>'; $('cartf').innerHTML = '';
+    cartCall({}).then(drawCart).catch(function (e) { $('cartl').innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
+  }
+  function closeCart() { $('cartd').hidden = true; }
+  function drawCart(d) {
+    var c = $('bcount'); c.textContent = d.count; c.hidden = !d.count;
+    $('cartl').innerHTML = d.lines.length ? d.lines.map(function (l) {
+      return '<div class="cline"><img src="' + esc(l.img) + '" alt=""><div><b>' + esc(l.name) + '</b>' + (l.sub ? '<div class="s">' + esc(l.sub) + '</div>' : '') +
+        l.info.map(function (t) { return '<div class="s">' + esc(t) + '</div>'; }).join('') +
+        '<div class="p">₪' + Math.round(l.total) + (l.qty > 1 ? '<small>₪' + Math.round(l.each) + ' לכובע</small>' : '') + '</div></div>' +
+        '<div class="act"><button type="button" class="del" data-cdel="' + esc(l.key) + '" aria-label="להוציא מהסל">' + TRASH + '</button>' +
+        '<div class="cq"><button type="button" data-ckey="' + esc(l.key) + '" data-cq="' + (l.qty - 1) + '"' + (l.qty < 2 ? ' disabled' : '') + ' aria-label="פחות">−</button><output>' + l.qty + '</output><button type="button" data-ckey="' + esc(l.key) + '" data-cq="' + (l.qty + 1) + '"' + (l.max && l.qty >= l.max ? ' disabled' : '') + ' aria-label="יותר">+</button></div></div></div>';
+    }).join('') : '<p class="hint">הסל ריק</p>';
+    $('cartf').innerHTML = (d.lines.length ? '<div class="tot">סה״כ: ₪' + Math.round(d.total) + '</div><a class="ck" href="' + esc(d.checkout) + '" target="_top">למעבר לתשלום</a>' : '') +
+      '<button type="button" class="more" id="cartmore">' + (addedSnap ? 'לעצב עוד כובע' : 'להמשיך לעצב') + '</button><a class="all" href="' + esc(d.cart) + '" target="_top">לסל המלא באתר</a>';
+    $('cartmore').onclick = function () { if (addedSnap) startOver(); else closeCart(); };
+    $('cartl').querySelectorAll('[data-cdel]').forEach(function (b) { b.onclick = function () { busy(); cartCall({ op: 'remove', key: b.dataset.cdel }).then(drawCart).catch(cartErr); }; });
+    $('cartl').querySelectorAll('[data-cq]').forEach(function (b) { b.onclick = function () { busy(); cartCall({ op: 'qty', key: b.dataset.ckey, qty: b.dataset.cq }).then(drawCart).catch(cartErr); }; });
+  }
+  function busy() { $('cartl').querySelectorAll('button').forEach(function (b) { b.disabled = true; }); }
+  function cartErr(e) { toast(e && e.message ? e.message : 'לא הצלחנו לעדכן את הסל'); openCart(); }
+  $('cartx').onclick = closeCart;
+  $('cartd').onclick = function (e) { if (e.target.id === 'cartd') closeCart(); };
+  $('bcart').onclick = function (e) { if (CFG && CFG.embed) return; e.preventDefault(); openCart(); }; // the bag opens the drawer, not the cart page
 
   $('shareTop').onclick = function () {
     if (!done().length) { toast('בוחרים רקמה קודם, ואז אפשר לשמור תמונה'); return; }

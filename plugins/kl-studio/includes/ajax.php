@@ -8,6 +8,91 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'wc_ajax_kls_upload', 'kls_ajax_upload' );
 add_action( 'wc_ajax_kls_add_to_cart', 'kls_ajax_add_to_cart' );
+add_action( 'wc_ajax_kls_cart', 'kls_ajax_cart' );
+
+/**
+ * ?wc-ajax=kls_cart: the cart as a side drawer in the tool (3.12, the owner: "when adding to the cart, the site's cart
+ * opens and updates, as in hatstore; ours takes you out of the design"). Returns the lines and the total; op=qty sets a
+ * line's quantity (the price per cap is worked out again by the cart), op=remove takes a line out.
+ */
+function kls_ajax_cart() {
+	if ( ! kls_check_request() ) {
+		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	$cart = WC()->cart;
+	if ( ! $cart ) {
+		kls_fail( 'הסל לא זמין כרגע.' );
+	}
+	$op  = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';
+	$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
+	if ( $op && ! $cart->get_cart_item( $key ) ) {
+		kls_fail( 'השורה הזאת כבר לא בסל.' );
+	}
+	if ( 'remove' === $op ) {
+		$cart->remove_cart_item( $key );
+	} elseif ( 'qty' === $op ) {
+		$line = $cart->get_cart_item( $key );
+		$qty  = max( 1, (int) ( $_POST['qty'] ?? 1 ) );
+		if ( ! empty( $line['kls'] ) ) {
+			$qty = min( $qty, (int) kls_settings()['max_qty'] );
+		}
+		$cart->set_quantity( $key, $qty, false );
+	}
+	$cart->calculate_totals();
+	$lines = array();
+	foreach ( $cart->get_cart() as $k => $line ) {
+		$p    = $line['data'];
+		$img  = ! empty( $line['kls']['previews'] ) ? ( $line['kls']['previews']['front'] ?? reset( $line['kls']['previews'] ) ) : wp_get_attachment_image_url( $p->get_image_id(), 'woocommerce_thumbnail' );
+		$info = array();
+		if ( ! empty( $line['kls']['design']['items'] ) ) { // a designed cap: short, in the customer's words (the cart page keeps the production details)
+			$labels = kls_sides();
+			foreach ( $line['kls']['design']['items'] as $side => $it ) {
+				$t = kls_find( kls_threads(), 'code', $it['thread'] ?? '' );
+				if ( 'gallery' === $it['type'] ) {
+					$g = kls_gallery()[ $it['id'] ] ?? null;
+					$what = 'ספר הרקמות: ' . ( $g ? kls_design_name( $g ) : '' );
+				} elseif ( 'text' === $it['type'] ) {
+					$what = '"' . $it['text'] . '"' . ( ! empty( $it['text2'] ) ? ' / "' . $it['text2'] . '"' : '' );
+				} else {
+					$what = 'הלוגו שלכם';
+				}
+				$info[] = $labels[ $side ] . ': ' . $what . ( $t && 'logo' !== $it['type'] ? ', חוט ' . $t['name'] : '' );
+			}
+		} else {
+			foreach ( apply_filters( 'woocommerce_get_item_data', array(), $line ) as $d ) {
+				$info[] = html_entity_decode( wp_strip_all_tags( ( isset( $d['key'] ) ? $d['key'] . ': ' : '' ) . ( $d['display'] ?? $d['value'] ?? '' ) ), ENT_QUOTES, 'UTF-8' );
+			}
+		}
+		$sub = array();
+		foreach ( $line['variation_id'] ? $p->get_variation_attributes() : array() as $attr => $val ) {
+			$tax = str_replace( 'attribute_', '', $attr );
+			$term = taxonomy_exists( $tax ) ? get_term_by( 'slug', $val, $tax ) : false;
+			$val  = $term ? $term->name : $val;
+			if ( '' !== $val && ! is_numeric( $val ) ) {
+				$sub[] = $val;
+			}
+		}
+		$parent  = $line['variation_id'] ? wc_get_product( $line['product_id'] ) : $p;
+		$lines[] = array(
+			'key'   => $k,
+			'name'  => $parent ? $parent->get_name() : $p->get_name(),
+			'sub'   => implode( ' · ', $sub ),
+			'info'  => $info,
+			'img'   => $img ? $img : wc_placeholder_img_src(),
+			'qty'   => (int) $line['quantity'],
+			'each'  => (float) $p->get_price(),
+			'total' => (float) $line['line_total'] + (float) $line['line_tax'],
+			'max'   => ! empty( $line['kls'] ) ? (int) kls_settings()['max_qty'] : 0,
+		);
+	}
+	wp_send_json_success( array(
+		'lines'    => $lines,
+		'total'    => (float) $cart->get_cart_contents_total() + (float) $cart->get_cart_contents_tax(),
+		'count'    => $cart->get_cart_contents_count(),
+		'checkout' => wc_get_checkout_url(),
+		'cart'     => wc_get_cart_url(),
+	) );
+}
 
 /**
  * The studio page can be served from a cache, so a guest's nonce may be old.
