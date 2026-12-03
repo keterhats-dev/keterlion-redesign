@@ -818,6 +818,9 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     renderProg(name);
     drawPreview(pop);
     bind(); commit();
+    // inside the custom-design page only the start is shown (3.12, the owner: "show the start of the cap design in the page, and once you
+    // go on to the next step, go into a full page"): the next step opens the tool full screen; the progress is saved, so it goes on there
+    if (CFG && CFG.embed && CFG.full && name !== 'type') { persist(); window.top.location.href = CFG.full; }
   }
   /* the step bar: five stages a customer understands; "more" (another place) still counts as placing, the summary as the quantity */
   var PROG = [['רקמה', 'design', ['type', 'design']], ['כובע', 'cap', ['cap']], ['חוט', 'thread', ['thread']], ['מיקום', 'place', ['place', 'more']], ['כמות', 'qty', ['qty', 'sum']]];
@@ -1252,6 +1255,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     if (CFG && CFG.embed) { document.documentElement.classList.add('embed'); return; } // inside the custom-design page: the site's header is right above, no brand bar
     var home = (CFG && CFG.home) || '../../', ref = '';
     try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && (r.pathname + r.search) !== (location.pathname + location.search)) ref = r.href; } catch (e) {} // the custom-design page is /studio/ too, without ?kiosk
+    ref = ref.replace(/[?&]embed=1$/, '').replace(/([?&])embed=1&/, '$1'); // came from the start inside the page: back to the page itself
     $('bexit').href = ref || home; $('blogo').href = home; $('bcart').href = (CFG && CFG.cart) || home;
     if (CFG && CFG.lion) { $('blion').src = CFG.lion; $('blion').hidden = false; }
     if (CFG && CFG.mark) { $('bmark').src = CFG.mark; $('bmark').hidden = false; document.querySelector('.btxt').hidden = true; }
@@ -1271,6 +1275,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
+    if (CFG && CFG.embed) { stepI = 0; stack = []; } // inside the page: always the start (the next step goes full screen)
     setupBrand(); $('loading').remove(); render(); window.klsReady = true;
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }

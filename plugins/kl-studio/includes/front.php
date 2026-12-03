@@ -105,7 +105,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 14px;padding:0 20px}.kll .cats button{flex:none;border:1px solid var(--ink);border-radius:4px;padding:7px 13px;font:500 13px Heebo,sans-serif;background:#fff;color:var(--ink);cursor:pointer}.kll .cats button.on{background:var(--ink);color:#fff}
 .kll .appb{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
 .kll .frame{margin:0 -20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
-.kll .frame iframe{display:block;width:100%;height:min(860px,max(640px,calc(100svh - 70px)));border:0}
+.kll .frame iframe{display:block;width:100%;height:700px;border:0} /* the start of the tool: the cap and "what to embroider" (the next step opens full screen) */
 .kll .wait{min-height:120px;display:grid;place-items:center;color:var(--sub);font-size:14px}
 .kll .cta{position:relative;margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0}
 .kll .btn.k{background:var(--ink);color:#fff}.kll .btn.big{width:100%;height:60px;font-size:18px;justify-content:space-between;padding:0 24px}
@@ -124,10 +124,8 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 <section class="strip"><img src="{{PHOTO}}" alt=""><div class="w in"><div class="eb">עיצוב אישי</div><h1>מה שבראש שלך,<br>על הראש שלך<i>.</i></h1><div class="sm">גם כובע אחד · נחלת בנימין 13</div></div></section>
 <div class="w">
   <section class="sec"><div class="hd"><div><h2>נרקמו פה לאחרונה<i>.</i></h2><p>לוחצים על כובע, והוא נפתח בכלי העיצוב.</p></div></div><div class="rail" id="kll-real"><div class="wait">טוענים…</div></div></section>
-  <section class="cta" id="design"><div class="hd"><div><h2>עצבו את שלכם<i>.</i></h2><p>גם כובע אחד, בלי מינימום. סקיצה ב-WhatsApp לפני שרוקמים.</p></div></div>
-    <a class="btn k big" href="{{KIOSK}}">להתחיל לעצב ←</a>
-    <div class="opts"><a href="{{KIOSK}}"><b>ספר הרקמות</b><small>67 עיצובים · מ-₪150</small></a><a href="{{KIOSK}}"><b>שם או טקסט</b><small>ישר או בקשת</small></a><a href="{{KIOSK}}"><b>הלוגו שלכם</b><small>לחברה, לאירוע</small></a></div>
-    <iframe id="kll-tool" src="{{TOOL}}" title="" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;top:0;width:390px;height:844px;opacity:0;pointer-events:none;border:0"></iframe></section>
+  <section class="appb" id="design"><div class="hd"><div><h2>עצבו את שלכם<i>.</i></h2><p>מתחילים כאן, וממשיכים במסך מלא. גם כובע אחד.</p></div></div>
+    <div class="frame"><iframe id="kll-tool" src="{{TOOL}}" title="כלי העיצוב, ההתחלה" allow="clipboard-write; web-share"></iframe></div></section>
   <section class="sec"><div class="hd"><div><h2>השראה מספר הרקמות<i>.</i></h2><p>כל עיצוב כבר על כובע. לוחצים, והוא נפתח בכלי.</p></div></div><div class="cats" id="kll-cats"></div><div class="rail" id="kll-ideas"><div class="wait">טוענים…</div></div></section>
 </div>
 <section class="shirtb"><div class="w"><span class="tag">חדש</span><h3>גם חולצה<br>בעיצוב אישי<i>.</i></h3><p>הטקסט או הלוגו שלכם בהדפס בצבע מלא, בחזית ובגב. 6 צבעים, S עד 3XL.</p><div class="imgs">{{SHIRTIMGS}}</div><a class="btn" href="{{SHIRT}}">לעצב חולצה · ₪219 ←</a></div></section>
@@ -220,6 +218,7 @@ add_action( 'template_redirect', function () {
 			'maxQty' => (int) $s['max_qty'],
 			'cart'   => wc_get_cart_url(),
 			'embed'  => $embed,
+			'full'   => add_query_arg( 'kiosk', '1', get_permalink() ), // inside the page, the next step opens the tool here, full screen
 			// the brand bar (3.12): home page, the site's logo files (the header's lion and wordmark, uploaded 10.2026), items in the cart
 			'home'      => home_url( '/' ),
 			'cartCount' => WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0,
@@ -1109,6 +1108,9 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     renderProg(name);
     drawPreview(pop);
     bind(); commit();
+    // inside the custom-design page only the start is shown (3.12, the owner: "show the start of the cap design in the page, and once you
+    // go on to the next step, go into a full page"): the next step opens the tool full screen; the progress is saved, so it goes on there
+    if (CFG && CFG.embed && CFG.full && name !== 'type') { persist(); window.top.location.href = CFG.full; }
   }
   /* the step bar: five stages a customer understands; "more" (another place) still counts as placing, the summary as the quantity */
   var PROG = [['רקמה', 'design', ['type', 'design']], ['כובע', 'cap', ['cap']], ['חוט', 'thread', ['thread']], ['מיקום', 'place', ['place', 'more']], ['כמות', 'qty', ['qty', 'sum']]];
@@ -1543,6 +1545,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     if (CFG && CFG.embed) { document.documentElement.classList.add('embed'); return; } // inside the custom-design page: the site's header is right above, no brand bar
     var home = (CFG && CFG.home) || '../../', ref = '';
     try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && (r.pathname + r.search) !== (location.pathname + location.search)) ref = r.href; } catch (e) {} // the custom-design page is /studio/ too, without ?kiosk
+    ref = ref.replace(/[?&]embed=1$/, '').replace(/([?&])embed=1&/, '$1'); // came from the start inside the page: back to the page itself
     $('bexit').href = ref || home; $('blogo').href = home; $('bcart').href = (CFG && CFG.cart) || home;
     if (CFG && CFG.lion) { $('blion').src = CFG.lion; $('blion').hidden = false; }
     if (CFG && CFG.mark) { $('bmark').src = CFG.mark; $('bmark').hidden = false; document.querySelector('.btxt').hidden = true; }
@@ -1562,6 +1565,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
+    if (CFG && CFG.embed) { stepI = 0; stack = []; } // inside the page: always the start (the next step goes full screen)
     setupBrand(); $('loading').remove(); render(); window.klsReady = true;
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
