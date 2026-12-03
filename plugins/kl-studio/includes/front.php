@@ -679,11 +679,13 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
 html.embed #ideasTop{display:none}
 .stagew .vnav{width:40px;height:50px;border-radius:0;border:0;box-shadow:none;background:rgba(255,255,255,.9)}
 .stagew .vprev{right:0}.stagew .vnext{left:0}
-.app.first[data-step=type] .stagew::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:4;pointer-events:none}
+/* 3.12 (the owner, hatstore again): no sheet until + is tapped; the cap starts alone with the dashed area and the bottom bar */
 /* the sheet */
 .sheetp{position:absolute;left:0;right:0;bottom:0;margin:0;flex:none;max-height:62%;padding-bottom:env(safe-area-inset-bottom,0px);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);z-index:6}
 .app[data-step=cap] .sheetp,.app[data-step=sum] .sheetp{max-height:calc(100% - 110px);height:calc(100% - 110px)}
-.grabl{margin:9px auto 6px}
+.grabl{margin:9px auto 6px;position:relative;cursor:pointer;touch-action:none}
+.grabl::before{content:"";position:absolute;inset:-14px -60px} /* a big area to tap or pull the sheet down */
+.sheetp .q{touch-action:none}
 .sdone{position:absolute;top:8px;left:12px;z-index:3;border:0;background:var(--soft);border-radius:999px;padding:6px 14px;font:700 13.5px Heebo;color:var(--ink)}
 .sdone[hidden]{display:none}
 .sheetp:has(.sdone:not([hidden])) .grabl{margin-bottom:24px} /* a row of its own for "סיום", so it covers nothing */
@@ -1026,7 +1028,7 @@ html.embed #ideasTop{display:none}
       var u2 = unitPx(G), aw2 = G.maxW * G.k, ah2 = G.maxH * G.k, c2 = svg.lastIndexOf('</svg>');
       svg = svg.slice(0, c2) + '<g class="addhere"><rect x="' + (G.cx - aw2 / 2) + '" y="' + (G.cy - ah2 / 2) + '" width="' + aw2 + '" height="' + ah2 + '" fill="rgba(255,255,255,.55)" stroke="#AE8E42" stroke-width="' + 1.5 * u2 + '" stroke-dasharray="' + 5 * u2 + ' ' + 4 * u2 + '"/>' +
         '<path d="M' + (G.cx - 11 * u2) + ',' + G.cy + ' H' + (G.cx + 11 * u2) + ' M' + G.cx + ',' + (G.cy - 11 * u2) + ' V' + (G.cy + 11 * u2) + '" stroke="#171717" stroke-width="' + 1.4 * u2 + '"/>' +
-        '<text x="' + G.cx + '" y="' + (G.cy + ah2 / 2 + 15 * u2) + '" text-anchor="middle" dominant-baseline="central" font-family="Heebo,sans-serif" font-weight="500" font-size="' + 12.5 * u2 + '" fill="#171717">לרקום כאן</text></g></svg>';
+        '<text x="' + G.cx + '" y="' + (G.cy + ah2 / 2 + 15 * u2) + '" text-anchor="middle" dominant-baseline="central" font-family="Heebo,sans-serif" font-weight="500" font-size="' + 12.5 * u2 + '" fill="' + (light(v.hex) ? '#171717' : '#fff') + '">לרקום כאן</text></g></svg>';
     }
     var tagT = LABEL[vs] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
     if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול בפינה מגדילים ומקטינים' : 'מעבירים את העכבר על העיצוב · גלגלת או העיגול בפינה משנים גודל';
@@ -1090,13 +1092,13 @@ html.embed #ideasTop{display:none}
   function undo() {
     if (hist.length < 2) return; hist.pop(); var d = JSON.parse(hist[hist.length - 1]);
     S.items = d.items; S.variant = d.variant; S.shape = d.shape;
-    if (!it() && ['design', 'cap', 'thread', 'place'].indexOf(STEPS[stepI]) >= 0) stepI = STEPS.indexOf('type');
+    if (!it() && ['design', 'cap', 'thread', 'place'].indexOf(STEPS[stepI]) >= 0) stepI = STEPS.indexOf('view');
     render(true); toast('בוטל');
   }
 
   /* ---------- the screens: one question each ---------- */
   // 3.12 (the hatstore mockup): "view" is the cap alone with the fixed actions; "sum" is the order with the quantity
-  var STEPS = ['type', 'design', 'cap', 'thread', 'place', 'view', 'sum'], stepI = 0, stack = [];
+  var STEPS = ['type', 'design', 'cap', 'thread', 'place', 'view', 'sum'], stepI = 5, stack = [];
   var STEP_NAME = { type: 'הרקמה', design: 'הרקמה', cap: 'הכובע', thread: 'צבע החוט', place: 'גודל ומיקום', view: 'העיצוב', sum: 'סיכום' };
   function needThread() { var x = it(); if (!x) return false; if (x.type === 'logo') return hasCap(x); if (x.type === 'gallery') { var g = GAL.find(function (q) { return q.id === x.id; }); return !!(g && g.m) || hasCap(x); } return true; }
   function show(name, noPush) {
@@ -1294,8 +1296,9 @@ html.embed #ideasTop{display:none}
     $('qt').textContent = q[0]; $('qs').textContent = q[1]; $('qs').hidden = !q[1];
     $('app').dataset.step = name; $('app').classList.toggle('first', !done().length);
     // "סיום" closes the sheet; on the very first "what to embroider" there is nothing to go back to
-    var sd = $('sdone'); sd.hidden = name === 'view' || (name === 'type' && !done().length);
-    sd.textContent = name === 'type' ? '✕ ביטול' : name === 'sum' ? '✕ סגירה' : 'סיום ✓';
+    var sd = $('sdone'); sd.hidden = name === 'view'; // every sheet can be put away, back to the bottom bar (3.12)
+    sd.textContent = name === 'type' || name === 'sum' ? '✕ סגירה' : 'סיום ✓';
+    $('bmore').lastChild.textContent = done().length ? 'עוד רקמה' : 'להוסיף רקמה';
     renderBelow();
     // the same screen drawn again after a tap (a design, a colour): no entrance animation, so the tiles stay still under the finger
     // (3.12, the owner: "in the book you have to tap almost twice before a design is chosen")
@@ -1308,7 +1311,7 @@ html.embed #ideasTop{display:none}
     bind(); commit();
     // inside the custom-design page only the start is shown (3.12, the owner: "show the start of the cap design in the page, and once you
     // go on to the next step, go into a full page"): the next step opens the tool full screen; the progress is saved, so it goes on there
-    if (CFG && CFG.embed && CFG.full && name !== 'type') { persist(); window.top.location.href = CFG.full; }
+    if (CFG && CFG.embed && CFG.full && name !== 'type' && name !== 'view') { persist(); window.top.location.href = CFG.full; }
   }
   /* the tools as a row of tabs under the sheet (3.12, the hatstore mockup): text · thread colour · arc · two lines · place for a
      text; design · thread · place for the book; logo · place for a logo. A tab opens its tool in the same sheet */
@@ -1355,16 +1358,27 @@ html.embed #ideasTop{display:none}
     if (name === 'cap' || name === 'sum') { var p = stack.pop(); stepI = STEPS.indexOf(p && STEPS.indexOf(p.step) >= 0 && p.step !== name ? p.step : (done().length ? 'view' : 'type')); if (p) S.side = p.side; render(true); return; }
     if (x && x.type === 'text' && mixed(x)) { toast('עברית או אנגלית, לא שתיהן יחד'); return; }
     if (x && !filled(x)) delete S.items[S.side];
-    if (!done().length) { toast('בוחרים רקמה קודם'); return; }
     stack = []; sel = false; stepI = STEPS.indexOf('view'); render(true);
   }
   $('sdone').onclick = finish;
-  $('bmore').onclick = function () { // the next empty place, with its dashed area and a +
+  $('bmore').onclick = function () { // an empty place (this one when it is empty), and what to embroider there
     var e = SIDES.filter(function (s) { return !filled(S.items[s]); }); if (!e.length) { toast('יש רקמה בכל ארבעת המקומות'); return; }
-    goSide(e.indexOf(S.side) >= 0 ? S.side : e[0]); toast('לוחצים על + כדי לרקום כאן');
+    if (e.indexOf(S.side) < 0) goSide(e[0]);
+    show('type');
   };
   $('bcap').onclick = function () { S.capTab = cur().shape; show('cap'); };
-  $('bbuy').onclick = $('bprice').onclick = function () { show('sum'); };
+  $('bbuy').onclick = $('bprice').onclick = function () {
+    if (!done().length) { toast('קודם מוסיפים רקמה: לוחצים על +'); return; }
+    show('sum');
+  };
+  /* the sheet goes down with its handle: a tap on it, or pulling it down (3.12, the owner: "always a way to put the options away
+     and go back to the bar at the bottom") */
+  var pull = null;
+  $('sheetp').addEventListener('pointerdown', function (e) { if (e.target.closest('.grabl,.q')) pull = { y: e.clientY, t: e.target.closest('.grabl') }; });
+  $('sheetp').addEventListener('pointerup', function (e) {
+    if (!pull) return; var dy = e.clientY - pull.y, tap = pull.t && Math.abs(dy) < 8; pull = null;
+    if (dy > 40 || tap) finish();
+  });
   function needThreadOn(side) { var keep = S.side; S.side = side; var r = needThread(); S.side = keep; return r; }
   function setGo(label, on, gold) {
     var pc = perCap();
@@ -1726,7 +1740,7 @@ html.embed #ideasTop{display:none}
   function delSide() {
     if (!S.items[S.side]) return;
     stack.push({ step: STEPS[stepI], side: S.side }); delete S.items[S.side]; sel = false;
-    stepI = STEPS.indexOf('type'); lastScreen = ''; render(true); toast('הרקמה ' + ON[S.side] + ' נמחקה · ↶ ביטול מחזיר אותה');
+    stepI = STEPS.indexOf('view'); lastScreen = ''; render(true); toast('הרקמה ' + ON[S.side] + ' נמחקה · ↶ ביטול מחזיר אותה');
   }
   var editStep = 'place';
   function goSide(s, push) {
@@ -1885,8 +1899,7 @@ html.embed #ideasTop{display:none}
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
-    if (CFG && CFG.embed) { stepI = 0; stack = []; } // inside the page: always the start (the next step goes full screen)
-    if (STEPS[stepI] === 'view' && !done().length) stepI = 0;
+    if (CFG && CFG.embed) { stepI = STEPS.indexOf('view'); stack = []; } // inside the page: always the start (the next step goes full screen)
     setupBrand(); $('loading').remove(); render(); window.klsReady = true;
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
