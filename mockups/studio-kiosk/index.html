@@ -1251,7 +1251,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
   function setupBrand() {
     if (CFG && CFG.embed) { document.documentElement.classList.add('embed'); return; } // inside the custom-design page: the site's header is right above, no brand bar
     var home = (CFG && CFG.home) || '../../', ref = '';
-    try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && r.pathname !== location.pathname) ref = r.href; } catch (e) {}
+    try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && (r.pathname + r.search) !== (location.pathname + location.search)) ref = r.href; } catch (e) {} // the custom-design page is /studio/ too, without ?kiosk
     $('bexit').href = ref || home; $('blogo').href = home; $('bcart').href = (CFG && CFG.cart) || home;
     if (CFG && CFG.lion) { $('blion').src = CFG.lion; $('blion').hidden = false; }
     if (CFG && CFG.mark) { $('bmark').src = CFG.mark; $('bmark').hidden = false; document.querySelector('.btxt').hidden = true; }
@@ -1272,6 +1272,8 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
     setupBrand(); $('loading').remove(); render(); window.klsReady = true;
+    // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
+    var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; });
 })();
