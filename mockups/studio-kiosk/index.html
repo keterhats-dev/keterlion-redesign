@@ -689,7 +689,7 @@ html.embed #ideasTop{display:none}
       var u2 = unitPx(G), aw2 = G.maxW * G.k, ah2 = G.maxH * G.k, c2 = svg.lastIndexOf('</svg>');
       svg = svg.slice(0, c2) + '<g class="addhere"><rect x="' + (G.cx - aw2 / 2) + '" y="' + (G.cy - ah2 / 2) + '" width="' + aw2 + '" height="' + ah2 + '" fill="rgba(255,255,255,.55)" stroke="#AE8E42" stroke-width="' + 1.5 * u2 + '" stroke-dasharray="' + 5 * u2 + ' ' + 4 * u2 + '"/>' +
         '<path d="M' + (G.cx - 11 * u2) + ',' + G.cy + ' H' + (G.cx + 11 * u2) + ' M' + G.cx + ',' + (G.cy - 11 * u2) + ' V' + (G.cy + 11 * u2) + '" stroke="#171717" stroke-width="' + 1.4 * u2 + '"/>' +
-        '<text x="' + G.cx + '" y="' + (G.cy + ah2 / 2 + 15 * u2) + '" text-anchor="middle" dominant-baseline="central" font-family="Heebo,sans-serif" font-weight="500" font-size="' + 12.5 * u2 + '" fill="#171717">לרקום כאן' + (done().length ? ' · ₪' + EXTRA : '') + '</text></g></svg>';
+        '<text x="' + G.cx + '" y="' + (G.cy + ah2 / 2 + 15 * u2) + '" text-anchor="middle" dominant-baseline="central" font-family="Heebo,sans-serif" font-weight="500" font-size="' + 12.5 * u2 + '" fill="#171717">לרקום כאן</text></g></svg>';
     }
     var tagT = LABEL[vs] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
     if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול בפינה מגדילים ומקטינים' : 'מעבירים את העכבר על העיצוב · גלגלת או העיגול בפינה משנים גודל';
@@ -697,7 +697,7 @@ html.embed #ideasTop{display:none}
     if (sw) { tagT = 'האותיות קטנות מדי לרקמה (' + sw.toFixed(1) + ' ס״מ, צריך לפחות ' + MIN_LETTER + ')'; warnTag = true; }
     if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
     // another place of the cap: a button to design it (3.12, the owner: "someone who turns to a side and wants to design it, let them")
-    if (look) { tagT = sz ? '✎ לשנות את הרקמה ' + ON[vs] : '+ לרקום ' + ON[vs] + (done().length ? ' · תוספת ₪' + EXTRA : ''); warnTag = false; }
+    if (look) { tagT = sz ? '✎ לשנות את הרקמה ' + ON[vs] : '+ לרקום ' + ON[vs]; warnTag = false; }
     // the four places of the cap, always (3.12, the owner: "browse between all four sides"): arrows, a swipe, and four dots
     // (a filled dot = the place shown; a ring = a place with a design)
     var nav = '<button class="vnav vprev" data-vstep="-1" aria-label="הצד הקודם"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -870,7 +870,7 @@ html.embed #ideasTop{display:none}
     if (name === 'type') {
       var others = done().filter(function (s) { return s !== S.side; }).length, firstOne = !done().length;
       // the mockup's first sheet: three tiles in a row (the ready caps moved to the "רעיונות" tool on the cap)
-      q = firstOne ? ['מה רוקמים?', 'רקמה אמיתית · גם כובע אחד'] : ['מה רוקמים ' + ON[S.side] + '?', 'כל מקום נוסף +₪' + EXTRA];
+      q = firstOne ? ['מה רוקמים?', 'רקמה אמיתית · גם כובע אחד'] : ['מה רוקמים ' + ON[S.side] + '?', ''];
       h = '<div class="three">' + [['gallery', 'ספר הרקמות', GAL.length + ' עיצובים'], ['text', 'טקסט', 'שם, תאריך, מילה'], ['logo', 'הלוגו שלכם', 'מעלים קובץ']].map(function (t) {
         return '<button type="button" class="' + (x && x.type === t[0] ? 'on' : '') + '" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
       }).join('') + '</div>';
@@ -1000,7 +1000,7 @@ html.embed #ideasTop{display:none}
   function renderBelow() {
     var x = it(), has = filled(x), l = '';
     l = has ? '<button type="button" data-bl="edit"><i>' + PEN + '</i>לשנות את העיצוב</button>' + (needThread() ? '<button type="button" data-bl="thread"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="' + thr(x.thread).hex + '" stroke="rgba(0,0,0,.2)"/></svg></i>צבע החוט</button>' : '')
-      : '<button type="button" data-bl="add"><i>+</i>לרקום ' + ON[S.side] + (done().length ? ' · ₪' + EXTRA : '') + '</button>';
+      : '<button type="button" data-bl="add"><i>+</i>לרקום ' + ON[S.side] + '</button>';
     $('blinks').innerHTML = l;
     $('blinks').querySelectorAll('[data-bl]').forEach(function (b) { b.onclick = function () {
       var k = b.dataset.bl; if (k === 'add') { show('type'); return; }
