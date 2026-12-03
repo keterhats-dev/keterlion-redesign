@@ -50,33 +50,47 @@ function kls_clean_design( $raw ) {
 				'w'      => kls_clamp( $it['w'] ?? 0, 1.5, $maxW ),
 			);
 		} elseif ( 'text' === $type ) {
-			$text = trim( sanitize_text_field( wp_unslash( (string) ( $it['text'] ?? '' ) ) ) );
-			$len  = function_exists( 'mb_strlen' ) ? mb_strlen( $text ) : strlen( $text );
+			$text  = trim( sanitize_text_field( wp_unslash( (string) ( $it['text'] ?? '' ) ) ) );
+			$text2 = trim( sanitize_text_field( wp_unslash( (string) ( $it['text2'] ?? '' ) ) ) ); // the kiosk's second line (3.12)
+			if ( '' === $text ) {
+				$text  = $text2;
+				$text2 = '';
+			}
 			if ( '' === $text ) {
 				continue;
 			}
-			if ( $len > (int) $s['text_max'] ) {
-				return new WP_Error( 'kls', sprintf( 'הטקסט ארוך מ-%d תווים.', (int) $s['text_max'] ) );
+			foreach ( array( $text, $text2 ) as $line ) {
+				$len = function_exists( 'mb_strlen' ) ? mb_strlen( $line ) : strlen( $line );
+				if ( $len > (int) $s['text_max'] ) {
+					return new WP_Error( 'kls', sprintf( 'כל שורה עד %d תווים.', (int) $s['text_max'] ) );
+				}
 			}
+			$all = $text . ' ' . $text2;
 			$fnt = kls_find( kls_fonts(), 'id', $it['font'] ?? '' );
 			if ( ! $fnt || ! kls_find( kls_threads(), 'code', $thr ) ) {
 				return new WP_Error( 'kls', 'הגופן או צבע החוט לא תקינים.' );
 			}
-			if ( empty( $fnt['he'] ) && preg_match( '/\p{Hebrew}/u', $text ) ) {
+			if ( empty( $fnt['he'] ) && preg_match( '/\p{Hebrew}/u', $all ) ) {
 				return new WP_Error( 'kls', sprintf( 'בגופן %s אין אותיות בעברית. בחרו גופן אחר.', $fnt['name'] ) );
 			}
-			if ( empty( $fnt['en'] ) && preg_match( '/[A-Za-z]/', $text ) ) {
+			if ( empty( $fnt['en'] ) && preg_match( '/[A-Za-z]/', $all ) ) {
 				return new WP_Error( 'kls', sprintf( 'בגופן %s אין אותיות באנגלית. בחרו גופן אחר, או כתבו רק בעברית.', $fnt['name'] ) );
 			}
-			if ( preg_match( '/\p{Hebrew}/u', $text ) && preg_match( '/[A-Za-z]/', $text ) ) {
-				return new WP_Error( 'kls', 'אפשר לרקום עברית או אנגלית, לא את שתיהן באותה שורה.' );
+			if ( preg_match( '/\p{Hebrew}/u', $all ) && preg_match( '/[A-Za-z]/', $all ) ) {
+				return new WP_Error( 'kls', 'אפשר לרקום עברית או אנגלית, לא את שתיהן יחד.' );
 			}
+			$two            = '' !== $text2;
 			$items[ $side ] = array(
 				'type'   => 'text',
 				'text'   => $text,
+				'text2'  => $text2,
 				'font'   => (string) $it['font'],
 				'thread' => $thr,
-				'h'      => kls_clamp( $it['h'] ?? 0, (float) $s['min_letter'], min( 4, $maxH ) ),
+				// letter height; two lines share the area's height
+				'h'      => kls_clamp( $it['h'] ?? 0, (float) $s['min_letter'], min( 4, $two ? $maxH / 2.32 : $maxH ) ),
+				// one line on an arc: -100..100 (up is positive), as the customer set it
+				'arc'    => $two ? 0 : (int) kls_clamp( $it['arc'] ?? 0, -100, 100 ),
+				'w'      => kls_clamp( $it['w'] ?? 0, 0.5, $maxW ),
 			);
 		} elseif ( 'logo' === $type ) {
 			$token = isset( $it['token'] ) ? (string) $it['token'] : '';
@@ -167,7 +181,8 @@ function kls_describe_design( $side_item ) {
 			return 'ספר הרקמות: ' . ( $g ? kls_design_name( $g ) : $side_item['id'] ) . ( $t ? ', חוט ' . $t['name'] . ' ' . $t['code'] : ', בצבעים שלו' ) . ', רוחב ' . $side_item['w'] . ' ס״מ';
 		case 'text':
 			$f = kls_find( kls_fonts(), 'id', $side_item['font'] );
-			return 'טקסט: "' . $side_item['text'] . '", גופן ' . ( $f ? $f['name'] . ' (ב-Hatch: ' . $f['hatch'] . ')' : $side_item['font'] ) . ', חוט ' . ( $t ? $t['name'] . ' ' . $t['code'] : '' ) . ', אות ' . $side_item['h'] . ' ס״מ';
+			$arc = (int) ( $side_item['arc'] ?? 0 );
+			return 'טקסט: "' . $side_item['text'] . '"' . ( ! empty( $side_item['text2'] ) ? ' / "' . $side_item['text2'] . '" (שתי שורות)' : '' ) . ( $arc ? ', בקשת ' . ( $arc > 0 ? 'למעלה' : 'למטה' ) . ' ' . abs( $arc ) . '%' : '' ) . ', גופן ' . ( $f ? $f['name'] . ' (ב-Hatch: ' . $f['hatch'] . ')' : $side_item['font'] ) . ', חוט ' . ( $t ? $t['name'] . ' ' . $t['code'] : '' ) . ', אות ' . $side_item['h'] . ' ס״מ';
 		case 'logo':
 			return 'הלוגו של הלקוח, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)';
 	}

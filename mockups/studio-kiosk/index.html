@@ -131,7 +131,7 @@ button{cursor:pointer}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
 .sheet h2{margin:0 0 12px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px;background:var(--white);z-index:30}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 18px;border-radius:999px;font-size:14px;z-index:25;white-space:nowrap;animation:up .3s var(--ease) both}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 18px;border-radius:16px;font-size:14px;z-index:25;white-space:normal;max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.35;animation:up .3s var(--ease) both}
 /* size and position: a bigger cap to work on, a slider, quick position chips */
 .preview.placing{height:44vh;max-height:440px;cursor:grab}
 .preview .handle{cursor:nesw-resize}
@@ -301,7 +301,9 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     .map(function (f) { return { name: f[0], css: f[1], w: f[2], he: !!f[3] }; });
   var SIDES = ['front', 'right', 'left', 'back'], LABEL = { front: 'חזית', right: 'צד ימין', left: 'צד שמאל', back: 'מאחור' }, ON = { front: 'בחזית', right: 'בצד הימני', left: 'בצד השמאלי', back: 'מאחור' };
   var PRICE = { dad: 100, baseball: 109 }, ADD = { gallery: 50, text: 79, logo: 129 }, EXTRA = 35;
-  var M, VAR = [], GAL = [], CATS = [];
+  var M, VAR = [], GAL = [], CATS = [], CFG = window.KLS_CFG || null; // CFG: set by the plugin (cart endpoints, nonce, live prices and stock)
+  // the kiosk's fonts, in order, as the plugin knows them (settings.php kls_fonts ids)
+  var FONT_IDS = ['ariel', 'aharoni', 'frank', 'david', 'narkis', 'hazvi', 'sharon', 'manuel', 'mantova', 'stam', 'guttman', 'block2', 'arial', 'times', 'impact', 'rockwell'];
   var S = { shape: 'dad', variant: null, items: {}, side: 'front', qty: 1, cat: 'הכול', capTab: 'dad' };
   var LOGOS = {}; // id → { orig, clean, w, h, cw, ch } (kept out of the items, so undo and saving stay light)
   var $ = function (id) { return document.getElementById(id); };
@@ -464,9 +466,9 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 
   /* ---------- price (as in the plugin) ---------- */
   function perCap() {
-    var v = cur(), l = done(); if (!l.length) return PRICE[v.shape];
+    var v = cur(), l = done(); if (!l.length) return v.price || PRICE[v.shape];
     var first = S.qty === 1 ? Math.max.apply(null, l.map(function (s) { return typePrice(S.items[s]); })) : (S.qty <= 5 ? 50 : S.qty <= 9 ? 10 : 0);
-    return PRICE[v.shape] + first + EXTRA * (l.length - 1);
+    return (v.price || PRICE[v.shape]) + first + EXTRA * (l.length - 1);
   }
 
   /* ---------- saving (4): the design is kept in this browser, so coming back continues where it stopped ---------- */
@@ -650,6 +652,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     if (name === 'sum') {
       q = ['ההזמנה שלכם', 'בודקים שהכול נכון'];
       h = orderHTML(true); go = 'הוספה לסל'; gold = true;
+      // the logo rule the plugin asks the customer to accept (settings.php kls_logo_rules): adding to the cart accepts it
+      if (done().some(function (s) { return S.items[s].type === 'logo'; })) h += '<p class="hint">אחרי ההזמנה בודקים כל לוגו. אם הוא לא מתאים לרקמה, נחזור אליכם ב-WhatsApp ונתאים אותו יחד. אם לא נמצא פתרון, תקבלו החזר כספי</p>';
     }
     // 3.12 (the owner: "the change-cap row at the top of the design panel, all the time"): on every screen once there is a design, except the cap screen itself and the summary
     if (done().length && name !== 'cap' && name !== 'sum')
@@ -813,7 +817,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }
   $('go').onclick = function () {
     var name = STEPS[stepI];
-    if (name === 'sum') { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
+    if (name === 'sum') { addToCart(); return; }
     if (name === 'place' && done().length > 1) { stack.push({ step: 'place', side: S.side }); S.side = done()[0]; stepI = STEPS.indexOf('more'); render(true); return; }
     show(nextAfter(name));
   };
@@ -886,6 +890,63 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
       return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
     });
   }
+  /* ---------- 3.12: add to the real cart (on the site; the local prototype only shows a note) ----------
+     What goes to the plugin (pricing.php kls_clean_design): the cap variation, the quantity, and per side the design in cm
+     (width, letter height, offset from the area's centre), the font's id, the thread, the second line and the arc.
+     A logo is uploaded first (the cleaned version when the customer kept it) and goes as a token. Every side also sends a
+     PNG preview, which the cart, the order and the emails show. The plugin checks it all and sets the price itself. */
+  function dataToBlob(d) { var p = d.split(','), b = atob(p[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: (p[0].match(/data:([^;]+)/) || [])[1] || 'image/png' }); }
+  function post(url, fd) {
+    return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return { success: false }; }); }).then(function (j) {
+      if (!j || !j.success) throw new Error((j && j.data && j.data.message) || 'לא הצלחנו להוסיף לסל. נסו שוב.');
+      return j.data;
+    });
+  }
+  function uploadLogo(x) {
+    var L = LOGOS[x.logoId], useClean = x.clean !== false && !!L.clean, k = useClean ? 'tokClean' : 'tokOrig';
+    if (L[k]) return Promise.resolve(L[k]);
+    var fd = new FormData(); fd.append('nonce', CFG.nonce); fd.append('file', dataToBlob(useClean ? L.clean : L.orig), 'logo.png');
+    return post(CFG.ajax.upload, fd).then(function (d) { L[k] = d.token; persistLogos(); return d.token; });
+  }
+  function sidePNG(v, side) {
+    return sideSVG(v, side, 600).then(function (im) {
+      var c = document.createElement('canvas'); c.width = c.height = 600; var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 600); g.globalCompositeOperation = 'multiply'; g.drawImage(im, 0, 0, 600, 600);
+      return c.toDataURL('image/png');
+    }).catch(function () { return ''; });
+  }
+  var adding = false;
+  function addToCart() {
+    if (!CFG) { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
+    if (adding) return;
+    var v = cur(), sides = done();
+    var small = sides.filter(function (s) { return smallWarn(S.items[s], geo(v, s)); });
+    if (small.length) { toast('האותיות ' + ON[small[0]] + ' קטנות מדי לרקמה. מגדילים אותן קודם'); S.side = small[0]; show('place'); return; }
+    if (S.qty > CFG.maxQty) { toast('עד ' + CFG.maxQty + ' כובעים. לכמות גדולה יותר יש מחירון לעסקים'); return; }
+    adding = true; setGo('מוסיפים לסל…', false, true);
+    var items = {}, previews = {};
+    Promise.all(sides.map(function (s) {
+      var x = S.items[s], G = geo(v, s), sz = sizeOf(x, G), o = { type: x.type, thread: x.thread, dx: +(x.dx || 0).toFixed(2), dy: +(x.dy || 0).toFixed(2), w: +(sz.w / G.k).toFixed(2) };
+      if (x.type === 'gallery') o.id = x.id;
+      if (x.type === 'text') { o.text = (x.text || '').trim(); o.text2 = (x.text2 || '').trim(); o.font = FONT_IDS[x.font]; o.h = +(letterCm(x, G) || 0).toFixed(2); o.arc = x.arc || 0; }
+      items[s] = o;
+      return Promise.all([x.type === 'logo' ? uploadLogo(x).then(function (t) { o.token = t; o.ok = 1; }) : null, sidePNG(v, s).then(function (p) { if (p) previews[s] = p; })]);
+    })).then(function () {
+      var fd = new FormData();
+      fd.append('nonce', CFG.nonce);
+      fd.append('design', JSON.stringify({ variation: v.id, qty: S.qty, items: items }));
+      fd.append('previews', JSON.stringify(previews));
+      return post(CFG.ajax.add, fd);
+    }).then(function (d) {
+      setGo('נוסף לסל ✓', false, true);
+      try { localStorage.removeItem(KEY); } catch (e) {} // the design is in the cart now; the next visit starts fresh
+      location.href = d.cart_url || CFG.cart;
+    }).catch(function (e) {
+      adding = false; render();
+      toast(e && e.message ? e.message : 'לא הצלחנו להוסיף לסל. נסו שוב.');
+    });
+  }
+
   $('shareTop').onclick = function () {
     if (!done().length) { toast('בוחרים רקמה קודם, ואז אפשר לשמור תמונה'); return; }
     $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><p class="hint" id="shotwait" style="text-align:start">מכינים את התמונה…</p>';
@@ -978,6 +1039,12 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   Promise.all([fetch(BASE + 'data/cap-model.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); }), fetch(BASE + 'data/gallery.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); })]).then(function (d) {
     M = d[0];
     VAR = M.variants.map(function (v) { return { id: v.id, shape: v.shape, slug: v.slug, name: v.name, hex: v.hex, front: v.front, vb: v.vb, ppcm: v.ppcm, c: v.c }; });
+    if (CFG) { // on the site: only caps that are on sale and in stock, at their live price
+      VAR = VAR.filter(function (v) { var c = CFG.caps[v.id]; return c && c.stock; });
+      VAR.forEach(function (v) { v.price = +CFG.caps[v.id].price; });
+      Object.keys(PRICE).forEach(function (k) { var p = VAR.filter(function (v) { return v.shape === k; }).map(function (v) { return v.price; }); if (p.length) PRICE[k] = Math.min.apply(null, p); });
+      M.shapes = Object.keys(M.shapes).reduce(function (o, k) { if (VAR.some(function (v) { return v.shape === k; })) o[k] = M.shapes[k]; return o; }, {});
+    }
     GAL = d[1].map(function (g) { var m = g.s.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100]; var parts = g.n.split(/\s+-\s+/), heb = parts.find(function (x) { return /[֐-׿]/.test(x); }); return { id: String(g.id), c: g.c, m: g.m, s: g.s, vb: vb, dw: g.dw || 0, short: (heb || parts[0]).replace(/\s*\d+(\.\d+)?\s*cm$/i, '').trim() }; });
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;

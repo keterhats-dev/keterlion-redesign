@@ -92,11 +92,32 @@ function kls_production_svg( $side, $it, $area ) {
 		return $head . '<svg xmlns="http://www.w3.org/2000/svg" width="' . round( $w, 2 ) . 'mm" height="' . round( $h, 2 ) . 'mm" viewBox="0 0 ' . round( $w, 2 ) . ' ' . round( $h, 2 ) . '">' . $inner . '</svg>';
 	}
 	if ( 'text' === $it['type'] ) {
-		$f  = kls_find( kls_fonts(), 'id', $it['font'] );
-		$fs = (float) $it['h'] * 10 / 0.72;
-		$h  = max( $fs * 1.3, 10 );
-		return $head . '<svg xmlns="http://www.w3.org/2000/svg" width="' . $maxW . 'mm" height="' . round( $h, 2 ) . 'mm" viewBox="0 0 ' . $maxW . ' ' . round( $h, 2 ) . '">'
-			. '<text x="' . ( $maxW / 2 ) . '" y="' . round( $h / 2, 2 ) . '" text-anchor="middle" dominant-baseline="central" direction="rtl" font-family="' . esc_attr( $f ? "'" . $f['hatch'] . "'," . $f['css'] : 'Arial' ) . '" font-weight="' . ( $f ? (int) $f['w'] : 900 ) . '" font-size="' . round( $fs, 2 ) . '" fill="' . esc_attr( $col ) . '">' . esc_html( $it['text'] ) . '</text></svg>';
+		$f    = kls_find( kls_fonts(), 'id', $it['font'] );
+		$fs   = (float) $it['h'] * 10 / 0.72;
+		$lh   = (float) $it['h'] * 10;
+		$two  = ! empty( $it['text2'] );
+		$arc  = $two ? 0 : (int) ( $it['arc'] ?? 0 );
+		$tw   = ! empty( $it['w'] ) ? min( (float) $it['w'] * 10, $maxW ) : $maxW; // the text's width as the customer sized it
+		$sag  = abs( $arc ) / 100 * $tw * 0.32;
+		$h    = $two ? max( $lh * 2.32 + $lh * 0.6, 10 ) : max( $fs * 1.3 + $sag, 10 );
+		$W    = $maxW;
+		$attr = ' text-anchor="middle" direction="rtl" font-family="' . esc_attr( $f ? "'" . $f['hatch'] . "'," . $f['css'] : 'Arial' ) . '" font-weight="' . ( $f ? (int) $f['w'] : 900 ) . '" font-size="' . round( $fs, 2 ) . '" fill="' . esc_attr( $col ) . '"';
+		$body = '';
+		if ( $two ) { // two lines, the second under the first (kiosk: gap of 0.32 of a line)
+			$y1    = $h / 2 - ( $lh * 1.32 ) / 2;
+			$body .= '<text x="' . ( $W / 2 ) . '" y="' . round( $y1, 2 ) . '" dominant-baseline="central"' . $attr . '>' . esc_html( $it['text'] ) . '</text>';
+			$body .= '<text x="' . ( $W / 2 ) . '" y="' . round( $y1 + $lh * 1.32, 2 ) . '" dominant-baseline="central"' . $attr . '>' . esc_html( $it['text2'] ) . '</text>';
+		} elseif ( $arc ) { // one line on an arc: a curve through the middle of the letters, up or down by the sag
+			$x0    = ( $W - $tw ) / 2;
+			$x1    = $x0 + $tw;
+			$ym    = $h / 2 + ( $arc > 0 ? $sag / 2 : -$sag / 2 );
+			$yc    = $ym + ( $arc > 0 ? -2 * $sag : 2 * $sag );
+			$body .= '<defs><path id="kls-arc" d="M' . round( $x0, 2 ) . ',' . round( $ym, 2 ) . ' Q' . round( $W / 2, 2 ) . ',' . round( $yc, 2 ) . ' ' . round( $x1, 2 ) . ',' . round( $ym, 2 ) . '"/></defs>';
+			$body .= '<text dominant-baseline="central"' . str_replace( ' direction="rtl"', '', $attr ) . '><textPath href="#kls-arc" startOffset="50%">' . esc_html( $it['text'] ) . '</textPath></text>';
+		} else {
+			$body .= '<text x="' . ( $W / 2 ) . '" y="' . round( $h / 2, 2 ) . '" dominant-baseline="central"' . $attr . '>' . esc_html( $it['text'] ) . '</text>';
+		}
+		return $head . '<svg xmlns="http://www.w3.org/2000/svg" width="' . $W . 'mm" height="' . round( $h, 2 ) . 'mm" viewBox="0 0 ' . $W . ' ' . round( $h, 2 ) . '">' . $body . '</svg>';
 	}
 	if ( 'logo' === $it['type'] && ! empty( $it['file'] ) && file_exists( $it['file'] ) ) {
 		$info = getimagesize( $it['file'] );
