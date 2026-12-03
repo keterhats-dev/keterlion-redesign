@@ -940,6 +940,13 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     var tx = $('txt'); if (tx) { tx.oninput = function () { x.text = tx.value; typed(); }; tx.onchange = commit; }
     var tx2 = $('txt2'); if (tx2) { tx2.oninput = function () { x.text2 = tx2.value; typed(); }; tx2.onchange = commit; }
     var a2 = $('add2'); if (a2) a2.onclick = function () { x.line2 = true; x.arc = 0; render(); var f2 = $('txt2'); if (f2) f2.focus(); };
+    // Enter on the phone keyboard (3.12, the owner: "after typing, OK on the keyboard does not go straight on"): from the first line
+    // to the second when there is one, otherwise close the keyboard and go on, as "בחרתי" does
+    [tx, tx2].forEach(function (f) { if (f) f.onkeydown = function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
+      if (f === tx && tx2 && !tx2.value.trim()) { tx2.focus(); return; }
+      f.blur(); commit(); if (textOk(x)) $('go').click();
+    }; });
     var d2 = $('del2'); if (d2) d2.onclick = function () { x.text2 = ''; x.line2 = false; fitInside(x, G); render(true); };
     var fi = $('file'); if (fi) fi.onchange = function () {
       var f = fi.files[0]; if (!f) return;
