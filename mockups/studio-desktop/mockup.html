@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>הדמיה: כלי העיצוב האישי במחשב</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Arvo:wght@700&display=swap">
+<style>
+/* 3.12 (the owner): "the desktop version of the custom design is not fitted well, make me a mockup to put it in order".
+   Desktop: the cap big on one side, a fixed panel on the other, with everything in it (no bottom sheet, no bottom bar). */
+:root{--ink:#171717;--gold:#AE8E42;--line:#DDD3BD;--sub:#6B6B69;--soft:#F3F2EF;--stage:#F6F5F2}
+*{box-sizing:border-box}
+body{margin:0;background:#cfcdc7;font-family:Heebo,system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;background:#fff;display:flex;flex-direction:column;margin:0 0 24px;position:relative;overflow:hidden}
+.lbl{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;z-index:5}
+.brand{height:52px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 28px;font-size:14px;flex:none}
+.brand b{font:700 17px Arvo,Georgia,serif;letter-spacing:.1em}.brand b i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-inline-start:6px}
+.brand span:last-child{justify-self:end;display:flex;align-items:center;gap:8px}
+.brand .cnt{background:var(--gold);color:var(--ink);border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px;font-weight:700}
+.main{flex:1;display:grid;grid-template-columns:1fr 440px;min-height:0}
+/* stage */
+.stage{position:relative;background:var(--stage);display:grid;grid-template-columns:96px 1fr 64px;min-height:0}
+.sides{display:flex;flex-direction:column;gap:10px;padding:24px 16px;align-items:center}
+.sides div{width:64px;text-align:center;font-size:11.5px;color:var(--sub)}
+.sides img{width:64px;height:64px;object-fit:cover;background:#fff;border-radius:6px;display:block;margin-bottom:3px;box-shadow:0 0 0 1px var(--line)}
+.sides .on img{box-shadow:0 0 0 2px var(--ink)}.sides .on{color:var(--ink);font-weight:700}
+.sides .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-inline-start:4px;vertical-align:middle}
+.cap{position:relative;display:grid;place-items:center;min-height:0}
+.cap img{width:min(620px,92%);mix-blend-mode:multiply}
+.add{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:250px;height:110px;border:2px dashed var(--gold);background:rgba(255,255,255,.55);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;color:#fff}
+.add em{font-style:normal;font-size:32px;line-height:1;font-weight:400}
+.txt{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;white-space:nowrap;outline:1.5px dashed rgba(174,142,66,.9);outline-offset:8px}
+.foot{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:12.5px;color:var(--sub)}
+.tools{display:flex;flex-direction:column;gap:10px;padding:24px 12px 0;align-items:center}
+.tools div{width:44px;height:44px;border-radius:10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);display:grid;place-items:center;font-size:17px}
+.tools small{display:block;text-align:center;font-size:10.5px;color:var(--sub);margin:-6px 0 4px}
+/* panel */
+.panel{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#fff}
+.pin{flex:1;overflow:hidden;padding:24px 28px 10px}
+.ph h1{margin:0;font-weight:900;font-size:26px;line-height:1.1}
+.ph p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.sec{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.sec h2{margin:0 0 10px;font-weight:500;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h2 small{font-weight:400;font-size:13px;color:var(--sub)}
+.ptype{display:flex;gap:8px}
+.ptype span{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;font-weight:500}
+.ptype span img{height:40px;width:64px;object-fit:cover}
+.ptype span small{color:var(--sub);font-size:12px;font-weight:400}
+.ptype span.on{border:2px solid var(--ink)}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dots i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.dots i.on{outline:2px solid var(--ink);outline-offset:2px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:14.5px}
+.row:last-child{border:0}
+.row b{font-weight:500;min-width:66px}
+.row span{flex:1;color:var(--sub);font-size:13.5px}
+.row .act{border:1px solid var(--ink);border-radius:4px;padding:6px 12px;font-weight:700;font-size:13px;color:var(--ink)}
+.row.on{background:var(--soft);margin:0 -12px;padding:10px 12px;border-radius:6px;border:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.three span{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;font-size:13.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:4px}
+.three span em{font-style:normal;font-size:22px}
+.three span small{font-weight:400;color:var(--sub);font-size:12px}
+/* panel, editing */
+.back{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:16px -28px 0;padding:0 28px;gap:4px}
+.tabs span{padding:10px 10px 9px;font-size:14px;font-weight:500;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--ink);border-color:var(--ink)}
+.field{margin-top:18px}
+.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+.in{height:48px;border:1px solid var(--line);border-radius:4px;display:flex;align-items:center;padding:0 14px;font-size:16px}
+.ctl{display:grid;grid-template-columns:1fr 150px;gap:10px}
+.stp{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:4px;height:48px;padding:0 6px}
+.stp i{font-style:normal;width:32px;height:32px;display:grid;place-items:center;font-size:18px}
+.fonts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fonts span{border:1px solid var(--line);border-radius:4px;height:52px;display:grid;place-items:center;font-size:17px}
+.fonts span.on{border:2px solid var(--ink)}
+.thr{display:flex;flex-wrap:wrap;gap:8px}.thr i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.thr i.on{outline:2px solid var(--ink);outline-offset:2px}
+.hint{font-size:12.5px;color:var(--sub);margin-top:10px}
+.done{margin-top:18px;border:1px solid var(--ink);border-radius:4px;height:46px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+/* panel bottom: always the price and the cart */
+.pfoot{border-top:1px solid var(--line);padding:14px 28px 18px;display:flex;align-items:center;gap:16px;flex:none}
+.pfoot .pr b{display:block;font-weight:900;font-size:26px;line-height:1}
+.pfoot .pr small{font-size:12.5px;color:var(--sub)}
+.pfoot .buy{flex:1;height:54px;background:var(--ink);color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.note{position:absolute;background:#fff8e6;border:1px dashed var(--gold);font-size:13px;padding:6px 10px;z-index:6;max-width:280px;line-height:1.4}
+</style>
+
+<!-- 1. the start -->
+<div class="screen">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span><span class="cnt">0</span>🛍</span></div>
+  <div class="main">
+    <div class="stage">
+      <div class="sides">
+        <div class="on"><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg">חזית</div>
+        <div><img src="../../plugins/kl-studio/assets/caps/22565-right.jpg">צד ימין</div>
+        <div><img src="../../plugins/kl-studio/assets/caps/22565-left.jpg">צד שמאל</div>
+        <div><img src="../../plugins/kl-studio/assets/caps/22565-back.jpg">גב</div>
+      </div>
+      <div class="cap"><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg"><div class="add"><em>+</em>לרקום כאן</div><div class="foot">חזית · אזור רקמה עד 14 × 6 ס"מ</div></div>
+      <div class="tools"><div>☺</div><small>רעיונות</small><div>↶</div><small>ביטול</small><div>↻</div><small>מההתחלה</small><div>⇪</div><small>תמונה</small></div>
+    </div>
+    <div class="panel">
+      <div class="pin">
+        <div class="ph"><h1>עיצוב אישי</h1><p>Dad Cap · שחור · גם כובע אחד</p></div>
+        <div class="sec"><h2>המוצר <small>18 צבעים</small></h2>
+          <div class="ptype"><span class="on"><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg">Dad Cap<small>₪100</small></span><span><img src="../../plugins/kl-studio/assets/caps/22547-front.jpg">בייסבול<small>₪109</small></span><span><img src="../zakeke-shirts/out/black-front.jpg" style="object-fit:contain">חולצה<small>₪119</small></span></div>
+          <div class="dots"><i class="on" style="background:#141414"></i><i style="background:#EDE7D9"></i><i style="background:#1E2848"></i><i style="background:#C60F2D"></i><i style="background:#6E7350"></i><i style="background:#9DBCD8"></i><i style="background:#7E5BC2"></i><i style="background:#5A3A22"></i><i style="background:#D9C9A8"></i><i style="background:#E6A7B4"></i><i style="background:#3E5E44"></i><i style="background:#D8D8D8"></i></div>
+        </div>
+        <div class="sec"><h2>מה רוקמים בחזית?</h2>
+          <div class="three"><span><em>✿</em>ספר הרקמות<small>+₪50</small></span><span><em>Aא</em>טקסט<small>+₪79</small></span><span><em>⇪</em>הלוגו שלכם<small>+₪129</small></span></div>
+        </div>
+        <div class="sec"><h2>עוד צדדים <small>אפשר לרקום בכל צד</small></h2>
+          <div class="rows">
+            <div class="row"><b>צד ימין</b><span>ריק</span><em class="act">+ לרקום</em></div>
+            <div class="row"><b>צד שמאל</b><span>ריק</span><em class="act">+ לרקום</em></div>
+            <div class="row"><b>גב</b><span>ריק</span><em class="act">+ לרקום</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="pfoot"><div class="pr"><b>₪100</b><small>הנחה מ-2 כובעים</small></div><div class="buy">הוספה לסל</div></div>
+    </div>
+  </div>
+  <div class="note" style="top:120px;left:520px">הפאנל תמיד פתוח: המוצר והצבע, מה רוקמים, ושאר הצדדים. בלי חלון שעולה מלמטה</div>
+  <div class="note" style="top:520px;right:20px;max-width:200px">הצדדים בטור ליד הכובע, והכלים בצד השני</div>
+</div>
+
+<!-- 2. editing text -->
+<div class="screen">
+  <div class="brand"><span>✕ חזרה לאתר</span><b>KETERLION<i></i></b><span><span class="cnt">0</span>🛍</span></div>
+  <div class="main">
+    <div class="stage">
+      <div class="sides">
+        <div class="on"><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg">חזית<span class="dot"></span></div>
+        <div><img src="../../plugins/kl-studio/assets/caps/22565-right.jpg">צד ימין</div>
+        <div><img src="../../plugins/kl-studio/assets/caps/22565-left.jpg">צד שמאל</div>
+        <div><img src="../../plugins/kl-studio/assets/caps/22565-back.jpg">גב</div>
+      </div>
+      <div class="cap"><img src="../../plugins/kl-studio/assets/caps/22565-front.jpg"><div class="txt">יאללה</div><div class="foot">גובה האותיות 3.2 ס"מ · גוררים כדי להזיז</div></div>
+      <div class="tools"><div>☺</div><small>רעיונות</small><div>↶</div><small>ביטול</small><div>↻</div><small>מההתחלה</small><div>⇪</div><small>תמונה</small></div>
+    </div>
+    <div class="panel">
+      <div class="pin">
+        <div class="back">→ חזרה לכל העיצוב</div>
+        <div class="ph" style="margin-top:10px"><h1>טקסט בחזית</h1></div>
+        <div class="tabs"><span class="on">טקסט</span><span>צבע חוט</span><span>קשת</span><span>שתי שורות</span><span>מיקום</span></div>
+        <div class="field"><label>מה כותבים?</label><div class="in">יאללה</div></div>
+        <div class="field ctl"><div><label>גופן</label><div class="in" style="justify-content:space-between">אהרוני <span>⌄</span></div></div><div><label>גודל</label><div class="stp"><i>+</i>3.2 ס"מ<i>−</i></div></div></div>
+        <div class="field"><label>גופנים בעברית</label><div class="fonts"><span class="on" style="font-weight:900">אבג</span><span style="font-weight:500">אבג</span><span style="font-family:serif">אבג</span><span style="font-weight:300">אבג</span></div></div>
+        <div class="field"><label>צבע חוט · לבן</label><div class="thr"><i class="on" style="background:#F6F6F2"></i><i style="background:#D9C49A"></i><i style="background:#8E9196"></i><i style="background:#D8343A"></i><i style="background:#EE86B2"></i><i style="background:#1F4FB5"></i><i style="background:#3E7BD8"></i><i style="background:#1E7A3C"></i><i style="background:#EE7A1E"></i><i style="background:#DDEB1C"></i><i style="background:#6A3C99"></i><i style="background:#A57A4E"></i></div></div>
+        <p class="hint">שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים</p>
+        <div class="done">סיום ✓</div>
+      </div>
+      <div class="pfoot"><div class="pr"><b>₪179</b><small>הנחה מ-2 כובעים</small></div><div class="buy">הוספה לסל</div></div>
+    </div>
+  </div>
+  <div class="note" style="top:120px;left:520px">בעריכה: הלשוניות למעלה, ליד התוכן. במחשב יש מקום, אז הגופן וצבע החוט מוצגים יחד</div>
+  <div class="note" style="bottom:40px;left:520px">למטה בפאנל תמיד: המחיר והוספה לסל</div>
+</div>
