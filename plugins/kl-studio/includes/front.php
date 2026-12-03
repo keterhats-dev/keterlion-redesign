@@ -1001,6 +1001,7 @@ html.embed #ideasTop{display:none}
       if (wmax > aw) { fs *= aw / wmax; wmax = aw; }
       var sag = two ? 0 : Math.abs(x.arc || 0) / 100 * wmax * 0.32, lh = fs * 0.72, th = two ? lh * (2 + gapK) : lh + sag;
       if (th > ah) { var k = ah / th; fs *= k; wmax *= k; sag *= k; lh *= k; th = ah; }
+      if (f > 1) f = Math.max(1, Math.min(f, aw / wmax, ah / th)); // grown past 2.4 cm (3.12): never past the area, whatever is typed
       return { w: wmax * f, h: th * f, fs: fs * f, fo: fo, ls: ls, sag: sag * f, lh: lh * f, gap: lh * gapK * f };
     }
     var dw, dh, g = null;
@@ -1632,7 +1633,7 @@ html.embed #ideasTop{display:none}
     var d2 = $('del2'); if (d2) d2.onclick = function () { x.text2 = ''; x.line2 = false; fitInside(x, G); render(true); };
     var fdd = $('fdd'); if (fdd) fdd.onclick = function () { S.tab = 'font'; render(false); };
     T.querySelectorAll('[data-sz]').forEach(function (b) { b.onclick = function () {
-      x.scale = clampScale((x.scale || 0.72) + 0.05 * +b.dataset.sz); x.pos = 'free'; fitInside(x, G); drawPreview(false); bindSmall(); commit();
+      x.scale = clampScale((x.scale || 0.72) * (+b.dataset.sz > 0 ? 1.1 : 1 / 1.1)); x.pos = 'free'; fitInside(x, G); drawPreview(false); bindSmall(); commit();
     }; });
     var fi = $('file'); if (fi) fi.onchange = function () {
       var f = fi.files[0]; if (!f) return;
@@ -1857,7 +1858,13 @@ html.embed #ideasTop{display:none}
   /* on the cap: one finger moves the design, the corner circle resizes and turns it, two fingers do both */
   var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var drag = null, pts = {}, pinch = null, edge = false;
-  function clampScale(s) { return Math.max(0.25, Math.min(1, s)); }
+  // 3.12 (the owner: "strange, I can't make the letter any bigger"): a text starts with letters up to 2.4 cm, but may grow until it fills
+  // the embroidery area (one letter up to its full height); book designs and logos already fill it at 1
+  function clampScale(s) {
+    var x = it(), G = geo(cur(), S.side), top = 1;
+    if (x && x.type === 'text') { var save = x.scale; x.scale = 1; var sz = sizeOf(x, G); x.scale = save; if (sz) { var b = turned(x, sz); top = Math.max(1, Math.min(G.maxW * G.k / b.w, G.maxH * G.k / b.h)); } }
+    return Math.max(0.25, Math.min(top, s));
+  }
   function ang(ax, ay, bx, by) { return Math.atan2(by - ay, bx - ax) * 180 / Math.PI; }
   // the arrows and the label (back to the place being designed); a sideways swipe where nothing can be moved turns the cap
   var swipe = null;
