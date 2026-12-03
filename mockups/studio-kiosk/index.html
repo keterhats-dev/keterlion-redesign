@@ -227,8 +227,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .shotbtns .go{min-height:50px}
 .shapes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .shp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-align:center}
-.shp .img{width:100%;aspect-ratio:1.5;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.shp .img svg{width:78%;height:auto;aspect-ratio:1}
+.shp .img{width:100%;height:74px;display:flex;align-items:center;justify-content:center}
+.shp .img svg{width:120px;height:70px}
 .shp .img svg>image{mix-blend-mode:multiply}
 .shp b{font-size:16px;font-weight:700}
 .shp small{font-size:12.5px;color:var(--sub)}
@@ -519,6 +519,11 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     logo: '<svg viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* the cap types as line drawings from the side (3.12, the owner: "the photos look like the colours, the difference is still not clear"): low and soft against tall and structured, a gold mark for the height */
+  var SHAPE_ICON = {
+    dad: '<svg viewBox="0 0 120 70" width="120" height="70"><path d="M8 58 H112" stroke="#DDD3BD" stroke-width="1"/><path d="M98 56 C98 40 84 30 64 30 C46 30 36 38 33 52 L33 56 Z" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><path d="M64 30 C58 38 56 47 57 56" fill="none" stroke="#171717" stroke-width="1.4"/><path d="M34 54 C24 55 14 58 8 64 C18 62 28 60 38 58" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><circle cx="66" cy="29.5" r="2" fill="#171717"/><path d="M114 30 V56" stroke="#AE8E42" stroke-width="1.6"/><path d="M111 30 H117 M111 56 H117" stroke="#AE8E42" stroke-width="1.6"/></svg>',
+    baseball: '<svg viewBox="0 0 120 70" width="120" height="70"><path d="M8 58 H112" stroke="#DDD3BD" stroke-width="1"/><path d="M98 56 C98 30 86 12 62 12 C48 12 40 18 38 26 L36 56 Z" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><path d="M62 12 C56 24 54 40 55 56" fill="none" stroke="#171717" stroke-width="1.4"/><path d="M37 54 L6 57 L8 61 L40 58" fill="#fff" stroke="#171717" stroke-width="2.4" stroke-linejoin="round"/><circle cx="64" cy="11.5" r="2" fill="#171717"/><path d="M114 12 V56" stroke="#AE8E42" stroke-width="1.6"/><path d="M111 12 H117 M111 56 H117" stroke="#AE8E42" stroke-width="1.6"/></svg>'
+  };
   var n = 0;
   function tile(attrs, on, inner) { return '<button class="tile' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + inner + '</button>'; }
   function row(attrs, on, ico, title, sub, price) { return '<button class="row' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + ico + '<span class="tx"><b>' + title + '</b><small>' + sub + '</small></span><span class="pr">' + price + '</span>' + CHEV + '</button>'; }
@@ -599,7 +604,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     if (name === 'cap') {
       q = ['איזה כובע?', 'לוחצים על הכובע שאוהבים'];
       // 3.12 (the owner: "instead of only the words baseball / dad cap, an icon that shows the type, so the difference is clear"): two cards with the cap seen from the side, its short description and price
-      h = '<div class="shapes">' + Object.keys(M.shapes).map(function (k) { var rep = VAR.find(function (q2) { return q2.shape === k && q2.name.indexOf('שחור') === 0; }) || VAR.find(function (q2) { return q2.shape === k; }); return '<button class="shp' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><span class="img">' + capSVG(rep, 'right', null) + '</span><b>' + esc(M.shapes[k].name) + '</b><small>' + esc(M.shapes[k].desc || '') + '</small><span class="pr">₪' + PRICE[k] + '</span></button>'; }).join('') + '</div>' +
+      h = '<div class="shapes">' + Object.keys(M.shapes).map(function (k) { var rep = VAR.find(function (q2) { return q2.shape === k && q2.name.indexOf('שחור') === 0; }) || VAR.find(function (q2) { return q2.shape === k; }); return '<button class="shp' + (S.capTab === k ? ' on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><span class="img">' + (SHAPE_ICON[k] || capSVG(rep, 'right', null)) + '</span><b>' + esc(M.shapes[k].name) + '</b><small>' + esc(M.shapes[k].desc || '') + '</small><span class="pr">₪' + PRICE[k] + '</span></button>'; }).join('') + '</div>' +
         '<div class="grid gbig">' + VAR.filter(function (q2) { return q2.shape === S.capTab; }).map(function (cv) {
           return tile('data-variant="' + cv.id + '"', cv.id === S.variant, '<span class="img">' + capSVG(cv, S.side, S.items[S.side]) + '</span><b>' + esc(cv.name) + '</b>');
         }).join('') + '</div>';
