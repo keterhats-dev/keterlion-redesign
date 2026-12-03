@@ -1,5 +1,5 @@
 {
-    "source":  "Zakeke product 10065158, read 22.11.2026. Coordinates in px of the 1024px side image, origin at the image centre. Images in assets/caps/\u003cvariation\u003e-\u003cside\u003e.jpg (800px). Scale (px per cm) per photo = cap width in the photo / real width (front and back 19.5 cm, sides 26.5 cm incl. brim). Side and back max sizes = Zakeke\u0027s area box in px / that scale (Zakeke\u0027s own ppcm drew the areas too small). Back centre per photo (variants[].c.back, 1.12): centred on the cap, the area\u0027s bottom 0.4 cm above the strap opening (measured from the photos; light caps use their shape\u0027s typical value).",
+    "source":  "Zakeke product 10065158, read 22.11.2026. Coordinates in px of the 1024px side image, origin at the image centre. Images in assets/caps/\u003cvariation\u003e-\u003cside\u003e.jpg (800px). Scale (px per cm) per photo = cap width in the photo / real width (front and back 19.5 cm, sides 26.5 cm incl. brim). Side and back max sizes = Zakeke\u0027s area box in px / that scale (Zakeke\u0027s own ppcm drew the areas too small). Front centre per photo (variants[].front, 3.12): measured from the photo: the crown's middle (the cap's outline; white baseball by its seam) and, in height, 43% (dad) / 38.8% (baseball) of the way from the crown top to the brim's bottom, the median of Zakeke's placements, so a design sits in the same place on every colour. Back centre per photo (variants[].c.back, 1.12): centred on the cap, the area\u0027s bottom 0.4 cm above the strap opening (measured from the photos; light caps use their shape\u0027s typical value).",
     "imageSize":  1024,
     "shapes":  {
                    "dad":  {
@@ -122,10 +122,7 @@
                          "slug":  "אדום",
                          "name":  "אדום",
                          "hex":  "#C60F2D",
-                         "front":  [
-                                       8,
-                                       -55.5
-                                   ],
+                         "front":  [8.3,-21.3],
                          "zakeke":  10430508,
                          "vb":  {
                                     "front":  [
@@ -172,10 +169,7 @@
                          "slug":  "בורדו-25",
                          "name":  "בורדו",
                          "hex":  "#6B2B3E",
-                         "front":  [
-                                       0,
-                                       -34.5
-                                   ],
+                         "front":  [0,-43],
                          "zakeke":  10430510,
                          "vb":  {
                                     "front":  [
@@ -222,10 +216,7 @@
                          "slug":  "בז-4",
                          "name":  "בז",
                          "hex":  "#CCC4B2",
-                         "front":  [
-                                       0,
-                                       -30.3
-                                   ],
+                         "front":  [-0.6,-42.8],
                          "zakeke":  10430511,
                          "vb":  {
                                     "front":  [
@@ -272,10 +263,7 @@
                          "slug":  "בז-כהה-6",
                          "name":  "בז כהה",
                          "hex":  "#AEA286",
-                         "front":  [
-                                       7.5,
-                                       -30.3
-                                   ],
+                         "front":  [7,-21.9],
                          "zakeke":  10430512,
                          "vb":  {
                                     "front":  [
@@ -322,10 +310,7 @@
                          "slug":  "ורוד-חזק",
                          "name":  "ורוד חזק",
                          "hex":  "#E2ADB5",
-                         "front":  [
-                                       7.5,
-                                       -26.2
-                                   ],
+                         "front":  [8.3,-22.1],
                          "zakeke":  10430514,
                          "vb":  {
                                     "front":  [
@@ -372,10 +357,7 @@
                          "slug":  "ורוד-עתיק",
                          "name":  "ורוד עתיק",
                          "hex":  "#DABEBB",
-                         "front":  [
-                                       5.4,
-                                       -22
-                                   ],
+                         "front":  [7,-22.1],
                          "zakeke":  10430515,
                          "vb":  {
                                     "front":  [
@@ -422,10 +404,7 @@
                          "slug":  "חום-8",
                          "name":  "חום",
                          "hex":  "#8C816F",
-                         "front":  [
-                                       0,
-                                       -25.1
-                                   ],
+                         "front":  [7.7,-22.1],
                          "zakeke":  10430519,
                          "vb":  {
                                     "front":  [
@@ -472,10 +451,7 @@
                          "slug":  "חום-9",
                          "name":  "חום",
                          "hex":  "#4B3C39",
-                         "front":  [
-                                       0,
-                                       -22
-                                   ],
+                         "front":  [6.4,-23.4],
                          "zakeke":  10430520,
                          "vb":  {
                                     "front":  [
@@ -522,10 +498,7 @@
                          "slug":  "ירוק-16",
                          "name":  "ירוק",
                          "hex":  "#405F4B",
-                         "front":  [
-                                       7.5,
-                                       -23
-                                   ],
+                         "front":  [7.7,-22.1],
                          "zakeke":  10430522,
                          "vb":  {
                                     "front":  [
@@ -572,10 +545,7 @@
                          "slug":  "ירוק-זית-7",
                          "name":  "ירוק זית",
                          "hex":  "#7C7D5D",
-                         "front":  [
-                                       7.5,
-                                       -22
-                                   ],
+                         "front":  [7.7,-22.1],
                          "zakeke":  10430523,
                          "vb":  {
                                     "front":  [
@@ -622,10 +592,7 @@
                          "slug":  "כאמל-24",
                          "name":  "כאמל",
                          "hex":  "#CF9452",
-                         "front":  [
-                                       0,
-                                       -26.2
-                                   ],
+                         "front":  [0,-43],
                          "zakeke":  10430524,
                          "vb":  {
                                     "front":  [
@@ -672,10 +639,7 @@
                          "slug":  "כחול-נייבי-14",
                          "name":  "כחול נייבי",
                          "hex":  "#36455D",
-                         "front":  [
-                                       0,
-                                       -21
-                                   ],
+                         "front":  [7,-22.8],
                          "zakeke":  10430526,
                          "vb":  {
                                     "front":  [
@@ -722,10 +686,7 @@
                          "slug":  "לבן-2",
                          "name":  "לבן",
                          "hex":  "#E6E5EA",
-                         "front":  [
-                                       7.5,
-                                       -21
-                                   ],
+                         "front":  [0,-41.4],
                          "zakeke":  10430529,
                          "vb":  {
                                     "front":  [
@@ -772,10 +733,7 @@
                          "slug":  "סגול-41",
                          "name":  "סגול",
                          "hex":  "#9484C2",
-                         "front":  [
-                                       6.4,
-                                       -23
-                                   ],
+                         "front":  [7,-25.7],
                          "zakeke":  10430530,
                          "vb":  {
                                     "front":  [
@@ -822,10 +780,7 @@
                          "slug":  "סגול-פסטל",
                          "name":  "סגול פסטל",
                          "hex":  "#825FB9",
-                         "front":  [
-                                       14.7,
-                                       -28.2
-                                   ],
+                         "front":  [0,-42.8],
                          "zakeke":  10430531,
                          "vb":  {
                                     "front":  [
@@ -872,10 +827,7 @@
                          "slug":  "שחור-1",
                          "name":  "שחור",
                          "hex":  "#252527",
-                         "front":  [
-                                       0,
-                                       -43.3
-                                   ],
+                         "front":  [10.2,-26.3],
                          "zakeke":  10430532,
                          "vb":  {
                                     "front":  [
@@ -922,10 +874,7 @@
                          "slug":  "שמנת-3",
                          "name":  "שמנת",
                          "hex":  "#E4DED3",
-                         "front":  [
-                                       8.5,
-                                       -26.2
-                                   ],
+                         "front":  [7,-21.2],
                          "zakeke":  10430533,
                          "vb":  {
                                     "front":  [
@@ -972,10 +921,7 @@
                          "slug":  "שחור-1",
                          "name":  "שחור",
                          "hex":  "#262626",
-                         "front":  [
-                                       7.2,
-                                       -27.4
-                                   ],
+                         "front":  [14.7,-22.8],
                          "zakeke":  10447571,
                          "vb":  {
                                     "front":  [
@@ -1022,10 +968,7 @@
                          "slug":  "תכלת-36",
                          "name":  "תכלת",
                          "hex":  "#88B0C9",
-                         "front":  [
-                                       0,
-                                       -29.3
-                                   ],
+                         "front":  [6.4,-24.8],
                          "zakeke":  10430534,
                          "vb":  {
                                     "front":  [
@@ -1072,10 +1015,7 @@
                          "slug":  "אפור",
                          "name":  "אפור",
                          "hex":  "#8D8D8C",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [13.4,-34.8],
                          "zakeke":  10430536,
                          "vb":  {
                                     "front":  [
@@ -1122,10 +1062,7 @@
                          "slug":  "בז׳",
                          "name":  "בז׳",
                          "hex":  "#C8BBAB",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [13.4,-31.8],
                          "zakeke":  10430540,
                          "vb":  {
                                     "front":  [
@@ -1172,10 +1109,7 @@
                          "slug":  "חום",
                          "name":  "חום",
                          "hex":  "#43342D",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [10.2,-33.1],
                          "zakeke":  10430543,
                          "vb":  {
                                     "front":  [
@@ -1222,10 +1156,7 @@
                          "slug":  "ירוק",
                          "name":  "ירוק",
                          "hex":  "#2A3E34",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [12.2,-22.8],
                          "zakeke":  10430546,
                          "vb":  {
                                     "front":  [
@@ -1272,10 +1203,7 @@
                          "slug":  "כחול-נייבי",
                          "name":  "כחול נייבי",
                          "hex":  "#2E2D3D",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [14.7,-22.8],
                          "zakeke":  10430550,
                          "vb":  {
                                     "front":  [
@@ -1322,10 +1250,7 @@
                          "slug":  "כתום",
                          "name":  "כתום",
                          "hex":  "#B95436",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [14.7,-24.1],
                          "zakeke":  10430552,
                          "vb":  {
                                     "front":  [
@@ -1372,10 +1297,7 @@
                          "slug":  "לבן",
                          "name":  "לבן",
                          "hex":  "#E2E2E2",
-                         "front":  [
-                                       13.7,
-                                       -28.2
-                                   ],
+                         "front":  [6,-33.5],
                          "zakeke":  10430553,
                          "vb":  {
                                     "front":  [
