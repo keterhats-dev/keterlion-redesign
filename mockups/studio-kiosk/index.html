@@ -574,7 +574,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 
   var lastScreen = '';
   var viewSide = null; // a place of the cap shown only to look at (3.12); null = the place being designed
-  function turnView(d) { var i = SIDES.indexOf(viewSide || S.side); viewSide = SIDES[(i + d + SIDES.length) % SIDES.length]; if (viewSide === S.side) viewSide = null; sel = false; drawPreview(true); }
+  function turnView(d) { var i = SIDES.indexOf(S.side); goSide(SIDES[(i + d + SIDES.length) % SIDES.length]); }
   function render(pop) {
     if (STEPS[stepI] !== lastScreen) viewSide = null; // a new screen shows the place being designed
     var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
@@ -996,16 +996,24 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     var b = e.target.closest && e.target.closest('[data-vstep],[data-vback]'); if (!b) return;
     if (b.dataset.vstep) turnView(+b.dataset.vstep); else goSide(viewSide);
   });
-  // design the place being looked at: one with a design opens on the same kind of screen (or size and position),
-  // an empty one starts with "what to embroider"
-  function goSide(s) {
+  /* turning the cap = working on that place, at once (3.12, the owner: "why not let them design straight away, without asking?").
+     A place with a design stays on the same kind of screen (from "what to embroider" back to the last one used: size and position
+     by default); an empty place opens "what to embroider" for it. Before the first design this is the same as picking the place. */
+  var editStep = 'place';
+  function goSide(s, push) {
     if (!s) return;
-    var st = STEPS[stepI], had = filled(S.items[s]);
-    stack.push({ step: st, side: S.side });
+    var st = STEPS[stepI], had = filled(S.items[s]), t;
+    if (['design', 'thread', 'place'].indexOf(st) >= 0) editStep = st;
+    if (push) stack.push({ step: st, side: S.side });
     viewSide = null; S.side = s; sel = false;
-    stepI = STEPS.indexOf(had ? (['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && st !== 'cap' ? st : 'place') : 'type');
-    if (had && STEPS[stepI] === 'thread' && !needThread()) stepI = STEPS.indexOf('place');
-    lastScreen = ''; render(true); $('tiles').scrollTop = 0;
+    if (!had) t = 'type';
+    else if (st === 'type') t = editStep;
+    else t = st;
+    if (t === 'thread' && !needThread()) t = 'place';
+    if (t === 'design' && !it()) t = 'type';
+    var same = STEPS[stepI] === t; stepI = STEPS.indexOf(t);
+    if (!same) lastScreen = '';
+    render(true); if (!same) $('tiles').scrollTop = 0;
   }
   $('preview').addEventListener('pointerup', function (e) {
     if (!swipe) return; var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
