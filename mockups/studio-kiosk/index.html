@@ -444,8 +444,13 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   function showSel() { clearTimeout(selT); sel = true; }
   function hideSelLater() { clearTimeout(selT); selT = setTimeout(function () { sel = false; if (!drag && !pinch) drawPreview(false); }, 2200); }
   function smallWarn(x, G) { var lc = x && letterCm(x, G); return lc != null && lc < MIN_LETTER - 0.01 ? lc : 0; }
+  // all four photos of the chosen cap are loaded ahead (3.12, the owner: "I wanted to design the side too and the cap had no
+  // picture there"): each side used to load only when turned to, and on a slow phone the cap stayed empty for a moment
+  var preloaded = {};
+  function preloadSides(v) { if (!v || preloaded[v.id]) return; preloaded[v.id] = SIDES.map(function (s) { var im = new Image(); im.decoding = 'async'; im.src = BASE + 'caps/' + v.id + '-' + s + '.jpg'; return im; }); }
   function drawPreview(pop) {
     var vs = viewSide || S.side, look = vs !== S.side; // looking at another place of the cap (3.12): its design, nothing to edit
+    preloadSides(cur());
     var v = cur(), x = S.items[vs], G = geo(v, vs), sz = x && x.type && filled(x) && sizeOf(x, G), svg = capSVG(v, vs, x, pop ? 'pop' : ''), vbw = G.vb[2];
     if (editable() && sz && (sel || placing())) {
       var osv = $('preview').querySelector('svg'), u = vbw / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
