@@ -287,16 +287,49 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .chip i.rec{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .chip i.low{background:rgba(0,0,0,.55);color:#fff}
 .restart{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:13px;text-decoration:underline}
+/* 3.12 (the owner: "the top bar needs more precision in its design"): back on its own, the three tools in one light frame of
+   even buttons, a slimmer order button, a hairline under the bar and more room for the steps */
+.top{height:56px;gap:8px;padding:0 10px;border-bottom:1px solid var(--line)}
+.top>.ib#back{width:38px;height:38px;border-radius:12px}
+.tools{display:flex;align-items:center;background:var(--soft);border-radius:14px;padding:3px;gap:2px;flex:none}
+.tools .tb{width:50px;height:42px;border-radius:11px;gap:2px;color:var(--ink)}
+.tools .tb svg{width:19px;height:19px}
+.tools .tb span{font-size:10px;font-weight:600;color:var(--sub);letter-spacing:.01em}
+.tools .tb:not(:disabled):active{background:var(--white)}
+.tools .tb:disabled{opacity:.35}
+.order{height:38px;padding:0 4px 0 12px;gap:7px;font-size:13.5px;font-weight:600;box-shadow:none;margin-inline-start:0}
+.order i{height:30px;padding:0 10px;font-size:13.5px}
+.prog{padding:10px 0 6px}
+@media (max-width:360px){.tools .tb{width:44px}.order>span{display:none}.order{padding:0 4px}}
+/* 3.12 (the owner: "it looks like a page that is not part of the site, you can't go back to the site's pages"): a thin black
+   brand bar like the site's: back to the page you came from, the logo to the home page, and the site's cart */
+.brand{position:relative;flex:none;height:40px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
+.brand a{color:#fff;text-decoration:none;display:flex;align-items:center}
+.bexit{gap:6px;font-size:13px;font-weight:500;opacity:.92;min-width:96px}
+.blogo{direction:ltr;gap:7px;position:absolute;left:50%;transform:translateX(-50%)}
+.blogo #blion{height:22px;width:auto;filter:invert(1)}
+.blogo #bmark{height:12px;width:auto;filter:invert(1)}
+.blogo .btxt{font:700 14px Arvo,Rockwell,serif;letter-spacing:.06em}
+.gdot{width:5px;height:5px;border-radius:50%;background:#AE8E42;align-self:flex-end;margin-bottom:5px}
+.bcart{position:relative;min-width:96px;justify-content:flex-end}
+.bcart i{position:absolute;top:-6px;left:auto;right:-7px;min-width:16px;height:16px;border-radius:999px;background:#fff;color:var(--ink);font:700 10px/16px Heebo;text-align:center;font-style:normal;padding:0 3px;box-sizing:border-box}
+.top{padding-top:0}
+@media (min-width:820px){
+  .app{grid-template-rows:auto auto auto auto 1fr auto}
+  .brand{grid-column:1/-1}
+  .preview{grid-row:4/7}.q{grid-row:4}.tiles{grid-row:5}.bar{grid-row:6}
+}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
 <div class="app" id="app">
+  <div class="brand"><a class="bexit" id="bexit" href="../../">✕ <span>חזרה לאתר</span></a><a class="blogo" id="blogo" href="../../" aria-label="כתרליון, לדף הבית"><img id="blion" alt="" hidden><img id="bmark" alt="KETERLION" hidden><b class="btxt">KETERLION</b><i class="gdot"></i></a><a class="bcart" id="bcart" href="../../" aria-label="הסל"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><i id="bcount" hidden></i></a></div>
   <div class="top">
     <button class="ib" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <span class="stepl" id="stepl"></span>
-    <button class="ib tb" id="undo" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ביטול</span></button>
+    <span class="tools" role="group" aria-label="כלים"><button class="ib tb" id="undo" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ביטול</span></button>
     <button class="ib tb" id="restartTop" aria-label="להתחיל מחדש" title="להתחיל מחדש"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>מההתחלה</span></button>
-    <button class="ib tb" id="shareTop" aria-label="תמונה של העיצוב: לשמור או לשלוח" title="לשמור או לשלוח תמונה"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>תמונה</span></button>
+    <button class="ib tb" id="shareTop" aria-label="תמונה של העיצוב: לשמור או לשלוח" title="לשמור או לשלוח תמונה"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>תמונה</span></button></span>
+    <span class="stepl" id="stepl"></span>
     <button class="order" id="order"><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
   <nav class="prog" id="prog" aria-label="השלבים"></nav>
@@ -1172,6 +1205,16 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }, { passive: false });
   $('preview').style.touchAction = 'none';
 
+  /* the brand bar: "back to the site" goes to the page the customer came from on this site (else the home page), the logo to
+     the home page, the bag to the cart with the number of items. On the site the plugin sends the addresses and the logo files */
+  function setupBrand() {
+    var home = (CFG && CFG.home) || '../../', ref = '';
+    try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && r.pathname !== location.pathname) ref = r.href; } catch (e) {}
+    $('bexit').href = ref || home; $('blogo').href = home; $('bcart').href = (CFG && CFG.cart) || home;
+    if (CFG && CFG.lion) { $('blion').src = CFG.lion; $('blion').hidden = false; }
+    if (CFG && CFG.mark) { $('bmark').src = CFG.mark; $('bmark').hidden = false; document.querySelector('.btxt').hidden = true; }
+    var c = CFG && +CFG.cartCount; if (c) { $('bcount').textContent = c; $('bcount').hidden = false; }
+  }
   /* ---------- load ---------- */
   Promise.all([fetch(BASE + 'data/cap-model.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); }), fetch(BASE + 'data/gallery.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); })]).then(function (d) {
     M = d[0];
@@ -1186,7 +1229,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
-    $('loading').remove(); render();
+    setupBrand(); $('loading').remove(); render();
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; });
 })();
