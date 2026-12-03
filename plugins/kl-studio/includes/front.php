@@ -94,12 +94,13 @@ add_action( 'template_redirect', function () {
 	if ( ! function_exists( 'WC' ) || ! kls_is_studio_page() || ! apply_filters( 'kls_standalone', true ) ) {
 		return;
 	}
-	// PROTOTYPE (1.12.2026): the "kiosk" studio, for the owner to try on a phone at /studio/?kiosk. Remove after the decision.
-	if ( isset( $_GET['kiosk'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+	// The kiosk studio (approved 3.12.2026: "כן" to step 3) is the studio page. The older flow stays reachable at ?classic for now,
+	// as a fallback while the kiosk is checked on phones; remove it once the kiosk is live.
+	if ( ! isset( $_GET['classic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
-		do_action( 'litespeed_control_set_nocache', 'kl-studio kiosk prototype' );
+		do_action( 'litespeed_control_set_nocache', 'kl-studio kiosk' );
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
 		// 3.12: the kiosk adds to the real cart. It gets the endpoints, a nonce, the live price and stock of every cap, and the limits
@@ -116,7 +117,18 @@ add_action( 'template_redirect', function () {
 			'cart'   => wc_get_cart_url(),
 		);
 		$boot = '<script>window.KLS_BASE=' . wp_json_encode( KLS_URL . 'assets/' ) . ';window.KLS_VER=' . wp_json_encode( KLS_VERSION ) . ';window.KLS_CFG=' . wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . ';</script>';
-		echo str_replace( '<meta charset="utf-8">', '<meta charset="utf-8">' . $boot, kls_kiosk_prototype_html() ); // phpcs:ignore
+		// the page's own head: title, canonical, icon, noindex while the site is hidden from search, and whatever other code
+		// prints through 'kls_standalone_head' (analytics and pixels go there before the kiosk goes live)
+		$icon = get_site_icon_url( 192 );
+		$head = '<title>' . esc_html( get_the_title() . ' | ' . get_bloginfo( 'name' ) ) . '</title>'
+			. ( get_option( 'blog_public' ) ? '' : '<meta name="robots" content="noindex,nofollow">' )
+			. '<link rel="canonical" href="' . esc_url( get_permalink() ) . '">'
+			. ( $icon ? '<link rel="icon" href="' . esc_url( $icon ) . '">' : '' );
+		ob_start();
+		do_action( 'kls_standalone_head' );
+		$head .= ob_get_clean();
+		$html  = preg_replace( '#<title>.*?</title>#s', '', kls_kiosk_prototype_html(), 1 );
+		echo str_replace( '<meta charset="utf-8">', '<meta charset="utf-8">' . $boot . $head, $html ); // phpcs:ignore
 		exit;
 	}
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -156,14 +168,14 @@ add_action( 'template_redirect', function () {
 	exit;
 }, 5 );
 
-/** PROTOTYPE (1.12.2026): the kiosk studio page (mockups/studio-kiosk/index.html), served at /studio/?kiosk. */
+/** The kiosk studio page (mockups/studio-kiosk/index.html, built 1.12–3.12.2026), served at /studio/. Edit the mockup and copy it here. */
 function kls_kiosk_prototype_html() {
 	return <<<'KLSKIOSK'
 <!doctype html>
 <html lang="he" dir="rtl">
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>עיצוב אישי לכובעים – קיוסק</title>
+<title>עיצוב אישי לכובעים | כתרליון</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Arimo:wght@700&family=Frank+Ruhl+Libre:wght@700;900&family=David+Libre:wght@700&family=Assistant:wght@700&family=Noto+Sans+Hebrew:wght@700&family=Suez+One&family=Secular+One&family=Rubik:wght@700&family=Bellefair&family=Playpen+Sans+Hebrew:wght@700&family=Archivo:wght@800&family=Tinos:wght@700&family=Anton&family=Arvo:wght@700&display=swap">
 <style>
