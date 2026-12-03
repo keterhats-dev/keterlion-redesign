@@ -204,7 +204,7 @@ button{cursor:pointer}
 .preview{flex:none;position:relative;height:31vh;min-height:170px;max-height:310px;display:flex;justify-content:center;margin-top:4px}
 .preview::after{content:"";position:absolute;bottom:14px;left:50%;width:46%;height:16px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.10),transparent);pointer-events:none}
 .preview svg{position:relative;z-index:1;height:100%;aspect-ratio:1;display:block}
-.preview svg>image{mix-blend-mode:multiply}
+/* 3.12: no mix-blend-mode on the cap photos (they are on white anyway): it made the phone recomposite on every tap */
 .ptag{position:absolute;z-index:2;bottom:0;left:50%;transform:translateX(-50%);font-size:12px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pop{animation:pop .3s var(--ease) both;transform-box:fill-box;transform-origin:center}
 @keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
@@ -219,7 +219,7 @@ button{cursor:pointer}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tile{position:relative;border:1px solid var(--line);background:var(--white);border-radius:var(--r);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .15s var(--ease),box-shadow .2s,border-color .2s;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0) * 25ms)}
+.tile{position:relative;border:1px solid var(--line);background:var(--white);border-radius:var(--r);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .15s var(--ease),box-shadow .2s,border-color .2s;animation:rise .35s var(--ease) both;animation-delay:calc(min(var(--i,0), 10) * 25ms)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .tile:active{transform:scale(.97)}
 .tile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 10px 24px rgba(0,0,0,.08)}
@@ -229,7 +229,6 @@ button{cursor:pointer}
 .tile .pr{font-size:12.5px;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
 .tile .img{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
 .tile .img svg{width:100%;height:100%;display:block}
-.tile .img svg>image{mix-blend-mode:multiply}
 .tile .art{width:100%;aspect-ratio:1.35;display:grid;place-items:center;color:var(--ink)}
 .tile .art svg{max-width:72%;max-height:72%}
 /* list rows (the first question, "more"): modern cards with an icon, a title and the price */
@@ -241,7 +240,6 @@ button{cursor:pointer}
 .row .ico svg{width:26px;height:26px}
 .row .ico.cap{width:64px;height:64px;background:var(--white)}
 .row .ico.cap svg{width:100%;height:100%}
-.row .ico.cap svg>image{mix-blend-mode:multiply}
 .row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .row .tx b{font-size:17px;font-weight:700}
 .row .tx small{font-size:13px;color:var(--sub)}
@@ -401,6 +399,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .shp.on{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .still .tile,.still .row,.still .qt{animation:none}
 .gbig .tile{content-visibility:auto;contain-intrinsic-size:auto 170px} /* designs below the screen are drawn only when scrolled to (3.12) */
+.gbig .tile{animation:none} /* 3.12 (the owner: "the first tap is slow"): the book's 67 tiles appear at once, ready to tap; the rise ran up to 1.7 s and the lower tiles were still invisible or moving */
 /* 3.12 (the owner: "always be able to browse between all four sides"): arrows on both sides of the cap, four dots on top */
 .vnav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .vnav:active{background:var(--soft)}
@@ -434,7 +433,6 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .qt:active{transform:scale(.97)}
 .qt .img{width:100%;aspect-ratio:1}
 .qt .img svg{width:100%;height:100%;display:block}
-.qt .img svg>image{mix-blend-mode:multiply}
 .qt b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qt small{font-size:12px;color:var(--sub)}
 .chip{position:relative}
@@ -950,7 +948,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     // is 67 drawings (~800KB); building it again on every tap was slow on a phone
     function pick(b, attr, label) {
       T.querySelectorAll('[' + attr + '].on').forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on');
-      drawPreview(true); setGo(label || 'בחרתי', true, false); commit();
+      drawPreview(false); setGo(label || 'בחרתי', true, false); commit(); // no pop: the design's shadow made every animation frame heavy on a phone
     }
     T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; pick(b, 'data-id'); }; });
     bindFonts();
