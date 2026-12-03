@@ -400,6 +400,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .shp .pr{font-size:12px;font-weight:600;color:var(--ink)}
 .shp.on{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .still .tile,.still .row,.still .qt{animation:none}
+.gbig .tile{content-visibility:auto;contain-intrinsic-size:auto 170px} /* designs below the screen are drawn only when scrolled to (3.12) */
 /* 3.12 (the owner: "always be able to browse between all four sides"): arrows on both sides of the cap, four dots on top */
 .vnav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .vnav:active{background:var(--soft)}
@@ -945,7 +946,13 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
       toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
     }; });
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
-    T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; keep(function () { render(true); }); }; });
+    // a tap on a tile only marks it and redraws the cap (3.12, the owner: "tapping a design in the book takes time"): the book
+    // is 67 drawings (~800KB); building it again on every tap was slow on a phone
+    function pick(b, attr, label) {
+      T.querySelectorAll('[' + attr + '].on').forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on');
+      drawPreview(true); setGo(label || 'בחרתי', true, false); commit();
+    }
+    T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; pick(b, 'data-id'); }; });
     bindFonts();
     T.querySelectorAll('[data-firstside]').forEach(function (b) { b.onclick = function () { S.side = b.dataset.firstside; render(true); }; });
     T.querySelectorAll('[data-arc]').forEach(function (b) { b.onclick = function () {
@@ -973,8 +980,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
     T.querySelectorAll('[data-clean]').forEach(function (b) { b.onclick = function () { x.clean = b.dataset.clean === 'true'; fitInside(x, G); render(true); }; });
     // a tap on a type also puts the same colour in that type on the cap, so the difference shows at once
     T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { var k = b.dataset.captab, same = VAR.find(function (q2) { return q2.shape === k && q2.name === cur().name; }); S.capTab = k; if (same && same.shape !== cur().shape) { S.variant = same.id; S.shape = k; keep(function () { render(true); }); } else render(); }; });
-    T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; keep(function () { render(true); }); }; });
-    T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; keep(function () { render(true); }); if (b.dataset.low) toast('הצבע הזה כמעט לא ייראה על הכובע'); }; });
+    T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { S.variant = +b.dataset.variant; S.shape = cur().shape; pick(b, 'data-variant', 'המשך'); }; });
+    T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; pick(b, 'data-thread', 'המשך'); if (b.dataset.low) toast('הצבע הזה כמעט לא ייראה על הכובע'); }; });
     var ro = $('rot'); if (ro) { ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, G); drawPreview(false); }; ro.onchange = commit; }
     var sl = $('scale'); if (sl) { sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, G); drawPreview(false); }; sl.onchange = commit; }
     T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, G, POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); commit(); }; });
