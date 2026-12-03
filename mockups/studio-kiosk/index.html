@@ -339,11 +339,44 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
   .brand{grid-column:1/-1}
   .preview{grid-row:4/7}.q{grid-row:4}.tiles{grid-row:5}.bar{grid-row:6}
 }
+/* 3.12 (the owner: "the structure we built, but exactly in the style of the mockup", mockups/studio-sheet): the four sides as
+   thumbnails on top, the cap big on white with the tools floating on it, the step in a sheet from below with its step bar,
+   handles on the design (✕ and a gold resize). The steps themselves are the same */
+.thumbs{flex:none;display:flex;gap:6px;padding:8px 10px 6px;background:#fff}
+.thumbs button{flex:1;max-width:84px;height:58px;padding:0;border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-bottom:3px solid transparent;position:relative;overflow:hidden;cursor:pointer}
+.thumbs button.on{border-bottom-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.thumbs button svg{position:absolute;inset:0;width:100%;height:100%}
+.thumbs button i{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.stagew{flex:none;position:relative;background:#fff}
+.stagew .preview{height:36vh;max-height:360px;margin:0}
+.vdots{display:none!important}
+.stagew .ptag{bottom:16px}
+.stagew>.top{position:absolute;z-index:4;inset:8px 10px auto 10px;height:auto;display:flex;justify-content:space-between;align-items:flex-start;padding:0;border:0;background:none;pointer-events:none;grid-template-columns:none}
+.stagew>.top>*{pointer-events:auto}
+.stagew>.top>#back,.stagew>.top>.stepl{display:none!important}
+.stagew>.top>.tools{order:2;background:none;padding:0;gap:6px;height:auto;flex-direction:row}
+.stagew>.top>.tools .tb{width:46px;height:46px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.stagew>.top>.order{order:1;height:46px;min-width:62px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.sheetp{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.10);margin-top:-12px;position:relative;z-index:5}
+.grabl{display:block;width:44px;height:5px;border-radius:3px;background:#DDD;margin:8px auto 2px;flex:none}
+.sheetp .prog{padding:6px 0 2px}
+.sheetp .q{padding-top:6px}
+.sheetp .bar{border-top:1px solid var(--line);padding-top:8px}
+@media (min-width:820px){
+  .app{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto 1fr;column-gap:0;max-width:1240px}
+  .app>.brand{grid-column:1/-1;grid-row:1}
+  .app>.thumbs{grid-column:1;grid-row:2;justify-content:center}
+  .app>.stagew{grid-column:1;grid-row:3;display:flex;flex-direction:column;min-height:0}
+  .stagew .preview{flex:1;height:auto;max-height:none}
+  .app>.sheetp{grid-column:2;grid-row:2/4;border-radius:22px 0 0 0;margin:0;box-shadow:-6px 0 24px rgba(0,0,0,.08)}
+}
 </style>
 
 <div class="loading" id="loading">טוענים את הכובעים…</div>
 <div class="app" id="app">
   <div class="brand"><a class="bexit" id="bexit" href="../../">✕ <span>חזרה לאתר</span></a><a class="blogo" id="blogo" href="../../" aria-label="כתרליון, לדף הבית"><img id="blion" alt="" hidden><img id="bmark" alt="KETERLION" hidden><b class="btxt">KETERLION</b><i class="gdot"></i></a><a class="bcart" id="bcart" href="../../" aria-label="הסל"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><i id="bcount" hidden></i></a></div>
+  <div class="thumbs" id="thumbs" aria-label="הצדדים של הכובע"></div>
+  <div class="stagew">
   <div class="top">
     <button class="ib" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="tools" role="group" aria-label="כלים"><button class="ib tb" id="undo" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ביטול</span></button>
@@ -352,11 +385,14 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
     <span class="stepl" id="stepl"></span>
     <button class="order" id="order"><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
-  <nav class="prog" id="prog" aria-label="השלבים"></nav>
   <div class="preview" id="preview"></div>
+  </div>
+  <div class="sheetp"><span class="grabl" aria-hidden="true"></span>
+  <nav class="prog" id="prog" aria-label="השלבים"></nav>
   <div class="q"><h1 id="qt"></h1><p id="qs"></p></div>
   <div class="tiles" id="tiles"></div>
   <div class="bar"><button class="back2" id="back2" aria-label="חזרה"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>חזרה</span></button><button class="go" id="go"></button></div>
+  </div>
 </div>
 <div class="sheetbg" id="sheet" hidden><div class="sheet" id="sheetin"></div></div>
 
@@ -516,8 +552,11 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
         '<g transform="rotate(' + (x.rot || 0) + ' ' + cx + ' ' + cy + ')">' +
         '<rect x="' + (cx - sz.w / 2 - pad) + '" y="' + (cy - sz.h / 2 - pad) + '" width="' + (sz.w + 2 * pad) + '" height="' + (sz.h + 2 * pad) + '" fill="none" stroke="' + line + '" stroke-width="' + u + '" rx="' + 4 * u + '"/>' +
         '<g class="handle"><circle cx="' + hx + '" cy="' + hy + '" r="' + 18 * u + '" fill="rgba(0,0,0,0)"/>' +
-        '<circle cx="' + hx + '" cy="' + hy + '" r="' + 8 * u + '" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="' + 0.8 * u + '" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"/>' +
-        '<path d="M' + (hx - 3 * u) + ',' + (hy - 3 * u) + ' L' + (hx + 3 * u) + ',' + (hy + 3 * u) + ' M' + (hx - 3 * u) + ',' + (hy - 0.6 * u) + ' V' + (hy - 3 * u) + ' H' + (hx - 0.6 * u) + ' M' + (hx + 3 * u) + ',' + (hy + 0.6 * u) + ' V' + (hy + 3 * u) + ' H' + (hx + 0.6 * u) + '" stroke="#111" stroke-width="' + 1.1 * u + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' + // a resize arrow (3.12: the circle only resizes)
+        '<circle cx="' + hx + '" cy="' + hy + '" r="' + 9 * u + '" fill="#AE8E42" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))"/>' + // gold, as in the mockup
+        '<path d="M' + (hx - 3 * u) + ',' + (hy - 3 * u) + ' L' + (hx + 3 * u) + ',' + (hy + 3 * u) + ' M' + (hx - 3 * u) + ',' + (hy - 0.6 * u) + ' V' + (hy - 3 * u) + ' H' + (hx - 0.6 * u) + ' M' + (hx + 3 * u) + ',' + (hy + 0.6 * u) + ' V' + (hy + 3 * u) + ' H' + (hx + 0.6 * u) + '" stroke="#fff" stroke-width="' + 1.3 * u + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' + // a resize arrow (3.12: the circle only resizes)
+        // ✕ on the other corner deletes this design (3.12, the mockup's handles)
+        '<g class="hdel"><circle cx="' + hx + '" cy="' + (cy - sz.h / 2 - pad) + '" r="' + 18 * u + '" fill="rgba(0,0,0,0)"/><circle cx="' + hx + '" cy="' + (cy - sz.h / 2 - pad) + '" r="' + 9 * u + '" fill="#171717" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))"/>' +
+        '<path d="M' + (hx - 3 * u) + ',' + (cy - sz.h / 2 - pad - 3 * u) + ' l' + 6 * u + ',' + 6 * u + ' m0,' + (-6 * u) + ' l' + (-6 * u) + ',' + 6 * u + '" stroke="#fff" stroke-width="' + 1.3 * u + '" stroke-linecap="round"/></g>' +
         '</g></svg>';
     }
     var tagT = LABEL[vs] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
@@ -576,7 +615,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
   /* ---------- undo (8): a light history of the designs and the cap ---------- */
   var hist = [];
   function snapState() { return JSON.stringify({ items: S.items, variant: S.variant, shape: S.shape }); }
-  function commit() { var s = snapState(); if (s !== hist[hist.length - 1]) { hist.push(s); if (hist.length > 40) hist.shift(); } $('undo').disabled = hist.length < 2; persist(); }
+  function commit() { var s = snapState(); if (s !== hist[hist.length - 1]) { hist.push(s); if (hist.length > 40) hist.shift(); } $('undo').disabled = hist.length < 2; persist(); renderThumbs(); }
   function undo() {
     if (hist.length < 2) return; hist.pop(); var d = JSON.parse(hist[hist.length - 1]);
     S.items = d.items; S.variant = d.variant; S.shape = d.shape;
@@ -993,6 +1032,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
   };
   $('back').onclick = $('back2').onclick = function () { var p = stack.pop(); if (!p) return; S.side = p.side; stepI = STEPS.indexOf(p.step); render(true); };
   $('undo').onclick = undo;
+  $('thumbs').onclick = function (e) { var b = e.target.closest && e.target.closest('[data-tside]'); if (b && b.dataset.tside !== S.side) goSide(b.dataset.tside); };
   $('order').onclick = function () {
     $('sheetin').innerHTML = '<h2>ההזמנה שלי</h2>' + (done().length ? orderHTML(false) : '<p class="hint">עוד לא בחרתם רקמה</p>') +
       '<button class="go" style="width:100%;margin-top:14px" id="closesheet">להמשיך לעצב</button><button class="restart" id="restart">להתחיל מחדש</button>';
@@ -1147,6 +1187,18 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
   /* turning the cap = working on that place, at once (3.12, the owner: "why not let them design straight away, without asking?").
      A place with a design stays on the same kind of screen (from "what to embroider" back to the last one used: size and position
      by default); an empty place opens "what to embroider" for it. Before the first design this is the same as picking the place. */
+  /* the four sides as thumbnails on top (3.12, the mockup's look): the side shown is underlined, a gold dot marks a side with a
+     design, a tap works on that side (as turning the cap). Drawn when the design is saved, not on every move */
+  function renderThumbs() {
+    var t = $('thumbs'), v = cur(); if (!t || !v) return;
+    t.innerHTML = SIDES.map(function (s) { return '<button type="button" class="' + (s === S.side ? 'on' : '') + '" data-tside="' + s + '" aria-label="' + LABEL[s] + '">' + capSVG(v, s, filled(S.items[s]) ? S.items[s] : null) + (filled(S.items[s]) ? '<i></i>' : '') + '</button>'; }).join('');
+  }
+  // ✕ on the design: the design on this place of the cap goes, and the screen asks what to embroider there
+  function delSide() {
+    if (!S.items[S.side]) return;
+    stack.push({ step: STEPS[stepI], side: S.side }); delete S.items[S.side]; sel = false;
+    stepI = STEPS.indexOf('type'); lastScreen = ''; render(true); toast('הרקמה ' + ON[S.side] + ' נמחקה · ↶ ביטול מחזיר אותה');
+  }
   var editStep = 'place';
   function goSide(s, push) {
     if (!s) return;
@@ -1169,6 +1221,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
   });
   $('preview').addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('.vnav,[data-vback]')) return;
+    if (e.target.closest && e.target.closest('.hdel')) { e.preventDefault(); delSide(); return; }
     if (!editable()) { swipe = { x: e.clientX, y: e.clientY }; return; }
     e.preventDefault(); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     var x = it(), ids = Object.keys(pts);
