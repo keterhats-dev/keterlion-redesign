@@ -400,6 +400,15 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .shp .pr{font-size:12px;font-weight:600;color:var(--ink)}
 .shp.on{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .still .tile,.still .row,.still .qt{animation:none}
+/* 3.12 (the owner: "always be able to browse between all four sides"): arrows on both sides of the cap, four dots on top */
+.vnav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.vnav:active{background:var(--soft)}
+.vprev{right:10px}.vnext{left:10px}
+.vdots{position:absolute;z-index:3;top:4px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
+.vdots i{width:7px;height:7px;border-radius:50%;background:var(--line);box-sizing:border-box}
+.vdots i.has{background:none;border:1.5px solid var(--ink)}
+.vdots i.on{background:var(--ink);border:0;width:18px;border-radius:4px}
+.ptag.back{cursor:pointer;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#AE8E42;text-underline-offset:3px;pointer-events:auto}
 .ptag.warn{color:#B4231B;font-weight:600}
 .warnbox{display:flex;flex-direction:column;gap:8px;background:#FFF5F3;border:1px solid #F3CFC9;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#8A1F17;line-height:1.4}
 .warnbox button{align-self:flex-start;border:0;background:#B4231B;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
@@ -582,7 +591,7 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }
   function placing() { return STEPS[stepI] === 'place' && !!it(); }
   // the design can be moved, resized and turned on the cap from the moment it is there
-  function editable() { var st = STEPS[stepI], x = it(); return ['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && !!x && (x.type === 'gallery' ? !!x.id : x.type === 'logo' ? !!x.logoId : true); }
+  function editable() { var st = STEPS[stepI], x = it(); if (viewSide && viewSide !== S.side) return false; return['design', 'cap', 'thread', 'place'].indexOf(st) >= 0 && !!x && (x.type === 'gallery' ? !!x.id : x.type === 'logo' ? !!x.logoId : true); }
   /* the cap stays clean: only while the design is touched (or on the size-and-position screen) a thin frame with one small
      corner circle shows (drag it: size and angle together); the embroidery area shows only while moving */
   var sel = false, selT = 0;
@@ -590,7 +599,8 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   function hideSelLater() { clearTimeout(selT); selT = setTimeout(function () { sel = false; if (!drag && !pinch) drawPreview(false); }, 2200); }
   function smallWarn(x, G) { var lc = x && letterCm(x, G); return lc != null && lc < MIN_LETTER - 0.01 ? lc : 0; }
   function drawPreview(pop) {
-    var v = cur(), x = it(), G = geo(v, S.side), sz = x && x.type && sizeOf(x, G), svg = capSVG(v, S.side, x, pop ? 'pop' : ''), vbw = G.vb[2];
+    var vs = viewSide || S.side, look = vs !== S.side; // looking at another place of the cap (3.12): its design, nothing to edit
+    var v = cur(), x = S.items[vs], G = geo(v, vs), sz = x && x.type && filled(x) && sizeOf(x, G), svg = capSVG(v, vs, x, pop ? 'pop' : ''), vbw = G.vb[2];
     if (editable() && sz && (sel || placing())) {
       var osv = $('preview').querySelector('svg'), u = vbw / ((osv && osv.getBoundingClientRect().height) || $('preview').clientHeight || 300);
       var aw = G.maxW * G.k, ah = G.maxH * G.k, cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = 4 * u;
@@ -606,14 +616,21 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
         '<path d="M' + (hx - 3 * u) + ',' + (hy - 3 * u) + ' L' + (hx + 3 * u) + ',' + (hy + 3 * u) + ' M' + (hx - 3 * u) + ',' + (hy - 0.6 * u) + ' V' + (hy - 3 * u) + ' H' + (hx - 0.6 * u) + ' M' + (hx + 3 * u) + ',' + (hy + 0.6 * u) + ' V' + (hy + 3 * u) + ' H' + (hx + 0.6 * u) + '" stroke="#111" stroke-width="' + 1.1 * u + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' + // a resize arrow (3.12: the circle only resizes)
         '</g></svg>';
     }
-    var tagT = LABEL[S.side] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
+    var tagT = LABEL[vs] + (sz ? ' · ' + (sz.w / G.k).toFixed(1) + ' × ' + (sz.h / G.k).toFixed(1) + ' ס״מ' : ' · אזור רקמה עד ' + G.maxW + ' × ' + G.maxH + ' ס״מ'), warnTag = false;
     if (editable() && sz && !S.touched) tagT = touch ? 'נוגעים בעיצוב כדי להזיז · מהעיגול בפינה מגדילים ומקטינים' : 'מעבירים את העכבר על העיצוב · גלגלת או העיגול בפינה משנים גודל';
     var sw = x && filled(x) && smallWarn(x, G);
     if (sw) { tagT = 'האותיות קטנות מדי לרקמה (' + sw.toFixed(1) + ' ס״מ, צריך לפחות ' + MIN_LETTER + ')'; warnTag = true; }
     if (edge && (drag || pinch)) tagT = 'זה הגבול של אזור הרקמה · כדי להזיז עוד, מקטינים את העיצוב';
-    $('preview').innerHTML = svg + '<span class="ptag' + (warnTag ? ' warn' : '') + '">' + tagT + '</span>';
+    if (look) { tagT = LABEL[vs] + (sz ? '' : ' · אין כאן רקמה') + ' · חזרה ל' + LABEL[S.side]; warnTag = false; }
+    // the four places of the cap, always (3.12, the owner: "browse between all four sides"): arrows, a swipe, and four dots
+    // (a filled dot = the place shown; a ring = a place with a design)
+    var nav = '<button class="vnav vprev" data-vstep="-1" aria-label="הצד הקודם"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<button class="vnav vnext" data-vstep="1" aria-label="הצד הבא"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<span class="vdots" aria-hidden="true">' + SIDES.map(function (s) { return '<i class="' + (s === vs ? 'on' : '') + (filled(S.items[s]) ? ' has' : '') + '"></i>'; }).join('') + '</span>';
+    $('preview').innerHTML = svg + nav + '<span class="ptag' + (warnTag ? ' warn' : '') + (look ? ' back' : '') + '"' + (look ? ' data-vback="1" role="button"' : '') + '>' + tagT + '</span>';
     $('preview').classList.toggle('placing', placing());
     var rs = $('rot'); if (rs && x) { rs.value = x.rot || 0; $('rotv').textContent = (x.rot || 0) + '°'; }
+    if (look) return; // the slider and the letters box belong to the place being designed
     var sl = $('scale'); if (sl && x) { sl.value = Math.round((x.scale || 0.72) * 100); $('scalev').textContent = sz ? (sz.w / G.k).toFixed(1) + ' ס״מ' : ''; }
     var sb = $('smallbox'); if (sb) sb.innerHTML = smallBox(x, G);
   }
@@ -716,7 +733,10 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   }
 
   var lastScreen = '';
+  var viewSide = null; // a place of the cap shown only to look at (3.12); null = the place being designed
+  function turnView(d) { var i = SIDES.indexOf(viewSide || S.side); viewSide = SIDES[(i + d + SIDES.length) % SIDES.length]; if (viewSide === S.side) viewSide = null; sel = false; drawPreview(true); }
   function render(pop) {
+    if (STEPS[stepI] !== lastScreen) viewSide = null; // a new screen shows the place being designed
     var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
     n = 0;
     if (name === 'type') {
@@ -1130,8 +1150,19 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
   var drag = null, pts = {}, pinch = null, edge = false;
   function clampScale(s) { return Math.max(0.25, Math.min(1, s)); }
   function ang(ax, ay, bx, by) { return Math.atan2(by - ay, bx - ax) * 180 / Math.PI; }
+  // the arrows and the label (back to the place being designed); a sideways swipe where nothing can be moved turns the cap
+  var swipe = null;
+  $('preview').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-vstep],[data-vback]'); if (!b) return;
+    if (b.dataset.vstep) turnView(+b.dataset.vstep); else { viewSide = null; drawPreview(true); }
+  });
+  $('preview').addEventListener('pointerup', function (e) {
+    if (!swipe) return; var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turnView(dx < 0 ? 1 : -1); // right to left: a swipe to the left shows the next place
+  });
   $('preview').addEventListener('pointerdown', function (e) {
-    if (!editable()) return;
+    if (e.target.closest && e.target.closest('.vnav,[data-vback]')) return;
+    if (!editable()) { swipe = { x: e.clientX, y: e.clientY }; return; }
     e.preventDefault(); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     var x = it(), ids = Object.keys(pts);
     if (ids.length === 2) {
