@@ -1,5 +1,5 @@
 {
-    "source":  "Zakeke product 10065158, read 22.11.2026. Coordinates in px of the 1024px side image, origin at the image centre. Images in assets/caps/\u003cvariation\u003e-\u003cside\u003e.jpg (800px). Scale (px per cm) per photo = cap width in the photo / real width (front and back 19.5 cm, sides 26.5 cm incl. brim). Side and back max sizes = Zakeke\u0027s area box in px / that scale (Zakeke\u0027s own ppcm drew the areas too small). Front centre per photo (variants[].front, 3.12): measured from the photo: the crown's middle (the cap's outline; white baseball by its seam) and, in height, 43% (dad) / 38.8% (baseball) of the way from the crown top to the brim's bottom, the median of Zakeke's placements, so a design sits in the same place on every colour. Back centre per photo (variants[].c.back, 1.12): centred on the cap, the area\u0027s bottom 0.4 cm above the strap opening (measured from the photos; light caps use their shape\u0027s typical value).",
+    "source":  "Zakeke product 10065158, read 22.11.2026. Coordinates in px of the 1024px side image, origin at the image centre. Images in assets/caps/\u003cvariation\u003e-\u003cside\u003e.jpg (800px). Scale (px per cm) per photo = cap width in the photo / real width (front and back 19.5 cm, sides 26.5 cm incl. brim). Side and back max sizes = Zakeke\u0027s area box in px / that scale (Zakeke\u0027s own ppcm drew the areas too small). Front centre per photo (variants[].front, 3.12): measured from the photo: the crown\u0027s middle (the cap\u0027s outline; white baseball by its seam) and, in height, 43% (dad) / 38.8% (baseball) of the way from the crown top to the brim\u0027s bottom, the median of Zakeke\u0027s placements, so a design sits in the same place on every colour. Back centre per photo (variants[].c.back, 1.12): centred on the cap, the area\u0027s bottom 0.4 cm above the strap opening (measured from the photos; light caps use their shape\u0027s typical value). Crop per photo (variants[].vb, 3.12): one frame in cm per side of a cap type, centred on the cap as measured in the photo: Dad Cap 24 cm front and back, 28.7 cm the sides; baseball 25.5 and 30.7, so the front is not close-up, the sides not far, and nothing is cut.",
     "imageSize":  1024,
     "shapes":  {
                    "dad":  {
@@ -122,32 +122,35 @@
                          "slug":  "אדום",
                          "name":  "אדום",
                          "hex":  "#C60F2D",
-                         "front":  [8.3,-21.3],
+                         "front":  [
+                                       8.3,
+                                       -21.3
+                                   ],
                          "zakeke":  10430508,
                          "vb":  {
                                     "front":  [
-                                                  212,
-                                                  222,
-                                                  616,
-                                                  616
+                                                  147,
+                                                  157,
+                                                  743,
+                                                  743
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  65,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 42,
-                                                 91,
-                                                 890,
-                                                 890
+                                                 15,
+                                                 65,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -169,32 +172,35 @@
                          "slug":  "בורדו-25",
                          "name":  "בורדו",
                          "hex":  "#6B2B3E",
-                         "front":  [0,-43],
+                         "front":  [
+                                       0,
+                                       -43
+                                   ],
                          "zakeke":  10430510,
                          "vb":  {
                                     "front":  [
-                                                  186,
-                                                  187,
-                                                  650,
-                                                  650
+                                                  118,
+                                                  120,
+                                                  784,
+                                                  784
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  64,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 47,
-                                                 96,
-                                                 883,
-                                                 883
+                                                 21,
+                                                 69,
+                                                 938,
+                                                 938
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -216,32 +222,35 @@
                          "slug":  "בז-4",
                          "name":  "בז",
                          "hex":  "#CCC4B2",
-                         "front":  [-0.6,-42.8],
+                         "front":  [
+                                       -0.6,
+                                       -42.8
+                                   ],
                          "zakeke":  10430511,
                          "vb":  {
                                     "front":  [
-                                                  191,
-                                                  205,
-                                                  619,
-                                                  619
+                                                  137,
+                                                  138,
+                                                  747,
+                                                  747
                                               ],
                                     "right":  [
+                                                  95,
                                                   92,
-                                                  120,
-                                                  822,
-                                                  822
+                                                  873,
+                                                  873
                                               ],
                                     "left":  [
-                                                 60,
-                                                 78,
-                                                 872,
-                                                 872
+                                                 28,
+                                                 51,
+                                                 926,
+                                                 926
                                              ],
                                     "back":  [
-                                                 190,
-                                                 110,
-                                                 708,
-                                                 708
+                                                 117,
+                                                 31,
+                                                 854,
+                                                 854
                                              ]
                                 },
                          "ppcm":  {
@@ -263,32 +272,35 @@
                          "slug":  "בז-כהה-6",
                          "name":  "בז כהה",
                          "hex":  "#AEA286",
-                         "front":  [7,-21.9],
+                         "front":  [
+                                       7,
+                                       -21.9
+                                   ],
                          "zakeke":  10430512,
                          "vb":  {
                                     "front":  [
-                                                  212,
-                                                  225,
-                                                  611,
-                                                  611
+                                                  150,
+                                                  161,
+                                                  737,
+                                                  737
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  65,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 45,
-                                                 92,
-                                                 887,
-                                                 887
+                                                 18,
+                                                 66,
+                                                 942,
+                                                 942
                                              ],
                                     "back":  [
-                                                 188,
-                                                 105,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -310,32 +322,35 @@
                          "slug":  "ורוד-חזק",
                          "name":  "ורוד חזק",
                          "hex":  "#E2ADB5",
-                         "front":  [8.3,-22.1],
+                         "front":  [
+                                       8.3,
+                                       -22.1
+                                   ],
                          "zakeke":  10430514,
                          "vb":  {
                                     "front":  [
-                                                  212,
-                                                  226,
-                                                  613,
-                                                  613
+                                                  149,
+                                                  159,
+                                                  740,
+                                                  740
                                               ],
                                     "right":  [
-                                                  91,
-                                                  80,
-                                                  887,
-                                                  887
+                                                  65,
+                                                  54,
+                                                  942,
+                                                  942
                                               ],
                                     "left":  [
-                                                 42,
-                                                 79,
-                                                 890,
-                                                 890
+                                                 15,
+                                                 52,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 108,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 30,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -357,32 +372,35 @@
                          "slug":  "ורוד-עתיק",
                          "name":  "ורוד עתיק",
                          "hex":  "#DABEBB",
-                         "front":  [7,-22.1],
+                         "front":  [
+                                       7,
+                                       -22.1
+                                   ],
                          "zakeke":  10430515,
                          "vb":  {
                                     "front":  [
-                                                  212,
-                                                  229,
-                                                  608,
-                                                  608
+                                                  152,
+                                                  162,
+                                                  733,
+                                                  733
                                               ],
                                     "right":  [
-                                                  88,
-                                                  97,
-                                                  883,
-                                                  883
+                                                  65,
+                                                  68,
+                                                  938,
+                                                  938
                                               ],
                                     "left":  [
-                                                 52,
-                                                 97,
-                                                 880,
-                                                 880
+                                                 22,
+                                                 69,
+                                                 935,
+                                                 935
                                              ],
                                     "back":  [
-                                                 190,
-                                                 111,
-                                                 704,
-                                                 704
+                                                 119,
+                                                 34,
+                                                 851,
+                                                 851
                                              ]
                                 },
                          "ppcm":  {
@@ -404,32 +422,35 @@
                          "slug":  "חום-8",
                          "name":  "חום",
                          "hex":  "#8C816F",
-                         "front":  [7.7,-22.1],
+                         "front":  [
+                                       7.7,
+                                       -22.1
+                                   ],
                          "zakeke":  10430519,
                          "vb":  {
                                     "front":  [
-                                                  209,
-                                                  220,
-                                                  619,
-                                                  619
+                                                  145,
+                                                  155,
+                                                  747,
+                                                  747
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  64,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 42,
-                                                 91,
-                                                 890,
-                                                 890
+                                                 18,
+                                                 64,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -451,32 +472,35 @@
                          "slug":  "חום-9",
                          "name":  "חום",
                          "hex":  "#4B3C39",
-                         "front":  [6.4,-23.4],
+                         "front":  [
+                                       6.4,
+                                       -23.4
+                                   ],
                          "zakeke":  10430520,
                          "vb":  {
                                     "front":  [
-                                                  212,
-                                                  220,
-                                                  616,
-                                                  616
+                                                  148,
+                                                  157,
+                                                  743,
+                                                  743
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  64,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 42,
-                                                 91,
-                                                 890,
-                                                 890
+                                                 16,
+                                                 64,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -498,32 +522,35 @@
                          "slug":  "ירוק-16",
                          "name":  "ירוק",
                          "hex":  "#405F4B",
-                         "front":  [7.7,-22.1],
+                         "front":  [
+                                       7.7,
+                                       -22.1
+                                   ],
                          "zakeke":  10430522,
                          "vb":  {
                                     "front":  [
-                                                  209,
-                                                  220,
-                                                  619,
-                                                  619
+                                                  145,
+                                                  155,
+                                                  747,
+                                                  747
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  64,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 42,
-                                                 91,
-                                                 890,
-                                                 890
+                                                 15,
+                                                 64,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -545,32 +572,35 @@
                          "slug":  "ירוק-זית-7",
                          "name":  "ירוק זית",
                          "hex":  "#7C7D5D",
-                         "front":  [7.7,-22.1],
+                         "front":  [
+                                       7.7,
+                                       -22.1
+                                   ],
                          "zakeke":  10430523,
                          "vb":  {
                                     "front":  [
-                                                  209,
-                                                  220,
-                                                  619,
-                                                  619
+                                                  145,
+                                                  155,
+                                                  747,
+                                                  747
                                               ],
                                     "right":  [
-                                                  88,
-                                                  91,
-                                                  890,
-                                                  890
+                                                  61,
+                                                  64,
+                                                  945,
+                                                  945
                                               ],
                                     "left":  [
-                                                 42,
-                                                 91,
-                                                 890,
-                                                 890
+                                                 15,
+                                                 64,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -592,32 +622,35 @@
                          "slug":  "כאמל-24",
                          "name":  "כאמל",
                          "hex":  "#CF9452",
-                         "front":  [0,-43],
+                         "front":  [
+                                       0,
+                                       -43
+                                   ],
                          "zakeke":  10430524,
                          "vb":  {
                                     "front":  [
-                                                  189,
-                                                  189,
-                                                  647,
-                                                  647
+                                                  120,
+                                                  120,
+                                                  780,
+                                                  780
                                               ],
                                     "right":  [
-                                                  91,
-                                                  92,
-                                                  887,
-                                                  887
+                                                  64,
+                                                  65,
+                                                  942,
+                                                  942
                                               ],
                                     "left":  [
-                                                 42,
-                                                 91,
-                                                 890,
-                                                 890
+                                                 16,
+                                                 63,
+                                                 945,
+                                                 945
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 116,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -639,32 +672,35 @@
                          "slug":  "כחול-נייבי-14",
                          "name":  "כחול נייבי",
                          "hex":  "#36455D",
-                         "front":  [7,-22.8],
+                         "front":  [
+                                       7,
+                                       -22.8
+                                   ],
                          "zakeke":  10430526,
                          "vb":  {
                                     "front":  [
-                                                  214,
-                                                  223,
-                                                  611,
-                                                  611
+                                                  151,
+                                                  160,
+                                                  737,
+                                                  737
                                               ],
                                     "right":  [
-                                                  91,
-                                                  92,
-                                                  887,
-                                                  887
+                                                  63,
+                                                  65,
+                                                  942,
+                                                  942
                                               ],
                                     "left":  [
-                                                 45,
-                                                 92,
-                                                 887,
-                                                 887
+                                                 18,
+                                                 65,
+                                                 942,
+                                                 942
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -686,32 +722,35 @@
                          "slug":  "לבן-2",
                          "name":  "לבן",
                          "hex":  "#E6E5EA",
-                         "front":  [0,-41.4],
+                         "front":  [
+                                       0,
+                                       -41.4
+                                   ],
                          "zakeke":  10430529,
                          "vb":  {
                                     "front":  [
-                                                  215,
-                                                  223,
-                                                  593,
-                                                  593
+                                                  155,
+                                                  155,
+                                                  715,
+                                                  715
                                               ],
                                     "right":  [
-                                                  73,
-                                                  78,
-                                                  887,
-                                                  887
+                                                  39,
+                                                  41,
+                                                  942,
+                                                  942
                                               ],
                                     "left":  [
-                                                 128,
-                                                 123,
-                                                 785,
-                                                 785
+                                                 73,
+                                                 96,
+                                                 834,
+                                                 834
                                              ],
                                     "back":  [
-                                                 213,
-                                                 131,
-                                                 666,
-                                                 666
+                                                 142,
+                                                 59,
+                                                 804,
+                                                 804
                                              ]
                                 },
                          "ppcm":  {
@@ -733,32 +772,35 @@
                          "slug":  "סגול-41",
                          "name":  "סגול",
                          "hex":  "#9484C2",
-                         "front":  [7,-25.7],
+                         "front":  [
+                                       7,
+                                       -25.7
+                                   ],
                          "zakeke":  10430530,
                          "vb":  {
                                     "front":  [
-                                                  217,
-                                                  224,
-                                                  606,
-                                                  606
+                                                  154,
+                                                  160,
+                                                  731,
+                                                  731
                                               ],
                                     "right":  [
-                                                  91,
-                                                  92,
-                                                  887,
-                                                  887
+                                                  62,
+                                                  65,
+                                                  942,
+                                                  942
                                               ],
                                     "left":  [
-                                                 45,
-                                                 92,
-                                                 887,
-                                                 887
+                                                 18,
+                                                 65,
+                                                 942,
+                                                 942
                                              ],
                                     "back":  [
-                                                 188,
-                                                 105,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -780,32 +822,35 @@
                          "slug":  "סגול-פסטל",
                          "name":  "סגול פסטל",
                          "hex":  "#825FB9",
-                         "front":  [0,-42.8],
+                         "front":  [
+                                       0,
+                                       -42.8
+                                   ],
                          "zakeke":  10430531,
                          "vb":  {
                                     "front":  [
-                                                  189,
-                                                  190,
-                                                  645,
-                                                  645
+                                                  122,
+                                                  122,
+                                                  778,
+                                                  778
                                               ],
                                     "right":  [
-                                                  93,
-                                                  96,
-                                                  883,
-                                                  883
+                                                  65,
+                                                  69,
+                                                  938,
+                                                  938
                                               ],
                                     "left":  [
-                                                 47,
-                                                 97,
-                                                 883,
-                                                 883
+                                                 20,
+                                                 69,
+                                                 938,
+                                                 938
                                              ],
                                     "back":  [
-                                                 188,
-                                                 104,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -827,32 +872,35 @@
                          "slug":  "שחור-1",
                          "name":  "שחור",
                          "hex":  "#252527",
-                         "front":  [10.2,-26.3],
+                         "front":  [
+                                       10.2,
+                                       -26.3
+                                   ],
                          "zakeke":  10430532,
                          "vb":  {
                                     "front":  [
-                                                  219,
-                                                  222,
-                                                  609,
-                                                  609
+                                                  156,
+                                                  157,
+                                                  735,
+                                                  735
                                               ],
                                     "right":  [
-                                                  93,
-                                                  96,
-                                                  883,
-                                                  883
+                                                  65,
+                                                  69,
+                                                  938,
+                                                  938
                                               ],
                                     "left":  [
-                                                 45,
-                                                 94,
-                                                 885,
-                                                 885
+                                                 18,
+                                                 68,
+                                                 940,
+                                                 940
                                              ],
                                     "back":  [
-                                                 188,
-                                                 103,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -874,32 +922,35 @@
                          "slug":  "שמנת-3",
                          "name":  "שמנת",
                          "hex":  "#E4DED3",
-                         "front":  [7,-21.2],
+                         "front":  [
+                                       7,
+                                       -21.2
+                                   ],
                          "zakeke":  10430533,
                          "vb":  {
                                     "front":  [
-                                                  237,
-                                                  253,
-                                                  562,
-                                                  562
+                                                  178,
+                                                  190,
+                                                  678,
+                                                  678
                                               ],
                                     "right":  [
-                                                  103,
-                                                  141,
-                                                  799,
-                                                  799
+                                                  109,
+                                                  113,
+                                                  848,
+                                                  848
                                               ],
                                     "left":  [
-                                                 112,
-                                                 137,
-                                                 806,
-                                                 806
+                                                 59,
+                                                 108,
+                                                 857,
+                                                 857
                                              ],
                                     "back":  [
-                                                 201,
-                                                 120,
-                                                 690,
-                                                 690
+                                                 128,
+                                                 43,
+                                                 832,
+                                                 832
                                              ]
                                 },
                          "ppcm":  {
@@ -921,32 +972,35 @@
                          "slug":  "שחור-1",
                          "name":  "שחור",
                          "hex":  "#262626",
-                         "front":  [14.7,-22.8],
+                         "front":  [
+                                       14.7,
+                                       -22.8
+                                   ],
                          "zakeke":  10447571,
                          "vb":  {
                                     "front":  [
-                                                  279,
-                                                  292,
-                                                  496,
-                                                  496
+                                                  207,
+                                                  254,
+                                                  579,
+                                                  579
                                               ],
                                     "right":  [
-                                                  182,
-                                                  153,
-                                                  713,
-                                                  713
+                                                  156,
+                                                  108,
+                                                  810,
+                                                  810
                                               ],
                                     "left":  [
-                                                 131,
-                                                 141,
-                                                 727,
-                                                 727
+                                                 59,
+                                                 96,
+                                                 825,
+                                                 825
                                              ],
                                     "back":  [
-                                                 138,
-                                                 155,
-                                                 770,
-                                                 770
+                                                 27,
+                                                 55,
+                                                 987,
+                                                 987
                                              ]
                                 },
                          "ppcm":  {
@@ -968,32 +1022,35 @@
                          "slug":  "תכלת-36",
                          "name":  "תכלת",
                          "hex":  "#88B0C9",
-                         "front":  [6.4,-24.8],
+                         "front":  [
+                                       6.4,
+                                       -24.8
+                                   ],
                          "zakeke":  10430534,
                          "vb":  {
                                     "front":  [
-                                                  217,
-                                                  226,
-                                                  606,
-                                                  606
+                                                  154,
+                                                  161,
+                                                  731,
+                                                  731
                                               ],
                                     "right":  [
-                                                  91,
-                                                  92,
-                                                  887,
-                                                  887
+                                                  62,
+                                                  65,
+                                                  942,
+                                                  942
                                               ],
                                     "left":  [
-                                                 45,
-                                                 92,
-                                                 887,
-                                                 887
+                                                 16,
+                                                 66,
+                                                 942,
+                                                 942
                                              ],
                                     "back":  [
-                                                 188,
-                                                 105,
-                                                 712,
-                                                 712
+                                                 115,
+                                                 29,
+                                                 859,
+                                                 859
                                              ]
                                 },
                          "ppcm":  {
@@ -1015,32 +1072,35 @@
                          "slug":  "אפור",
                          "name":  "אפור",
                          "hex":  "#8D8D8C",
-                         "front":  [13.4,-34.8],
+                         "front":  [
+                                       13.4,
+                                       -34.8
+                                   ],
                          "zakeke":  10430536,
                          "vb":  {
                                     "front":  [
-                                                  283,
-                                                  287,
-                                                  482,
-                                                  482
+                                                  214,
+                                                  248,
+                                                  569,
+                                                  569
                                               ],
                                     "right":  [
-                                                  154,
-                                                  146,
-                                                  729,
-                                                  729
+                                                  124,
+                                                  101,
+                                                  828,
+                                                  828
                                               ],
                                     "left":  [
-                                                 134,
-                                                 145,
-                                                 720,
-                                                 720
+                                                 60,
+                                                 100,
+                                                 818,
+                                                 818
                                              ],
                                     "back":  [
-                                                 159,
-                                                 173,
-                                                 706,
-                                                 706
+                                                 3,
+                                                 84,
+                                                 905,
+                                                 905
                                              ]
                                 },
                          "ppcm":  {
@@ -1062,32 +1122,35 @@
                          "slug":  "בז׳",
                          "name":  "בז׳",
                          "hex":  "#C8BBAB",
-                         "front":  [13.4,-31.8],
+                         "front":  [
+                                       13.4,
+                                       -31.8
+                                   ],
                          "zakeke":  10430540,
                          "vb":  {
                                     "front":  [
-                                                  274,
-                                                  288,
-                                                  491,
-                                                  491
+                                                  220,
+                                                  257,
+                                                  558,
+                                                  558
                                               ],
                                     "right":  [
-                                                  131,
-                                                  139,
-                                                  745,
-                                                  745
+                                                  28,
+                                                  91,
+                                                  846,
+                                                  846
                                               ],
                                     "left":  [
-                                                 144,
-                                                 136,
-                                                 750,
-                                                 750
+                                                 147,
+                                                 88,
+                                                 852,
+                                                 852
                                              ],
                                     "back":  [
-                                                 165,
-                                                 175,
-                                                 701,
-                                                 701
+                                                 39,
+                                                 83,
+                                                 900,
+                                                 900
                                              ]
                                 },
                          "ppcm":  {
@@ -1109,32 +1172,35 @@
                          "slug":  "חום",
                          "name":  "חום",
                          "hex":  "#43342D",
-                         "front":  [10.2,-33.1],
+                         "front":  [
+                                       10.2,
+                                       -33.1
+                                   ],
                          "zakeke":  10430543,
                          "vb":  {
                                     "front":  [
-                                                  197,
-                                                  224,
-                                                  646,
-                                                  646
+                                                  196,
+                                                  264,
+                                                  575,
+                                                  575
                                               ],
                                     "right":  [
-                                                  167,
-                                                  140,
-                                                  728,
-                                                  728
+                                                  138,
+                                                  95,
+                                                  827,
+                                                  827
                                               ],
                                     "left":  [
-                                                 129,
-                                                 140,
-                                                 728,
-                                                 728
+                                                 57,
+                                                 95,
+                                                 827,
+                                                 827
                                              ],
                                     "back":  [
-                                                 147,
-                                                 169,
-                                                 744,
-                                                 744
+                                                 37,
+                                                 72,
+                                                 953,
+                                                 953
                                              ]
                                 },
                          "ppcm":  {
@@ -1156,32 +1222,35 @@
                          "slug":  "ירוק",
                          "name":  "ירוק",
                          "hex":  "#2A3E34",
-                         "front":  [12.2,-22.8],
+                         "front":  [
+                                       12.2,
+                                       -22.8
+                                   ],
                          "zakeke":  10430546,
                          "vb":  {
                                     "front":  [
-                                                  274,
-                                                  292,
-                                                  496,
-                                                  496
+                                                  208,
+                                                  256,
+                                                  575,
+                                                  575
                                               ],
                                     "right":  [
-                                                  167,
                                                   141,
-                                                  727,
-                                                  727
+                                                  96,
+                                                  825,
+                                                  825
                                               ],
                                     "left":  [
-                                                 131,
-                                                 141,
-                                                 727,
-                                                 727
+                                                 59,
+                                                 96,
+                                                 825,
+                                                 825
                                              ],
                                     "back":  [
-                                                 148,
-                                                 151,
-                                                 736,
-                                                 736
+                                                 38,
+                                                 57,
+                                                 944,
+                                                 944
                                              ]
                                 },
                          "ppcm":  {
@@ -1203,32 +1272,35 @@
                          "slug":  "כחול-נייבי",
                          "name":  "כחול נייבי",
                          "hex":  "#2E2D3D",
-                         "front":  [14.7,-22.8],
+                         "front":  [
+                                       14.7,
+                                       -22.8
+                                   ],
                          "zakeke":  10430550,
                          "vb":  {
                                     "front":  [
-                                                  279,
-                                                  292,
-                                                  496,
-                                                  496
+                                                  207,
+                                                  254,
+                                                  579,
+                                                  579
                                               ],
                                     "right":  [
-                                                  182,
-                                                  153,
-                                                  713,
-                                                  713
+                                                  154,
+                                                  108,
+                                                  810,
+                                                  810
                                               ],
                                     "left":  [
-                                                 131,
-                                                 141,
-                                                 727,
-                                                 727
+                                                 59,
+                                                 96,
+                                                 825,
+                                                 825
                                              ],
                                     "back":  [
-                                                 138,
-                                                 154,
-                                                 773,
-                                                 773
+                                                 25,
+                                                 53,
+                                                 991,
+                                                 991
                                              ]
                                 },
                          "ppcm":  {
@@ -1250,32 +1322,35 @@
                          "slug":  "כתום",
                          "name":  "כתום",
                          "hex":  "#B95436",
-                         "front":  [14.7,-24.1],
+                         "front":  [
+                                       14.7,
+                                       -24.1
+                                   ],
                          "zakeke":  10430552,
                          "vb":  {
                                     "front":  [
-                                                  279,
-                                                  296,
-                                                  493,
-                                                  493
+                                                  209,
+                                                  256,
+                                                  575,
+                                                  575
                                               ],
                                     "right":  [
-                                                  182,
-                                                  155,
-                                                  711,
-                                                  711
+                                                  157,
+                                                  109,
+                                                  807,
+                                                  807
                                               ],
                                     "left":  [
-                                                 134,
-                                                 143,
-                                                 724,
-                                                 724
+                                                 59,
+                                                 98,
+                                                 821,
+                                                 821
                                              ],
                                     "back":  [
-                                                 159,
-                                                 179,
-                                                 713,
-                                                 713
+                                                 -3,
+                                                 88,
+                                                 914,
+                                                 914
                                              ]
                                 },
                          "ppcm":  {
@@ -1297,32 +1372,35 @@
                          "slug":  "לבן",
                          "name":  "לבן",
                          "hex":  "#E2E2E2",
-                         "front":  [6,-33.5],
+                         "front":  [
+                                       6,
+                                       -33.5
+                                   ],
                          "zakeke":  10430553,
                          "vb":  {
                                     "front":  [
-                                                  276,
-                                                  292,
-                                                  496,
-                                                  496
+                                                  195,
+                                                  246,
+                                                  575,
+                                                  575
                                               ],
                                     "right":  [
-                                                  194,
-                                                  186,
-                                                  660,
-                                                  660
+                                                  155,
+                                                  111,
+                                                  810,
+                                                  810
                                               ],
                                     "left":  [
-                                                 171,
-                                                 178,
-                                                 663,
-                                                 663
+                                                 59,
+                                                 99,
+                                                 825,
+                                                 825
                                              ],
                                     "back":  [
-                                                 165,
-                                                 198,
-                                                 686,
-                                                 686
+                                                 -21,
+                                                 92,
+                                                 914,
+                                                 914
                                              ]
                                 },
                          "ppcm":  {
