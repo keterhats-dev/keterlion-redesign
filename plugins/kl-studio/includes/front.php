@@ -170,7 +170,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 <iframe class="hidden-tool" id="kll-tool" src="{{TOOL}}" title="" aria-hidden="true" tabindex="-1"></iframe>
 <script>
 (function () {
-  var f = document.getElementById('kll-tool'), tries = 0, KIOSK = '{{KIOSK}}'.replace(/&amp;/g, '&'); // the tool is loaded hidden only to draw the sliders from its lists
+  var f = document.getElementById('kll-tool'), tries = 0, KIOSK = '{{KIOSK}}'.replace(/&(amp|#038);/g, '&'); // the tool is loaded hidden only to draw the sliders from its lists
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function card(t, kind, i) { return '<button type="button" class="card" data-k="' + kind + '" data-i="' + i + '"><span class="img' + (kind === 'idea' ? ' idea' : '') + '">' + t.html + '</span><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small></button>'; }
   function draw() {
