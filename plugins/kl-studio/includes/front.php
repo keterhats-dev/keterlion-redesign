@@ -1699,12 +1699,12 @@ html.embed #ideasTop{display:none}
     }; });
     T.querySelectorAll('[data-quick]').forEach(function (b) { b.onclick = function () { // the same cap and design, ready to change
       var p = quickPicks()[+b.dataset.quick];
-      if (isShirt()) S.items = {}; setVariant(p.v.id); S.capTab = p.v.shape; // a ready cap from a shirt starts clean S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place');
+      if (isShirt()) S.items = {}; setVariant(p.v.id); S.capTab = p.v.shape; S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place'); // a ready cap from a shirt starts clean
       toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
     }; });
     T.querySelectorAll('[data-idea]').forEach(function (b) { b.onclick = function () { // a ready cap from the book
       var p = bookIdeas()[+b.dataset.idea];
-      if (isShirt()) S.items = {}; setVariant(p.v.id); S.capTab = p.v.shape; // a ready cap from a shirt starts clean S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place');
+      if (isShirt()) S.items = {}; setVariant(p.v.id); S.capTab = p.v.shape; S.items[S.side] = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; show('place'); // a ready cap from a shirt starts clean
       toast('אפשר לשנות כל דבר: עיצוב, צבע, גודל ומיקום');
     }; });
     T.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { S.cat = b.dataset.cat; render(); }; });
@@ -2103,7 +2103,7 @@ html.embed #ideasTop{display:none}
   window.klsLoad = function (kind, i) {
     var p = kind === 'real' ? quickPicks()[i] : bookIdeas()[i]; if (!p) return;
     closeSheet(); stack = []; S.side = 'front'; sel = false;
-    if (isShirt()) S.items = {}; setVariant(p.v.id); S.capTab = p.v.shape; // a ready cap from a shirt starts clean S.items.front = JSON.parse(JSON.stringify(p.item)); S.capChosen = true;
+    if (isShirt()) S.items = {}; setVariant(p.v.id); S.capTab = p.v.shape; S.items.front = JSON.parse(JSON.stringify(p.item)); S.capChosen = true; // a ready cap from a shirt starts clean
     stepI = STEPS.indexOf('view'); render(true);
     toast('אפשר לשנות כל דבר: לוחצים על העיצוב');
   };
