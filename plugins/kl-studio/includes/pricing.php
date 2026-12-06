@@ -36,10 +36,10 @@ function kls_clean_design( $raw ) {
 		$it   = $raw['items'][ $side ];
 		$maxW = (float) $shape['sides'][ $side ]['maxW'];
 		$maxH = (float) $shape['sides'][ $side ]['maxH'];
-		$type = isset( $it['type'] ) ? (string) $it['type'] : '';
-		$thr  = isset( $it['thread'] ) ? (string) $it['thread'] : '';
+		$type = kls_str( $it['type'] ?? '' );
+		$thr  = kls_str( $it['thread'] ?? '' );
 		if ( 'gallery' === $type ) {
-			$id = isset( $it['id'] ) ? (string) $it['id'] : '';
+			$id = kls_str( $it['id'] ?? '' );
 			if ( ! isset( $gallery[ $id ] ) ) {
 				return new WP_Error( 'kls', 'אחד העיצובים מספר הרקמות כבר לא קיים. בחרו עיצוב אחר.' );
 			}
@@ -53,8 +53,8 @@ function kls_clean_design( $raw ) {
 				'w'      => kls_clamp( $it['w'] ?? 0, 1.5, $maxW ),
 			);
 		} elseif ( 'text' === $type ) {
-			$text  = trim( sanitize_text_field( wp_unslash( (string) ( $it['text'] ?? '' ) ) ) );
-			$text2 = trim( sanitize_text_field( wp_unslash( (string) ( $it['text2'] ?? '' ) ) ) ); // the kiosk's second line (3.12)
+			$text  = kls_clean_text( $it['text'] ?? '' );
+			$text2 = kls_clean_text( $it['text2'] ?? '' ); // the kiosk's second line (3.12)
 			if ( '' === $text ) {
 				$text  = $text2;
 				$text2 = '';
@@ -87,16 +87,16 @@ function kls_clean_design( $raw ) {
 				'type'   => 'text',
 				'text'   => $text,
 				'text2'  => $text2,
-				'font'   => (string) $it['font'],
+				'font'   => kls_str( $it['font'] ),
 				'thread' => $thr,
 				// letter height; two lines share the area's height
-				'h'      => kls_clamp( $it['h'] ?? 0, (float) $s['min_letter'], min( 4, $two ? $maxH / 2.32 : $maxH ) ),
+				'h'      => kls_clamp( $it['h'] ?? 0, (float) $s['min_letter'], $two ? $maxH / 2.32 : $maxH ),
 				// one line on an arc: -100..100 (up is positive), as the customer set it
 				'arc'    => $two ? 0 : (int) kls_clamp( $it['arc'] ?? 0, -100, 100 ),
 				'w'      => kls_clamp( $it['w'] ?? 0, 0.5, $maxW ),
 			);
 		} elseif ( 'logo' === $type ) {
-			$token = isset( $it['token'] ) ? (string) $it['token'] : '';
+			$token = kls_str( $it['token'] ?? '' );
 			$file  = kls_upload_path( $token );
 			if ( ! $file ) {
 				return new WP_Error( 'kls', 'הלוגו שהעליתם לא נמצא. העלו אותו שוב.' );
@@ -308,10 +308,11 @@ function kls_shirt_colors() {
 			foreach ( array( 'front', 'back' ) as $side ) { // photos in the media library: kl-shirt-black-front.jpg …
 				$img[ $side ] = kls_media_url( 'kl-shirt-' . $c . '-' . $side ) ?: KLS_URL . 'assets/shirts/' . $c . '-' . $side . '.jpg';
 			}
-			$out[ $c ] = array( 'slug' => $c, 'name' => $v['colour_name'], 'hex' => $hex[ $c ] ?? '#DDDDDD', 'price' => $v['price'], 'img' => $img, 'sizes' => array(), 'stock' => array() );
+			$out[ $c ] = array( 'slug' => $c, 'name' => $v['colour_name'], 'hex' => $hex[ $c ] ?? '#DDDDDD', 'price' => $v['price'], 'img' => $img, 'sizes' => array(), 'stock' => array(), 'prices' => array() );
 		}
 		$out[ $c ]['sizes'][ $v['size'] ] = $vid;
 		$out[ $c ]['stock'][ $v['size'] ] = $v['stock'];
+		$out[ $c ]['prices'][ $v['size'] ] = $v['price']; // 2XL/3XL may cost more
 	}
 	return array_values( $out );
 }
@@ -334,10 +335,10 @@ function kls_clean_shirt( $raw ) {
 			continue;
 		}
 		$it   = $raw['items'][ $side ];
-		$type = isset( $it['type'] ) ? (string) $it['type'] : '';
+		$type = kls_str( $it['type'] ?? '' );
 		if ( 'text' === $type ) {
-			$text  = trim( sanitize_text_field( wp_unslash( (string) ( $it['text'] ?? '' ) ) ) );
-			$text2 = trim( sanitize_text_field( wp_unslash( (string) ( $it['text2'] ?? '' ) ) ) );
+			$text  = kls_clean_text( $it['text'] ?? '' );
+			$text2 = kls_clean_text( $it['text2'] ?? '' );
 			if ( '' === $text ) {
 				$text  = $text2;
 				$text2 = '';
@@ -369,14 +370,14 @@ function kls_clean_shirt( $raw ) {
 				'print'  => 1,
 				'text'   => $text,
 				'text2'  => $text2,
-				'font'   => (string) $it['font'],
+				'font'   => kls_str( $it['font'] ),
 				'thread' => $ink,
 				'h'      => kls_clamp( $it['h'] ?? 0, 0.5, $two ? $a['maxH'] / 2.32 : $a['maxH'] ),
 				'arc'    => $two ? 0 : (int) kls_clamp( $it['arc'] ?? 0, -100, 100 ),
 				'w'      => kls_clamp( $it['w'] ?? 0, 0.5, $a['maxW'] ),
 			);
 		} elseif ( 'logo' === $type ) {
-			$token = isset( $it['token'] ) ? (string) $it['token'] : '';
+			$token = kls_str( $it['token'] ?? '' );
 			if ( ! kls_upload_path( $token ) ) {
 				return new WP_Error( 'kls', 'הלוגו שהעליתם לא נמצא. העלו אותו שוב.' );
 			}
@@ -399,4 +400,19 @@ function kls_clean_shirt( $raw ) {
 	}
 	unset( $it );
 	return array( 'product' => 'shirt', 'variation' => $vid, 'items' => $items );
+}
+
+/** A value from the browser as a string; an array or object becomes '' (no "Array", no warning). */
+function kls_str( $v ) {
+	return is_scalar( $v ) ? (string) $v : '';
+}
+
+/**
+ * A line of text to embroider or print, kept as the customer typed it: "I <3 TLV" stays whole
+ * (sanitize_text_field cut everything after "<"). Control characters and extra spaces go; every output escapes it.
+ */
+function kls_clean_text( $v ) {
+	$v = wp_check_invalid_utf8( wp_unslash( kls_str( $v ) ) );
+	$v = preg_replace( '/[\x00-\x1F\x7F\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u', ' ', $v );
+	return trim( preg_replace( '/\s+/u', ' ', (string) $v ) );
 }

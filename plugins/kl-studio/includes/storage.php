@@ -80,10 +80,10 @@ function kls_save_previews( $previews, $sides ) {
 	return $out;
 }
 
-/** Daily: delete logos and previews nobody ordered (older than 7 days). Order folders are never touched. */
+/** Daily: delete logos and previews nobody ordered (older than 30 days: a saved cart can wait weeks; test 6.12). Order folders are never touched. */
 add_action( 'kls_cleanup', function () {
 	$b     = kls_base_dir();
-	$limit = time() - 7 * DAY_IN_SECONDS;
+	$limit = time() - 30 * DAY_IN_SECONDS;
 	foreach ( array( '/tmp', '/previews' ) as $sub ) {
 		foreach ( array_merge( (array) glob( $b['dir'] . $sub . '/*.png' ), (array) glob( $b['dir'] . $sub . '/*.jpg' ) ) as $f ) {
 			if ( $f && filemtime( $f ) < $limit ) {

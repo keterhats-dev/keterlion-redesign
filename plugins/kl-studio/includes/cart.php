@@ -47,7 +47,7 @@ add_filter( 'woocommerce_cart_item_thumbnail', function ( $thumb, $line ) {
 add_filter( 'woocommerce_update_cart_validation', function ( $ok, $key, $values, $qty ) {
 	$max = (int) kls_settings()['max_qty'];
 	if ( ! empty( $values['kls'] ) && $qty > $max ) {
-		wc_add_notice( sprintf( 'בעיצוב אישי אפשר להזמין עד %d כובעים בשורה. לכמות גדולה יותר יש מחירון לעסקים.', $max ), 'error' );
+		wc_add_notice( sprintf( 'בעיצוב אישי אפשר להזמין עד %d %s בשורה. לכמות גדולה יותר יש מחירון לעסקים.', $max, kls_units( $values['kls']['design'] ?? null ) ), 'error' );
 		return false;
 	}
 	return $ok;
@@ -81,7 +81,30 @@ add_action( 'woocommerce_before_calculate_totals', function ( $cart ) {
 			$busy = true;
 			$cart->set_quantity( $key, $max, false );
 			$busy = false;
-			wc_add_notice( sprintf( 'בעיצוב אישי אפשר להזמין עד %d כובעים בשורה. לכמות גדולה יותר יש מחירון לעסקים.', $max ), 'notice' );
+			wc_add_notice( sprintf( 'בעיצוב אישי אפשר להזמין עד %d %s בשורה. לכמות גדולה יותר יש מחירון לעסקים.', $max, kls_units( $line['kls']['design'] ?? null ) ), 'notice' );
 		}
 	}
 }, 5 );
+
+/** "כובעים" or "חולצות", for the messages about a designed line. */
+function kls_units( $design ) {
+	return kls_is_shirt( $design ) ? 'חולצות' : 'כובעים';
+}
+
+/**
+ * Before paying: a designed line whose logo file is gone (a cart left over a month) cannot be made, so say so
+ * and stop the checkout, instead of an order without the logo (test 6.12).
+ */
+add_action( 'woocommerce_check_cart_items', function () {
+	if ( ! WC()->cart ) {
+		return;
+	}
+	foreach ( WC()->cart->get_cart() as $key => $line ) {
+		foreach ( (array) ( $line['kls']['design']['items'] ?? array() ) as $it ) {
+			if ( 'logo' === ( $it['type'] ?? '' ) && ! kls_upload_path( $it['token'] ?? '' ) ) {
+				wc_add_notice( 'הלוגו של אחד העיצובים בסל כבר לא שמור אצלנו. מסירים את השורה מהסל ומעצבים אותה שוב עם הלוגו.', 'error' );
+				return;
+			}
+		}
+	}
+} );

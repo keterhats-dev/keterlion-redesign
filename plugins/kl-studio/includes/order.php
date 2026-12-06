@@ -12,7 +12,7 @@ add_action( 'woocommerce_checkout_create_order_line_item', function ( $item, $ca
 	$design = $values['kls']['design'];
 	$labels = kls_sides();
 	foreach ( $design['items'] as $side => $it ) {
-		$item->add_meta_data( kls_side_label( $side, $design ), kls_describe( $it ) );
+		$item->add_meta_data( kls_side_label( $side, $design ), esc_html( kls_describe( $it ) ) ); // escaped: WooCommerce shows meta through wp_kses, which cut "<3"
 	}
 	$files = kls_build_order_files( $design, $values['kls']['previews'] ?? array(), $values['kls']['key'] );
 	$item->add_meta_data( '_kls_design', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ) );
@@ -74,7 +74,7 @@ function kls_production_svg( $side, $it, $area ) {
 	$maxH = (float) $area['maxH'] * 10;
 	$t    = kls_colour( $it['thread'] ?? '' );
 	$col  = $t ? $t['hex'] : '#000000';
-	$head = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_sides()[ $side ] . ' · ' . kls_describe( $it ) ) ) . ' -->' . "\n";
+	$head = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_side_label( $side, empty( $it['print'] ) ? null : array( 'product' => 'shirt' ) ) . ( empty( $it['print'] ) ? ' · רקמה' : ' · הדפסה' ) . ' · ' . kls_describe( $it ) ) ) . ' -->' . "\n";
 	if ( 'gallery' === $it['type'] ) {
 		$g = kls_gallery()[ $it['id'] ] ?? null;
 		if ( ! $g || ! preg_match( '/viewBox="([^"]+)"/', $g['s'], $m ) ) {
@@ -149,7 +149,7 @@ function kls_placement_svg( $side, $it, $area, $design_svg ) {
 	$y     = $H / 2 + (float) ( $it['dy'] ?? 0 ) * 10 - $h / 2;
 	$inner = preg_replace( '/^.*?(<svg xmlns)/s', '$1', $design_svg );
 	$inner = preg_replace( '/width="[\d.]+mm" height="[\d.]+mm"/', 'x="' . round( $x, 2 ) . '" y="' . round( $y, 2 ) . '" width="' . $w . '" height="' . $h . '"', $inner, 1 );
-	return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_sides()[ $side ] . ( empty( $it['print'] ) ? ' · אזור הרקמה ' : ' · אזור ההדפס ' ) . $area['maxW'] . '×' . $area['maxH'] . ' ס״מ · ' . kls_position_text( $it ) ) ) . ' -->' . "\n"
+	return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!-- KETERLION · ' . str_replace( '--', '- -', esc_html( kls_side_label( $side, empty( $it['print'] ) ? null : array( 'product' => 'shirt' ) ) . ( empty( $it['print'] ) ? ' · אזור הרקמה ' : ' · אזור ההדפס ' ) . $area['maxW'] . '×' . $area['maxH'] . ' ס״מ · ' . kls_position_text( $it ) ) ) . ' -->' . "\n"
 		. '<svg xmlns="http://www.w3.org/2000/svg" width="' . $W . 'mm" height="' . $H . 'mm" viewBox="0 0 ' . $W . ' ' . $H . '">'
 		. '<rect x="0.25" y="0.25" width="' . ( $W - 0.5 ) . '" height="' . ( $H - 0.5 ) . '" fill="none" stroke="#999" stroke-width="0.5" stroke-dasharray="2 2"/>'
 		. '<path d="M' . ( $W / 2 ) . ',0 V' . $H . ' M0,' . ( $H / 2 ) . ' H' . $W . '" stroke="#ccc" stroke-width="0.3"/>'
@@ -193,3 +193,45 @@ add_filter( 'woocommerce_order_item_thumbnail', function ( $img, $item ) {
 	$f = $files['front'] ?? reset( $files );
 	return empty( $f['preview'] ) ? $img : '<img src="' . esc_url( $f['preview'] ) . '" width="120" alt="">';
 }, 10, 2 );
+
+/**
+ * The settings' "מייל להתראות" (test 6.12: it was saved and never used). Once an order with a designed product is
+ * paid or on hold, one mail with every designed line, what goes on each side and the links to its production files.
+ */
+function kls_notify_order( $order_id ) {
+	$to    = sanitize_email( kls_settings()['notify_email'] );
+	$order = wc_get_order( $order_id );
+	if ( ! $to || ! $order || $order->get_meta( '_kls_notified' ) ) {
+		return;
+	}
+	$names = array( 'svg' => 'קובץ הפקה', 'placement' => 'מיקום על המוצר', 'preview' => 'תמונה', 'logo' => 'הלוגו' );
+	$body  = '';
+	foreach ( $order->get_items() as $item ) {
+		$design = json_decode( (string) $item->get_meta( '_kls_design' ), true );
+		if ( ! $design ) {
+			continue;
+		}
+		$files = (array) json_decode( (string) $item->get_meta( '_kls_files' ), true );
+		$body .= '<h3 style="margin:18px 0 6px">' . esc_html( $item->get_name() ) . ' × ' . (int) $item->get_quantity() . '</h3><ul style="margin:0;padding-inline-start:18px">';
+		foreach ( (array) $design['items'] as $side => $it ) {
+			$links = array();
+			foreach ( (array) ( $files[ $side ] ?? array() ) as $k => $url ) {
+				$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $names[ $k ] ?? $k ) . '</a>';
+			}
+			$body .= '<li><b>' . esc_html( kls_side_label( $side, $design ) ) . ':</b> ' . esc_html( kls_describe( $it ) ) . ( $links ? '<br>' . implode( ' · ', $links ) : '' ) . '</li>';
+		}
+		$body .= '</ul>';
+	}
+	if ( ! $body ) {
+		return;
+	}
+	$order->update_meta_data( '_kls_notified', time() );
+	$order->save();
+	$link = admin_url( 'post.php?post=' . (int) $order_id . '&action=edit' );
+	$html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;color:#171717">'
+		. '<p>הזמנה חדשה עם עיצוב אישי: <a href="' . esc_url( $order->get_edit_order_url() ?: $link ) . '">#' . esc_html( $order->get_order_number() ) . '</a>, ' . esc_html( $order->get_formatted_billing_full_name() ) . '.</p>'
+		. $body . '<p style="color:#6B6B69">אחרי ההזמנה שולחים ללקוח סקיצה ב-WhatsApp, ורוקמים או מדפיסים רק אחרי שהוא מאשר.</p></div>';
+	wp_mail( $to, 'עיצוב אישי: הזמנה #' . $order->get_order_number(), $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
+}
+add_action( 'woocommerce_order_status_processing', 'kls_notify_order' );
+add_action( 'woocommerce_order_status_on-hold', 'kls_notify_order' );

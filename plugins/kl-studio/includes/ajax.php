@@ -104,11 +104,24 @@ function kls_check_request() {
 	if ( wp_verify_nonce( $nonce, 'kls' ) ) {
 		return true;
 	}
-	if ( is_user_logged_in() ) {
-		return false;
-	}
+	// no valid nonce (a page cached for a guest, or a login in another tab): the request must at least come from this site.
+	// Before 6.12 a logged-in customer with an old nonce was refused outright.
 	$from = isset( $_SERVER['HTTP_ORIGIN'] ) ? wp_unslash( $_SERVER['HTTP_ORIGIN'] ) : ( isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( $_SERVER['HTTP_REFERER'] ) : '' );
 	return $from && wp_parse_url( $from, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST );
+}
+
+/**
+ * Up to $max requests an hour from one address (uploads and adds to cart write files): a guest cannot fill the disk (test 6.12).
+ */
+function kls_rate_limit( $what, $max ) {
+	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : ''; // phpcs:ignore
+	$key = 'kls_rl_' . $what . '_' . md5( $ip . wp_salt( 'nonce' ) );
+	$r   = get_transient( $key );
+	$r   = is_array( $r ) && $r[1] > time() - HOUR_IN_SECONDS ? $r : array( 0, time() ); // [ count, window start ]
+	if ( $r[0] >= $max ) {
+		kls_fail( 'יותר מדי ניסיונות בזמן קצר. נסו שוב בעוד שעה, או כתבו לנו ב-WhatsApp.', 429 );
+	}
+	set_transient( $key, array( $r[0] + 1, $r[1] ), HOUR_IN_SECONDS );
 }
 
 function kls_fail( $message, $code = 400 ) {
@@ -116,8 +129,17 @@ function kls_fail( $message, $code = 400 ) {
 }
 
 function kls_ajax_upload() {
+	// a file bigger than PHP's post_max_size arrives as an empty request: say it is too big, not "the page expired" (test 6.12)
+	if ( empty( $_POST ) && ! empty( $_SERVER['CONTENT_LENGTH'] ) ) { // phpcs:ignore
+		kls_fail( sprintf( 'הקובץ גדול מ-%dMB.', (int) kls_settings()['upload_mb'] ) );
+	}
 	if ( ! kls_check_request() ) {
 		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	kls_rate_limit( 'up', 30 );
+	$err = isset( $_FILES['file']['error'] ) ? (int) $_FILES['file']['error'] : UPLOAD_ERR_NO_FILE; // phpcs:ignore
+	if ( UPLOAD_ERR_INI_SIZE === $err || UPLOAD_ERR_FORM_SIZE === $err ) {
+		kls_fail( sprintf( 'הקובץ גדול מ-%dMB.', (int) kls_settings()['upload_mb'] ) );
 	}
 	if ( empty( $_FILES['file'] ) || ! is_uploaded_file( $_FILES['file']['tmp_name'] ) ) { // phpcs:ignore
 		kls_fail( 'הקובץ לא הגיע. נסו שוב.' );
@@ -158,6 +180,7 @@ function kls_ajax_add_to_cart() {
 	if ( ! kls_check_request() ) {
 		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
 	}
+	kls_rate_limit( 'add', 60 );
 	$raw    = isset( $_POST['design'] ) ? json_decode( wp_unslash( $_POST['design'] ), true ) : null; // phpcs:ignore
 	$design = kls_clean_design( $raw );
 	if ( is_wp_error( $design ) ) {
@@ -165,7 +188,10 @@ function kls_ajax_add_to_cart() {
 	}
 	$s   = kls_settings();
 	$qty = isset( $raw['qty'] ) ? (int) $raw['qty'] : 1;
-	if ( $qty < 1 || $qty > (int) $s['max_qty'] ) {
+	if ( $qty < 1 ) {
+		kls_fail( 'בחרו כמות של 1 לפחות.' );
+	}
+	if ( $qty > (int) $s['max_qty'] ) {
 		kls_fail( sprintf( 'אפשר להזמין כאן עד %d ' . ( kls_is_shirt( $design ) ? 'חולצות' : 'כובעים' ) . '. לכמות גדולה יותר יש מחירון לעסקים.', (int) $s['max_qty'] ) );
 	}
 	$previews  = isset( $_POST['previews'] ) ? json_decode( wp_unslash( $_POST['previews'] ), true ) : array(); // phpcs:ignore

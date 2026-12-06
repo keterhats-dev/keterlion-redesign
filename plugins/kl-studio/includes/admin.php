@@ -12,12 +12,18 @@ add_action( 'admin_init', function () {
 	register_setting( 'kls', 'kls_settings', array( 'sanitize_callback' => 'kls_sanitize_settings' ) );
 } );
 
+// the menu opens for a Shop Manager (manage_woocommerce), so saving must too: options.php asks for manage_options by default (test 6.12)
+add_filter( 'option_page_capability_kls', function () {
+	return 'manage_woocommerce';
+} );
+
 function kls_sanitize_settings( $in ) {
 	$d   = kls_defaults();
 	$out = array(
 		'product_id'   => absint( $in['product_id'] ?? $d['product_id'] ),
 		'type_price'   => array(),
 		'extra'        => max( 0, (float) ( $in['extra'] ?? $d['extra'] ) ),
+		'shirt_print'  => max( 0, (float) ( $in['shirt_print'] ?? $d['shirt_print'] ) ), // test 6.12: it was not kept, so it was always 100
 		'tiers'        => sanitize_text_field( $in['tiers'] ?? $d['tiers'] ),
 		'max_qty'      => max( 1, absint( $in['max_qty'] ?? $d['max_qty'] ) ),
 		'text_max'     => max( 1, min( 40, absint( $in['text_max'] ?? $d['text_max'] ) ) ),
@@ -57,12 +63,14 @@ function kls_settings_page() {
 	$row( 'כובע אחד: לוגו של הלקוח', $num( '[type_price][logo]', $s['type_price']['logo'] ) . ' ₪' );
 	$row( 'מדרגות כמות', '<input type="text" name="' . esc_attr( $n ) . '[tiers]" value="' . esc_attr( $s['tiers'] ) . '" class="regular-text" dir="ltr">', 'כמות:תוספת למחיר הכובע, כולל עיצוב אחד מכל סוג. למשל 2-5:50, 6-9:10, 10-23:0' );
 	$row( 'כל מקום רקמה נוסף', $num( '[extra]', $s['extra'] ) . ' ₪ לכובע' );
+	$row( 'חולצה: הדפס', $num( '[shirt_print]', $s['shirt_print'] ) . ' ₪', 'נוסף למחיר החולצה, בחזית, בגב או בשניהם. המחיר של כל צבע ומידה מגיע ממוצר החולצה.' );
 	$row( 'כמות מקסימלית', $num( '[max_qty]', $s['max_qty'] ), 'מעליה מפנים למחירון לעסקים.' );
 	$row( 'קישור לעסקים', '<input type="url" name="' . esc_attr( $n ) . '[b2b_url]" value="' . esc_attr( $s['b2b_url'] ) . '" class="regular-text" dir="ltr">' );
 	$row( 'אורך טקסט מקסימלי', $num( '[text_max]', $s['text_max'] ) . ' תווים' );
 	$row( 'גובה אות מינימלי', $num( '[min_letter]', $s['min_letter'], '0.1' ) . ' ס״מ' );
 	$row( 'גודל קובץ לוגו', $num( '[upload_mb]', $s['upload_mb'] ) . ' MB' );
 	$row( 'זמן אספקה', '<input type="text" name="' . esc_attr( $n ) . '[delivery]" value="' . esc_attr( $s['delivery'] ) . '" class="regular-text">', 'מופיע בכלי, למשל "עד 7 ימים".' );
+	$row( 'מייל להתראות', '<input type="email" name="' . esc_attr( $n ) . '[notify_email]" value="' . esc_attr( $s['notify_email'] ) . '" class="regular-text" dir="ltr">', 'כל הזמנה עם עיצוב אישי שולחת לכאן מייל עם הקישורים לקבצי ההפקה. ריק: בלי מייל.' );
 	$row( 'עמוד הכלי (מזהה)', $num( '[page_id]', $s['page_id'] ), 'העמוד שבו נמצא הקוד הקצר [kl_studio].' );
 	$row( 'להחליף את Zakeke', '<label><input type="checkbox" name="' . esc_attr( $n ) . '[take_over]" value="1"' . checked( $s['take_over'], 1, false ) . '> מי שמגיע לעמוד מוצר הבסיס מועבר לעמוד הכלי</label>', 'כך כל הקישורים הקיימים לעיצוב אישי מגיעים לכלי החדש. כשמבטלים את הסימון, עמוד המוצר עם Zakeke חוזר מיד.' );
 	$row( 'כותרת בראש הכלי', '<label><input type="checkbox" name="' . esc_attr( $n ) . '[show_title]" value="1"' . checked( $s['show_title'], 1, false ) . '> להציג "עצבו כובע משלכם." ומדבקה</label>' );
