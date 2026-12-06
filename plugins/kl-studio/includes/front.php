@@ -267,6 +267,8 @@ add_action( 'template_redirect', function () {
 			'minLetter' => (float) $s['min_letter'],
 			'textMax'   => (int) $s['text_max'],
 			'delivery'  => (string) $s['delivery'],
+			'b2b'       => $s['b2b_url'] ?: ( ( $b2b = get_page_by_path( 'b2b-2026' ) ) ? get_permalink( $b2b ) : '' ), // "24 ומעלה" links here (UX review 6.12)
+			'shirtSizes' => kls_shirt_sizes(),
 		);
 		$up = wp_upload_dir();
 		foreach ( array( 'lion' => '2026/10/kl-lion-black.png', 'mark' => '2026/10/kl-wordmark-black.png' ) as $k => $rel ) {
@@ -434,6 +436,9 @@ button{cursor:pointer}
 .upload b{font-size:17px}
 .upload small{color:var(--sub);font-size:12.5px;text-align:center}
 .hint{font-size:13px;color:var(--sub);text-align:center;margin:12px 0 0}
+.hint .b2b{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.szc{margin:-2px 0 10px;font-size:13px}.szc summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--ink);width:max-content}
+.szc table{width:100%;border-collapse:collapse;margin-top:6px}.szc th,.szc td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start}.szc th{width:56px;font-weight:700}
 .promise{display:grid;gap:6px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-size:13px;line-height:1.35;color:var(--ink);text-align:start}
 .promise span{display:flex;gap:8px;align-items:flex-start}.promise i{font-style:normal;font-weight:700}
 #cartf .promise{margin:0 0 10px}
@@ -795,6 +800,7 @@ html.embed #ideasTop{display:none}
 .stp{display:flex;align-items:center;background:var(--soft);border-radius:10px;padding:4px}
 .stp button{width:42px;height:40px;border:0;background:none;font:400 22px Heebo;color:var(--ink)}
 .stp output{min-width:50px;height:40px;display:grid;place-items:center;background:#fff;border-radius:6px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.stp .u{font-size:12px;color:var(--sub);margin:0 6px 0 2px}
 .sheetp .warnbox{margin:8px 0 0}
 .arcrow{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 2px;font-size:17px;font-weight:600}
 .arcrow span{display:flex;align-items:center;gap:8px}
@@ -1234,6 +1240,17 @@ html.embed #ideasTop{display:none}
   // what happens after the order, and when it is ready: in the order sheet and in the cart (UX review 6.12). The time comes from the
   // plugin's settings ("זמן אספקה"); here, what the owner said on 1.12.2026
   var DELIVERY = (CFG && CFG.delivery) || 'מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים';
+  // more than the tool takes: a link to the B2B page (UX review 6.12: it was plain text). The page comes from the plugin
+  function b2bHTML() {
+    var u = CFG && CFG.b2b, n = ((CFG && CFG.maxQty) || 23) + 1;
+    return '<p class="hint">' + n + ' ומעלה? ' + (u ? '<a class="b2b" href="' + esc(u) + '" target="_top">יש מחירון לעסקים ←</a>' : 'יש מחירון לעסקים') + '</p>';
+  }
+  // the shirt's size chart, as the owner writes it in the settings (one line a size: "S: רוחב 50, אורך 70"); none, no link
+  function sizeChart() {
+    var rows = (CFG && CFG.shirtSizes) || [];
+    if (!rows.length) return '';
+    return '<details class="szc"><summary>טבלת מידות</summary><table><tbody>' + rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+  }
   function promiseHTML() {
     return '<div class="promise"><span><i>✓</i>' + P('סקיצה ב-WhatsApp לאישור, ורוקמים רק אחרי שתאשרו', 'סקיצה ב-WhatsApp לאישור, ומדפיסים רק אחרי שתאשרו') + '</span><span><i>✓</i>' + esc(DELIVERY) + '</span></div>';
   }
@@ -1448,7 +1465,7 @@ html.embed #ideasTop{display:none}
       q = ['מה כותבים?', ''];
       if (tab === 'text') h = '<input class="field" id="txt" dir="auto" maxlength="' + TEXT_MAX + '" placeholder="כותבים כאן" value="' + esc(x.text || '') + '" autocomplete="off" enterkeyhint="done">' +
         '<div class="ctl"><button type="button" class="dd" id="fdd" aria-label="גופן: ' + esc(FONTS[x.font].name) + '"><span style="font-family:' + esc(FONTS[x.font].css) + ';font-weight:' + FONTS[x.font].w + '">' + esc(FONTS[x.font].name) + '</span><i>⌄</i></button>' +
-        '<div class="stp" role="group" aria-label="רוחב בס״מ"><button type="button" data-sz="-1" aria-label="קטן יותר">−</button><output id="szv">' + cm + '</output><button type="button" data-sz="1" aria-label="גדול יותר">+</button></div></div>';
+        '<div class="stp" role="group" aria-label="רוחב בס״מ"><button type="button" data-sz="-1" aria-label="קטן יותר">−</button><output id="szv">' + cm + '</output><small class="u">ס״מ</small><button type="button" data-sz="1" aria-label="גדול יותר">+</button></div></div>';
       if (tab === 'font') h = '<div class="grid gbig" id="fontgrid">' + fontTiles(x) + '</div>';
       if (tab === 'arc') h = two ? '<p class="hint">קשת אפשר רק בטקסט של שורה אחת</p>' :
         '<div class="arcrow"><span><svg viewBox="0 0 32 24" width="26" height="20"><path d="M4,18 Q16,4 28,18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>קשת</span><output id="arcv">' + (x.arc || 0) + '</output></div>' +
@@ -1510,11 +1527,11 @@ html.embed #ideasTop{display:none}
     }
     if (name === 'sum' && isShirt(v)) { // the shirt (the approved mockup): the size, the quantity, and what the price is made of
       q = ['מידה וכמות', 'אותו הדפס על כל החולצות'];
-      h = '<div class="sizel"><b style="color:var(--ink);font-weight:500">מידה</b><span>S עד 3XL</span></div><div class="sizes">' + SIZES.filter(function (s) { return v.sizes[s]; }).map(function (s) {
+      h = '<div class="sizel"><b style="color:var(--ink);font-weight:500">מידה</b><span>S עד 3XL</span></div>' + sizeChart() + '<div class="sizes">' + SIZES.filter(function (s) { return v.sizes[s]; }).map(function (s) {
           return '<button type="button" data-size="' + s + '" class="' + (S.size === s ? 'on' : '') + '"' + (v.stock[s] ? '' : ' disabled aria-label="' + s + ' אזל"') + '>' + s + '</button>';
         }).join('') + '</div>' +
         '<div class="qrow"><span>כמות</span><div class="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>' + S.qty + '</output><button type="button" data-q="1" aria-label="יותר">+</button></div></div>' +
-        orderHTML(true) + '<p class="hint">24 ומעלה? יש מחירון לעסקים</p>';
+        orderHTML(true) + b2bHTML();
       goOn = !!S.size && !!v.stock[S.size]; go = goOn ? 'הוספה לסל' : 'בוחרים מידה';
       if (done().some(function (s) { return S.items[s].type === 'logo'; })) h += '<p class="hint">אחרי ההזמנה בודקים כל לוגו. אם הוא לא מתאים להדפסה, נחזור אליכם ב-WhatsApp ונתאים אותו יחד. אם לא נמצא פתרון, תקבלו החזר כספי</p>';
     }
@@ -1524,7 +1541,7 @@ html.embed #ideasTop{display:none}
       h = '<table class="qtab"><tbody>' + [[1, 1, 'כובע אחד']].concat(TIERS.map(function (t) { return [t[0], t[1], t[0] + '–' + t[1] + ' כובעים']; })).map(function (t) {
           var save = S.qty, p, on = S.qty >= t[0] && S.qty <= t[1]; S.qty = t[0]; p = perCap(); S.qty = save;
           return '<tr class="' + (on ? 'on' : '') + '" data-qset="' + t[0] + '"><td class="a">' + (on ? '←' : '') + '</td><td>' + t[2] + '</td><td>₪' + p + ' לכובע</td><td class="a">' + (on ? '→' : '') + '</td></tr>';
-        }).join('') + '</tbody></table><p class="hint">24 ומעלה? יש מחירון לעסקים</p>' +
+        }).join('') + '</tbody></table>' + b2bHTML() +
         '<div class="qrow"><span>כמות</span><div class="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>' + S.qty + '</output><button type="button" data-q="1" aria-label="יותר">+</button></div></div>' +
         orderHTML(true); go = 'הוספה לסל';
       // the logo rule the plugin asks the customer to accept (settings.php kls_logo_rules): adding to the cart accepts it
@@ -1588,7 +1605,7 @@ html.embed #ideasTop{display:none}
       S.tab = 'text'; show('design');
     }; });
     $('bp').textContent = '₪' + perCap() * S.qty;
-    $('bprice').lastChild.textContent = S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') : P('הנחה מ-2 כובעים', 'הדפס בחזית ובגב באותו מחיר'); // the quantity shows with the total (3.12 test)
+    $('bprice').lastChild.textContent = S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') : !done().length ? P('+ רקמה מ-₪' + Math.min(ADD.gallery, ADD.text, ADD.logo), '+ הדפס ₪' + SHIRT_PRINT) : P('הנחה מ-2 כובעים', 'הדפס בחזית ובגב באותו מחיר'); // an empty cap says what the design adds (UX review 6.12: the page said from ₪150, the tool ₪100) // the quantity shows with the total (3.12 test)
   }
   /* "סיום": the sheet closes. An empty design is let go; "what to embroider" on another place goes back without one */
   function finish() {

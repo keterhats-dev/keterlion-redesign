@@ -67,7 +67,7 @@ function kls_ajax_cart() {
 		foreach ( $line['variation_id'] ? $p->get_variation_attributes() : array() as $attr => $val ) {
 			$tax = str_replace( 'attribute_', '', $attr );
 			$term = taxonomy_exists( $tax ) ? get_term_by( 'slug', $val, $tax ) : false;
-			$val  = $term ? $term->name : $val;
+			$val  = trim( preg_replace( '/[\s\-]+\d+$/u', '', $term ? $term->name : urldecode( $val ) ) ); // a value like "שחור 1" shows as "שחור", as on the checkout page (UX review 6.12)
 			if ( '' !== $val && ! is_numeric( $val ) ) {
 				$sub[] = $val;
 			}

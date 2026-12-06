@@ -16,6 +16,7 @@ function kls_defaults() {
 		'min_letter'  => 0.8,             // cm
 		'upload_mb'   => 10,
 		'b2b_url'     => '',
+		'shirt_sizes' => '',              // the shirt's size chart, one line a size ("S: רוחב 50, אורך 70"); empty = no chart in the tool
 		'delivery'    => 'מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים', // the owner, 1.12.2026
 		'show_title'  => 1,
 		'notify_email'=> '',
@@ -122,4 +123,18 @@ function kls_logo_rules() {
 		'בחזית עד 14 ס״מ ברוחב ו-6 ס״מ בגובה',
 		'אחרי ההזמנה בודקים כל לוגו. אם הוא לא מתאים לרקמה, נחזור אליכם ב-WhatsApp ונתאים אותו יחד. אם לא נמצא פתרון, תקבלו החזר כספי',
 	);
+}
+
+/** The shirt's size chart from the settings: [ [ 'S', 'רוחב 50, אורך 70' ], … ]. A line without ":" is kept whole. */
+function kls_shirt_sizes() {
+	$out = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', (string) kls_settings()['shirt_sizes'] ) as $line ) {
+		$line = trim( $line );
+		if ( '' === $line ) {
+			continue;
+		}
+		$p     = array_map( 'trim', explode( ':', $line, 2 ) );
+		$out[] = count( $p ) > 1 ? $p : array( '', $p[0] );
+	}
+	return $out;
 }

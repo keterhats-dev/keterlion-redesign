@@ -30,6 +30,7 @@ function kls_sanitize_settings( $in ) {
 		'min_letter'   => max( 0.3, (float) ( $in['min_letter'] ?? $d['min_letter'] ) ),
 		'upload_mb'    => max( 1, min( 20, absint( $in['upload_mb'] ?? $d['upload_mb'] ) ) ),
 		'b2b_url'      => esc_url_raw( $in['b2b_url'] ?? '' ),
+		'shirt_sizes'  => sanitize_textarea_field( $in['shirt_sizes'] ?? '' ),
 		'delivery'     => sanitize_text_field( $in['delivery'] ?? $d['delivery'] ),
 		'show_title'   => empty( $in['show_title'] ) ? 0 : 1,
 		'notify_email' => sanitize_email( $in['notify_email'] ?? '' ),
@@ -65,7 +66,8 @@ function kls_settings_page() {
 	$row( 'כל מקום רקמה נוסף', $num( '[extra]', $s['extra'] ) . ' ₪ לכובע' );
 	$row( 'חולצה: הדפס', $num( '[shirt_print]', $s['shirt_print'] ) . ' ₪', 'נוסף למחיר החולצה, בחזית, בגב או בשניהם. המחיר של כל צבע ומידה מגיע ממוצר החולצה.' );
 	$row( 'כמות מקסימלית', $num( '[max_qty]', $s['max_qty'] ), 'מעליה מפנים למחירון לעסקים.' );
-	$row( 'קישור לעסקים', '<input type="url" name="' . esc_attr( $n ) . '[b2b_url]" value="' . esc_attr( $s['b2b_url'] ) . '" class="regular-text" dir="ltr">' );
+	$row( 'קישור לעסקים', '<input type="url" name="' . esc_attr( $n ) . '[b2b_url]" value="' . esc_attr( $s['b2b_url'] ) . '" class="regular-text" dir="ltr">', 'מופיע בכלי ליד "24 ומעלה". ריק: העמוד b2b-2026, אם הוא קיים.' );
+	$row( 'חולצה: טבלת מידות', '<textarea name="' . esc_attr( $n ) . '[shirt_sizes]" rows="6" class="large-text">' . esc_textarea( $s['shirt_sizes'] ) . '</textarea>', 'שורה לכל מידה, למשל: S: רוחב 50, אורך 70 (ס״מ). ריק: אין טבלה בכלי.' );
 	$row( 'אורך טקסט מקסימלי', $num( '[text_max]', $s['text_max'] ) . ' תווים' );
 	$row( 'גובה אות מינימלי', $num( '[min_letter]', $s['min_letter'], '0.1' ) . ' ס״מ' );
 	$row( 'גודל קובץ לוגו', $num( '[upload_mb]', $s['upload_mb'] ) . ' MB' );
