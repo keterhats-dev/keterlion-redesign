@@ -1065,6 +1065,14 @@ html.embed #ideasTop{display:none}
       });
       if (lost) toast('מה שנרקם בצדי הכובע או מספר הרקמות נשאר לכובע · ↶ ביטול מחזיר');
     }
+    if (was && was.id !== v.id) { // a colour that won't show on the new product (white print on a white shirt) moves to the one that stands out most (full test order 6.12)
+      var swapped = false;
+      Object.keys(S.items).forEach(function (s) {
+        var x = S.items[s]; if (!x || !x.thread || contrast(thr(x.thread).hex, v.hex) >= 1.45) return;
+        x.thread = COLS().slice().sort(function (a, b) { return contrast(b.hex, v.hex) - contrast(a.hex, v.hex); })[0].code; swapped = true;
+      });
+      if (swapped) toast(P('החוט', 'ההדפס') + ' לא היה בולט על ' + v.name + ', אז החלפנו לצבע שבולט · ↶ ביטול מחזיר');
+    }
     if (!isShirt(v)) S.size = null;
     syncSides();
   }

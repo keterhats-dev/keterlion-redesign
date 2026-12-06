@@ -239,3 +239,24 @@ function kls_notify_order( $order_id ) {
 }
 add_action( 'woocommerce_order_status_processing', 'kls_notify_order' );
 add_action( 'woocommerce_order_status_on-hold', 'kls_notify_order' );
+
+/** The design JSON and the file list are for the code, not for people: hidden on the admin order screen (the box below the line shows them properly). Full test order 6.12 */
+add_filter( 'woocommerce_hidden_order_itemmeta', function ( $keys ) {
+	return array_merge( (array) $keys, array( '_kls_design', '_kls_files' ) );
+} );
+
+/** On KL Studio lines: a variation value like "שחור 1" shows as "שחור", and a label saved as "מידה:" doesn't show "מידה::". Thank-you page, emails, my account and admin */
+add_filter( 'woocommerce_order_item_get_formatted_meta_data', function ( $meta, $item ) {
+	if ( ! is_callable( array( $item, 'get_meta' ) ) || ! $item->get_meta( '_kls_design' ) ) {
+		return $meta;
+	}
+	$p     = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
+	$attrs = $p ? array_map( 'strval', array_keys( (array) $p->get_attributes() ) ) : array();
+	foreach ( $meta as $m ) {
+		$m->display_key = preg_replace( '/[:\s]+$/u', '', (string) $m->display_key );
+		if ( in_array( (string) $m->key, $attrs, true ) || taxonomy_exists( (string) $m->key ) ) { // only variation attributes, never the design lines (a text like "TLV 2026" stays)
+			$m->display_value = preg_replace( '/(?<=\S)[\s\-]+\d+(?=\s*(<\/p>)?\s*$)/u', '', (string) $m->display_value );
+		}
+	}
+	return $meta;
+}, 10, 2 );
