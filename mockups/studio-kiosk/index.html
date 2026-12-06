@@ -99,6 +99,9 @@ button{cursor:pointer}
 .upload b{font-size:17px}
 .upload small{color:var(--sub);font-size:12.5px;text-align:center}
 .hint{font-size:13px;color:var(--sub);text-align:center;margin:12px 0 0}
+.promise{display:grid;gap:6px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-size:13px;line-height:1.35;color:var(--ink);text-align:start}
+.promise span{display:flex;gap:8px;align-items:flex-start}.promise i{font-style:normal;font-weight:700}
+#cartf .promise{margin:0 0 10px}
 .warn{color:#C21A1A}
 /* quantity */
 .qty{display:flex;align-items:center;justify-content:center;gap:22px;margin:2px 0 16px}
@@ -447,6 +450,7 @@ html.embed #ideasTop{display:none}
 .three .ico svg{width:24px;height:24px}
 .three b{font-size:15px;font-weight:700}
 .three small{font-size:12px;color:var(--sub);line-height:1.3}
+.three .tp{font-style:normal;font-weight:700;font-size:13px;color:var(--ink);margin-top:2px}
 /* the text: field, font and size */
 .sheetp .field{border-radius:10px;border-color:transparent;padding:13px 14px;font-size:18px;text-align:start;margin-bottom:8px}
 .ctl{display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -892,6 +896,13 @@ html.embed #ideasTop{display:none}
       (need <= 1.001 ? '<button type="button" id="fixsmall">להגדיל למינימום</button>' : '<span>' + (x.type === 'text' ? 'הטקסט ארוך מדי למקום הזה. מקצרים אותו, או עוברים לשורה אחת.' : 'הטקסט מתחת לעיצוב ארוך מדי. מקצרים אותו.') + '</span>') + '</div>';
   }
 
+  // what happens after the order, and when it is ready: in the order sheet and in the cart (UX review 6.12). The time comes from the
+  // plugin's settings ("זמן אספקה"); here, what the owner said on 1.12.2026
+  var DELIVERY = (CFG && CFG.delivery) || 'מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים';
+  function promiseHTML() {
+    return '<div class="promise"><span><i>✓</i>' + P('סקיצה ב-WhatsApp לאישור, ורוקמים רק אחרי שתאשרו', 'סקיצה ב-WhatsApp לאישור, ומדפיסים רק אחרי שתאשרו') + '</span><span><i>✓</i>' + esc(DELIVERY) + '</span></div>';
+  }
+
   /* ---------- price (as in the plugin) ---------- */
   function perCap() {
     var v = cur(), l = done(); if (!l.length) return v.price || PRICE[v.shape];
@@ -901,6 +912,8 @@ html.embed #ideasTop{display:none}
   }
 
   // what one more design of this type adds to the price now (a second side costs EXTRA, a dearer type lifts the first)
+  // the tile's price, in the phone's sheet and the computer's panel alike (UX review 6.12: the phone showed none)
+  function tileAdd(t) { return isShirt() ? (done().length ? 'כלול במחיר' : '+₪' + SHIRT_PRINT) : '+₪' + incFor(t); }
   function incFor(t) {
     var l = done(); if (S.qty > 1) return l.length ? EXTRA : tierAdd(S.qty);
     if (!l.length) return ADD[t];
@@ -1072,6 +1085,7 @@ html.embed #ideasTop{display:none}
   function render(pop) {
     if (STEPS[stepI] !== lastScreen) viewSide = null; // a new screen shows the place being designed
     syncSides();
+    $('ideasTop').hidden = isShirt(); // the ideas are caps: on a shirt a tap took the customer to a cap (UX review 6.12)
     // a screen of one design with no design on this side (after undo, a reload or a new product): back to the product itself
     if (['design', 'thread', 'place'].indexOf(STEPS[stepI]) >= 0 && !it()) { stepI = STEPS.indexOf('view'); stack = []; }
     var name = STEPS[stepI], v = cur(), x = it(), h = '', q = ['', ''], go = 'המשך', goOn = true, gold = false, G = geo(v, S.side);
@@ -1081,7 +1095,7 @@ html.embed #ideasTop{display:none}
       // the mockup's first sheet: three tiles in a row (the ready caps moved to the "רעיונות" tool on the cap)
       q = firstOne ? [P('מה רוקמים?', 'מה מדפיסים?'), ''] : [P('מה רוקמים ', 'מה מדפיסים ') + ON[S.side] + '?', ''];
       h = '<div class="three' + (isShirt() ? ' tw2' : '') + '">' + KINDS().map(function (k) { return k === 'gallery' ? ['gallery', 'ספר הרקמות', GAL.length + ' עיצובים'] : k === 'text' ? ['text', 'טקסט', P('שם, תאריך, מילה', 'שם, מילה, משפט')] : ['logo', 'הלוגו שלכם', P('מעלים קובץ', 'מעלים קובץ · בצבע מלא')]; }).map(function (t) {
-        return '<button type="button" class="' + (x && x.type === t[0] ? 'on' : '') + '" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
+        return '<button type="button" class="' + (x && x.type === t[0] ? 'on' : '') + '" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small>' + (filled(x) ? '' : '<em class="tp">' + tileAdd(t[0]) + '</em>') + '</button>';
       }).join('') + '</div>';
       goOn = false; go = 'בוחרים אחת למעלה';
     }
@@ -1136,7 +1150,7 @@ html.embed #ideasTop{display:none}
       q = ['עיצוב אישי', M.shapes[v.shape].name + ' · ' + v.name + P(' · גם כובע אחד', ' · גם חולצה אחת')];
       h = '<section class="dsec"><h2>המוצר</h2>' + productHTML(v, false) + '</section>';
       if (!filled(x)) h += '<section class="dsec"><h2>' + P('מה רוקמים ', 'מה מדפיסים ') + ON[S.side] + '?</h2><div class="three' + (isShirt() ? ' tw2' : '') + '">' + KINDS().map(function (k) { return [k, { gallery: 'ספר הרקמות', text: 'טקסט', logo: 'הלוגו שלכם' }[k]]; }).map(function (t) {
-          return '<button type="button" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + (isShirt() ? (done().length ? 'כלול במחיר' : '+₪' + SHIRT_PRINT) : '+₪' + incFor(t[0])) + '</small></button>';
+          return '<button type="button" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + tileAdd(t[0]) + '</small></button>';
         }).join('') + '</div></section>';
       h += '<section class="dsec"><h2>הצדדים <small>' + P('אפשר לרקום בכל צד', 'אפשר להדפיס בחזית ובגב') + '</small></h2><div class="drows">' + SIDES.map(function (s) {
           var o = S.items[s], f = filled(o);
@@ -1307,7 +1321,7 @@ html.embed #ideasTop{display:none}
       h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? (i === 0 ? '+₪' + SHIRT_PRINT : 'כלול') : '+₪' + (i === lead ? leadP : EXTRA)) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
     });
     h += '<div class="line"><span class="t">כמות</span><span class="p">× ' + S.qty + '</span>' + '' + '</div></div>';
-    return h + '<div class="total"><span>סה״כ</span><span>₪' + perCap() * S.qty + '</span></div><p class="hint">' + P('אחרי ההזמנה שולחים סקיצה ב-WhatsApp, ורוקמים רק אחרי שתאשרו', 'אחרי ההזמנה שולחים סקיצה ב-WhatsApp, ומדפיסים רק אחרי שתאשרו') + '</p>';
+    return h + '<div class="total"><span>סה״כ</span><span>₪' + perCap() * S.qty + '</span></div>' + promiseHTML();
   }
 
   /* ---------- the logo (1, 3): white background removed, empty margins trimmed, a note when the file is small ---------- */
@@ -1603,7 +1617,7 @@ html.embed #ideasTop{display:none}
         '<div class="act"><button type="button" class="del" data-cdel="' + esc(l.key) + '" aria-label="להוציא מהסל">' + TRASH + '</button>' +
         '<div class="cq"><button type="button" data-ckey="' + esc(l.key) + '" data-cq="' + (l.qty - 1) + '"' + (l.qty < 2 ? ' disabled' : '') + ' aria-label="פחות">−</button><output>' + l.qty + '</output><button type="button" data-ckey="' + esc(l.key) + '" data-cq="' + (l.qty + 1) + '"' + (l.max && l.qty >= l.max ? ' disabled' : '') + ' aria-label="יותר">+</button></div></div></div>';
     }).join('') : '<p class="hint">הסל ריק</p>';
-    $('cartf').innerHTML = (d.lines.length ? '<div class="tot">סה״כ: ₪' + Math.round(d.total) + '</div><a class="ck" href="' + esc(d.checkout) + '" target="_top">למעבר לתשלום</a>' : '') +
+    $('cartf').innerHTML = (d.lines.length ? promiseHTML() + '<div class="tot">סה״כ: ₪' + Math.round(d.total) + '</div><a class="ck" href="' + esc(d.checkout) + '" target="_top">למעבר לתשלום</a>' : '') +
       '<button type="button" class="more" id="cartmore">' + (addedSnap ? P('לעצב עוד כובע', 'לעצב עוד חולצה') : 'להמשיך לעצב') + '</button><a class="all" href="' + esc(d.cart) + '" target="_top">לסל המלא באתר</a>';
     $('cartmore').onclick = function () { if (addedSnap) startOver(); else closeCart(); };
     $('cartl').querySelectorAll('[data-cdel]').forEach(function (b) { b.onclick = function () { busy(); cartCall({ op: 'remove', key: b.dataset.cdel }).then(drawCart).catch(cartErr); }; });
@@ -1827,6 +1841,10 @@ html.embed #ideasTop{display:none}
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     // ?make=shirt: opened from the shirt on the custom-design page, the shirt at once
     if (/[?&]make=shirt/.test(location.search) && !isShirt() && PRICE.shirt) { var sv = VAR.find(function (v) { return v.shape === 'shirt' && v.slug === 'white'; }) || VAR.find(function (v) { return v.shape === 'shirt'; }); setVariant(sv.id); S.capTab = 'shirt'; render(true); }
+    // ?make=cap: the cap on the custom-design page opens a cap, also after a shirt was designed here (UX review 6.12: it reopened the shirt)
+    if (/[?&]make=cap/.test(location.search) && isShirt()) { var cv = VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR.find(function (v) { return !isShirt(v); }); setVariant(cv.id); S.capTab = cv.shape; render(true); }
+    // the link did its work: a reload keeps what the customer chose since (a shirt or a cap), not the link's product
+    if (/[?&]make=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])make=[^&]*&?/, '$1').replace(/[?&]$/, ''));
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { if ($('loading')) $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; else toast('משהו השתבש. נסו לרענן את הדף.'); });

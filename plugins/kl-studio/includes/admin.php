@@ -69,7 +69,7 @@ function kls_settings_page() {
 	$row( 'אורך טקסט מקסימלי', $num( '[text_max]', $s['text_max'] ) . ' תווים' );
 	$row( 'גובה אות מינימלי', $num( '[min_letter]', $s['min_letter'], '0.1' ) . ' ס״מ' );
 	$row( 'גודל קובץ לוגו', $num( '[upload_mb]', $s['upload_mb'] ) . ' MB' );
-	$row( 'זמן אספקה', '<input type="text" name="' . esc_attr( $n ) . '[delivery]" value="' . esc_attr( $s['delivery'] ) . '" class="regular-text">', 'מופיע בכלי, למשל "עד 7 ימים".' );
+	$row( 'זמן אספקה', '<input type="text" name="' . esc_attr( $n ) . '[delivery]" value="' . esc_attr( $s['delivery'] ) . '" class="regular-text">', 'מופיע בכלי, בסל ובתשלום. למשל "מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים".' );
 	$row( 'מייל להתראות', '<input type="email" name="' . esc_attr( $n ) . '[notify_email]" value="' . esc_attr( $s['notify_email'] ) . '" class="regular-text" dir="ltr">', 'כל הזמנה עם עיצוב אישי שולחת לכאן מייל עם הקישורים לקבצי ההפקה. ריק: בלי מייל.' );
 	$row( 'עמוד הכלי (מזהה)', $num( '[page_id]', $s['page_id'] ), 'העמוד שבו נמצא הקוד הקצר [kl_studio].' );
 	$row( 'להחליף את Zakeke', '<label><input type="checkbox" name="' . esc_attr( $n ) . '[take_over]" value="1"' . checked( $s['take_over'], 1, false ) . '> מי שמגיע לעמוד מוצר הבסיס מועבר לעמוד הכלי</label>', 'כך כל הקישורים הקיימים לעיצוב אישי מגיעים לכלי החדש. כשמבטלים את הסימון, עמוד המוצר עם Zakeke חוזר מיד.' );

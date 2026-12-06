@@ -16,7 +16,7 @@ function kls_defaults() {
 		'min_letter'  => 0.8,             // cm
 		'upload_mb'   => 10,
 		'b2b_url'     => '',
-		'delivery'    => 'עד 7 ימים',
+		'delivery'    => 'מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים', // the owner, 1.12.2026
 		'show_title'  => 1,
 		'notify_email'=> '',
 		'page_id'     => 0,               // the page with [kl_studio]

@@ -174,30 +174,36 @@ function kls_position_text( $side_item ) {
 	return $parts ? 'מוזז מהמרכז ' . implode( ' ו-', $parts ) : 'במרכז';
 }
 
-/** One readable line per decorated side, for the cart, the order and the emails. */
-function kls_describe( $side_item ) {
-	return kls_describe_design( $side_item ) . ', ' . kls_position_text( $side_item );
+/**
+ * One readable line per decorated side. $staff: with what production needs (the Hatch font, the thread code, the ink's hex);
+ * the customer's cart, checkout, emails and account get the plain version (UX review 6.12: they saw "ב-Hatch: 1-Ariel").
+ */
+function kls_describe( $side_item, $staff = true ) {
+	return kls_describe_design( $side_item, $staff ) . ', ' . kls_position_text( $side_item );
 }
 
-function kls_describe_design( $side_item ) {
-	$t = kls_colour( $side_item['thread'] ?? '' );
+function kls_describe_design( $side_item, $staff = true ) {
+	$t     = kls_colour( $side_item['thread'] ?? '' );
+	$lines = function () use ( $side_item ) {
+		return '"' . $side_item['text'] . '"' . ( ! empty( $side_item['text2'] ) ? ' / "' . $side_item['text2'] . '" (שתי שורות)' : '' );
+	};
+	$arc   = (int) ( $side_item['arc'] ?? 0 );
+	$arcs  = $arc ? ', בקשת ' . ( $arc > 0 ? 'למעלה' : 'למטה' ) . ( $staff ? ' ' . abs( $arc ) . '%' : '' ) : '';
+	$f     = 'text' === $side_item['type'] ? kls_find( kls_fonts(), 'id', $side_item['font'] ) : null;
 	if ( ! empty( $side_item['print'] ) ) { // a shirt: printed in full colour
 		if ( 'logo' === $side_item['type'] ) {
-			return 'הדפסה: הלוגו של הלקוח בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)';
+			return $staff ? 'הדפסה: הלוגו של הלקוח בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)' : 'הדפסה: הלוגו שלכם בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ';
 		}
-		$f = kls_find( kls_fonts(), 'id', $side_item['font'] );
-		return 'הדפסה: "' . $side_item['text'] . '"' . ( ! empty( $side_item['text2'] ) ? ' / "' . $side_item['text2'] . '" (שתי שורות)' : '' ) . ( ! empty( $side_item['arc'] ) ? ', בקשת ' . ( $side_item['arc'] > 0 ? 'למעלה' : 'למטה' ) . ' ' . abs( $side_item['arc'] ) . '%' : '' ) . ', גופן ' . ( $f ? $f['name'] : $side_item['font'] ) . ', צבע ' . ( $t ? $t['name'] . ' ' . $t['hex'] : '' ) . ', אות ' . $side_item['h'] . ' ס״מ, רוחב ' . $side_item['w'] . ' ס״מ';
+		return 'הדפסה: ' . $lines() . $arcs . ', גופן ' . ( $f ? $f['name'] : $side_item['font'] ) . ', צבע ' . ( $t ? $t['name'] . ( $staff ? ' ' . $t['hex'] : '' ) : '' ) . ( $staff ? ', אות ' . $side_item['h'] . ' ס״מ' : '' ) . ', רוחב ' . $side_item['w'] . ' ס״מ';
 	}
 	switch ( $side_item['type'] ) {
 		case 'gallery':
 			$g = kls_gallery()[ $side_item['id'] ] ?? null;
-			return 'ספר הרקמות: ' . ( $g ? kls_design_name( $g ) : $side_item['id'] ) . ( $t ? ', חוט ' . $t['name'] . ' ' . $t['code'] : ', בצבעים שלו' ) . ', רוחב ' . $side_item['w'] . ' ס״מ';
+			return 'ספר הרקמות: ' . ( $g ? kls_design_name( $g ) : $side_item['id'] ) . ( $t ? ', חוט ' . $t['name'] . ( $staff ? ' ' . $t['code'] : '' ) : ', בצבעים שלו' ) . ', רוחב ' . $side_item['w'] . ' ס״מ';
 		case 'text':
-			$f = kls_find( kls_fonts(), 'id', $side_item['font'] );
-			$arc = (int) ( $side_item['arc'] ?? 0 );
-			return 'טקסט: "' . $side_item['text'] . '"' . ( ! empty( $side_item['text2'] ) ? ' / "' . $side_item['text2'] . '" (שתי שורות)' : '' ) . ( $arc ? ', בקשת ' . ( $arc > 0 ? 'למעלה' : 'למטה' ) . ' ' . abs( $arc ) . '%' : '' ) . ', גופן ' . ( $f ? $f['name'] . ' (ב-Hatch: ' . $f['hatch'] . ')' : $side_item['font'] ) . ', חוט ' . ( $t ? $t['name'] . ' ' . $t['code'] : '' ) . ', אות ' . $side_item['h'] . ' ס״מ';
+			return 'טקסט: ' . $lines() . $arcs . ', גופן ' . ( $f ? $f['name'] . ( $staff ? ' (ב-Hatch: ' . $f['hatch'] . ')' : '' ) : $side_item['font'] ) . ', חוט ' . ( $t ? $t['name'] . ( $staff ? ' ' . $t['code'] : '' ) : '' ) . ', אות ' . $side_item['h'] . ' ס״מ';
 		case 'logo':
-			return 'הלוגו של הלקוח, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)';
+			return $staff ? 'הלוגו של הלקוח, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)' : 'הלוגו שלכם, רוחב עד ' . $side_item['w'] . ' ס״מ';
 	}
 	return '';
 }

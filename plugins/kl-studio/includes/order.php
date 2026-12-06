@@ -12,7 +12,7 @@ add_action( 'woocommerce_checkout_create_order_line_item', function ( $item, $ca
 	$design = $values['kls']['design'];
 	$labels = kls_sides();
 	foreach ( $design['items'] as $side => $it ) {
-		$item->add_meta_data( kls_side_label( $side, $design ), esc_html( kls_describe( $it ) ) ); // escaped: WooCommerce shows meta through wp_kses, which cut "<3"
+		$item->add_meta_data( kls_side_label( $side, $design ), esc_html( kls_describe( $it, false ) ) ); // escaped: WooCommerce shows meta through wp_kses, which cut "<3"
 	}
 	$files = kls_build_order_files( $design, $values['kls']['previews'] ?? array(), $values['kls']['key'] );
 	$item->add_meta_data( '_kls_design', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ) );
@@ -167,6 +167,10 @@ add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
 	foreach ( $files as $side => $f ) {
 		echo '<div style="border:1px solid #ddd;padding:6px;width:180px;text-align:center;background:#fff">';
 		echo '<strong>' . esc_html( kls_side_label( $side, json_decode( (string) $item->get_meta( '_kls_design' ), true ) ) ) . '</strong><br>';
+		$dz = json_decode( (string) $item->get_meta( '_kls_design' ), true ); // for production: the Hatch font and the thread code (the customer sees the plain line)
+		if ( ! empty( $dz['items'][ $side ] ) ) {
+			echo '<small style="display:block;text-align:start;margin:4px 0">' . esc_html( kls_describe( $dz['items'][ $side ] ) ) . '</small>';
+		}
 		if ( ! empty( $f['preview'] ) ) {
 			echo '<a href="' . esc_url( $f['preview'] ) . '" target="_blank"><img src="' . esc_url( $f['preview'] ) . '" style="width:100%;height:auto" alt=""></a><br>';
 		}

@@ -28,7 +28,7 @@ add_filter( 'woocommerce_get_item_data', function ( $data, $line ) {
 	}
 	$labels = kls_sides();
 	foreach ( $line['kls']['design']['items'] as $side => $it ) {
-		$data[] = array( 'key' => kls_side_label( $side, $line['kls']['design'] ), 'value' => esc_html( kls_describe( $it ) ), 'display' => esc_html( kls_describe( $it ) ) );
+		$data[] = array( 'key' => kls_side_label( $side, $line['kls']['design'] ), 'value' => esc_html( kls_describe( $it, false ) ), 'display' => esc_html( kls_describe( $it, false ) ) );
 	}
 	return $data;
 }, 10, 2 );
@@ -108,3 +108,26 @@ add_action( 'woocommerce_check_cart_items', function () {
 		}
 	}
 } );
+
+/** At checkout, with a designed product in the cart: the sketch first, and when it is ready (UX review 6.12: nothing said so there). */
+function kls_checkout_promise() {
+	if ( ! WC()->cart ) {
+		return;
+	}
+	$shirt = false;
+	$any   = false;
+	foreach ( WC()->cart->get_cart() as $line ) {
+		if ( ! empty( $line['kls']['design'] ) ) {
+			$any   = true;
+			$shirt = $shirt || kls_is_shirt( $line['kls']['design'] );
+		}
+	}
+	if ( ! $any ) {
+		return;
+	}
+	echo '<div class="kls-promise" style="border:1px solid #DDD3BD;border-radius:4px;padding:10px 12px;margin:0 0 16px;font-size:14px;line-height:1.5">'
+		. '<div>✓ ' . esc_html( $shirt ? 'עיצוב אישי: שולחים לכם סקיצה ב-WhatsApp לאישור, ומתחילים רק אחרי שתאשרו' : 'עיצוב אישי: שולחים לכם סקיצה ב-WhatsApp לאישור, ורוקמים רק אחרי שתאשרו' ) . '</div>'
+		. '<div>✓ ' . esc_html( kls_settings()['delivery'] ) . '</div></div>';
+}
+add_action( 'woocommerce_review_order_before_payment', 'kls_checkout_promise' );
+add_action( 'woocommerce_before_cart_totals', 'kls_checkout_promise' );
