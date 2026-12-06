@@ -48,7 +48,7 @@ function kls_build_order_files( $design, $previews, $key ) {
 		if ( ! empty( $previews[ $side ] ) ) {
 			$src = str_replace( $b['url'], $b['dir'], $previews[ $side ] );
 			if ( file_exists( $src ) ) {
-				$dst = $dir . '/' . $side . '-preview.png';
+				$dst = $dir . '/' . $side . '-preview.' . ( preg_match( '/\.jpe?g$/i', $src ) ? 'jpg' : 'png' );
 				copy( $src, $dst );
 				$row['preview'] = kls_path_to_url( $dst );
 			}

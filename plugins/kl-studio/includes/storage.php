@@ -65,14 +65,15 @@ function kls_save_previews( $previews, $sides ) {
 		if ( empty( $previews[ $side ] ) || ! is_string( $previews[ $side ] ) ) {
 			continue;
 		}
-		if ( ! preg_match( '#^data:image/png;base64,([A-Za-z0-9+/=]+)$#', $previews[ $side ], $m ) ) {
+		if ( ! preg_match( '#^data:image/(png|jpeg);base64,([A-Za-z0-9+/=]+)$#', $previews[ $side ], $m ) ) { // JPEG since 6.12: the cap photo is 7 times smaller than as PNG, and the upload was most of the wait
 			continue;
 		}
-		$bin = base64_decode( $m[1], true );
-		if ( ! $bin || strlen( $bin ) > 1500000 || 0 !== strpos( $bin, "\x89PNG" ) ) {
+		$jpg = 'jpeg' === $m[1];
+		$bin = base64_decode( $m[2], true );
+		if ( ! $bin || strlen( $bin ) > 1500000 || 0 !== strpos( $bin, $jpg ? "\xFF\xD8\xFF" : "\x89PNG" ) ) {
 			continue;
 		}
-		$f = $b['dir'] . '/previews/' . $key . '-' . $side . '.png';
+		$f = $b['dir'] . '/previews/' . $key . '-' . $side . ( $jpg ? '.jpg' : '.png' );
 		if ( file_put_contents( $f, $bin ) ) { // phpcs:ignore
 			$out[ $side ] = $f;
 		}

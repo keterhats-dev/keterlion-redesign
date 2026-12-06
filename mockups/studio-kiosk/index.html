@@ -1578,7 +1578,7 @@ html.embed #ideasTop{display:none}
     return sideSVG(v, side, 600).then(function (im) {
       var c = document.createElement('canvas'); c.width = c.height = 600; var g = c.getContext('2d');
       g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 600); g.globalCompositeOperation = 'multiply'; g.drawImage(im, 0, 0, 600, 600);
-      return c.toDataURL('image/png');
+      return c.toDataURL('image/jpeg', 0.9); // a photo: ~30KB as JPEG instead of ~200KB as PNG, and the upload was most of the wait (measured 6.12)
     }).catch(function () { return ''; });
   }
   var adding = false;
@@ -1610,7 +1610,8 @@ html.embed #ideasTop{display:none}
       addedSnap = snapState();
       if (CFG.embed || !CFG.ajax.cart) { window.top.location.href = d.cart_url || CFG.cart; return; } // inside the page: the whole page goes to the cart
       // the cart opens as a drawer here, with the line just added (3.12, as in hatstore); the design stays on the screen
-      stepI = STEPS.indexOf('view'); render(false); openCart();
+      stepI = STEPS.indexOf('view'); render(false);
+      if (d.drawer) { $('cartd').hidden = false; drawCart(d.drawer); } else openCart(); // the cart comes back with the add: no second request
     }).catch(function (e) {
       adding = false; render();
       toast(e && e.message ? e.message : 'לא הצלחנו להוסיף לסל. נסו שוב.');

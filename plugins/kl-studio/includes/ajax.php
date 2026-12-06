@@ -38,6 +38,12 @@ function kls_ajax_cart() {
 		}
 		$cart->set_quantity( $key, $qty, false );
 	}
+	wp_send_json_success( kls_cart_payload() );
+}
+
+/** The cart as the drawer draws it. Also sent back with "add to cart", so the drawer opens without a second request (speed, 6.12) */
+function kls_cart_payload() {
+	$cart = WC()->cart;
 	$cart->calculate_totals();
 	$lines = array();
 	foreach ( $cart->get_cart() as $k => $line ) {
@@ -86,13 +92,13 @@ function kls_ajax_cart() {
 			'per'   => kls_is_shirt( $line['kls']['design'] ?? null ) ? 'לחולצה' : 'לכובע',
 		);
 	}
-	wp_send_json_success( array(
+	return array(
 		'lines'    => $lines,
 		'total'    => (float) $cart->get_cart_contents_total() + (float) $cart->get_cart_contents_tax(),
 		'count'    => $cart->get_cart_contents_count(),
 		'checkout' => wc_get_checkout_url(),
 		'cart'     => wc_get_cart_url(),
-	) );
+	);
 }
 
 /**
@@ -211,11 +217,12 @@ function kls_ajax_add_to_cart() {
 		$msg = $notices ? wp_strip_all_tags( is_array( $notices[0] ) ? $notices[0]['notice'] : $notices[0] ) : 'לא הצלחנו להוסיף לסל. נסו שוב.';
 		kls_fail( $msg );
 	}
-	WC()->cart->calculate_totals();
-	$line = WC()->cart->get_cart_item( $key );
+	$drawer = kls_cart_payload(); // works out the totals too
+	$line   = WC()->cart->get_cart_item( $key );
 	wp_send_json_success( array(
 		'cart_url' => wc_get_cart_url(),
 		'price'    => $line ? (float) $line['data']->get_price() : 0,
 		'count'    => WC()->cart->get_cart_contents_count(),
+		'drawer'   => $drawer,
 	) );
 }
