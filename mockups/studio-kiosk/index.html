@@ -142,7 +142,7 @@ button{cursor:pointer}
 .slider{display:flex;align-items:center;gap:10px;padding:6px 2px 4px}
 .slider span{font-size:13px;color:var(--sub);flex:none}
 .slider input{flex:1;accent-color:var(--ink);height:28px}
-.rotsl .cat{flex:none;height:32px;padding:0 12px}.rotsl output{min-width:34px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
+.rotsl>span{min-width:34px}.rotsl .cat{flex:none;height:32px;padding:0 12px}.rotsl output{min-width:34px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
 .slider output{flex:none;min-width:58px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .poschips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 /* (the size-and-position screen no longer has its own height) */
@@ -1231,9 +1231,8 @@ html.embed #ideasTop{display:none}
       // 3.12 (the owner: "let's drop turning altogether for now"): size and place only
       q = ['גודל, מיקום וסיבוב', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה משנים גודל'];
       h = '<div id="smallbox">' + smallBox(x, G) + '</div>' +
-        '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
-        '<div class="slider rotsl"><span>סיבוב</span><input type="range" id="rot" min="-90" max="90" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><button type="button" class="cat" id="rot0">ישר</button><output id="rotv"></output></div>' +
-        '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
+        '<div class="slider rotsl"><span>גודל</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><button type="button" class="cat" data-pos="c">למרכז</button><output id="scalev"></output></div>' +
+        '<div class="slider rotsl"><span>סיבוב</span><input type="range" id="rot" min="-90" max="90" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><button type="button" class="cat" id="rot0">ישר</button><output id="rotv"></output></div>'; // 7.12 (the owner: the up/down/left/right buttons took too much room on the phone): dragging places it, "למרכז" centres it
     }
     if (name === 'sum' && isShirt(v)) { // the shirt (the approved mockup): the size, the quantity, and what the price is made of
       q = ['מידה וכמות', 'אותו הדפס על כל החולצות'];
