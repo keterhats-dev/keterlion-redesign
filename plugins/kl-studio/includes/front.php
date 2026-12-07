@@ -269,6 +269,9 @@ add_action( 'template_redirect', function () {
 			'delivery'  => (string) $s['delivery'],
 			'b2b'       => $s['b2b_url'] ?: ( ( $b2b = get_page_by_path( 'b2b-2026' ) ) ? get_permalink( $b2b ) : '' ), // "24 ומעלה" links here (UX review 6.12)
 			'shirtSizes' => kls_shirt_sizes(),
+			// the site's header in the tool (7.12, option B): its main menu and the running strip above it (from 900 px)
+			'nav'       => kls_site_nav(),
+			'strip'     => (string) apply_filters( 'kls_strip', 'משלוח חינם מעל ₪249  ✱  איסוף עצמי מנחלת בנימין 13  ✱  עיצוב אישי' ),
 		);
 		$up = wp_upload_dir();
 		foreach ( array( 'lion' => '2026/10/kl-lion-black.png', 'mark' => '2026/10/kl-wordmark-black.png' ) as $k => $rel ) {
@@ -672,6 +675,31 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
 .brand .bcart{justify-self:end;min-width:0;width:36px;height:36px;justify-content:center}
 .brand .bcart i{top:2px;right:0}
 .blogo #bmark{height:11px}.blogo #blion{height:20px}
+/* 7.12 (the owner: "why don't the cart, back to the site and the bar on top belong, exactly like the site?"; option B of
+   mockups/studio-header): the site's own header. White, 60 px, a beige line under it, the black logo with the gold dot and the
+   site's black cart square with the number in gold. On a phone "→ לאתר" stands where the menu is; from 900 px the site's
+   menu itself, with the running strip above it, as on every page of the site */
+.brand{height:60px;background:#fff;color:var(--ink);border-bottom:1px solid #DDD3BD;padding-inline:12px}
+.brand a{color:var(--ink)}
+.brand .bexit{opacity:1;height:40px;padding:0 10px;border:1px solid #171717;border-radius:4px;gap:5px;font-size:13px;font-weight:500}
+.blogo #blion,.blogo #bmark{filter:none}
+.blogo #blion{height:28px}.blogo #bmark{height:12px}
+.brand .bcart{width:44px;height:40px;background:#171717;color:#fff;border-radius:4px}
+.brand .bcart svg{width:22px;height:22px}
+.brand .bcart i{top:-7px;right:-7px;min-width:18px;height:18px;font:700 10.5px/18px Heebo;background:#AE8E42;color:#171717}
+.bnav,.bstrip{display:none}
+@media (min-width:900px){
+  .brand{display:flex;flex-wrap:wrap;height:auto;padding:0;gap:0}
+  .bstrip{display:block;flex:0 0 100%;background:#171717;color:#AE8E42;font-size:12.5px;text-align:center;padding:7px 12px;line-height:1.4}
+  .bstrip:empty{display:none}
+  .brand .bexit{display:none}
+  .brand .blogo{margin:0 22px}
+  .brand>.blogo,.brand>.bnav,.brand>.bcart{height:72px}
+  .bnav{display:flex;align-items:center;gap:22px;margin-inline-end:auto;font-size:15px;font-weight:500}
+  .bnav a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+  .bnav a:hover,.bnav a[aria-current]{border-bottom-color:#AE8E42}
+  .brand>.bcart{height:40px;align-self:center;margin:16px 22px}
+}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;height:60px;padding:0 10px}
 .top>#back{justify-self:start}
 .top>.tools{justify-self:center;height:44px;box-sizing:border-box}
@@ -681,7 +709,7 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
 .top>.order i{order:1;height:auto;min-width:0;padding:0;background:none;border-radius:0;font-size:15px;font-weight:800;line-height:1}
 .tools .tb{width:48px;height:38px;gap:3px}
 .tools .tb span{font-size:9.5px;line-height:1}
-@media (max-width:380px){.brand .bexit span{display:none}.tools .tb{width:44px}.top>.order{padding:0 9px}}
+@media (max-width:380px){.tools .tb{width:44px}.top>.order{padding:0 9px}}
 @media (min-width:820px){
   .app{grid-template-rows:auto auto auto auto 1fr auto}
   .brand{grid-column:1/-1}
@@ -944,7 +972,7 @@ html.embed #ideasTop{display:none}
 
 <div class="loading" id="loading">טוענים…</div>
 <div class="app" id="app">
-  <div class="brand"><a class="bexit" id="bexit" href="../../">✕ <span>חזרה לאתר</span></a><a class="blogo" id="blogo" href="../../" aria-label="כתרליון, לדף הבית"><img id="blion" alt="" hidden><img id="bmark" alt="KETERLION" hidden><b class="btxt">KETERLION</b><i class="gdot"></i></a><a class="bcart" id="bcart" href="../../" aria-label="הסל"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><i id="bcount" hidden></i></a></div>
+  <div class="brand"><div class="bstrip" id="bstrip"></div><a class="bexit" id="bexit" href="../../"><span aria-hidden="true">→</span><b style="font-weight:500">לאתר</b></a><a class="blogo" id="blogo" href="../../" aria-label="כתרליון, לדף הבית"><img id="blion" alt="" hidden><img id="bmark" alt="KETERLION" hidden><b class="btxt">KETERLION</b><i class="gdot"></i></a><nav class="bnav" id="bnav" aria-label="תפריט האתר"></nav><a class="bcart" id="bcart" href="../../" aria-label="הסל"><svg viewBox="0 0 1000 1000" fill="currentColor" aria-hidden="true"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><i id="bcount" hidden></i></a></div>
   <div class="thumbs" id="thumbs" aria-label="הצדדים של הכובע"></div>
   <div class="stagew" id="stagew">
   <div class="top">
@@ -2179,6 +2207,9 @@ html.embed #ideasTop{display:none}
     if (CFG && CFG.lion) { $('blion').src = CFG.lion; $('blion').hidden = false; }
     if (CFG && CFG.mark) { $('bmark').src = CFG.mark; $('bmark').hidden = false; document.querySelector('.btxt').hidden = true; }
     var c = CFG && +CFG.cartCount; if (c) { $('bcount').textContent = c; $('bcount').hidden = false; }
+    // the site's menu and running strip (7.12), shown from 900 px, as in the site's header
+    if (CFG && CFG.nav) CFG.nav.forEach(function (n) { var a = document.createElement('a'); a.href = n.u; a.textContent = n.t; if (n.on) a.setAttribute('aria-current', 'page'); $('bnav').appendChild(a); });
+    if (CFG && CFG.strip) $('bstrip').textContent = CFG.strip;
   }
   /* ---------- load ---------- */
   Promise.all([fetch(BASE + 'data/cap-model.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); }), fetch(BASE + 'data/gallery.json?v=' + (window.KLS_VER || Date.now())).then(function (r) { return r.json(); })]).then(function (d) {
@@ -2211,4 +2242,21 @@ html.embed #ideasTop{display:none}
 })();
 </script>
 KLSKIOSK;
+}
+
+/** The site header's main menu (top level only, without "my account"), for the tool's own header. Menu name: KL 2026 – ראשי. */
+function kls_site_nav() {
+	$menu = wp_get_nav_menu_object( apply_filters( 'kls_nav_menu', 'KL 2026 – ראשי' ) );
+	$items = $menu ? wp_get_nav_menu_items( $menu->term_id ) : array();
+	$here  = untrailingslashit( (string) get_permalink() );
+	$acct  = function_exists( 'wc_get_page_permalink' ) ? untrailingslashit( wc_get_page_permalink( 'myaccount' ) ) : '';
+	$out   = array();
+	foreach ( (array) $items as $it ) {
+		$url = untrailingslashit( (string) $it->url );
+		if ( (int) $it->menu_item_parent || ! $url || $url === $acct ) {
+			continue;
+		}
+		$out[] = array( 't' => wp_strip_all_tags( $it->title ), 'u' => $it->url, 'on' => $url === $here );
+	}
+	return $out;
 }
