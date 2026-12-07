@@ -118,6 +118,7 @@ function kls_clean_design( $raw ) {
 	foreach ( $items as $side => &$it ) {
 		$it['dx'] = kls_clamp( $raw['items'][ $side ]['dx'] ?? 0, -(float) $shape['sides'][ $side ]['maxW'] / 2, (float) $shape['sides'][ $side ]['maxW'] / 2 );
 		$it['dy'] = kls_clamp( $raw['items'][ $side ]['dy'] ?? 0, -(float) $shape['sides'][ $side ]['maxH'] / 2, (float) $shape['sides'][ $side ]['maxH'] / 2 );
+		$it['rot'] = (int) round( kls_clamp( $raw['items'][ $side ]['rot'] ?? 0, -180, 180 ) ); // turning, back in "מיקום" (7.12, the owner)
 	}
 	unset( $it );
 	return array( 'variation' => $vid, 'items' => $items );
@@ -171,7 +172,9 @@ function kls_position_text( $side_item ) {
 	if ( abs( $dy ) >= 0.1 ) {
 		$parts[] = abs( $dy ) . ' ס״מ ' . ( $dy > 0 ? 'למטה' : 'למעלה' );
 	}
-	return $parts ? 'מוזז מהמרכז ' . implode( ' ו-', $parts ) : 'במרכז';
+	$rot = (int) ( $side_item['rot'] ?? 0 );
+	return ( $parts ? 'מוזז מהמרכז ' . implode( ' ו-', $parts ) : 'במרכז' )
+		. ( $rot ? ', מסובב ' . abs( $rot ) . '° ' . ( $rot > 0 ? 'עם כיוון השעון' : 'נגד כיוון השעון' ) : '' );
 }
 
 /**
@@ -403,6 +406,7 @@ function kls_clean_shirt( $raw ) {
 	foreach ( $items as $side => &$it ) {
 		$it['dx'] = kls_clamp( $raw['items'][ $side ]['dx'] ?? 0, -$area[ $side ]['maxW'] / 2, $area[ $side ]['maxW'] / 2 );
 		$it['dy'] = kls_clamp( $raw['items'][ $side ]['dy'] ?? 0, -$area[ $side ]['maxH'] / 2, $area[ $side ]['maxH'] / 2 );
+		$it['rot'] = (int) round( kls_clamp( $raw['items'][ $side ]['rot'] ?? 0, -180, 180 ) );
 	}
 	unset( $it );
 	return array( 'product' => 'shirt', 'variation' => $vid, 'items' => $items );

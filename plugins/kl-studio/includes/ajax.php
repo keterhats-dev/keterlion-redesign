@@ -226,3 +226,189 @@ function kls_ajax_add_to_cart() {
 		'drawer'   => $drawer,
 	) );
 }
+
+/* ---------- design links (7.12) ---------- */
+/**
+ * A link to a design (7.12, mockups/studio-share, approved by the owner, valid 90 days).
+ * "לשלוח קישור לעיצוב" saves the design on the server under a short id (keterlion.com/studio/?d=7Hk2pQ). Whoever opens the
+ * link gets the design in the tool as it was, and their own copy: what they change does not change the sender's design.
+ * Files: uploads/kl-studio/shares/<id>.json and, for a logo, <id>-<logo>.png|jpg (copied out of tmp, which is cleaned after 30 days).
+ */
+
+add_action( 'wc_ajax_kls_share', 'kls_ajax_share' );
+add_action( 'wc_ajax_kls_shared', 'kls_ajax_shared' );
+
+define( 'KLS_SHARE_DAYS', 90 );
+
+function kls_share_dir() {
+	$b = kls_storage_dirs();
+	$d = $b['dir'] . '/shares';
+	if ( ! is_dir( $d ) ) {
+		wp_mkdir_p( $d );
+	}
+	if ( ! file_exists( $d . '/index.php' ) ) {
+		file_put_contents( $d . '/index.php', "<?php // Silence is golden.\n" ); // phpcs:ignore
+	}
+	if ( ! file_exists( $d . '/.htaccess' ) ) { // the saved designs are read through the plugin only
+		file_put_contents( $d . '/.htaccess', "<FilesMatch \"\\.json$\">\n  Require all denied\n</FilesMatch>\n" ); // phpcs:ignore
+	}
+	return $d;
+}
+
+/** Keeps only plain data: short keys, numbers, booleans and short strings without tags. Depth and size are limited. */
+function kls_share_clean( $v, $depth = 0 ) {
+	if ( $depth > 6 ) {
+		return null;
+	}
+	if ( is_array( $v ) ) {
+		$out = array();
+		$n   = 0;
+		foreach ( $v as $k => $x ) {
+			if ( ++$n > 60 || ( is_string( $k ) && ! preg_match( '/^[A-Za-z0-9_]{1,24}$/', $k ) ) ) {
+				continue;
+			}
+			$out[ $k ] = kls_share_clean( $x, $depth + 1 );
+		}
+		return $out;
+	}
+	if ( is_bool( $v ) || is_null( $v ) ) {
+		return $v;
+	}
+	if ( is_int( $v ) || is_float( $v ) ) {
+		return is_finite( (float) $v ) ? $v : 0;
+	}
+	return mb_substr( str_replace( array( '<', '>' ), '', (string) $v ), 0, 200 );
+}
+
+function kls_share_id() {
+	$abc = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/l/I: easy to read aloud
+	$id  = '';
+	for ( $i = 0; $i < 6; $i++ ) {
+		$id .= $abc[ random_int( 0, strlen( $abc ) - 1 ) ];
+	}
+	return $id;
+}
+
+/** Saves a design. POST: nonce, design (JSON: variant, shape, side, qty, items), logos (JSON: { logoId: { tok, w, h } }). Returns { id, url }. */
+function kls_ajax_share() {
+	if ( ! kls_check_request() ) {
+		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	kls_rate_limit( 'share', 30 );
+	$raw = isset( $_POST['design'] ) ? wp_unslash( $_POST['design'] ) : ''; // phpcs:ignore -- JSON, cleaned below
+	if ( ! is_string( $raw ) || strlen( $raw ) > 65536 ) {
+		kls_fail( 'העיצוב גדול מדי לשמירה.' );
+	}
+	$d = json_decode( $raw, true );
+	if ( ! is_array( $d ) || empty( $d['items'] ) || ! is_array( $d['items'] ) || empty( $d['variant'] ) ) {
+		kls_fail( 'אין עדיין עיצוב לשתף.' );
+	}
+	$d = kls_share_clean( $d );
+
+	$dir = kls_share_dir();
+	do {
+		$id = kls_share_id();
+	} while ( file_exists( $dir . '/' . $id . '.json' ) );
+
+	$logos = array();
+	$in    = isset( $_POST['logos'] ) ? json_decode( wp_unslash( $_POST['logos'] ), true ) : array(); // phpcs:ignore
+	foreach ( is_array( $in ) ? array_slice( $in, 0, 6, true ) : array() as $lid => $l ) {
+		if ( ! preg_match( '/^L\d{1,16}$/', (string) $lid ) || ! is_array( $l ) ) {
+			continue;
+		}
+		$src = kls_upload_path( isset( $l['tok'] ) ? $l['tok'] : '' );
+		if ( ! $src ) {
+			continue;
+		}
+		$name = $id . '-' . $lid . '.' . pathinfo( $src, PATHINFO_EXTENSION );
+		if ( copy( $src, $dir . '/' . $name ) ) {
+			$logos[ $lid ] = array( 'file' => $name, 'w' => absint( isset( $l['w'] ) ? $l['w'] : 0 ), 'h' => absint( isset( $l['h'] ) ? $l['h'] : 0 ) );
+		}
+	}
+	// a logo the design uses but that did not arrive: the side is left out, not shown broken
+	foreach ( $d['items'] as $side => $x ) {
+		if ( is_array( $x ) && isset( $x['type'] ) && 'logo' === $x['type'] && ( empty( $x['logoId'] ) || empty( $logos[ $x['logoId'] ] ) ) ) {
+			unset( $d['items'][ $side ] );
+		}
+	}
+	if ( ! $d['items'] ) {
+		kls_fail( 'לא הצלחנו לשמור את הלוגו. נסו שוב.' );
+	}
+	$ok = file_put_contents( $dir . '/' . $id . '.json', wp_json_encode( array( 't' => time(), 'd' => $d, 'logos' => $logos ), JSON_UNESCAPED_UNICODE ) ); // phpcs:ignore
+	if ( ! $ok ) {
+		kls_fail( 'לא הצלחנו לשמור. נסו שוב.', 500 );
+	}
+	// the picture WhatsApp shows with the link: the cap itself (a JPEG from the tool, like the cart's previews)
+	$pv = isset( $_POST['preview'] ) ? (string) wp_unslash( $_POST['preview'] ) : ''; // phpcs:ignore
+	if ( preg_match( '#^data:image/jpeg;base64,([A-Za-z0-9+/=]+)$#', $pv, $m ) ) {
+		$bin = base64_decode( $m[1], true );
+		if ( $bin && strlen( $bin ) < 1500000 && 0 === strpos( $bin, "\xFF\xD8\xFF" ) ) {
+			file_put_contents( $dir . '/' . $id . '.jpg', $bin ); // phpcs:ignore
+		}
+	}
+	$page = isset( $_POST['page'] ) ? esc_url_raw( wp_unslash( $_POST['page'] ) ) : ''; // phpcs:ignore
+	$base = $page && wp_parse_url( $page, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ? strtok( $page, '?#' ) : home_url( '/studio/' );
+	wp_send_json_success( array( 'id' => $id, 'url' => add_query_arg( 'd', $id, $base ) ) );
+}
+
+/** Opens a shared design. POST: id. Every logo is copied to a new upload of its own, so the copy is the opener's to change and order. */
+function kls_ajax_shared() {
+	$id = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : ''; // phpcs:ignore -- read only, no nonce needed
+	if ( ! preg_match( '/^[A-Za-z0-9]{6}$/', $id ) ) {
+		kls_fail( 'הקישור לא תקין.', 404 );
+	}
+	kls_rate_limit( 'shared', 120 );
+	$dir  = kls_share_dir();
+	$file = $dir . '/' . $id . '.json';
+	$s    = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore
+	if ( ! is_array( $s ) || empty( $s['d'] ) ) {
+		kls_fail( 'הקישור לא נמצא. אולי פג תוקפו.', 404 );
+	}
+	if ( time() - (int) $s['t'] > KLS_SHARE_DAYS * DAY_IN_SECONDS ) {
+		kls_fail( 'הקישור כבר לא בתוקף (הוא עובד ' . KLS_SHARE_DAYS . ' יום). אפשר לעצב מחדש.', 410 );
+	}
+	$b     = kls_storage_dirs();
+	$logos = array();
+	foreach ( (array) $s['logos'] as $lid => $l ) {
+		$src = $dir . '/' . basename( (string) $l['file'] );
+		if ( ! file_exists( $src ) ) {
+			continue;
+		}
+		$tok  = kls_token();
+		$dest = $b['dir'] . '/tmp/' . $tok . '.' . pathinfo( $src, PATHINFO_EXTENSION );
+		if ( copy( $src, $dest ) ) {
+			$logos[ $lid ] = array( 'tok' => $tok, 'url' => kls_path_to_url( $dest ), 'w' => (int) $l['w'], 'h' => (int) $l['h'] );
+		}
+	}
+	wp_send_json_success( array( 'd' => $s['d'], 'logos' => (object) $logos, 'days' => max( 0, KLS_SHARE_DAYS - (int) floor( ( time() - (int) $s['t'] ) / DAY_IN_SECONDS ) ) ) );
+}
+
+/** Daily: links older than 90 days go, with their logos. */
+add_action( 'kls_cleanup', function () {
+	$dir = kls_base_dir()['dir'] . '/shares';
+	if ( ! is_dir( $dir ) ) {
+		return;
+	}
+	$limit = time() - KLS_SHARE_DAYS * DAY_IN_SECONDS;
+	foreach ( array_merge( (array) glob( $dir . '/*.json' ), (array) glob( $dir . '/*.png' ), (array) glob( $dir . '/*.jpg' ) ) as $f ) {
+		if ( $f && filemtime( $f ) < $limit ) {
+			@unlink( $f ); // phpcs:ignore
+		}
+	}
+} );
+
+/** WhatsApp's preview of a design link: the cap's picture, a title and a line. */
+add_action( 'kls_standalone_head', function () {
+	$id = isset( $_GET['d'] ) ? (string) wp_unslash( $_GET['d'] ) : ''; // phpcs:ignore
+	if ( ! preg_match( '/^[A-Za-z0-9]{6}$/', $id ) ) {
+		return;
+	}
+	$f = kls_base_dir()['dir'] . '/shares/' . $id . '.jpg';
+	echo '<meta property="og:type" content="website">';
+	echo '<meta property="og:title" content="עיצוב אישי · כתרליון">';
+	echo '<meta property="og:description" content="מישהו עיצב בשבילכם. אפשר לשנות כל דבר, או להזמין כמו שהוא">';
+	echo '<meta property="og:url" content="' . esc_url( add_query_arg( 'd', $id, get_permalink() ) ) . '">';
+	if ( file_exists( $f ) ) {
+		echo '<meta property="og:image" content="' . esc_url( kls_path_to_url( $f ) ) . '"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600">';
+	}
+} );

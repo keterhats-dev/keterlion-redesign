@@ -142,6 +142,7 @@ button{cursor:pointer}
 .slider{display:flex;align-items:center;gap:10px;padding:6px 2px 4px}
 .slider span{font-size:13px;color:var(--sub);flex:none}
 .slider input{flex:1;accent-color:var(--ink);height:28px}
+.rotsl .cat{flex:none;height:32px;padding:0 12px}.rotsl output{min-width:34px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
 .slider output{flex:none;min-width:58px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .poschips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 /* (the size-and-position screen no longer has its own height) */
@@ -326,6 +327,19 @@ html,body,button,input,label,.tiles{touch-action:manipulation}
 .bcart i{position:absolute;top:-6px;left:auto;right:-7px;min-width:16px;height:16px;border-radius:999px;background:#fff;color:var(--ink);font:700 10px/16px Heebo;text-align:center;font-style:normal;padding:0 3px;box-sizing:border-box}
 .top{padding-top:0}
 html.embed .brand{display:none} /* inside the custom-design page (3.12) */
+/* 7.12: sharing a link to the design (mockups/studio-share) */
+.shopts{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.shopts button{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;align-items:center;text-align:start;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px;font:inherit;color:var(--ink);cursor:pointer}
+.shopts button i{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-style:normal}
+.shopts button b{font-size:15.5px;font-weight:700}
+.shopts button em{font-style:normal;font-size:11px;font-weight:700;background:#171717;color:#AE8E42;padding:2px 6px;border-radius:4px;margin-inline-start:6px;vertical-align:2px}
+.shopts button small{font-size:13px;color:var(--sub);line-height:1.45}
+.linkbox{direction:ltr;text-align:left;background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;word-break:break-all;margin:12px 0;user-select:all}
+a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.shbanner{position:fixed;z-index:40;left:50%;transform:translateX(-50%);width:min(92vw,440px);display:flex;align-items:center;gap:10px;background:#171717;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:fade .25s both}
+.shbanner i{flex:none;width:26px;height:26px;border-radius:50%;background:#AE8E42;color:#171717;display:grid;place-items:center;font-style:normal;font-weight:800}
+.shbanner span{flex:1;font-size:13px;line-height:1.4;opacity:.9}.shbanner span b{display:block;font-size:14.5px;opacity:1}
+.shbanner button{flex:none;width:32px;height:32px;border:0;background:none;color:#fff;font-size:15px;cursor:pointer}
 /* 3.12 (the owner: "the top bar still needs precision in the centring and the design"; "the cart icon runs over something"):
    both bars are three columns that never overlap. Brand bar: back to the site · logo · cart. Top bar: back · the tools,
    centred · my order. The tools and the order are one family: the same 44 px height, light grey, rounded 14 px */
@@ -639,7 +653,7 @@ html.embed #ideasTop{display:none}
     <button class="ib" id="back" hidden aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="tools" role="group" aria-label="כלים"><button class="ib tb" id="ideasTop" aria-label="רעיונות: כובעים מוכנים לשנות" title="רעיונות"><svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>רעיונות</span></button><button class="ib tb" id="undo" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ביטול</span></button>
     <button class="ib tb" id="restartTop" aria-label="להתחיל מחדש" title="להתחיל מחדש"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>מההתחלה</span></button>
-    <button class="ib tb" id="shareTop" aria-label="תמונה של העיצוב: לשמור או לשלוח" title="לשמור או לשלוח תמונה"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>תמונה</span></button></span>
+    <button class="ib tb" id="shareTop" aria-label="לשתף את העיצוב: קישור או תמונה" title="לשתף את העיצוב"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>שיתוף</span></button></span>
     <span class="stepl" id="stepl"></span>
     <button class="order" id="order" hidden><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
@@ -983,7 +997,7 @@ html.embed #ideasTop{display:none}
       LOGOS = JSON.parse(localStorage.getItem(LKEY) || '{}') || {};
       if (!VAR.some(function (v) { return v.id === d.S.variant; })) return false;
       S = d.S; stepI = Math.max(0, Math.min(STEPS.length - 1, d.stepI || 0)); stack = d.stack || [];
-      SIDES.forEach(function (s) { if (S.items[s]) S.items[s].rot = 0; }); // no turning for now (3.12)
+      // turning is back (7.12, the owner: "in the place button you do need to give the option to turn")
       SIDES.forEach(function (s) { var x = S.items[s]; if (x && x.type === 'logo' && x.logoId && !LOGOS[x.logoId]) delete S.items[s]; });
       return true;
     } catch (e) { return false; }
@@ -1215,9 +1229,10 @@ html.embed #ideasTop{display:none}
     }
     if (name === 'place') {
       // 3.12 (the owner: "let's drop turning altogether for now"): size and place only
-      q = ['גודל ומיקום', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה משנים גודל'];
+      q = ['גודל, מיקום וסיבוב', touch ? 'גוררים את העיצוב באצבע · מהעיגול בפינה משנים גודל' : 'גוררים את העיצוב עם העכבר · מהעיגול בפינה משנים גודל'];
       h = '<div id="smallbox">' + smallBox(x, G) + '</div>' +
         '<div class="slider"><span>קטן</span><input type="range" id="scale" min="25" max="100" step="1" value="' + Math.round((x.scale || 0.72) * 100) + '" aria-label="גודל"><span>גדול</span><output id="scalev"></output></div>' +
+        '<div class="slider rotsl"><span>סיבוב</span><input type="range" id="rot" min="-90" max="90" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><button type="button" class="cat" id="rot0">ישר</button><output id="rotv"></output></div>' +
         '<div class="poschips">' + POS.map(function (p) { return '<button class="cat" data-pos="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
     }
     if (name === 'sum' && isShirt(v)) { // the shirt (the approved mockup): the size, the quantity, and what the price is made of
@@ -1275,8 +1290,8 @@ html.embed #ideasTop{display:none}
     var x = it(), tabs = [];
     if (x && ['design', 'thread', 'place'].indexOf(name) >= 0) {
       if (x.type === 'text') tabs = [['design:text', 'טקסט', 'text'], ['thread', P('צבע חוט', 'צבע'), 'thread'], ['design:arc', 'קשת', 'arc'], ['design:two', 'שתי שורות', 'two'], ['place', 'מיקום', 'place']];
-      else if (x.type === 'gallery') tabs = [['design', 'עיצוב', 'gallery']].concat(needThread() ? [['thread', P('צבע חוט', 'צבע'), 'thread']] : []).concat([['place', 'מיקום', 'place']]);
-      else tabs = [['design', 'לוגו', 'logo'], ['place', 'מיקום', 'place']];
+      else if (x.type === 'gallery') tabs = [['place', 'מיקום', 'place'], ['design', 'עיצוב', 'gallery']].concat(needThread() ? [['thread', P('צבע חוט', 'צבע'), 'thread']] : []); // 7.12 (the owner): "מיקום" first, on the right, so placing is obvious
+      else tabs = [['place', 'מיקום', 'place'], ['design', 'לוגו', 'logo']];
     }
     var now = name === 'design' && x && x.type === 'text' ? 'design:' + (S.tab === 'font' || !S.tab ? 'text' : S.tab) : name;
     $('prog').innerHTML = tabs.map(function (t) {
@@ -1482,6 +1497,7 @@ html.embed #ideasTop{display:none}
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { setVariant(+b.dataset.variant); S.capChosen = true; keep(function () { render(false); }); }; });
     T.querySelectorAll('[data-thread]').forEach(function (b) { b.onclick = function () { x.thread = b.dataset.thread; pick(b, 'data-thread', 'המשך'); if (b.dataset.low) toast(P('הצבע הזה כמעט לא ייראה על הכובע', 'הצבע הזה כמעט לא ייראה על החולצה')); }; });
     var ro = $('rot'); if (ro) { ro.oninput = function () { rotTo(x, +ro.value); fitInside(x, G); drawPreview(false); }; ro.onchange = commit; }
+    if ($('rot0')) $('rot0').onclick = function () { x.rot = 0; $('rot').value = 0; fitInside(x, G); drawPreview(false); commit(); };
     var sl = $('scale'); if (sl) { sl.oninput = function () { x.scale = +sl.value / 100; fitInside(x, G); drawPreview(false); }; sl.onchange = commit; }
     T.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { placeAt(x, G, POS.find(function (q) { return q[0] === b.dataset.pos; })); drawPreview(true); commit(); }; });
     T.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { stack.push({ step: 'more', side: S.side }); S.side = b.dataset.side; stepI = STEPS.indexOf('type'); render(true); }; });
@@ -1617,7 +1633,7 @@ html.embed #ideasTop{display:none}
     adding = true; setGo('מוסיפים לסל…', false, false);
     var items = {}, previews = {};
     Promise.all(sides.map(function (s) {
-      var x = S.items[s], G = geo(v, s), sz = sizeOf(x, G), o = { type: x.type, thread: x.thread, dx: +(x.dx || 0).toFixed(2), dy: +(x.dy || 0).toFixed(2), w: +(sz.w / G.k).toFixed(2) };
+      var x = S.items[s], G = geo(v, s), sz = sizeOf(x, G), o = { type: x.type, thread: x.thread, dx: +(x.dx || 0).toFixed(2), dy: +(x.dy || 0).toFixed(2), rot: x.rot || 0, w: +(sz.w / G.k).toFixed(2) };
       if (x.type === 'gallery') o.id = x.id;
       if (x.type === 'text') { o.text = (x.text || '').trim(); o.text2 = (x.text2 || '').trim(); o.font = FONT_IDS[x.font]; o.h = +(letterCm(x, G) || 0).toFixed(2); o.arc = x.arc || 0; }
       items[s] = o;
@@ -1677,8 +1693,81 @@ html.embed #ideasTop{display:none}
   $('cartd').onclick = function (e) { if (e.target.id === 'cartd') closeCart(); };
   $('bcart').onclick = function (e) { if (CFG && CFG.embed) return; e.preventDefault(); openCart(); }; // the bag opens the drawer, not the cart page
 
+  /* 7.12 (mockups/studio-share, approved, 90 days): "שיתוף" offers a link to the design first, and the picture as before */
+  var I_LINK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>';
+  var I_DOWN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
   $('shareTop').onclick = function () {
-    if (!done().length) { toast(P('בוחרים רקמה קודם, ואז אפשר לשמור תמונה', 'בוחרים הדפס קודם, ואז אפשר לשמור תמונה')); return; }
+    if (!done().length) { toast(P('בוחרים רקמה קודם, ואז אפשר לשתף', 'בוחרים הדפס קודם, ואז אפשר לשתף')); return; }
+    $('sheetin').innerHTML = '<h2>לשתף את העיצוב</h2><div class="shopts">' +
+      '<button type="button" id="optlink"><i>' + I_LINK + '</i><b>לשלוח קישור לעיצוב <em>חדש</em></b><small>WhatsApp או כל אפליקציה. מי שפותח רואה את ' + P('הכובע', 'החולצה') + ' כמו שעיצבתם, ויכול לשנות או להזמין</small></button>' +
+      '<button type="button" id="optshot"><i>' + I_DOWN + '</i><b>לשמור תמונה</b><small>תמונה של העיצוב לגלריה או לשליחה</small></button></div>';
+    $('sheet').hidden = false;
+    $('optlink').onclick = shareLink; $('optshot').onclick = shotSheet;
+  };
+  var sharing = false;
+  function shareFail(e) {
+    sharing = false;
+    var m = e && e.message && /[֐-׿]/.test(e.message) && e.message.indexOf('לסל') < 0 ? e.message : 'לא הצלחנו ליצור קישור. נסו שוב.';
+    $('sheetin').innerHTML = '<h2>קישור לעיצוב</h2><p class="hint" style="text-align:start">' + esc(m) + '</p><button class="go" style="width:100%" id="closesheet">סגירה</button>'; $('closesheet').onclick = closeSheet;
+  }
+  function shareLink() {
+    if (!CFG || !CFG.ajax || !CFG.ajax.share) { toast('בהדמיה אין קישור אמיתי. באתר נוצר קישור לעיצוב'); return; }
+    if (sharing) return; sharing = true;
+    var v = cur(), sides = done(), items = {}, logos = {};
+    sides.forEach(function (s) { items[s] = JSON.parse(JSON.stringify(S.items[s])); });
+    $('sheetin').innerHTML = '<h2>קישור לעיצוב</h2><p class="hint" style="text-align:start">מכינים את הקישור…</p>';
+    Promise.all(sides.filter(function (s) { return S.items[s].type === 'logo'; }).map(function (s) { // the logo goes up now, as when adding to the cart
+      var x = S.items[s], L = LOGOS[x.logoId], cl = x.clean !== false && !!L.clean;
+      return uploadLogo(x).then(function (t) { logos[x.logoId] = { tok: t, w: cl ? L.cw : L.w, h: cl ? L.ch : L.h }; });
+    })).then(function () {
+      return sidePNG(v, sides.indexOf(S.side) >= 0 ? S.side : sides[0]).catch(function () { return ''; });
+    }).then(function (pv) {
+      var fd = new FormData(); fd.append('nonce', CFG.nonce);
+      fd.append('design', JSON.stringify({ variant: v.id, shape: v.shape, side: S.side, qty: S.qty, items: items }));
+      fd.append('logos', JSON.stringify(logos)); fd.append('page', location.href); if (pv) fd.append('preview', pv);
+      return post(CFG.ajax.share, fd);
+    }).then(function (d) { sharing = false; showLink(d.url); }).catch(shareFail);
+  }
+  function showLink(url) {
+    var msg = 'עיצבתי ' + P('כובע', 'חולצה') + ' בכתרליון. אפשר לשנות או להזמין:', can = !!navigator.share;
+    $('sheetin').innerHTML = '<h2>הקישור מוכן</h2><p class="hint" style="text-align:start">הקישור עובד 90 יום. מי שפותח אותו מקבל עותק משלו: מה שהוא משנה לא משנה את העיצוב שלכם.</p>' +
+      '<div class="linkbox" id="linkbox">' + esc(url) + '</div><div class="shotbtns">' + (can ? '<button class="go" id="lsend">לשלוח</button>' : '') +
+      '<button class="go' + (can ? ' sec' : '') + '" id="lcopy">להעתיק קישור</button><a class="go sec" href="https://wa.me/?text=' + encodeURIComponent(msg + ' ' + url) + '" target="_blank" rel="noopener">WhatsApp</a></div>';
+    $('lcopy').onclick = function () {
+      var sel = function () { var r = document.createRange(); r.selectNodeContents($('linkbox')); var w = getSelection(); w.removeAllRanges(); w.addRange(r); toast('מסמנים ומעתיקים'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('הקישור הועתק'); }, sel); else sel();
+    };
+    if (can) $('lsend').onclick = function () { navigator.share({ title: 'העיצוב שלי · כתרליון', text: msg, url: url }).catch(function () {}); };
+  }
+  /* opening a link: the design as it was saved, the opener's own copy (the logo is copied on the server to an upload of their own) */
+  function blobToData(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(b); }); }
+  function loadShared(id) {
+    var fd = new FormData(); fd.append('id', id);
+    fetch(CFG.ajax.shared, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (j) {
+      if (!j || !j.success) throw new Error((j && j.data && j.data.message) || 'לא הצלחנו לפתוח את הקישור');
+      var d = j.data.d || {}, L = j.data.logos || {};
+      if (!VAR.some(function (v) { return v.id === d.variant; })) throw new Error(P('הכובע', 'החולצה') + ' מהקישור כבר לא במלאי. אפשר לבחור אחר ולעצב מחדש');
+      return Promise.all(Object.keys(L).map(function (k) {
+        return fetch(L[k].url).then(function (r) { return r.blob(); }).then(blobToData).then(function (u) { LOGOS[k] = { orig: u, w: L[k].w || 600, h: L[k].h || 600, tokOrig: L[k].tok }; });
+      })).then(function () { return d; });
+    }).then(function (d) {
+      var v = VAR.find(function (q) { return q.id === d.variant; }), items = {};
+      Object.keys(d.items || {}).forEach(function (s) { var x = d.items[s]; if (!x || typeof x !== 'object') return; if (x.type === 'logo') { if (!LOGOS[x.logoId]) return; x.clean = false; } items[s] = x; });
+      S.variant = v.id; S.shape = v.shape; S.capTab = isShirt(v) ? 'shirt' : v.shape;
+      S.qty = Math.max(1, Math.min(+d.qty || 1, (CFG && CFG.maxQty) || 99)); S.items = items;
+      syncSides(); Object.keys(S.items).forEach(function (s) { if (SIDES.indexOf(s) < 0) delete S.items[s]; });
+      S.side = S.items[d.side] ? d.side : (done()[0] || SIDES[0]);
+      stepI = STEPS.indexOf('view'); stack = []; addedSnap = null; hist.length = 0; commit(); persistLogos(); render(true);
+      sharedBanner();
+    }).catch(function (e) { toast(e && e.message ? e.message : 'לא הצלחנו לפתוח את הקישור'); });
+  }
+  function sharedBanner() {
+    var b = document.createElement('div'); b.className = 'shbanner'; b.setAttribute('role', 'status');
+    b.innerHTML = '<i>✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span><button type="button" aria-label="סגירה">✕</button>';
+    var br = document.querySelector('.brand'); b.style.top = ((br && !document.documentElement.classList.contains('embed') ? br.getBoundingClientRect().bottom : 0) + 8) + 'px';
+    document.body.appendChild(b); var off = function () { b.remove(); }; b.querySelector('button').onclick = off; setTimeout(off, 9000);
+  }
+  function shotSheet() {
     $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><p class="hint" id="shotwait" style="text-align:start">מכינים את התמונה…</p>';
     $('sheet').hidden = false;
     designPicture().then(function (blob) {
@@ -1690,7 +1779,7 @@ html.embed #ideasTop{display:none}
       $('shotsave').onclick = function () { var a = document.createElement('a'); a.href = url; a.download = 'keterlion-design.png'; document.body.appendChild(a); a.click(); a.remove(); };
       if (canShare) $('shotsend').onclick = function () { navigator.share({ files: [file], title: 'העיצוב שלי · כתרליון' }).catch(function () {}); };
     }).catch(function () { $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><p class="hint">לא הצלחנו להכין תמונה. נסו שוב.</p><button class="go" style="width:100%" id="closesheet">סגירה</button>'; $('closesheet').onclick = closeSheet; });
-  };
+  }
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
   /* on the cap: one finger moves the design, the corner circle resizes and turns it, two fingers do both */
@@ -1888,6 +1977,9 @@ html.embed #ideasTop{display:none}
     var back = restore();
     if (CFG && CFG.embed) { stepI = STEPS.indexOf('view'); stack = []; } // inside the page: always the start (the next step goes full screen)
     setupBrand(); $('loading').remove(); render(); window.klsReady = true;
+    // ?d=7Hk2pQ: a design link (7.12). The design opens as saved; the address becomes the tool's own, so a reload keeps the opener's changes
+    var dm = location.search.match(/[?&]d=([A-Za-z0-9]{6})(?:&|$)/);
+    if (dm && CFG && CFG.ajax && CFG.ajax.shared) { loadShared(dm[1]); if (history.replaceState) history.replaceState(null, '', location.pathname + '?kiosk=1'); }
     if (DESK.addEventListener) DESK.addEventListener('change', function () { render(false); }); // the window made wider or narrower
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     // ?make=shirt: opened from the shirt on the custom-design page, the shirt at once

@@ -153,7 +153,7 @@ function kls_placement_svg( $side, $it, $area, $design_svg ) {
 		. '<svg xmlns="http://www.w3.org/2000/svg" width="' . $W . 'mm" height="' . $H . 'mm" viewBox="0 0 ' . $W . ' ' . $H . '">'
 		. '<rect x="0.25" y="0.25" width="' . ( $W - 0.5 ) . '" height="' . ( $H - 0.5 ) . '" fill="none" stroke="#999" stroke-width="0.5" stroke-dasharray="2 2"/>'
 		. '<path d="M' . ( $W / 2 ) . ',0 V' . $H . ' M0,' . ( $H / 2 ) . ' H' . $W . '" stroke="#ccc" stroke-width="0.3"/>'
-		. $inner . '</svg>';
+		. ( empty( $it['rot'] ) ? $inner : '<g transform="rotate(' . (int) $it['rot'] . ' ' . round( $x + $w / 2, 2 ) . ' ' . round( $y + $h / 2, 2 ) . ')">' . $inner . '</g>' ) . '</svg>'; // turned as on the cap (7.12)
 }
 
 /** In the admin order screen: previews and files under each designed cap. */
