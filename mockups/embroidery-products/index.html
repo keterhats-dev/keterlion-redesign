@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הדמיות מוצר: כובע + רקמה מספר הרקמות + אריה בצד</title>
+<style>
+  body{margin:0;font-family:Heebo,Arial,sans-serif;background:#fff;color:#171717}
+  h1{font-weight:900;font-size:28px;margin:24px 24px 4px}
+  p.sub{margin:0 24px 16px;color:#6B6B69}
+  .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:0 24px 28px;border-bottom:1px solid #DDD3BD;margin-bottom:20px}
+  .row h2{grid-column:1/-1;font-weight:500;font-size:18px;margin:8px 0 0}
+  figure{margin:0}
+  canvas{width:100%;height:auto;display:block;background:#fff}
+  figcaption{font-size:13px;color:#6B6B69;margin-top:4px}
+</style>
+</head>
+<body>
+<h1>כובעים עם רקמה מספר הרקמות, ואריה קטן בצד.</h1>
+<p class="sub">הדמיה לאישור. כל מוצר: חזית עם העיצוב, צד עם האריה (2.6 ס״מ), ותמונה של שניהם. 1200×1200 על לבן.</p>
+<div id="out"></div>
+<script>
+const IMG = 1024, OUT = 1200;
+const SIDE_ID = { front: '10100918', right: '10100919', back: '10100920', left: '10101514' };
+const THREADS = { '2150': '#141414', '2149': '#F6F6F2', '2275': '#D9C49A', '2296': '#8E9196', '2290': '#A57A4E' };
+// ?set=... can override later; these are the samples
+// 7.12: the 10 hats ("10 כובעים בצבעים וגזרות שונות עם רקמות שונות"); the first 4 samples with ?set=4
+const TEN = [
+  { shape: 'dad', slug: 'ירוק-זית', design: '88441', thread: '2149', label: 'Dad Cap ירוק זית · Grateful · חוט לבן' },
+  { shape: 'dad', slug: 'כאמל', design: '88409', thread: '2135', label: 'Dad Cap כאמל · גמל · חוט חום' },
+  { shape: 'dad', slug: 'ורוד-עתיק', design: '88447', thread: '2149', label: 'Dad Cap ורוד עתיק · לוטוס · חוט לבן' },
+  { shape: 'dad', slug: 'כחול-נייבי', design: '88467', thread: '2149', label: 'Dad Cap נייבי · TFU TFU TFU · חוט לבן' },
+  { shape: 'dad', slug: 'שמנת', design: '88451', thread: '2073', label: 'Dad Cap שמנת · מפת ישראל · חוט נייבי' },
+  { shape: 'dad', slug: 'בז-4', design: '88466', thread: '2135', label: 'Dad Cap בז׳ · ואהבת · חוט חום' },
+  { shape: 'baseball', slug: 'אפור', design: '88475', thread: '2150', label: 'בייסבול אפור · KETERLION · חוט שחור' },
+  { shape: 'baseball', slug: 'לבן', design: '88454', thread: '2069', label: 'בייסבול לבן · מגן דוד · חוט כחול רויאל' },
+  { shape: 'baseball', slug: 'ירוק', design: '88464', thread: '2275', label: 'בייסבול ירוק · See all good · חוט בז׳' },
+  { shape: 'baseball', slug: 'חום', design: '88460', thread: '2275', label: 'בייסבול חום · I do me you do you · חוט בז׳' },
+];
+const FOUR = [
+  { shape: 'dad', slug: 'שחור', design: '88462', thread: '2149', label: 'Dad Cap שחור · its all in your head. · חוט לבן' },
+  { shape: 'dad', slug: 'שמנת', design: '88463', thread: '2150', label: 'Dad Cap שמנת · like a boss · חוט שחור' },
+  { shape: 'dad', slug: 'בורדו', design: '88439', thread: '2275', label: 'Dad Cap בורדו · Good thoughts · חוט בז׳' },
+  { shape: 'baseball', slug: 'כחול-נייבי', design: '88298', thread: '2149', label: 'בייסבול נייבי · חביבי · חוט לבן' },
+];
+const SAMPLES = new URLSearchParams(location.search).get('set') === '4' ? FOUR : TEN;
+const LION = '88443', LION_SIDE = new URLSearchParams(location.search).get('side') || 'right';
+
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(src); i.src = src; });
+function svgImage(g, hex) {
+  let s = g.s.replace(/currentColor/g, hex);
+  if (!/fill=/.test(s)) s = s.replace('<svg', '<svg fill="' + hex + '"');
+  return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s));
+}
+function vbOf(g) { const m = g.s.match(/viewBox="([^"]+)"/); return m[1].trim().split(/[\s,]+/).map(Number); }
+
+function geo(C, v, side) {
+  const sd = C.shapes[v.shape].sides[side];
+  const c = side === 'front' ? v.front : (v.c && v.c[side]) || [sd.cx, sd.cy];
+  const k = (v.ppcm && v.ppcm[side]) || sd.ppcm;
+  return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k, maxW: sd.maxW, maxH: sd.maxH };
+}
+function sizeCm(g, side, G) {
+  const vb = vbOf(g); let w = Math.min(G.maxW, g.dw ? g.dw / 10 : (side === 'front' ? 6 : 4)), h = w * vb[3] / vb[2];
+  if (h > G.maxH) { h = G.maxH; w = h * vb[2] / vb[3]; }
+  return { w, h };
+}
+
+// a flat design made to look stitched: shadow under it, thread colour, fine stitch lines, soft bevel
+function stitch(ctx, art, x, y, w, h, hex) {
+  const pad = 8, W = Math.ceil(w) + pad * 2, H = Math.ceil(h) + pad * 2;
+  const m = document.createElement('canvas'); m.width = W; m.height = H;
+  const mc = m.getContext('2d'); mc.drawImage(art, pad, pad, w, h);
+  // stitch lines (satin-like, at 60°), only on the design
+  const t = document.createElement('canvas'); t.width = W; t.height = H; const tc = t.getContext('2d');
+  tc.drawImage(m, 0, 0); tc.globalCompositeOperation = 'source-atop';
+  const step = Math.max(1.6, w / 160);
+  tc.lineWidth = step * 0.45;
+  for (let i = -H; i < W + H; i += step) {
+    tc.strokeStyle = 'rgba(0,0,0,0.16)'; tc.beginPath(); tc.moveTo(i, 0); tc.lineTo(i - H * 0.58, H); tc.stroke();
+    tc.strokeStyle = 'rgba(255,255,255,0.10)'; tc.beginPath(); tc.moveTo(i + step / 2, 0); tc.lineTo(i + step / 2 - H * 0.58, H); tc.stroke();
+  }
+  // bevel: light from top-left, dark at bottom-right edges
+  const edge = (dx, dy, col) => {
+    const e = document.createElement('canvas'); e.width = W; e.height = H; const ec = e.getContext('2d');
+    ec.fillStyle = col; ec.fillRect(0, 0, W, H); ec.globalCompositeOperation = 'destination-out';
+    ec.filter = 'blur(1px)'; ec.drawImage(m, dx, dy); ec.filter = 'none';
+    ec.globalCompositeOperation = 'destination-in'; ec.drawImage(m, 0, 0);
+    tc.globalCompositeOperation = 'source-over'; tc.drawImage(e, 0, 0);
+  };
+  edge(1.5, 1.5, 'rgba(255,255,255,0.22)');
+  edge(-1.5, -1.5, 'rgba(0,0,0,0.25)');
+  // shadow on the cap
+  ctx.save(); ctx.filter = 'blur(1.6px)'; ctx.globalAlpha = 0.45;
+  const s = document.createElement('canvas'); s.width = W; s.height = H; const sc = s.getContext('2d');
+  sc.drawImage(m, 0, 0); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#000'; sc.fillRect(0, 0, W, H);
+  ctx.drawImage(s, x - pad + 1, y - pad + 2); ctx.restore();
+  ctx.drawImage(t, x - pad, y - pad);
+}
+
+const FLAT = new URLSearchParams(location.search).has('flat');
+// 7.12: the stitches take the fabric's light (folds, the panel's curve), a little of its weave and grain,
+// and sink in with a puckered edge, so the embroidery looks sewn in and not laid on top
+function embed(ctx, img, x, y, w, h) {
+  const P = 10, X = Math.floor(x) - P, Y = Math.floor(y) - P, W = Math.ceil(w) + P * 2 + 1, H = Math.ceil(h) + P * 2 + 1;
+  const fab = ctx.getImageData(X, Y, W, H);
+  // the fabric's light: the photo under the design, blurred
+  const fc = document.createElement('canvas'); fc.width = W; fc.height = H; fc.getContext('2d').putImageData(fab, 0, 0);
+  const lc = document.createElement('canvas'); lc.width = W; lc.height = H; const lx = lc.getContext('2d');
+  lx.filter = 'blur(7px)'; lx.drawImage(fc, 0, 0); const light = lx.getImageData(0, 0, W, H).data;
+  // the design, a touch softer to match the photo's sharpness
+  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const dx = dc.getContext('2d');
+  dx.filter = 'blur(0.35px)'; dx.drawImage(img, x - X, y - Y, w, h); const D = dx.getImageData(0, 0, W, H);
+  const A = D.data, F = fab.data, lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  let sum = 0, n = 0; for (let i = 0; i < A.length; i += 4) if (A[i + 3] > 128) { sum += lum(light, i); n++; }
+  const mean = Math.max(8, sum / Math.max(1, n));
+  for (let i = 0; i < A.length; i += 4) {
+    if (!A[i + 3]) continue;
+    const s = Math.pow(Math.min(1.25, Math.max(0.7, lum(light, i) / mean)), 0.85); // follow the fabric's shading
+    const weave = (lum(F, i) - lum(light, i)) * 0.35;                               // the twill shows a little
+    const grain = (Math.random() - 0.5) * 6;
+    for (let c = 0; c < 3; c++) A[i + c] = Math.max(0, Math.min(255, A[i + c] * s * 0.95 + weave + grain));
+  }
+  dx.filter = 'none'; dx.putImageData(D, 0, 0);
+  // puckering: a wide soft shadow and a tight one, the fabric pulled in around the stitches
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 7; ctx.shadowOffsetX = 10000; ctx.shadowOffsetY = 2; ctx.drawImage(dc, X - 10000, Y);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 1.5; ctx.shadowOffsetX = 10000.4; ctx.shadowOffsetY = 0.9; ctx.drawImage(dc, X - 10000, Y);
+  ctx.restore();
+  ctx.drawImage(dc, X, Y);
+}
+
+async function sideCanvas(C, GAL, v, side, items) {
+  const photo = await load('../../tools/studio/zakeke-img/' + v.zakeke + '_' + SIDE_ID[side] + '.png');
+  let vb = (v.vb && v.vb[side]) || C.shapes[v.shape].sides[side].vb;
+  // 7.12: frames that cut the cap in the studio's crop (brown baseball front): widen around the same centre
+  const WIDEN = { '22549-front': 1.32 };
+  const wf = WIDEN[v.id + '-' + side] || +(new URLSearchParams(location.search).get('w') || 0);
+  if (wf) { const s = vb[2] * wf; vb = [vb[0] + vb[2] / 2 - s / 2, vb[1] + vb[3] / 2 - s / 2, s, s]; }
+  // the other side: the studio's frame cuts the brim on the right, so stretch the frame to the photo's right edge
+  if (side === 'left') { const s = Math.max(vb[2], IMG - 8 - vb[0]) * 1.03; vb = [IMG - 8 - s + s * 0.015, vb[1] + vb[3] / 2 - s / 2, s, s]; }
+  const sc = OUT / vb[2];
+  const cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, OUT, OUT);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(photo, -vb[0] * sc, -vb[1] * sc, IMG * sc, IMG * sc);
+  for (const it of items) {
+    const g = GAL.find(x => x.id === it.design), G = geo(C, v, side);
+    // the real stitched picture from the old Zakeke gallery (zk/<design>-<thread>.png); the SVG only if it is missing
+    let real = null; try { real = await load('zk/' + it.design + '-' + it.thread + '.png'); } catch (e) {}
+    let cm = sizeCm(g, side, G);
+    if (real) { cm = { w: cm.w, h: cm.w * real.height / real.width }; if (cm.h > G.maxH) cm = { h: G.maxH, w: G.maxH * real.width / real.height }; }
+    const w = cm.w * G.k * sc, h = cm.h * G.k * sc;
+    const x = (G.cx + (it.dx || 0) * G.k - vb[0]) * sc - w / 2, y = (G.cy + (it.dy || 0) * G.k - vb[1]) * sc - h / 2;
+    if (real && FLAT) {
+      // soft contact shadow, then the stitches as they are
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetX = 0.5; ctx.shadowOffsetY = 1.5;
+      ctx.drawImage(real, x, y, w, h); ctx.restore();
+    } else if (real) {
+      embed(ctx, real, x, y, w, h);
+    } else {
+      const art = await svgImage(g, THREADS[it.thread]);
+      const big = document.createElement('canvas'); big.width = Math.ceil(w * 2); big.height = Math.ceil(h * 2);
+      big.getContext('2d').drawImage(art, 0, 0, big.width, big.height);
+      stitch(ctx, big, x, y, w, h, THREADS[it.thread]);
+    }
+    cv.dataset.info = (cv.dataset.info || '') + g.n + ' ' + cm.w.toFixed(1) + '×' + cm.h.toFixed(1) + ' ס״מ' + (real ? ' (רקמה אמיתית)' : ' (SVG)') + ' ';
+  }
+  return cv;
+}
+
+(async () => {
+  const [C, GAL] = await Promise.all([
+    fetch('../../plugins/kl-studio/assets/data/cap-model.json').then(r => r.json()),
+    fetch('../../plugins/kl-studio/assets/data/gallery.json').then(r => r.json()),
+  ]);
+  const out = document.getElementById('out');
+  for (const s of SAMPLES) {
+    const v = C.variants.find(x => x.shape === s.shape && x.slug.indexOf(s.slug) === 0);
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = '<h2>' + s.label + ' · ' + v.id + '</h2>'; out.appendChild(row);
+    if (!v) continue;
+    const views = [['front', [{ design: s.design, thread: s.thread }]], [LION_SIDE, [{ design: LION, thread: s.thread, dx: s.shape === 'dad' ? 5.7 : 6.5, dy: s.shape === 'dad' ? 0.05 : -0.75 }]]];
+    views.push(['back', []], ['left', []]); // 7.12: the back and the other side, plain
+    for (const [side, items] of views) {
+      try {
+        const cv = await sideCanvas(C, GAL, v, side, items);
+        cv.dataset.name = v.id + '-' + s.design + '-' + side;
+        const f = document.createElement('figure'); f.appendChild(cv);
+        f.insertAdjacentHTML('beforeend', '<figcaption>' + side + ' · ' + (cv.dataset.info || '') + '</figcaption>');
+        row.appendChild(f);
+      } catch (e) { row.insertAdjacentHTML('beforeend', '<p>חסר: ' + e + '</p>'); }
+    }
+  }
+  document.body.dataset.done = '1';
+})();
+</script>
+</body>
+</html>
