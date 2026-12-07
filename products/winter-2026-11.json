@@ -37,8 +37,8 @@
   },
   "long_sleeve": {
     "price": "219",
-    "sku_pattern": "LS-{color}-{size}",
-    "images": "ls-{color}-1-front, ls-{color}-2-back",
+    "sku_pattern": "LS-{color}-{size} (plain, unchanged) and LS-{color}-TXT-{size} (print)",
+    "images": "ls-{color}-1-front, ls-{color}-3-print (7.12, media wht 25839 / bge 25838 / blk 25837), ls-{color}-2-back",
     "products": [
       {
         "id": 25658,
@@ -55,7 +55,13 @@
         "sku": "LS-BLK",
         "name": "חולצה ארוכה כתרליון בצבע שחור"
       }
-    ]
+    ],
+    "variation_attrs": "דגם (local): חלק / עם כיתוב KETERLION (same price 219, added 7.12.2026) x size",
+    "print_variations": {
+      "25658": "25840-25845",
+      "25666": "25846-25851",
+      "25674": "25852-25857"
+    }
   },
   "beanie": {
     "id": 25682,
