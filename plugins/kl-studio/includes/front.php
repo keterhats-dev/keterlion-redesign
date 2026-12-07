@@ -1273,7 +1273,6 @@ html.embed #ideasTop{display:none}
 
   // what one more design of this type adds to the price now (a second side costs EXTRA, a dearer type lifts the first)
   // the tile's price, in the phone's sheet and the computer's panel alike (UX review 6.12: the phone showed none)
-  function tileAdd(t) { return isShirt() ? (done().length ? 'כלול במחיר' : '+₪' + SHIRT_PRINT) : '+₪' + incFor(t); }
   function incFor(t) {
     var l = done(); if (S.qty > 1) return l.length ? EXTRA : tierAdd(S.qty);
     if (!l.length) return ADD[t];
@@ -1455,7 +1454,7 @@ html.embed #ideasTop{display:none}
       // the mockup's first sheet: three tiles in a row (the ready caps moved to the "רעיונות" tool on the cap)
       q = firstOne ? [P('מה רוקמים?', 'מה מדפיסים?'), ''] : [P('מה רוקמים ', 'מה מדפיסים ') + ON[S.side] + '?', ''];
       h = '<div class="three' + (isShirt() ? ' tw2' : '') + '">' + KINDS().map(function (k) { return k === 'gallery' ? ['gallery', 'ספר הרקמות', GAL.length + ' עיצובים'] : k === 'text' ? ['text', 'טקסט', P('שם, תאריך, מילה', 'שם, מילה, משפט')] : ['logo', 'הלוגו שלכם', P('מעלים קובץ', 'מעלים קובץ · בצבע מלא')]; }).map(function (t) {
-        return '<button type="button" class="' + (x && x.type === t[0] ? 'on' : '') + '" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small>' + (filled(x) ? '' : '<em class="tp">' + tileAdd(t[0]) + '</em>') + '</button>';
+        return '<button type="button" class="' + (x && x.type === t[0] ? 'on' : '') + '" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small>' + '</button>'; // 7.12 (the owner, after Hatstore): no price on the tiles, the price lives in one place, the bar, and in the cart
       }).join('') + '</div>';
       goOn = false; go = 'בוחרים אחת למעלה';
     }
@@ -1510,7 +1509,7 @@ html.embed #ideasTop{display:none}
       q = ['עיצוב אישי', M.shapes[v.shape].name + ' · ' + v.name + P(' · גם כובע אחד', ' · גם חולצה אחת')];
       h = '<section class="dsec"><h2>המוצר</h2>' + productHTML(v, false) + '</section>';
       if (!filled(x)) h += '<section class="dsec"><h2>' + P('מה רוקמים ', 'מה מדפיסים ') + ON[S.side] + '?</h2><div class="three' + (isShirt() ? ' tw2' : '') + '">' + KINDS().map(function (k) { return [k, { gallery: 'ספר הרקמות', text: 'טקסט', logo: 'הלוגו שלכם' }[k]]; }).map(function (t) {
-          return '<button type="button" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + tileAdd(t[0]) + '</small></button>';
+          return '<button type="button" data-type="' + t[0] + '"><span class="ico">' + ICON[t[0]] + '</span><b>' + t[1] + '</b><small>' + { gallery: GAL.length + ' עיצובים', text: P('שם, תאריך, מילה', 'שם, מילה, משפט'), logo: 'מעלים קובץ' }[t[0]] + '</small></button>'; // no price here (7.12), it is in the bar
         }).join('') + '</div></section>';
       h += '<section class="dsec"><h2>הצדדים <small>' + P('אפשר לרקום בכל צד', 'אפשר להדפיס בחזית ובגב') + '</small></h2><div class="drows">' + SIDES.map(function (s) {
           var o = S.items[s], f = filled(o);
