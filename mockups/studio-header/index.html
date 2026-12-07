@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הדמיה: הסרגל העליון בכלי, כמו באתר · KL Studio</title>
+<meta name="claude:search" content="הדמיה שמשווה את הסרגל העליון בכלי העיצוב האישי לראש האתר. שלוש אפשרויות בטלפון ושתיים במחשב, עם הסבר והמלצה.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171717;--gold:#AE8E42;--line:#DDD3BD;--mute:#6B6B69;--cream:#F4EEE1}
+*{box-sizing:border-box;margin:0}
+body{font-family:Heebo,sans-serif;background:#fff;color:var(--ink);padding:28px 20px 60px}
+h1{font-weight:900;font-size:30px}h1 i{color:var(--gold);font-style:normal}
+.lead{color:var(--mute);max-width:760px;margin:8px 0 26px;line-height:1.6}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.col{width:300px}
+.col h2{font-weight:500;font-size:18px;margin-bottom:4px}
+.col h2 b{display:inline-block;background:var(--ink);color:var(--gold);font-size:12px;padding:2px 7px;margin-inline-start:6px;vertical-align:2px}
+.col p{color:var(--mute);font-size:13.5px;line-height:1.5;min-height:62px;margin-bottom:10px}
+.ph{width:300px;height:600px;border:1px solid var(--line);border-radius:26px;overflow:hidden;position:relative;background:#F2F2F0;display:flex;flex-direction:column}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.stage img{width:86%}
+.thumbs{display:flex;gap:6px;padding:8px 10px;background:#fff}
+.thumbs span{flex:1;height:38px;border:1px solid #e5e5e2;border-radius:6px;background:#fff url(cap.jpg) center/cover}
+.thumbs span.on{border-color:var(--ink)}
+.bar{background:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #e5e5e2}
+.bar .pr{font-weight:700}.bar .add{flex:1;background:var(--ink);color:#fff;text-align:center;border-radius:999px;padding:11px;font-weight:700;font-size:14px}
+.meas{position:absolute;left:-2px;font-size:11px;color:var(--gold);font-weight:700}
+/* current kiosk bar */
+.kb{height:40px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#fff;font-size:13px}
+.kb .logo{display:flex;align-items:center;gap:6px}
+.kb .logo img{filter:invert(1)}
+.bag{position:relative;width:22px;height:22px}
+.bag svg{width:22px;height:22px;fill:currentColor}
+.bag em{position:absolute;top:-6px;left:-7px;background:#fff;color:var(--ink);font-style:normal;font-size:10px;font-weight:700;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+/* site header */
+.mq{background:var(--ink);color:var(--gold);font-size:11.5px;text-align:center;padding:6px 8px;line-height:1.45}
+.sh{height:60px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line)}
+.sh .logo{display:flex;align-items:center;gap:6px;margin-inline-end:auto}
+.sh .logo i{width:5px;height:5px;background:var(--gold);border-radius:50%;display:inline-block;margin-top:8px}
+.ico{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.ico svg{width:24px;height:24px;fill:var(--ink)}
+.sq{width:40px;height:40px;border:1px solid var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center}
+.sq svg{width:15px;height:15px;fill:var(--ink)}
+.cart{width:44px;height:40px;background:var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;position:relative}
+.cart svg{width:22px;height:22px;fill:#fff}
+.cart em{position:absolute;top:-7px;right:-7px;background:var(--gold);color:var(--ink);font-style:normal;font-size:10.5px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.back{white-space:nowrap;flex:none;display:flex;align-items:center;gap:4px;border:1px solid var(--ink);border-radius:4px;height:40px;padding:0 10px;font-size:13px;font-weight:500;color:var(--ink)}
+.tag{position:absolute;top:8px;right:8px;background:#fff;border:1px solid var(--line);font-size:11px;padding:3px 7px;border-radius:4px;color:var(--mute)}
+.notes{max-width:960px;margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.notes h3{font-weight:500;font-size:18px;margin:16px 0 6px}
+.notes li{line-height:1.65;margin-inline-start:18px;color:#333}
+/* desktop */
+.dk{margin-top:34px;max-width:980px}
+.dk h2{font-weight:500;font-size:18px;margin-bottom:8px}
+.dwin{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.dwin .cap{font-size:12px;color:var(--mute);padding:6px 10px;background:#fafaf8;border-bottom:1px solid var(--line)}
+.dh{height:70px;background:#fff;display:flex;align-items:center;gap:22px;padding:0 22px;border-bottom:1px solid var(--line)}
+.dh nav{display:flex;gap:20px;font-size:14px;font-weight:500;margin-inline-end:auto}
+.dh nav .cur{border-bottom:2px solid var(--gold);padding-bottom:2px}
+.dbody{height:120px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<h1>הסרגל העליון בכלי, כמו באתר<i>.</i></h1>
+<p class="lead">היום הכלי פותח מסך משלו, עם פס שחור דק של 40px: כפתור הסל, הלוגו באמצע ו"✕ חזרה לאתר". בחרנו בזה ב-3.12 כדי שבטלפון יישאר כמה שיותר מקום לכובע. באתר הראש לבן, בגובה 60px, עם ריבוע סל שחור ומספר בזהב. לכן הכלי נראה כמו אפליקציה אחרת. הנה שלוש אפשרויות בטלפון, ובהמשך גם במחשב.</p>
+
+<div class="row">
+  <div class="col">
+    <h2>היום</h2>
+    <p>פס שחור דק. חוסך מקום, אבל לא דומה לאתר: אחר בצבע, בסל ובלוגו.</p>
+    <div class="ph">
+      <div class="kb">
+        <span>✕</span>
+        <span class="logo"><img src="lion.png" height="18"><img src="wordmark.png" height="9"></span>
+        <span class="bag"><svg viewBox="0 0 1000 1000"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><em>1</em></span>
+      </div>
+      <div class="thumbs"><span></span><span></span><span></span><span class="on"></span></div>
+      <div class="stage"><img src="cap.jpg"></div>
+      <div class="bar"><span class="pr">₪179</span><span class="add">להוספה לסל</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>א. בדיוק כמו באתר</h2>
+    <p>הפס הרץ והראש הלבן כמו שהם, כולל תפריט וחיפוש. נראה הכי שייך, אבל לוקח לכובע 106px (פי 2.6), ותפריט מוביל החוצה מהכלי באמצע העיצוב.</p>
+    <div class="ph">
+      <div class="mq">משלוח חינם מעל 249₪ ✱ איסוף עצמי מנחלת בנימין 13 ✱ עיצוב אישי</div>
+      <div class="sh">
+        <span class="ico"><svg viewBox="0 0 1000 1000"><path d="M104 333H896C929 333 958 304 958 271S929 208 896 208H104C71 208 42 237 42 271S71 333 104 333ZM104 583H896C929 583 958 554 958 521S929 458 896 458H104C71 458 42 487 42 521S71 583 104 583ZM104 833H896C929 833 958 804 958 771S929 708 896 708H104C71 708 42 737 42 771S71 833 104 833Z"/></svg></span>
+        <span class="logo"><img src="lion.png" height="28"><img src="wordmark.png" height="12"><i></i></span>
+        <span class="sq"><svg viewBox="0 0 512 512"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></span>
+        <span class="cart"><svg viewBox="0 0 1000 1000"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><em>1</em></span>
+      </div>
+      <div class="thumbs"><span></span><span></span><span></span><span class="on"></span></div>
+      <div class="stage"><img src="cap.jpg"></div>
+      <div class="bar"><span class="pr">₪179</span><span class="add">להוספה לסל</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>ב. הראש של האתר, מותאם לכלי <b>מומלץ</b></h2>
+    <p>אותו ראש לבן, אותו לוגו ואותו ריבוע סל שחור עם המספר בזהב, באותו גובה. במקום תפריט וחיפוש: "→ לאתר". בלי הפס הרץ. 60px, רק 20px יותר מהיום.</p>
+    <div class="ph">
+      <div class="sh">
+        <span class="back">→ לאתר</span>
+        <span class="logo" style="margin-inline-end:auto;margin-inline-start:auto"><img src="lion.png" height="28"><img src="wordmark.png" height="12"><i></i></span>
+        <span class="cart"><svg viewBox="0 0 1000 1000"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><em>1</em></span>
+      </div>
+      <div class="thumbs"><span></span><span></span><span></span><span class="on"></span></div>
+      <div class="stage"><img src="cap.jpg"></div>
+      <div class="bar"><span class="pr">₪179</span><span class="add">להוספה לסל</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="dk">
+  <h2>במחשב</h2>
+  <div class="dwin"><div class="cap">היום: פס שחור דק</div>
+    <div class="kb" style="height:40px;padding:0 22px"><span>✕ חזרה לאתר</span><span class="logo"><img src="lion.png" height="18"><img src="wordmark.png" height="9"></span><span class="bag"><svg viewBox="0 0 1000 1000"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><em>1</em></span></div>
+    <div class="dbody">הכלי</div></div>
+  <div class="dwin"><div class="cap">ב, מומלץ: הראש של האתר עם התפריט המלא. במחשב יש מקום, ולכן אפשר להשאיר את התפריט כמו שהוא. "עיצוב אישי" מסומן כעמוד הנוכחי</div>
+    <div class="mq">משלוח חינם מעל 249₪ ✱ איסוף עצמי מנחלת בנימין 13 ✱ עיצוב אישי</div>
+    <div class="dh">
+      <span class="logo" style="display:flex;align-items:center;gap:8px"><img src="lion.png" height="34"><img src="wordmark.png" height="14"><i style="width:6px;height:6px;background:var(--gold);border-radius:50%;margin-top:10px"></i></span>
+      <nav><span>חנות</span><span>כובעים</span><span class="cur">עיצוב אישי</span><span>ביגוד</span><span>אקססוריז</span><span>סיטונאות</span></nav>
+      <span class="sq"><svg viewBox="0 0 512 512"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></span>
+      <span class="cart"><svg viewBox="0 0 1000 1000"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><em>1</em></span>
+    </div>
+    <div class="dbody">הכלי</div></div>
+</div>
+
+<div class="notes">
+  <h3>מה משתנה בפועל (באפשרות ב)</h3>
+  <ul>
+    <li>אותו לוגו, אותו ריבוע סל ואותו מספר בזהב כמו באתר. הלקוח מרגיש שהוא עדיין באתר</li>
+    <li>לחיצה על הסל פותחת את הסל של הכלי (עם תיאור הצדדים), כמו היום</li>
+    <li>"→ לאתר" שומר את העיצוב (הוא נשמר כבר היום), כך שאפשר לחזור ולהמשיך</li>
+    <li>הבמה האפורה, האריחים והפס התחתון נשארים בסגנון של הכלי, כמו שהחלטת ב-25.11. רק הראש מתיישר לאתר</li>
+  </ul>
+  <h3>שאלה פתוחה</h3>
+  <ul><li>בטלפון: להשאיר גם את הפס הרץ (עוד 46px)? ההמלצה שלי היא בלי, כדי שהכובע יישאר גדול</li></ul>
+</div>
+</body>
+</html>

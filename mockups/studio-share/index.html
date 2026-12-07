@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הדמיה: קישור לעיצוב · KL Studio</title>
+<meta name="claude:search" content="הדמיה של שלושה מסכי טלפון: שיתוף עיצוב כובע בקישור, ההודעה ב-WhatsApp והפתיחה אצל מי שקיבל. מסך מוצר בסגנון אפליקציה, שחור לבן עם נגיעות זהב.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--sub:#6E6E6A;--line:#ECEAE5;--soft:#F5F4F1;--gold:#AE8E42;--white:#fff;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,Arial,sans-serif;background:#E9E7E2;color:var(--ink);padding:28px 16px 48px}
+header{max-width:1180px;margin:0 auto 22px}
+header .tag{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:4px;margin-bottom:10px}
+header h1{font-size:28px;font-weight:900}
+header h1 i{color:var(--gold);font-style:normal}
+header p{color:var(--sub);margin-top:6px;font-size:15px;max-width:760px;line-height:1.55}
+.row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+.col{width:340px}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;min-height:66px}
+.step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px}
+.step div{font-size:14px;line-height:1.45}
+.step div strong{display:block;font-size:16px;font-weight:800}
+.phone{width:340px;height:700px;background:#fff;border-radius:42px;border:10px solid #1b1b1b;overflow:hidden;position:relative;box-shadow:0 24px 50px rgba(0,0,0,.18)}
+/* the tool */
+.top{height:40px;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;font-weight:800;letter-spacing:.12em}
+.top .dot{color:var(--gold)}
+.stage{background:var(--soft);height:330px;position:relative;display:grid;place-items:center}
+.stage img{width:300px;height:300px;object-fit:contain;mix-blend-mode:multiply}
+.stage .txt{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);color:#F6F6F2;font:700 34px Arial,sans-serif;letter-spacing:.02em}
+.tools{position:absolute;left:10px;top:12px;display:flex;flex-direction:column;gap:8px}
+.tools span{width:46px;height:46px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--sub);text-align:center;line-height:1.1}
+.tools span.on{border:2px solid var(--ink);color:var(--ink);font-weight:700}
+.bar{position:absolute;bottom:0;left:0;right:0;padding:12px 14px 16px;border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px}
+.bar .p{flex:1}
+.bar .p b{display:block;font-size:22px;font-weight:900}
+.bar .p small{color:var(--sub);font-size:12px}
+.btn{border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 15px Heebo;padding:14px 18px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+/* the share sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:var(--r) var(--r) 0 0;padding:10px 18px 22px}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:#ddd;margin:0 auto 12px}
+.sheet h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:12px}
+.shot{border-radius:14px;border:1px solid var(--line);overflow:hidden;position:relative;background:var(--soft);height:170px;display:grid;place-items:center}
+.shot img{width:170px;height:170px;object-fit:contain;mix-blend-mode:multiply}
+.shot .txt{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);color:#F6F6F2;font:700 19px Arial,sans-serif}
+.shot .foot{position:absolute;bottom:0;left:0;right:0;background:#171717;color:#fff;font-size:11px;font-weight:800;padding:6px 10px;display:flex;justify-content:space-between}
+.shot .foot i{color:var(--gold);font-style:normal}
+.opt{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:10px}
+.opt.main{border:2px solid var(--ink)}
+.opt .ic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
+.opt.main .ic{background:var(--ink);color:#fff}
+.opt b{display:block;font-size:15px}
+.opt small{color:var(--sub);font-size:12.5px;line-height:1.35;display:block}
+.new{background:var(--gold);color:#111;font-size:10px;font-weight:800;border-radius:4px;padding:1px 6px;margin-inline-start:6px;vertical-align:2px}
+/* WhatsApp */
+.wa{height:100%;background:#EFE7DD;display:flex;flex-direction:column}
+.wa .head{background:#075E54;color:#fff;height:62px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.wa .av{width:36px;height:36px;border-radius:50%;background:#cfd8dc;display:grid;place-items:center;color:#455a64;font-weight:800}
+.wa .head b{font-size:15px}.wa .head small{display:block;font-size:11px;opacity:.8}
+.wa .chat{flex:1;padding:16px 10px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:82%;background:#fff;border-radius:10px;padding:6px 8px 4px;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bub.me{background:#D9FDD3;align-self:flex-start}
+.bub.them{align-self:flex-end}
+.bub .t{font-size:10px;color:#777;text-align:left;margin-top:2px}
+.card{background:#fff;border-radius:8px;overflow:hidden;margin-bottom:6px;border:1px solid rgba(0,0,0,.06)}
+.card .im{height:150px;background:var(--soft);position:relative;display:grid;place-items:center}
+.card .im img{width:150px;height:150px;object-fit:contain;mix-blend-mode:multiply}
+.card .im .txt{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);color:#F6F6F2;font:700 17px Arial,sans-serif}
+.card .tx{padding:7px 9px;background:#f7f7f7}
+.card .tx b{font-size:13px;display:block}
+.card .tx small{font-size:11.5px;color:#555;display:block}
+.card .tx em{font-size:11px;color:#888;font-style:normal}
+.link{color:#027EB5;direction:ltr;display:block;text-align:right;font-size:13px}
+/* recipient */
+.got{margin:10px 12px 0;background:#111;color:#fff;border-radius:16px;padding:11px 14px;display:flex;gap:10px;align-items:center}
+.got .ic{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font-weight:900;flex:none}
+.got b{display:block;font-size:14px}
+.got small{font-size:12px;color:#ddd}
+.got .x{margin-inline-start:auto;opacity:.7}
+.rows{padding:10px 14px}
+.rows .r{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:13.5px}
+.rows .r span{color:var(--sub);font-size:12.5px}
+.rows .r em{font-style:normal;font-size:12.5px;border:1px solid var(--ink);border-radius:999px;padding:3px 10px}
+.notes{max-width:1180px;margin:28px auto 0;background:#fff;border-radius:18px;padding:20px 22px;font-size:14.5px;line-height:1.6}
+.notes h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.notes ul{padding-inline-start:20px}
+.notes li{margin:3px 0}
+.notes .q{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">הדמיה · לא באתר</span>
+  <h1>קישור לעיצוב<i>.</i></h1>
+  <p>בהשראת "Save &amp; share" של Hatstore: הלקוח שולח קישור, ומי שפותח אותו רואה את הכובע בדיוק כמו שעוצב. הוא יכול לשנות, להזמין או לשלוח הלאה. העיצוב והטקסטים לדוגמה ("נועה") הם רק להדמיה.</p>
+</header>
+
+<div class="row">
+  <!-- 1: sender -->
+  <div class="col">
+    <div class="step"><b>1</b><div><strong>מי שעיצב לוחץ "שיתוף"</strong>הכפתור "תמונה" בכלי נקרא עכשיו "שיתוף". למעלה האפשרות החדשה, ולמטה התמונה כמו היום</div></div>
+    <div class="phone">
+      <div class="top"><span>⌂</span><span>KETERLION<span class="dot">.</span></span><span>✕</span></div>
+      <div class="stage">
+        <img src="cap.jpg" alt="">
+        <span class="txt">נועה</span>
+        <div class="tools"><span>☺<br>רעיונות</span><span>↶<br>ביטול</span><span>↻<br>מחדש</span><span class="on">⇪<br>שיתוף</span></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h2>לשתף את העיצוב</h2>
+        <div class="shot"><img src="cap.jpg" alt=""><span class="txt">נועה</span><div class="foot"><span>העיצוב שלי · כתרליון</span><i>KETERLION</i></div></div>
+        <div class="opt main"><span class="ic">🔗</span><div><b>לשלוח קישור לעיצוב<span class="new">חדש</span></b><small>WhatsApp או כל אפליקציה. מי שפותח רואה את הכובע כמו שעיצבתם, ויכול לשנות או להזמין</small></div></div>
+        <div class="opt"><span class="ic">⤓</span><div><b>לשמור תמונה</b><small>תמונה של העיצוב לגלריה, כמו היום</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2: WhatsApp -->
+  <div class="col">
+    <div class="step"><b>2</b><div><strong>ב-WhatsApp: תמונה וקישור</strong>נפתח השיתוף הרגיל של הטלפון, עם טקסט מוכן. בתצוגה המקדימה רואים את הכובע עצמו, לא לוגו כללי</div></div>
+    <div class="phone">
+      <div class="wa">
+        <div class="head"><span>→</span><span class="av">ד</span><div><b>דניאל</b><small>מחובר/ת</small></div></div>
+        <div class="chat">
+          <div class="bub me">
+            <div class="card">
+              <div class="im"><img src="cap.jpg" alt=""><span class="txt">נועה</span></div>
+              <div class="tx"><b>עיצוב אישי · כתרליון</b><small>Dad Cap שחור · "נועה" בחזית</small><em>keterlion.com</em></div>
+            </div>
+            עיצבתי כובע בכתרליון, מה דעתך? 👀
+            <span class="link">keterlion.com/studio/?d=7Hk2pQ</span>
+            <div class="t">12:41 ✓✓</div>
+          </div>
+          <div class="bub them">וואו, מושלם. רק הייתי עושה בלבן 😍<div class="t">12:43</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3: recipient -->
+  <div class="col">
+    <div class="step"><b>3</b><div><strong>מי שפותח את הקישור</strong>הכלי נפתח עם אותו כובע, אותו צבע ואותם צדדים. פס קטן מסביר מה קרה, ומשם ממשיכים כרגיל</div></div>
+    <div class="phone">
+      <div class="top"><span>⌂</span><span>KETERLION<span class="dot">.</span></span><span>✕</span></div>
+      <div class="got"><span class="ic">✓</span><div><b>קיבלתם עיצוב</b><small>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</small></div><span class="x">✕</span></div>
+      <div class="stage" style="height:280px">
+        <img src="cap.jpg" alt="" style="width:260px;height:260px">
+        <span class="txt" style="font-size:30px">נועה</span>
+      </div>
+      <div class="rows">
+        <div class="r"><b>Dad Cap</b><span>שחור</span><em>לשנות</em></div>
+        <div class="r"><b>חזית</b><span>"נועה" · חוט לבן</span><em>לשנות</em></div>
+      </div>
+      <div class="bar"><div class="p"><b>₪179</b><small>הנחה מ-2 כובעים</small></div><button class="btn">הוספה לסל ‹</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h3>איך זה יעבוד</h3>
+  <ul>
+    <li><b>קישור קצר:</b> העיצוב נשמר בשרת, והקישור מקבל קוד של 6 תווים (keterlion.com/studio/?d=7Hk2pQ). קישור ארוך עם כל העיצוב בתוכו נראה רע ב-WhatsApp</li>
+    <li><b>בלי לוגו:</b> טקסט, ספר הרקמות, צבעים, גדלים ומיקומים עוברים כמו שהם</li>
+    <li><b>עם לוגו:</b> הלוגו עולה לשרת ברגע השיתוף, כמו בהוספה לסל</li>
+    <li><b>מי שפותח לא מקלקל למי ששלח:</b> כל אחד מקבל עותק משלו. אם דניאל משנה ללבן, אצל נועה העיצוב נשאר שחור</li>
+    <li><b>התמונה ב-WhatsApp:</b> תמונת העיצוב נשמרת יחד עם הקישור, ולכן בתצוגה המקדימה רואים את הכובע</li>
+    <li><b>במחשב:</b> הקישור מועתק, ומופיעה הודעה "הקישור הועתק · אפשר להדביק ב-WhatsApp"</li>
+  </ul>
+  <div class="q"><b>שאלה פתוחה:</b> כמה זמן הקישור עובד? ההצעה שלי היא 90 יום, ולוגואים שלא הוזמנו נמחקים היום אחרי 30 יום. אפשר גם בלי הגבלה, למעט לוגואים.</div>
+</div>
+</body>
+</html>
