@@ -1,0 +1,193 @@
+<!-- KL custom design page, VERSION D "everything in one block" (chosen by the user 7.12.2026: "גרסה ד׳"; mockup mockups/custom-one/).
+     Added at the END of the picker HTML widget (2755df3) on /product/customize/ (22544), after kl-custom-picker.html and kl-custom-shirt.html.
+     "מה מעצבים?" cards on top: כובע / חולצה / פוטר / שרוול ארוך.
+       - כובע: the existing hat row (79176d6, kl-custom-picker + Zakeke) is shown exactly as before.
+       - a garment: the hat row is hidden and one garment block takes its place (colour, size, front/back, price, "התחילו לעצב").
+         The button posts the garment product form with zdesign=new (shirt 25259, sweatshirt 25716, long sleeve 25742), so Zakeke opens there.
+     While it runs it hides the 5.11 shirt additions (tiles, black card, strip, #kl-shirt).
+     KL_ONE_ADMIN_ONLY: while true only logged-in admins (admin bar) get version D; guests keep the 5.11 page unchanged.
+     Undo: remove this block from the widget (backup localStorage kl-bak-22544-0712one) and purge the cache. -->
+<style>
+body.kl-one .kl-ptiles,body.kl-one .kl-peek,body.kl-one .kl-band,body.kl-one #kl-shirt{display:none !important}
+#kl-one-head,#kl-one-g{--ink:#171717;--muted:#6B6B69;--line:#DDD3BD;--gold:#AE8E42;--soft:#F4F4F2;font-family:Heebo,sans-serif;color:var(--ink)}
+#kl-one-head{margin:0 0 22px}
+#kl-one-head .lbl{font-weight:900;font-size:15px;margin:0 0 10px}
+#kl-one-head .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#kl-one-head .kind{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink);text-align:right}
+#kl-one-head .kind img{width:56px;height:56px;object-fit:contain;flex:0 0 56px}
+#kl-one-head .kind b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+#kl-one-head .kind small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+#kl-one-head .kl-tag{position:absolute;top:-10px;left:10px;display:inline-block;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;padding:1px 7px;line-height:1.6}
+#kl-one-head .ck{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center}
+#kl-one-head .kind.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#kl-one-head .kind.on .ck{display:grid}
+#kl-one-head .kind.on .kl-tag{display:none}
+#kl-one-g{display:none;grid-template-columns:1.1fr 1fr;gap:56px;align-items:start;padding:4px 0 8px}
+#kl-one-g.show{display:grid}
+#kl-one-g .pv{position:relative;aspect-ratio:1/1;border:1px solid #EEE9DD;display:grid;place-items:center;background:#fff}
+#kl-one-g .pv img{width:86%;height:86%;object-fit:contain;transition:opacity .18s}
+#kl-one-g .pv img.out{opacity:0}
+#kl-one-g .chip{position:absolute;top:12px;right:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;display:flex;align-items:center;gap:8px}
+#kl-one-g .chip i{width:14px;height:14px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 1.5px #fff}
+#kl-one-g .side{position:absolute;top:12px;left:12px;display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+#kl-one-g .side button{border:0;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer;border-radius:0}
+#kl-one-g .side button.on{background:var(--ink);color:#fff}
+#kl-one-g h2{font-size:30px;font-weight:900;margin:0 0 4px;line-height:1.1;color:var(--ink)}
+#kl-one-g h2 em{font-style:normal;color:var(--gold)}
+#kl-one-g .what{font-size:15px;color:var(--muted);margin:0 0 20px}
+#kl-one-g .step{margin-bottom:20px}
+#kl-one-g .slbl{font-weight:900;font-size:15px;margin:0 0 10px}
+#kl-one-g .slbl span{color:var(--muted);font-weight:500}
+#kl-one-g .colors{display:flex;flex-wrap:wrap;gap:9px}
+#kl-one-g .color{position:relative;width:42px;height:42px;border-radius:50%;border:0;padding:3px;background:#fff;box-shadow:inset 0 0 0 1px #CFC6B2;cursor:pointer;flex:0 0 42px}
+#kl-one-g .color i{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center}
+#kl-one-g .color.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+#kl-one-g .sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#kl-one-g .size{min-height:46px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0}
+#kl-one-g .size.on{background:var(--ink);color:#fff}
+#kl-one-g .bar{display:flex;align-items:center;gap:16px;margin-top:6px}
+#kl-one-g .price{font-size:24px;font-weight:900;white-space:nowrap}
+#kl-one-g .price small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+#kl-one-g .go{flex:1;max-width:340px;min-height:58px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+#kl-one-g .go:disabled{background:#BDBDBA;border-color:#BDBDBA;cursor:default}
+#kl-one-g .list{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;line-height:2}
+#kl-one-g .list a{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold);text-decoration:none}
+#kl-one-head button:focus-visible,#kl-one-g button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* the theme paints buttons pink (#c36) on hover/focus: keep ours in brand colours */
+#kl-one-head .kind,#kl-one-head .kind:hover,#kl-one-head .kind:focus,#kl-one-head .kind:active{background:#fff;color:var(--ink)}
+#kl-one-head .kind:hover{border-color:var(--ink)}
+#kl-one-g .color,#kl-one-g .color:hover,#kl-one-g .color:focus{background:#fff}
+#kl-one-g .size:hover,#kl-one-g .size:focus,#kl-one-g .side button:hover,#kl-one-g .side button:focus{background:#fff;color:var(--ink)}
+#kl-one-g .size.on,#kl-one-g .size.on:hover,#kl-one-g .size.on:focus,#kl-one-g .side button.on,#kl-one-g .side button.on:hover{background:var(--ink);color:#fff}
+#kl-one-g .go:hover,#kl-one-g .go:focus,#kl-one-g .go:active{background:var(--ink);color:#fff;border-color:var(--ink)}
+#kl-one-g .go:disabled,#kl-one-g .go:disabled:hover{background:#BDBDBA;border-color:#BDBDBA;color:#fff}
+body:has(#zakeke-container) #kl-one-head,body:has(#zakeke-container) #kl-one-g{display:none !important}
+@media (max-width:1024px){#kl-one-g{gap:32px}}
+@media (max-width:767px){
+  #kl-one-head{margin-bottom:14px}
+  #kl-one-head .kinds{gap:6px}
+  #kl-one-head .kind{flex-direction:column;gap:2px;padding:6px 4px 7px;text-align:center}
+  #kl-one-head .kind img{width:52px;height:52px;flex-basis:auto}
+  #kl-one-head .kind b{font-size:13px}
+  #kl-one-head .kind small{display:none}
+  #kl-one-head .kl-tag{top:-9px;left:auto;right:3px;font-size:10px;padding:0 5px}
+  #kl-one-head .ck{top:3px;left:3px;width:16px;height:16px;font-size:9px}
+  #kl-one-g.show{display:block}
+  #kl-one-g .pv{margin-bottom:16px}
+  #kl-one-g h2{font-size:24px}
+  #kl-one-g .what{margin-bottom:14px}
+  #kl-one-g .colors{flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+  #kl-one-g .colors::-webkit-scrollbar{display:none}
+  #kl-one-g .color{width:38px;height:38px;flex-basis:38px}
+  #kl-one-g .sizes{gap:5px}
+  #kl-one-g .size{min-height:44px;font-size:13px}
+  #kl-one-g .bar{position:sticky;bottom:0;z-index:5;background:#fff;padding:10px 0 12px;border-top:1px solid var(--line);margin-top:0}
+  #kl-one-g .go{max-width:none}
+}
+</style>
+<script>
+(function () {
+  var KL_ONE_ADMIN_ONLY = true;
+  if (KL_ONE_ADMIN_ONLY && !document.body.classList.contains('admin-bar')) return;
+  var UP = '/wp-content/uploads/2026/11/';
+  var HAT_IMG = '/wp-content/uploads/2025/12/%D7%A6%D7%91%D7%A2-%D7%A9%D7%97%D7%95%D7%A8-2.png';
+  var SIZES = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+  var TEE = [['black', 'שחור'], ['white', 'לבן'], ['brown', 'חום'], ['sage', 'ירוק מרווה'], ['skyblue', 'תכלת'], ['lavender', 'סגול בהיר']];
+  // [slug, name, swatch (image or colour), front image, back image]
+  var G = [
+    { k: 'tee', n: 'חולצה', small: 'טי רחבה', title: 'חולצה בעיצוב אישי', what: 'חולצת טי רחבה · הדפס בחזית ובגב', price: 119, product: 25259, url: '/product/custom-shirt/', isNew: false,
+      colors: TEE.map(function (c) { return [c[0], c[1], 'url(\'' + UP + 'kl-custom-tee-' + c[0] + '-swatch.jpg\')', UP + 'kl-custom-tee-' + c[0] + '-front.jpg', UP + 'kl-custom-tee-' + c[0] + '-back.jpg']; }),
+      VAR: {"black":{"S":25261,"M":25262,"L":25263,"XL":25264,"XXL":25265,"3XL":25266},"white":{"S":25267,"M":25268,"L":25269,"XL":25270,"XXL":25271,"3XL":25272},"brown":{"S":25273,"M":25274,"L":25275,"XL":25276,"XXL":25277,"3XL":25278},"sage":{"S":25279,"M":25280,"L":25281,"XL":25282,"XXL":25283,"3XL":25284},"skyblue":{"S":25285,"M":25286,"L":25287,"XL":25288,"XXL":25289,"3XL":25290},"lavender":{"S":25291,"M":25292,"L":25293,"XL":25294,"XXL":25295,"3XL":25296}} },
+    { k: 'sweat', n: 'פוטר', small: 'הדפס בחזית ובגב', title: 'פוטר בעיצוב אישי', what: 'פוטר · הדפס בחזית ובגב', price: 270, product: 25716, url: '/product/custom-sweatshirt/', isNew: true,
+      colors: [['grey', 'אפור', '#969594', 'gry'], ['brown', 'חום', '#4F3C32', 'brn'], ['green', 'ירוק', '#365D52', 'grn'], ['black', 'שחור', '#2E2D2E', 'blk']].map(function (c) { return [c[0], c[1], c[2], UP + 'sweat-' + c[3] + '-1-plain-600x600.jpg', UP + 'sweat-' + c[3] + '-3-back-600x600.jpg']; }),
+      VAR: {"grey":{"S":25718,"M":25719,"L":25720,"XL":25721,"XXL":25722,"3XL":25723},"brown":{"S":25724,"M":25725,"L":25726,"XL":25727,"XXL":25728,"3XL":25729},"green":{"S":25730,"M":25731,"L":25732,"XL":25733,"XXL":25734,"3XL":25735},"black":{"S":25736,"M":25737,"L":25738,"XL":25739,"XXL":25740,"3XL":25741}} },
+    { k: 'ls', n: 'שרוול ארוך', small: 'הדפס בחזית ובגב', title: 'חולצת שרוול ארוך בעיצוב אישי', what: 'חולצת שרוול ארוך · הדפס בחזית ובגב', price: 219, product: 25742, url: '/product/custom-long-sleeve/', isNew: true,
+      colors: [['beige', 'בז\'', '#E5D5CA', 'bge'], ['white', 'לבן', '#F6F2EF', 'wht'], ['black', 'שחור', '#262526', 'blk']].map(function (c) { return [c[0], c[1], c[2], UP + 'ls-' + c[3] + '-1-front-600x600.jpg', UP + 'ls-' + c[3] + '-2-back-600x600.jpg']; }),
+      VAR: {"beige":{"S":25744,"M":25745,"L":25746,"XL":25747,"XXL":25748,"3XL":25749},"white":{"S":25750,"M":25751,"L":25752,"XL":25753,"XXL":25754,"3XL":25755},"black":{"S":25756,"M":25757,"L":25758,"XL":25759,"XXL":25760,"3XL":25761}} }
+  ];
+  function bgOf(v) { return v.indexOf('url(') === 0 ? 'background-image:' + v : 'background:' + v; }
+
+  function init() {
+    if (document.getElementById('kl-one-head') || document.getElementById('zakeke-container')) return;
+    var row = document.querySelector('.elementor-22544 [data-id="79176d6"]');
+    var picker = document.getElementById('kl-picker');
+    if (!row || !picker || !picker.querySelector('.klp-bar')) return setTimeout(init, 300);
+    document.body.classList.add('kl-one');
+    var st = { k: 'hat', g: 0, c: 0, side: 'front', size: null };
+
+    var head = document.createElement('section');
+    head.id = 'kl-one-head'; head.setAttribute('aria-label', 'מה מעצבים');
+    head.innerHTML = '<div class="lbl">מה מעצבים?</div><div class="kinds" role="radiogroup" aria-label="מה מעצבים"></div>';
+    var kinds = head.querySelector('.kinds');
+    var items = [{ k: 'hat', n: 'כובע', small: 'Dad Cap או בייסבול', img: HAT_IMG }].concat(G.map(function (g, i) { return { k: g.k, n: g.n, small: g.small, img: g.colors[0][3], isNew: g.isNew, gi: i }; }));
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'kind'; b.dataset.k = it.k; b.setAttribute('role', 'radio');
+      b.innerHTML = (it.isNew ? '<span class="kl-tag">חדש</span>' : '') + '<span class="ck">✓</span><img src="' + it.img + '" alt=""><span><b>' + it.n + '</b><small>' + it.small + '</small></span>';
+      b.onclick = function () { if (st.k === it.k) return; st.k = it.k; st.c = 0; st.side = 'front'; st.size = null; if (it.gi != null) st.g = it.gi; render(); };
+      kinds.appendChild(b);
+    });
+    row.parentNode.insertBefore(head, row);
+
+    var box = document.createElement('section');
+    box.id = 'kl-one-g'; box.setAttribute('aria-label', 'בגד בעיצוב אישי');
+    box.innerHTML = '<div class="pv"><img class="gimg" alt=""><div class="chip"><i class="dot"></i><span class="cname"></span></div><div class="side"></div></div>' +
+      '<div class="opts"><h2><span class="title"></span><em>.</em></h2><p class="what"></p><div class="steps"></div>' +
+      '<div class="bar"><div class="price"></div><button type="button" class="go"></button></div>' +
+      '<div class="list">✓ בלי מינימום, גם פריט אחד<br>✓ הדפס DTG בצבע מלא, בחזית ובגב, עד A3<br>✓ תקועים? <a href="https://wa.me/97239385005" target="_blank" rel="noopener">כתבו לנו ב-WhatsApp</a></div></div>';
+    row.parentNode.insertBefore(box, row.nextSibling);
+    var q = function (s) { return box.querySelector(s); };
+
+    function setImg(src, alt) {
+      var img = q('.gimg'); if (img.dataset.src === src) return;
+      img.dataset.src = src; img.classList.add('out');
+      var pre = new Image(); pre.onload = pre.onerror = function () { img.src = src; img.alt = alt; requestAnimationFrame(function () { img.classList.remove('out'); }); }; pre.src = src;
+    }
+    function step(label, el) { var s = document.createElement('div'); s.className = 'step'; s.innerHTML = '<div class="slbl">' + label + '</div>'; s.appendChild(el); return s; }
+
+    function render() {
+      kinds.querySelectorAll('.kind').forEach(function (b) { var on = b.dataset.k === st.k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      if (st.k === 'hat') { row.style.display = ''; box.classList.remove('show'); return; }
+      row.style.display = 'none'; box.classList.add('show');
+      var g = G[st.g], c = g.colors[st.c];
+      q('.title').textContent = g.title; q('.what').textContent = g.what;
+      var sd = q('.side'); sd.innerHTML = '';
+      [['front', 'חזית'], ['back', 'גב']].forEach(function (s) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = s[1]; b.className = st.side === s[0] ? 'on' : '';
+        b.onclick = function () { st.side = s[0]; render(); }; sd.appendChild(b);
+      });
+      var steps = q('.steps'); steps.innerHTML = '';
+      var cw = document.createElement('div'); cw.className = 'colors'; cw.setAttribute('role', 'radiogroup'); cw.setAttribute('aria-label', 'צבע');
+      g.colors.forEach(function (x, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'color' + (i === st.c ? ' on' : '');
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === st.c); b.setAttribute('aria-label', x[1]); b.title = x[1];
+        b.innerHTML = '<i style="' + bgOf(x[2]) + '"></i>'; b.onclick = function () { st.c = i; render(); }; cw.appendChild(b);
+      });
+      steps.appendChild(step('1. בוחרים צבע <span>· ' + c[1] + '</span>', cw));
+      var sz = document.createElement('div'); sz.className = 'sizes'; sz.setAttribute('role', 'radiogroup'); sz.setAttribute('aria-label', 'מידה');
+      SIZES.forEach(function (s) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (st.size === s ? ' on' : ''); b.textContent = s;
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', st.size === s);
+        b.onclick = function () { st.size = s; render(); }; sz.appendChild(b);
+      });
+      steps.appendChild(step('2. בוחרים מידה' + (st.size ? ' <span>· ' + st.size + '</span>' : ''), sz));
+      setImg(st.side === 'front' ? c[3] : c[4], g.title + ', ' + c[1] + ', ' + (st.side === 'front' ? 'חזית' : 'גב'));
+      q('.dot').setAttribute('style', bgOf(c[2])); q('.cname').textContent = g.n + ' · ' + c[1];
+      q('.price').innerHTML = '₪' + g.price + '<small>+ ₪100 הדפס</small>';
+      var go = q('.go'); go.disabled = !st.size; go.textContent = st.size ? 'התחילו לעצב ←' : 'בחרו מידה';
+    }
+    // same fields as the garment's product form; Zakeke opens there for this colour and size
+    q('.go').onclick = function () {
+      if (!st.size) return;
+      var g = G[st.g], c = g.colors[st.c][0];
+      var f = document.createElement('form'); f.method = 'post'; f.action = g.url; f.style.display = 'none';
+      var fields = { 'attribute_pa_shirt-color': c, 'attribute_pa_hat-size': st.size.toLowerCase(), 'quantity': '1', 'yith-wacp-is-excluded': 'yes',
+        'zdesign': 'new', 'add-to-cart': String(g.product), 'product_id': String(g.product), 'variation_id': String(g.VAR[c][st.size]) };
+      Object.keys(fields).forEach(function (k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = fields[k]; f.appendChild(i); });
+      document.body.appendChild(f); f.submit();
+    };
+    render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
