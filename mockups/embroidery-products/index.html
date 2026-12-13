@@ -147,7 +147,7 @@ async function sideCanvas(C, GAL, v, side, items) {
     const g = GAL.find(x => x.id === it.design), G = geo(C, v, side);
     // the real stitched picture from the old Zakeke gallery (zk/<design>-<thread>.png); the SVG only if it is missing
     let real = null; try { real = await load('zk/' + it.design + '-' + it.thread + '.png'); } catch (e) {}
-    let cm = sizeCm(g, side, G);
+    let cm = sizeCm(g, side, G); if (it.w) cm = { w: it.w, h: it.w * cm.h / cm.w }; // 13.12: the side lion smaller (2 cm), ?lw= to try other sizes
     if (real) { cm = { w: cm.w, h: cm.w * real.height / real.width }; if (cm.h > G.maxH) cm = { h: G.maxH, w: G.maxH * real.width / real.height }; }
     const w = cm.w * G.k * sc, h = cm.h * G.k * sc;
     const x = (G.cx + (it.dx || 0) * G.k - vb[0]) * sc - w / 2, y = (G.cy + (it.dy || 0) * G.k - vb[1]) * sc - h / 2;
@@ -179,7 +179,7 @@ async function sideCanvas(C, GAL, v, side, items) {
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<h2>' + s.label + ' · ' + v.id + '</h2>'; out.appendChild(row);
     if (!v) continue;
-    const views = [['front', [{ design: s.design, thread: s.thread }]], [LION_SIDE, [{ design: LION, thread: s.thread, dx: s.shape === 'dad' ? 5.7 : 6.5, dy: s.shape === 'dad' ? 0.05 : -0.75 }]]];
+    const views = [['front', [{ design: s.design, thread: s.thread }]], [LION_SIDE, [{ design: LION, thread: s.thread, w: +(new URLSearchParams(location.search).get('lw') || 2), dx: s.shape === 'dad' ? 5.7 : 6.5, dy: s.shape === 'dad' ? 0.05 : -0.75 }]]];
     views.push(['back', []], ['left', []]); // 7.12: the back and the other side, plain
     for (const [side, items] of views) {
       try {
