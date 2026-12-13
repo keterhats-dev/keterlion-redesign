@@ -49,13 +49,20 @@ const TEN_B = [
   { shape: 'baseball', slug: 'כתום', design: '88465', thread: '2150', label: 'בייסבול כתום · ש · חוט שחור' },
   { shape: 'baseball', slug: 'בז׳', design: '88415', thread: '2150', label: 'בייסבול בז׳ · תמרור מעגלים · אדום ושחור' },
 ];
+// 13.12: hat 10 of set b was rejected (תמרור מעגלים); 4 options on the beige baseball, ?set=b10
+const B10 = [
+  { shape: 'baseball', slug: 'בז׳', design: '88468', thread: '2073', label: 'בייסבול בז׳ · כובע טמבל · חוט נייבי' },
+  { shape: 'baseball', slug: 'בז׳', design: '88428', thread: '2242', label: 'בייסבול בז׳ · דקל · חוט ירוק' },
+  { shape: 'baseball', slug: 'בז׳', design: '88469', thread: '2150', label: 'בייסבול בז׳ · מודה אני · חוט שחור' },
+  { shape: 'baseball', slug: 'בז׳', design: '88298', thread: '2073', label: 'בייסבול בז׳ · Habibi · חוט נייבי' },
+];
 const FOUR = [
   { shape: 'dad', slug: 'שחור', design: '88462', thread: '2149', label: 'Dad Cap שחור · its all in your head. · חוט לבן' },
   { shape: 'dad', slug: 'שמנת', design: '88463', thread: '2150', label: 'Dad Cap שמנת · like a boss · חוט שחור' },
   { shape: 'dad', slug: 'בורדו', design: '88439', thread: '2275', label: 'Dad Cap בורדו · Good thoughts · חוט בז׳' },
   { shape: 'baseball', slug: 'כחול-נייבי', design: '88298', thread: '2149', label: 'בייסבול נייבי · חביבי · חוט לבן' },
 ];
-const SET = new URLSearchParams(location.search).get('set'); const SAMPLES = SET === '4' ? FOUR : SET === 'b' ? TEN_B : TEN;
+const SET = new URLSearchParams(location.search).get('set'); const SAMPLES = SET === '4' ? FOUR : SET === 'b' ? TEN_B : SET === 'b10' ? B10 : TEN;
 const LION = '88443', LION_SIDE = new URLSearchParams(location.search).get('side') || 'right';
 
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(src); i.src = src; });
