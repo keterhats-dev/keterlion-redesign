@@ -8,7 +8,7 @@
  * שורה לכל מוצר פשוט ולכל וריאציה (item_group_id = מספר מוצר האב).
  * לא נכנסים: מוצרים מוסתרים מהחנות, מחיר 0 או ריק, noindex ב-Rank Math, Gift Card.
  */
-if ( ! defined( 'KL_FEED_PUBLIC' ) ) define( 'KL_FEED_PUBLIC', false );
+if ( ! defined( 'KL_FEED_PUBLIC' ) ) define( 'KL_FEED_PUBLIC', true );
 
 add_action( 'wp_loaded', function () {
 	if ( ! isset( $_GET['kl_feed'] ) || $_GET['kl_feed'] !== 'google' ) return;
