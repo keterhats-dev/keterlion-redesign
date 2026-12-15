@@ -1601,7 +1601,7 @@ html.embed #ideasTop{display:none}
         '<div class="slider rotsl"><span>סיבוב</span><input type="range" id="rot" min="-90" max="90" step="1" value="' + (x.rot || 0) + '" aria-label="סיבוב"><button type="button" class="cat" id="rot0">ישר</button><output id="rotv"></output></div>'; // 7.12 (the owner: the up/down/left/right buttons took too much room on the phone): dragging places it, "למרכז" centres it
     }
     if (name === 'sum' && isShirt(v)) { // the shirt (the approved mockup): the size, the quantity, and what the price is made of
-      q = ['מידה וכמות', 'אותו הדפס על כל החולצות'];
+      q = ['מידה וכמות', P('', 'אותו הדפס על כל החולצות')];
       h = '<div class="sizel"><b style="color:var(--ink);font-weight:500">מידה</b><span>S עד 3XL</span></div>' + sizeChart() + '<div class="sizes">' + SIZES.filter(function (s) { return v.sizes[s]; }).map(function (s) {
           return '<button type="button" data-size="' + s + '" class="' + (S.size === s ? 'on' : '') + '"' + (v.stock[s] ? '' : ' disabled aria-label="' + s + ' אזל"') + '>' + s + '</button>';
         }).join('') + '</div>' +
