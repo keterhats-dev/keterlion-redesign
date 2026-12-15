@@ -103,6 +103,7 @@ function kls_front_config() {
 			'type'   => array_map( 'floatval', $s['type_price'] ),
 			'extra'  => (float) $s['extra'],
 			'tiers'  => kls_tiers(),
+			'typeTiers' => array( 'gallery' => kls_tiers( 'gallery' ), 'text' => kls_tiers( 'text' ), 'logo' => kls_tiers( 'logo' ) ),
 			'maxQty' => (int) $s['max_qty'],
 		),
 		'text'       => array( 'max' => (int) $s['text_max'], 'minLetter' => (float) $s['min_letter'] ),

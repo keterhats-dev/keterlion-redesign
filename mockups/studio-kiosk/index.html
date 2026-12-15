@@ -726,9 +726,10 @@ html.embed #ideasTop{display:none}
      come from the plugin (KLS_CFG.shirt.colors); here, the local photos. */
   var CAP_SIDES = SIDES.slice(), SHIRT_PRINT = 100, SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
   var TIERS = [[2, 5, 50], [6, 9, 10], [10, 23, 0]]; // quantity: added to the cap price, one design included (the plugin's tiers)
+  var TTIERS = { gallery: [[2, 5, 40], [6, 9, 25], [10, 23, 0]], text: [[2, 5, 60], [6, 9, 35], [10, 23, 5]], logo: [[2, 5, 100], [6, 9, 50], [10, 23, 10]] }; // the same, by design type (the owner, 15.12.2026: logo 229 / 200 / 150 / 110)
   // on the site the prices come from the plugin's settings (3.12 test: they were fixed here, so a change there showed one price and charged another)
-  if (CFG && CFG.price) { var cp = CFG.price; if (cp.type) Object.keys(ADD).forEach(function (k) { if (cp.type[k] != null) ADD[k] = +cp.type[k]; }); if (cp.extra != null) EXTRA = +cp.extra; if (cp.shirtPrint != null) SHIRT_PRINT = +cp.shirtPrint; if (cp.tiers && cp.tiers.length) TIERS = cp.tiers.map(function (t) { return [+t.min, +t.max, +t.add]; }); }
-  function tierAdd(q) { var a = null; TIERS.forEach(function (t) { if (q >= t[0] && q <= t[1]) a = t[2]; }); if (a == null && TIERS.length && q > TIERS[TIERS.length - 1][1]) a = TIERS[TIERS.length - 1][2]; return a == null ? 0 : a; }
+  if (CFG && CFG.price) { var cp = CFG.price; if (cp.type) Object.keys(ADD).forEach(function (k) { if (cp.type[k] != null) ADD[k] = +cp.type[k]; }); if (cp.extra != null) EXTRA = +cp.extra; if (cp.shirtPrint != null) SHIRT_PRINT = +cp.shirtPrint; if (cp.tiers && cp.tiers.length) TIERS = cp.tiers.map(function (t) { return [+t.min, +t.max, +t.add]; }); if (cp.typeTiers) Object.keys(cp.typeTiers).forEach(function (k) { var a = cp.typeTiers[k]; if (a && a.length) TTIERS[k] = a.map(function (t) { return [+t.min, +t.max, +t.add]; }); }); }
+  function tierAdd(q, ty) { var T = (ty && TTIERS[ty]) || TIERS, a = null; T.forEach(function (t) { if (q >= t[0] && q <= t[1]) a = t[2]; }); if (a == null && T.length && q > T[T.length - 1][1]) a = T[T.length - 1][2]; return a == null ? 0 : a; }
   function shirtBase(v) { return +((v.prices && S.size && v.prices[S.size]) || v.price); } // a size may cost more (2XL, 3XL)
   function basePrice(v) { return isShirt(v) ? shirtBase(v) : (v.price || PRICE[v.shape]); }
   var SHIRT_SHAPE = { name: 'חולצה', sides: {
@@ -996,17 +997,19 @@ html.embed #ideasTop{display:none}
     var v = cur(), l = done(); if (!l.length) return v.price || PRICE[v.shape];
     if (isShirt(v)) return shirtBase(v) + SHIRT_PRINT; // the shirt: one price for the print, front, back or both, at any quantity
     if (S.qty === 1) return (v.price || PRICE[v.shape]) + oneCost(l.map(function (s) { return S.items[s].type; }));
-    return (v.price || PRICE[v.shape]) + tierAdd(S.qty) + EXTRA * (l.length - 1);
+    return (v.price || PRICE[v.shape]) + qtyAdd(l.map(function (s) { return S.items[s].type; })) + EXTRA * (l.length - 1);
   }
   // one cap: the dearest design at its type price; every other side +EXTRA, but another logo costs the logo price (the owner, 15.12.2026)
   function leadOf(types) { var b = 0; types.forEach(function (t, j) { if (ADD[t] > ADD[types[b]]) b = j; }); return b; }
   function sideCost(types, j) { return j === leadOf(types) ? ADD[types[j]] : types[j] === 'logo' ? ADD.logo : EXTRA; }
+  // more caps: the dearest type at its quantity price, one side included
+  function qtyAdd(types) { return Math.max.apply(null, types.map(function (t) { return tierAdd(S.qty, t); })); }
   function oneCost(types) { return types.reduce(function (a, t, j) { return a + sideCost(types, j); }, 0); }
 
   // what one more design of this type adds to the price now (a second side costs EXTRA, a dearer type lifts the first)
   // the tile's price, in the phone's sheet and the computer's panel alike (UX review 6.12: the phone showed none)
   function incFor(t) {
-    var l = done(); if (S.qty > 1) return l.length ? EXTRA : tierAdd(S.qty);
+    var l = done(); if (S.qty > 1) { var tq = l.map(function (s) { return S.items[s].type; }); return l.length ? qtyAdd(tq.concat(t)) - qtyAdd(tq) + EXTRA : tierAdd(S.qty, t); }
     var ts = l.map(function (s) { return S.items[s].type; });
     return oneCost(ts.concat(t)) - oneCost(ts);
   }

@@ -153,16 +153,20 @@ function kls_unit_price( $design, $qty, $base ) {
 		}
 		return (float) $base + $sum;
 	} else {
-		$first = 0;
-		foreach ( kls_tiers() as $t ) {
-			if ( $qty >= $t['min'] && $qty <= $t['max'] ) {
-				$first = $t['add'];
+		$first = 0; // more caps: the dearest type at its quantity price, one side included
+		foreach ( $items as $it ) {
+			$tiers = kls_tiers( $it['type'] );
+			$add   = null;
+			foreach ( $tiers as $t ) {
+				if ( $qty >= $t['min'] && $qty <= $t['max'] ) {
+					$add = $t['add'];
+				}
 			}
-		}
-		$tiers = kls_tiers();
-		$last  = end( $tiers );
-		if ( $last && $qty > $last['max'] ) {
-			$first = $last['add'];
+			$last = end( $tiers );
+			if ( null === $add && $last && $qty > $last['max'] ) {
+				$add = $last['add'];
+			}
+			$first = max( $first, (float) $add );
 		}
 	}
 	return (float) $base + $first + (float) $s['extra'] * ( count( $items ) - 1 );

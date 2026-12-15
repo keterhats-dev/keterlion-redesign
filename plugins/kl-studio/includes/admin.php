@@ -25,6 +25,7 @@ function kls_sanitize_settings( $in ) {
 		'extra'        => max( 0, (float) ( $in['extra'] ?? $d['extra'] ) ),
 		'shirt_print'  => max( 0, (float) ( $in['shirt_print'] ?? $d['shirt_print'] ) ), // test 6.12: it was not kept, so it was always 100
 		'tiers'        => sanitize_text_field( $in['tiers'] ?? $d['tiers'] ),
+		'type_tiers'   => array(),
 		'max_qty'      => max( 1, absint( $in['max_qty'] ?? $d['max_qty'] ) ),
 		'text_max'     => max( 1, min( 40, absint( $in['text_max'] ?? $d['text_max'] ) ) ),
 		'min_letter'   => max( 0.3, (float) ( $in['min_letter'] ?? $d['min_letter'] ) ),
@@ -37,6 +38,9 @@ function kls_sanitize_settings( $in ) {
 		'page_id'      => absint( $in['page_id'] ?? 0 ),
 		'take_over'    => empty( $in['take_over'] ) ? 0 : 1,
 	);
+	foreach ( $d['type_tiers'] as $k => $v ) {
+		$out['type_tiers'][ $k ] = sanitize_text_field( $in['type_tiers'][ $k ] ?? $v );
+	}
 	foreach ( $d['type_price'] as $k => $v ) {
 		$out['type_price'][ $k ] = max( 0, (float) ( $in['type_price'][ $k ] ?? $v ) );
 	}
@@ -62,7 +66,13 @@ function kls_settings_page() {
 	$row( 'כובע אחד: ספר הרקמות', $num( '[type_price][gallery]', $s['type_price']['gallery'] ) . ' ₪', 'נוסף למחיר הכובע. בכמה סוגים בכובע אחד נספר היקר מביניהם.' );
 	$row( 'כובע אחד: טקסט', $num( '[type_price][text]', $s['type_price']['text'] ) . ' ₪' );
 	$row( 'כובע אחד: לוגו של הלקוח', $num( '[type_price][logo]', $s['type_price']['logo'] ) . ' ₪' );
-	$row( 'מדרגות כמות', '<input type="text" name="' . esc_attr( $n ) . '[tiers]" value="' . esc_attr( $s['tiers'] ) . '" class="regular-text" dir="ltr">', 'כמות:תוספת למחיר הכובע, כולל עיצוב אחד מכל סוג. למשל 2-5:50, 6-9:10, 10-23:0' );
+	$tt = function ( $k ) use ( $n, $s ) {
+		return '<input type="text" name="' . esc_attr( $n ) . '[type_tiers][' . $k . ']" value="' . esc_attr( $s['type_tiers'][ $k ] ) . '" class="regular-text" dir="ltr">';
+	};
+	$row( 'כמות: לוגו של הלקוח', $tt( 'logo' ), 'כמות:תוספת למחיר הכובע, כולל עיצוב אחד. למשל 2-5:100 = Dad Cap ב-₪200 לכובע. בכמה סוגים בכובע נספר היקר מביניהם.' );
+	$row( 'כמות: טקסט', $tt( 'text' ) );
+	$row( 'כמות: ספר הרקמות', $tt( 'gallery' ) );
+	$row( 'מדרגות כמות (כללי)', '<input type="text" name="' . esc_attr( $n ) . '[tiers]" value="' . esc_attr( $s['tiers'] ) . '" class="regular-text" dir="ltr">', 'קובע את שורות טבלת הכמויות בכלי, ואת המחיר לסוג שהשדה שלו ריק. למשל 2-5:50, 6-9:10, 10-23:0' );
 	$row( 'כל מקום רקמה נוסף', $num( '[extra]', $s['extra'] ) . ' ₪ לכובע' );
 	$row( 'חולצה: הדפס', $num( '[shirt_print]', $s['shirt_print'] ) . ' ₪', 'נוסף למחיר החולצה, בחזית, בגב או בשניהם. המחיר של כל צבע ומידה מגיע ממוצר החולצה.' );
 	$row( 'כמות מקסימלית', $num( '[max_qty]', $s['max_qty'] ), 'מעליה מפנים למחירון לעסקים.' );

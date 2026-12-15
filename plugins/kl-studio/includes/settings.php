@@ -11,6 +11,7 @@ function kls_defaults() {
 		'extra'       => 35,              // every decorated side after the first, per cap
 		'shirt_print' => 100,             // the shirt's print, front, back or both (3.12.2026)
 		'tiers'       => '2-5:50, 6-9:10, 10-23:0', // quantity: added to the cap price, includes one decoration of any type
+		'type_tiers'  => array( 'gallery' => '2-5:40, 6-9:25, 10-23:0', 'text' => '2-5:60, 6-9:35, 10-23:5', 'logo' => '2-5:100, 6-9:50, 10-23:10' ), // the same by type; the dearest counts (the owner, 15.12.2026: logo 229 / 200 / 150 / 110)
 		'max_qty'     => 23,
 		'text_max'    => 18,
 		'min_letter'  => 0.8,             // cm
@@ -30,14 +31,17 @@ function kls_settings() {
 	if ( null === $s ) {
 		$s = wp_parse_args( (array) get_option( 'kls_settings', array() ), kls_defaults() );
 		$s['type_price'] = wp_parse_args( (array) $s['type_price'], kls_defaults()['type_price'] );
+		$s['type_tiers'] = wp_parse_args( (array) $s['type_tiers'], kls_defaults()['type_tiers'] );
 	}
 	return $s;
 }
 
 /** "2-5:50, 6-9:10" → [ ['min'=>2,'max'=>5,'add'=>50], ... ] sorted by min. */
-function kls_tiers() {
+function kls_tiers( $type = '' ) {
 	$out = array();
-	foreach ( explode( ',', (string) kls_settings()['tiers'] ) as $part ) {
+	$s   = kls_settings();
+	$str = ( $type && ! empty( $s['type_tiers'][ $type ] ) ) ? $s['type_tiers'][ $type ] : $s['tiers']; // a type without its own tiers uses the general ones
+	foreach ( explode( ',', (string) $str ) as $part ) {
 		if ( preg_match( '/^\s*(\d+)\s*-\s*(\d+)\s*:\s*(-?\d+(?:\.\d+)?)\s*$/', $part, $m ) ) {
 			$out[] = array( 'min' => (int) $m[1], 'max' => (int) $m[2], 'add' => (float) $m[3] );
 		}

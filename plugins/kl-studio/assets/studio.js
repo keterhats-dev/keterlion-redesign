@@ -91,6 +91,12 @@
 
   /* ---------- pricing (mirrors includes/pricing.php) ---------- */
   function tier(q) { return TIERS.find(function (t) { return q >= t.min && q <= t.max; }); }
+  // more caps: the dearest type at its own quantity price (the owner, 15.12.2026); no design yet: the general tiers
+  var TTIERS = C.prices.typeTiers || {};
+  function qAdd(q) {
+    var ts = active().map(function (s) { return item(s).type; }); if (!ts.length) { var g = tier(q); return g ? g.add : 0; }
+    return Math.max.apply(null, ts.map(function (ty) { var T = TTIERS[ty] || TIERS, t = T.find(function (x) { return q >= x.min && q <= x.max; }) || T[T.length - 1]; return t ? t.add : 0; }));
+  }
   function perCap() {
     var base = variant().price, list = active();
     if (!list.length) return base;
@@ -99,7 +105,7 @@
       var ps = list.map(function (s) { return TYPE_PRICE[item(s).type]; }), lead = ps.indexOf(Math.max.apply(null, ps));
       return base + list.reduce(function (a, s, i) { return a + (i === lead ? ps[i] : item(s).type === 'logo' ? TYPE_PRICE.logo : EXTRA); }, 0);
     }
-    else { var t = tier(S.qty); first = t ? t.add : 0; }
+    else first = qAdd(S.qty);
     return base + first + EXTRA * (list.length - 1);
   }
 
@@ -479,10 +485,10 @@
     h += '<table class="kls-tiers"><thead><tr><th>כמות</th><th>מחיר לכובע</th><th>מה כלול</th></tr></thead><tbody>';
     var tps = Object.keys(TYPE_PRICE).map(function (k) { return TYPE_PRICE[k]; });
     h += '<tr class="' + (S.qty === 1 ? 'on' : '') + '"><td>1</td><td>' + money(base + Math.min.apply(null, tps)) + '–' + money(base + Math.max.apply(null, tps)).slice(C.currency.length) + '</td><td>לפי סוג העיצוב</td></tr>';
-    TIERS.forEach(function (t) { var on = S.qty >= t.min && S.qty <= t.max; h += '<tr class="' + (on ? 'on' : '') + '"><td>' + t.min + '–' + t.max + '</td><td>' + money(base + t.add) + '</td><td>עיצוב אחד</td></tr>'; });
+    TIERS.forEach(function (t) { var on = S.qty >= t.min && S.qty <= t.max; h += '<tr class="' + (on ? 'on' : '') + '"><td>' + t.min + '–' + t.max + '</td><td>' + money(base + qAdd(t.min)) + '</td><td>עיצוב אחד</td></tr>'; });
     h += '</tbody></table>';
     var next = TIERS.find(function (t) { return t.min > S.qty; });
-    if (next && active().length) { var save1 = perCap() - (base + next.add + EXTRA * (active().length - 1)); if (save1 > 0) h += '<p class="kls-nudge">עוד ' + (next.min - S.qty) + ' ' + (next.min - S.qty === 1 ? 'כובע' : 'כובעים') + ', וכל כובע יוצא זול ב-' + money(save1) + '.</p>'; }
+    if (next && active().length) { var save1 = perCap() - (base + qAdd(next.min) + EXTRA * (active().length - 1)); if (save1 > 0) h += '<p class="kls-nudge">עוד ' + (next.min - S.qty) + ' ' + (next.min - S.qty === 1 ? 'כובע' : 'כובעים') + ', וכל כובע יוצא זול ב-' + money(save1) + '.</p>'; }
     h += '<p class="kls-note">כל מקום רקמה נוסף: ' + money(EXTRA) + ' לכובע.</p>';
     h += '<div class="kls-b2b"><p>' + (MAXQ + 1) + ' ומעלה, לחברה או לקבוצה? יש לנו מחירון לעסקים.</p>' + (C.b2bUrl ? '<a class="kls-btn-gold" href="' + esc(C.b2bUrl) + '">הצעת מחיר לעסקים</a>' : '') + '</div></div>';
     return h;
@@ -510,7 +516,7 @@
     return '';
   }
   function linePrice(s, i) {
-    if (S.qty !== 1) return '+' + money(i === 0 ? tier(S.qty).add : EXTRA);
+    if (S.qty !== 1) return '+' + money(i === 0 ? qAdd(S.qty) : EXTRA);
     var ps = active().map(function (x) { return TYPE_PRICE[item(x).type]; }), lead = ps.indexOf(Math.max.apply(null, ps));
     return '+' + money(i === lead ? ps[i] : item(s).type === 'logo' ? TYPE_PRICE.logo : EXTRA);
   }
