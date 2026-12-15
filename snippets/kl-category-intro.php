@@ -79,17 +79,41 @@ add_action( 'wp_footer', function () {
 		if ( ! $t || is_wp_error( $t ) ) { continue; }
 		$map[ urldecode( $t->slug ) ] = array( 'i' => $intro, 'a' => kl_cat_about_inner( $id ) );
 	}
+	/* 15.12: הפירורים ושם הלשונית אחרי החלפה בסינון. לכל סוג כובע (203 וילדיו): השם כמו בפירורים של השרת,
+	   ושם הלשונית כמו בשרת: הכותרת מ-Rank Math אם נכתבה, אחרת "שם , כתרליון, KETERLION" */
+	$hats = array();
+	$root = get_term( 203, 'product_cat' );
+	$kids = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 203, 'hide_empty' => false ) );
+	foreach ( array_merge( ( $root && ! is_wp_error( $root ) ) ? array( $root ) : array(), is_array( $kids ) ? $kids : array() ) as $t ) {
+		$rt = get_term_meta( $t->term_id, 'rank_math_title', true );
+		$hats[ urldecode( $t->slug ) ] = array(
+			'n' => html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ),
+			't' => ( $rt && false === strpos( $rt, '%' ) ) ? $rt : html_entity_decode( $t->name . ' , ' . get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
+		);
+	}
+	$root_url  = ( $root && ! is_wp_error( $root ) ) ? get_term_link( $root ) : '';
+	$root_name = ( $root && ! is_wp_error( $root ) ) ? html_entity_decode( $root->name, ENT_QUOTES, 'UTF-8' ) : '';
 	?>
 <script id="kl-category-intro-js">
 (function(){
-var M=<?php echo wp_json_encode( $map ); ?>;
+var M=<?php echo wp_json_encode( $map ); ?>, T=<?php echo wp_json_encode( $hats ); ?>, RU=<?php echo wp_json_encode( is_wp_error( $root_url ) ? '' : $root_url ); ?>, RN=<?php echo wp_json_encode( $root_name ); ?>;
 function el(sel,parentSel,tag,cls){ var e=document.querySelector(sel); if(e) return e; var p=document.querySelector(parentSel); if(!p) return null; e=document.createElement(tag); e.className=cls; p.appendChild(e); return e; }
+function crumbs(s){
+  var nav=document.querySelector('.woocommerce-breadcrumb'), home=nav&&nav.querySelector('a'); if(!nav||!home||!RU||!(s in T||s.indexOf('+')>0)) return;
+  var sep=' / ', h=home.cloneNode(true); nav.textContent=''; nav.appendChild(h);
+  if(T[s]&&decodeURIComponent(RU).replace(/\/$/,'').split('/').pop()===s){ nav.appendChild(document.createTextNode(sep+RN)); return; }
+  var r=document.createElement('a'); r.href=RU; r.textContent=RN; nav.appendChild(document.createTextNode(sep)); nav.appendChild(r);
+  var h1=document.querySelector('h1'); nav.appendChild(document.createTextNode(sep+(T[s]?T[s].n:(h1?h1.textContent:''))));
+}
 function apply(){
-  var s=decodeURIComponent(location.pathname).split('/').filter(Boolean), d=M[s[s.length-1]]||null;
+  var s=decodeURIComponent(location.pathname).split('/').filter(Boolean), last=s[s.length-1]||'', d=M[last]||null;
   var i=el('.kl-intro','.elementor-widget-theme-archive-title .elementor-widget-container, .elementor-widget-theme-archive-title','p','kl-intro');
   if(i){ i.textContent=d?d.i:''; i.hidden=!d; }
   var a=el('.kl-about','.elementor-element-11c6bb9 .elementor-widget-container, .elementor-element-11c6bb9','div','kl-about');
   if(a){ a.innerHTML=d?d.a:''; a.hidden=!d; }
+  crumbs(last);
+  var h1=document.querySelector('h1');
+  if(T[last]) document.title=T[last].t; else if(last.indexOf('+')>0&&h1) document.title=h1.textContent+' | כתרליון';
 }
 var push=history.pushState; history.pushState=function(){ var r=push.apply(this,arguments); try{ apply(); }catch(e){} return r; };
 })();
