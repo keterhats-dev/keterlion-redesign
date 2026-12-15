@@ -1203,7 +1203,7 @@ html.embed #ideasTop{display:none}
   <div class="preview" id="preview"></div>
   </div>
   <div class="below" id="below"><div class="links" id="blinks"></div><button type="button" class="pr" id="bprice"><b id="bp"></b><small>הנחה מ-2 כובעים</small></button></div>
-  <div class="bar3" id="bar3"><button type="button" id="bmore"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>עוד רקמה</button><button type="button" id="bcap"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>להחליף מוצר</button><button type="button" class="buy" id="bbuy">הוספה לסל ‹</button></div>
+  <div class="bar3" id="bar3"><button type="button" id="bmore"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>עוד רקמה</button><button type="button" id="bcap"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>להחליף מוצר</button><button type="button" class="buy" id="bbuy">לסיכום העיצוב ‹</button></div>
   <div class="sheetp" id="sheetp"><span class="grabl" aria-hidden="true"></span><button type="button" class="sdone" id="sdone"></button>
   <div class="q"><h1 id="qt"></h1><p id="qs"></p></div>
   <div class="tiles" id="tiles"></div>
@@ -1674,7 +1674,7 @@ html.embed #ideasTop{display:none}
       var pool = g.m ? caps : (lightCaps.length ? lightCaps : caps); if (!pool.length) return null;
       var v = pool[(i * 7) % pool.length];
       var thread = usual.map(function (c) { return thr(c); }).sort(function (a, b) { return contrast(b.hex, v.hex) - contrast(a.hex, v.hex); })[0].code;
-      var o = newItem('gallery'); o.id = g.id; o.thread = thread; o.scale = 0.5;
+      var o = newItem('gallery'); o.id = g.id; o.thread = thread; o.scale = galScale(g.id, geo(cur(), S.side));
       return { v: v, item: o, g: g, title: g.short };
     }).filter(Boolean);
     return IDEAS;
@@ -1893,7 +1893,7 @@ html.embed #ideasTop{display:none}
       S.tab = 'text'; show('design');
     }; });
     $('bp').textContent = '₪' + perCap() * S.qty;
-    $('bprice').lastChild.textContent = S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') : !done().length ? P('+ רקמה מ-₪' + Math.min(ADD.gallery, ADD.text, ADD.logo), '+ הדפס ₪' + SHIRT_PRINT) : P('הנחה מ-2 כובעים', 'הנחה מ-2 חולצות'); // an empty cap says what the design adds (UX review 6.12: the page said from ₪150, the tool ₪100) // the quantity shows with the total (3.12 test)
+    priceNote();
   }
   /* "סיום": the sheet closes. An empty design is let go; "what to embroider" on another place goes back without one */
   function finish() {
@@ -1937,11 +1937,18 @@ html.embed #ideasTop{display:none}
     if ((n === 'type' || n === 'sum') && !e.target.closest('.tools,.vnav')) finish();
   });
   function needThreadOn(side) { var keep = S.side; S.side = side; var r = needThread(); S.side = keep; return r; }
+  // the line under the price: what the price is (15.12 feedback: "+ רקמה מ-₪50" beside ₪179 looked like more to pay)
+  function priceNote() {
+    $('bprice').lastChild.textContent = !done().length ? P('+ רקמה מ-₪' + Math.min(ADD.gallery, ADD.text, ADD.logo), '+ הדפס ₪' + SHIRT_PRINT)
+      : S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') + P(', כולל הרקמה', ', כולל ההדפס')
+      : P('כולל הרקמה · הנחה מ-2 כובעים', 'כולל ההדפס · הנחה מ-2 חולצות');
+  }
   function setGo(label, on, gold) {
     var pc = perCap();
     $('go').innerHTML = '<span>' + label + (on && !gold ? ' ←' : '') + '</span><span class="gp">₪' + pc * S.qty + '</span>';
     $('go').disabled = !on; $('go').classList.toggle('gold', !!gold);
     $('orderp').textContent = $('bp').textContent = '₪' + pc * S.qty;
+    priceNote(); // the line under the price changes with it (15.12 test: ₪179 showed beside "+ רקמה מ-₪50" while typing)
   }
   function mixed(x) { var a = lines(x).join(' '); return hasHeb(a) && hasLat(a); }
   function textOk(x) { return lines(x).length > 0 && !mixed(x); }
@@ -2036,7 +2043,7 @@ html.embed #ideasTop{display:none}
       drawPreview(false); setGo(label || 'בחרתי', true, false); commit(); // no pop: the design's shadow made every animation frame heavy on a phone
       renderProg(STEPS[stepI]); // the tabs open once there is a design
     }
-    T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; pick(b, 'data-id'); }; });
+    T.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { x.id = b.dataset.id; x.dx = x.dy = 0; x.pos = 'c'; x.scale = galScale(x.id, geo(cur(), S.side)); pick(b, 'data-id'); }; });
     bindFonts();
     T.querySelectorAll('[data-firstside]').forEach(function (b) { b.onclick = function () { S.side = b.dataset.firstside; render(true); }; });
     // the arc: one slider from down to up, straight in the middle (3.12, the hatstore mockup), with its number
@@ -2366,10 +2373,17 @@ html.embed #ideasTop{display:none}
   var drag = null, pts = {}, pinch = null, edge = false;
   // 3.12 (the owner: "strange, I can't make the letter any bigger"): a text starts with letters up to 2.4 cm, but may grow until it fills
   // the embroidery area (one letter up to its full height); book designs and logos already fill it at 1
+  // a book design starts at the size set for it in Zakeke (the owner, 15.12.2026; mm in gallery.json from the Zakeke export of 9.11)
+  // the scale is a share of the largest size that fits the area, so the width in cm is mm / 10. Without a size: half, as before
+  function galScale(id, G) {
+    var g = GAL.find(function (q) { return q.id === id; }); if (!g || !g.mm || !G) return 0.5;
+    var fitW = Math.min(G.maxW, G.maxH * g.vb[2] / g.vb[3]);
+    return Math.max(0.12, Math.min(1, g.mm[0] / 10 / fitW));
+  }
   function clampScale(s) {
     var x = it(), G = geo(cur(), S.side), top = 1;
     if (x && x.type === 'text') { var save = x.scale; x.scale = 1; var sz = sizeOf(x, G); x.scale = save; if (sz) { var b = turned(x, sz); top = Math.max(1, Math.min(G.maxW * G.k / b.w, G.maxH * G.k / b.h)); } }
-    return Math.max(0.25, Math.min(top, s));
+    return Math.max(x && x.type === 'gallery' ? 0.12 : 0.25, Math.min(top, s)); // a book design may start small (its Zakeke size), so it can be made that small again
   }
   function ang(ax, ay, bx, by) { return Math.atan2(by - ay, bx - ax) * 180 / Math.PI; }
   // the arrows and the label (back to the place being designed); a sideways swipe where nothing can be moved turns the cap
@@ -2550,7 +2564,7 @@ html.embed #ideasTop{display:none}
       M.shapes = Object.keys(M.shapes).reduce(function (o, k) { if (VAR.some(function (v) { return v.shape === k; })) o[k] = M.shapes[k]; return o; }, {});
     }
     VAR = VAR.concat(shirtVars()); Object.keys(GARM).forEach(function (g) { var p = VAR.filter(function (v) { return v.shape === g; }); if (p.length) { M.shapes[g] = GARM[g].shape; PRICE[g] = Math.min.apply(null, p.map(function (v) { return v.price; })); } }); // the shirt, after the caps
-    GAL = d[1].map(function (g) { var m = g.s.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100]; var parts = g.n.split(/\s+-\s+/), heb = parts.find(function (x) { return /[֐-׿]/.test(x); }); return { id: String(g.id), c: g.c, m: g.m, s: g.s, vb: vb, dw: g.dw || 0, short: (heb || parts[0]).replace(/\s*\d+(\.\d+)?\s*cm$/i, '').trim() }; });
+    GAL = d[1].map(function (g) { var m = g.s.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100]; var parts = g.n.split(/\s+-\s+/), heb = parts.find(function (x) { return /[֐-׿]/.test(x); }); return { id: String(g.id), c: g.c, m: g.m, s: g.s, vb: vb, dw: g.dw || 0, mm: g.mm || null, short: (heb || parts[0]).replace(/\s*\d+(\.\d+)?\s*cm$/i, '').trim() }; });
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
     var back = restore();
