@@ -197,6 +197,10 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .start{flex:1;max-width:340px;min-height:58px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 .kll .start:disabled{background:#BDBDBA;border-color:#BDBDBA;cursor:default}
 .kll .list{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;line-height:2}
+.kll .help{display:flex;align-items:center;justify-content:center;gap:8px;max-width:340px;min-height:48px;margin-top:10px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font-weight:500;font-size:15px}
+.kll .help svg{width:20px;height:20px;flex:none}
+.kll .help:hover{background:var(--ink);color:#fff}
+@media (max-width:767px){.kll .help{max-width:none}}
 .kll button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:900px){.kll .main{gap:28px}}
 @media (max-width:767px){
@@ -256,6 +260,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
       <p class="what" id="kll-what"></p>
       <div id="kll-steps"></div>
       <div class="bar"><div class="price" id="kll-price"></div><button type="button" class="start" id="kll-go"></button></div>
+      <a class="help" href="https://wa.me/97239385005?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A2%D7%96%D7%A8%D7%94%20%D7%91%D7%A2%D7%99%D7%A6%D7%95%D7%91%20%D7%90%D7%99%D7%A9%D7%99" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>צריכים עזרה? כתבו לנו ב-WhatsApp</a>
       <div class="list">✓ בלי מינימום, גם פריט אחד<br>✓ מוכן תוך 2 ימי עסקים<br>✓ סקיצה ב-WhatsApp לאישור לפני שמתחילים</div>
     </div>
   </div>
@@ -894,6 +899,11 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
 .brand .bcart svg{width:22px;height:22px}
 .brand .bcart i{top:-7px;right:-7px;min-width:18px;height:18px;font:700 10.5px/18px Heebo;background:#AE8E42;color:#171717}
 .bnav,.bstrip{display:none}
+/* 15.12 (the owner: a WhatsApp button for help): next to the cart, the site's own number (as at the checkout) */
+.brand .bwa{grid-column:3;grid-row:1;justify-self:end;margin-inline-end:52px;width:40px;height:40px;justify-content:center;border:1px solid #171717;border-radius:4px;color:var(--ink)}
+.brand .bwa svg{width:20px;height:20px}.brand .bwa b{display:none}
+html.embed .bwa{display:none}
+.brand .bcart{grid-column:3;grid-row:1} /* the cart and the help share the last cell */
 @media (min-width:900px){
   .brand{display:flex;flex-wrap:wrap;height:auto;padding:0;gap:0}
   .bstrip{display:block;flex:0 0 100%;background:#171717;color:#AE8E42;font-size:12.5px;text-align:center;padding:7px 12px;line-height:1.4}
@@ -905,6 +915,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
   .bnav a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
   .bnav a:hover,.bnav a[aria-current]{border-bottom-color:#AE8E42}
   .brand>.bcart{height:40px;align-self:center;margin:16px 22px}
+  .brand>.bwa{width:auto;height:40px;align-self:center;margin:16px 0;padding:0 12px;gap:6px;font-size:14px}.brand>.bwa b{display:inline;font-weight:500}
 }
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;height:60px;padding:0 10px}
 .top>#back{justify-self:start}
@@ -1178,7 +1189,7 @@ html.embed #ideasTop{display:none}
 
 <div class="loading" id="loading">טוענים…</div>
 <div class="app" id="app">
-  <div class="brand"><div class="bstrip" id="bstrip"></div><a class="bexit" id="bexit" href="../../"><span aria-hidden="true">→</span><b style="font-weight:500">לאתר</b></a><a class="blogo" id="blogo" href="../../" aria-label="כתרליון, לדף הבית"><img id="blion" alt="" hidden><img id="bmark" alt="KETERLION" hidden><b class="btxt">KETERLION</b><i class="gdot"></i></a><nav class="bnav" id="bnav" aria-label="תפריט האתר"></nav><a class="bcart" id="bcart" href="../../" aria-label="הסל"><svg viewBox="0 0 1000 1000" fill="currentColor" aria-hidden="true"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><i id="bcount" hidden></i></a></div>
+  <div class="brand"><div class="bstrip" id="bstrip"></div><a class="bexit" id="bexit" href="../../"><span aria-hidden="true">→</span><b style="font-weight:500">לאתר</b></a><a class="blogo" id="blogo" href="../../" aria-label="כתרליון, לדף הבית"><img id="blion" alt="" hidden><img id="bmark" alt="KETERLION" hidden><b class="btxt">KETERLION</b><i class="gdot"></i></a><nav class="bnav" id="bnav" aria-label="תפריט האתר"></nav><a class="bwa" id="bwa" href="https://wa.me/97239385005?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A2%D7%96%D7%A8%D7%94%20%D7%91%D7%A2%D7%99%D7%A6%D7%95%D7%91%20%D7%90%D7%99%D7%A9%D7%99" target="_blank" rel="noopener" aria-label="עזרה ב-WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg><b>עזרה</b></a><a class="bcart" id="bcart" href="../../" aria-label="הסל"><svg viewBox="0 0 1000 1000" fill="currentColor" aria-hidden="true"><path d="M333 292L333 208C339 100 397 43 501 43 605 43 662 100 667 209V292H750C796 292 833 329 833 375V875C833 921 796 958 750 958H250C204 958 167 921 167 875V375C167 329 204 292 250 292H333ZM375 292H625L625 210C622 125 582 85 501 85 420 85 380 125 375 209L375 292ZM333 333H250C227 333 208 352 208 375V875C208 898 227 917 250 917H750C773 917 792 898 792 875V375C792 352 773 333 750 333H667V454C667 466 658 475 646 475S625 466 625 454L625 333H375L375 454C375 466 366 475 354 475 343 475 333 466 333 454L333 333Z"/></svg><i id="bcount" hidden></i></a></div>
   <div class="thumbs" id="thumbs" aria-label="הצדדים של הכובע"></div>
   <div class="stagew" id="stagew">
   <div class="top">
