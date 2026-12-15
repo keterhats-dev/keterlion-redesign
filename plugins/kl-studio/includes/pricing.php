@@ -217,7 +217,7 @@ function kls_describe_design( $side_item, $staff = true ) {
 	$f     = 'text' === $side_item['type'] ? kls_find( kls_fonts(), 'id', $side_item['font'] ) : null;
 	if ( ! empty( $side_item['print'] ) ) { // a shirt: printed in full colour
 		if ( 'logo' === $side_item['type'] ) {
-			return $staff ? 'הדפסה: הלוגו של הלקוח בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)' : 'הדפסה: הלוגו שלכם בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ';
+			return $staff ? 'הדפסה: הלוגו של הלקוח בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ (לבדוק שמתאים להדפסה)' : 'הדפסה: הלוגו שלכם בצבע מלא, רוחב עד ' . $side_item['w'] . ' ס״מ';
 		}
 		return 'הדפסה: ' . $lines() . $arcs . ', גופן ' . ( $f ? $f['name'] : $side_item['font'] ) . ', צבע ' . ( $t ? $t['name'] . ( $staff ? ' ' . $t['hex'] : '' ) : '' ) . ( $staff ? ', אות ' . $side_item['h'] . ' ס״מ' : '' ) . ', רוחב ' . $side_item['w'] . ' ס״מ';
 	}
@@ -228,7 +228,7 @@ function kls_describe_design( $side_item, $staff = true ) {
 		case 'text':
 			return 'טקסט: ' . $lines() . $arcs . ', גופן ' . ( $f ? $f['name'] . ( $staff ? ' (ב-Hatch: ' . $f['hatch'] . ')' : '' ) : $side_item['font'] ) . ', חוט ' . ( $t ? $t['name'] . ( $staff ? ' ' . $t['code'] : '' ) : '' ) . ', אות ' . $side_item['h'] . ' ס״מ';
 		case 'logo':
-			return $staff ? 'הלוגו של הלקוח, רוחב עד ' . $side_item['w'] . ' ס״מ (צריך סקיצה לאישור)' : 'הלוגו שלכם, רוחב עד ' . $side_item['w'] . ' ס״מ';
+			return $staff ? 'הלוגו של הלקוח, רוחב עד ' . $side_item['w'] . ' ס״מ (לבדוק שמתאים לרקמה)' : 'הלוגו שלכם, רוחב עד ' . $side_item['w'] . ' ס״מ';
 	}
 	return '';
 }

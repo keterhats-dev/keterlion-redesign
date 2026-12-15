@@ -20,7 +20,7 @@ function kls_defaults() {
 		'upload_mb'   => 10,
 		'b2b_url'     => '',
 		'shirt_sizes' => '',              // the shirt's size chart, one line a size ("S: רוחב 50, אורך 70"); empty = no chart in the tool
-		'delivery'    => 'מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים', // the owner, 1.12.2026
+		'delivery'    => 'מוכן תוך 2 ימי עסקים מההזמנה · משלוח עד 4 ימי עסקים', // the owner, 1.12.2026; 'מההזמנה' 15.12
 		'show_title'  => 1,
 		'notify_email'=> '',
 		'page_id'     => 0,               // the page with [kl_studio]

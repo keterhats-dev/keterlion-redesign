@@ -261,7 +261,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
       <div id="kll-steps"></div>
       <div class="bar"><div class="price" id="kll-price"></div><button type="button" class="start" id="kll-go"></button></div>
       <a class="help" href="https://wa.me/97239385005?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A2%D7%96%D7%A8%D7%94%20%D7%91%D7%A2%D7%99%D7%A6%D7%95%D7%91%20%D7%90%D7%99%D7%A9%D7%99" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>צריכים עזרה? כתבו לנו ב-WhatsApp</a>
-      <div class="list">✓ בלי מינימום, גם פריט אחד<br>✓ מוכן תוך 2 ימי עסקים<br>✓ סקיצה ב-WhatsApp לאישור לפני שמתחילים</div>
+      <div class="list">✓ בלי מינימום, גם פריט אחד<br>✓ מוכן תוך 2 ימי עסקים מההזמנה<br>✓ משלוח עד 4 ימי עסקים</div>
     </div>
   </div>
 </section>
@@ -1514,7 +1514,7 @@ html.embed #ideasTop{display:none}
 
   // what happens after the order, and when it is ready: in the order sheet and in the cart (UX review 6.12). The time comes from the
   // plugin's settings ("זמן אספקה"); here, what the owner said on 1.12.2026
-  var DELIVERY = (CFG && CFG.delivery) || 'מוכן תוך 2 ימי עסקים · משלוח עד 4 ימי עסקים';
+  var DELIVERY = (CFG && CFG.delivery) || 'מוכן תוך 2 ימי עסקים מההזמנה · משלוח עד 4 ימי עסקים';
   // more than the tool takes: a link to the B2B page (UX review 6.12: it was plain text). The page comes from the plugin
   function b2bHTML() {
     var u = CFG && CFG.b2b, n = ((CFG && CFG.maxQty) || 23) + 1;
@@ -1527,7 +1527,7 @@ html.embed #ideasTop{display:none}
     return '<details class="szc"><summary>טבלת מידות</summary><table><tbody>' + rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></details>';
   }
   function promiseHTML() {
-    return '<div class="promise"><span><i>✓</i>' + P('סקיצה ב-WhatsApp לאישור, ורוקמים רק אחרי שתאשרו', 'סקיצה ב-WhatsApp לאישור, ומדפיסים רק אחרי שתאשרו') + '</span><span><i>✓</i>' + esc(DELIVERY) + '</span></div>';
+    return '<div class="promise"><span><i>✓</i>' + P('אם משהו בעיצוב לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp לפני שרוקמים', 'אם משהו בעיצוב לא יסתדר בהדפסה, נחזור אליכם ב-WhatsApp לפני שמדפיסים') + '</span><span><i>✓</i>' + esc(DELIVERY) + '</span></div>';
   }
 
   /* ---------- price (as in the plugin) ---------- */
@@ -1767,17 +1767,17 @@ html.embed #ideasTop{display:none}
       goOn = textOk(x); go = goOn ? 'בחרתי' : 'כותבים קודם';
     }
     if (name === 'design' && x.type === 'logo') {
-      q = ['הלוגו שלכם', P('PNG או JPG. בסקיצה נכין אותו לרקמה', 'PNG או JPG, מדפיסים בצבע מלא')];
+      q = ['הלוגו שלכם', P('PNG או JPG. אנחנו מכינים אותו לרקמה', 'PNG או JPG, מדפיסים בצבע מלא')];
       var L = LOGOS[x.logoId];
       h = '<label class="upload' + (L ? ' has' : '') + '"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span class="ico">' + ICON.logo + '</span><b>' + (L ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>' + P('עד 10MB · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים', 'עד 10MB · מדפיסים בצבע מלא') + '</small></label>';
       if (L) {
         if (L.clean) h += '<div class="bgpick">' + [[true, 'רקע נוקה', L.clean], [false, 'מקורי', L.orig]].map(function (o) {
           return '<button class="bgopt' + ((x.clean !== false) === o[0] ? ' on' : '') + '" data-clean="' + o[0] + '"><span class="chk"><img src="' + o[2] + '" alt=""></span><span>' + o[1] + '</span></button>';
         }).join('') + '</div><p class="hint">' + P('הסרנו את הרקע הלבן כדי שהלוגו ייראה נכון על הכובע', 'הסרנו את הרקע הלבן כדי שהלוגו ייראה נכון על החולצה') + '</p>';
-        if (L.lowq) h += '<div class="warnbox"><span>הקובץ קטן (' + L.w + '×' + L.h + ' פיקסלים), והלוגו עלול לצאת לא חד. אם יש לכם קובץ גדול יותר (לפחות 600 פיקסלים), עדיף להעלות אותו. אפשר גם להמשיך, ונתקן בסקיצה.</span></div>';
+        if (L.lowq) h += '<div class="warnbox"><span>הקובץ קטן (' + L.w + '×' + L.h + ' פיקסלים), והלוגו עלול לצאת לא חד. אם יש לכם קובץ גדול יותר (לפחות 600 פיקסלים), עדיף להעלות אותו. אפשר גם להמשיך, ונחזור אליכם ב-WhatsApp אם יהיה צריך.</span></div>';
         h += '';
       }
-      h += '<p class="hint">' + P('שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים', 'שולחים לכם סקיצה ב-WhatsApp לפני שמדפיסים') + '</p>';
+      h += '<p class="hint">' + P('אם הלוגו לא יתאים לרקמה, נחזור אליכם ב-WhatsApp', 'אם הלוגו לא יתאים להדפסה, נחזור אליכם ב-WhatsApp') + '</p>';
       goOn = !!x.logoId; go = x.logoId ? 'בחרתי' : 'מעלים קודם';
     }
     if (name === 'cap') {
@@ -1798,7 +1798,7 @@ html.embed #ideasTop{display:none}
       h += '<section class="dsec"><h2>הצדדים <small>' + P('אפשר לרקום בכל צד', 'אפשר להדפיס בחזית ובגב') + '</small></h2><div class="drows">' + SIDES.map(function (s) {
           var o = S.items[s], f = filled(o);
           return '<div class="drow' + (s === S.side ? ' on' : '') + '"><b>' + LABEL[s] + '</b><span>' + (f ? esc(sideDesc(o)) : 'ריק') + '</span><button type="button" data-dside="' + s + '">' + (f ? 'לשנות' : P('+ לרקום', '+ להדפיס')) + '</button></div>';
-        }).join('') + '</div></section><p class="hint">' + P('שולחים לכם סקיצה ב-WhatsApp לפני שרוקמים', 'שולחים לכם סקיצה ב-WhatsApp לפני שמדפיסים') + '</p>';
+        }).join('') + '</div></section><p class="hint">' + P('אם משהו בעיצוב לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp לפני שרוקמים', 'אם משהו בעיצוב לא יסתדר בהדפסה, נחזור אליכם ב-WhatsApp לפני שמדפיסים') + '</p>';
     }
     if (name === 'thread') {
       // (9) recommended: the threads that stand out most on this cap; "won't show" for the ones too close to it

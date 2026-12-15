@@ -111,7 +111,7 @@ function kls_front_config() {
 		'logoRules'  => kls_logo_rules(),
 		'facts'      => array(
 			'delivery' => $s['delivery'],
-			'list'     => array( 'סקיצה לאישור ב-WhatsApp לפני שרוקמים', $s['delivery'] ),
+			'list'     => array( 'אם משהו לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp', $s['delivery'] ),
 		),
 		'b2bUrl'     => $s['b2b_url'],
 		'homeUrl'    => home_url( '/' ),

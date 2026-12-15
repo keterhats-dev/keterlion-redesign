@@ -126,7 +126,7 @@ function kls_checkout_promise() {
 		return;
 	}
 	echo '<div class="kls-promise" style="border:1px solid #DDD3BD;border-radius:4px;padding:10px 12px;margin:0 0 16px;font-size:14px;line-height:1.5">'
-		. '<div>✓ ' . esc_html( $shirt ? 'עיצוב אישי: שולחים לכם סקיצה ב-WhatsApp לאישור, ומתחילים רק אחרי שתאשרו' : 'עיצוב אישי: שולחים לכם סקיצה ב-WhatsApp לאישור, ורוקמים רק אחרי שתאשרו' ) . '</div>'
+		. '<div>✓ ' . esc_html( $shirt ? 'עיצוב אישי: אם משהו בעיצוב לא יסתדר בהדפסה, נחזור אליכם ב-WhatsApp לפני שמדפיסים' : 'עיצוב אישי: אם משהו בעיצוב לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp לפני שרוקמים' ) . '</div>'
 		. '<div>✓ ' . esc_html( kls_settings()['delivery'] ) . '</div></div>';
 }
 add_action( 'woocommerce_review_order_before_payment', 'kls_checkout_promise' );

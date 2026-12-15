@@ -216,7 +216,7 @@
     // app: under the cap, the name of what is in the middle, how many there are, and dots
     '<div class="kls-under" id="kls-under"></div>' +
     '<div class="kls-dims" id="kls-dims"></div><div class="kls-views" id="kls-views" role="group" aria-label="צד הכובע"></div>' +
-    '<div class="kls-trust"><div><b>סקיצה לפני רקמה</b>שולחים לכם ב-WhatsApp לאישור</div><div><b>' + esc(C.facts.delivery) + '</b>מההזמנה ועד שהכובע אצלכם</div><div><b>בלי מינימום</b>גם כובע אחד</div></div></section>' +
+    '<div class="kls-trust"><div><b>בודקים כל עיצוב</b>אם משהו לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp</div><div><b>' + esc(C.facts.delivery) + '</b>מההזמנה ועד שהכובע אצלכם</div><div><b>בלי מינימום</b>גם כובע אחד</div></div></section>' +
     '<section class="kls-panel"><nav class="kls-stepper" id="kls-stepper" aria-label="שלבים"></nav><div id="kls-step"></div>' +
     '<div class="kls-bar"><div class="kls-price"><b id="kls-total"></b><small id="kls-per"></small></div>' +
     '<div class="kls-btns"><button class="kls-btn back" id="kls-back" type="button">חזרה</button><button class="kls-btn primary" id="kls-next" type="button">הבא</button></div></div>' +
@@ -318,7 +318,7 @@
     if (S.step === 0 && S.sub === 'type') q = active().length ? ['מה רוקמים ' + ON[S.side] + '?', 'עיצוב מספר הרקמות, טקסט או הלוגו שלכם'] : ['איזה עיצוב תרצו על הכובע?', 'עיצוב מספר הרקמות שלנו, טקסט משלכם או הלוגו שלכם'];
     else if (S.step === 0) q = it && it.type === 'logo' ? ['הלוגו שלכם', 'מעלים קובץ PNG או JPG, ואנחנו מכינים אותו לרקמה'] : it && it.type === 'text' ? ['מה כותבים?', 'כותבים, ואז מחליקים על הכובע בין הגופנים'] : ['איזו רקמה?', 'מחליקים על הכובע כדי להחליף עיצוב'];
     else if (S.step === 1) q = S.sub === 'sides' ? ['איפה עוד רוקמים?', 'מחליקים כדי לסובב את הכובע, ובוחרים מקום'] : ['הכובע שלכם', touchUI ? 'גוררים את העיצוב, ומשחקים עם הגזרה והצבעים' : 'גוררים את העיצוב עם העכבר, ומשחקים עם הגזרה והצבעים'];
-    else q = S.step === 2 ? ['כמה כובעים?', 'ככל שמזמינים יותר, המחיר לכובע יורד'] : ['הכובע שלכם', 'אחרי ההזמנה נשלח סקיצה ב-WhatsApp, ורוקמים רק אחרי שתאשרו'];
+    else q = S.step === 2 ? ['כמה כובעים?', 'ככל שמזמינים יותר, המחיר לכובע יורד'] : ['הכובע שלכם', 'אם משהו לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp לפני שרוקמים'];
     $('kls-qt').textContent = q[0]; $('kls-qs').textContent = q[1];
   }
   function dotsHTML(n, i) { return n > 1 && n <= 20 ? '<div class="kls-udots">' + Array.apply(null, { length: n }).map(function (x, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('') + '</div>' : ''; }
@@ -391,7 +391,7 @@
       variants().forEach(function (x) { h += '<button type="button" class="kls-cdot' + (x.stock ? '' : ' out') + '" data-variant="' + x.id + '" title="' + esc(x.name) + '" aria-label="' + esc(x.name) + (x.stock ? '' : ' (אזל)') + '" aria-pressed="' + (x.id === variant().id) + '" style="background:' + x.hex + '"></button>'; });
       h += '</div><p class="kls-tabnote">' + esc(variant().name) + (variant().stock ? '' : ' · אזל מהמלאי') + '</p>';
     } else if (S.tab === 'thread') {
-      if (it.type === 'logo') h += '<p class="kls-tabnote">הלוגו נרקם בצבעים שלו. בסקיצה נתאים את החוטים.</p>';
+      if (it.type === 'logo') h += '<p class="kls-tabnote">הלוגו נרקם בצבעים שלו. אנחנו מתאימים את החוטים.</p>';
       else if (g && !g.m) h += '<p class="kls-tabnote">לעיצוב הזה יש צבעים קבועים. צבע החוט לא משנה אותו.</p>';
       else h += threadPicker(it) + '<p class="kls-tabnote">' + esc(thread(it.thread).name) + '</p>';
     } else {
@@ -495,7 +495,7 @@
   }
   function stepSum() {
     var list = active();
-    var h = '<div class="kls-step"><h2>הכובע שלכם<em>.</em></h2><p class="kls-lead">בודקים שהכול נכון. אחרי ההזמנה נשלח סקיצה ב-WhatsApp, ורוקמים רק אחרי שתאשרו.</p><div class="kls-minis">';
+    var h = '<div class="kls-step"><h2>הכובע שלכם<em>.</em></h2><p class="kls-lead">בודקים שהכול נכון. אם משהו לא יסתדר ברקמה, נחזור אליכם ב-WhatsApp לפני שרוקמים.</p><div class="kls-minis">';
     SIDES.forEach(function (s) { h += '<button type="button" class="kls-mini" data-view="' + s + '">' + sideSVG(s, false, 'm' + s) + '<span>' + esc(LABEL[s]) + (filled(item(s)) ? ' ●' : '') + '</span></button>'; });
     h += '</div><div class="kls-lines"><div class="kls-line"><span>' + esc(shape().name) + ', ' + esc(variant().name) + '</span><span>' + money(variant().price) + '</span></div>';
     if (!list.length) h += '<div class="kls-line"><span class="kls-warn">עוד לא בחרתם עיצוב</span><span></span></div>';

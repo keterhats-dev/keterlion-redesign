@@ -234,7 +234,7 @@ function kls_notify_order( $order_id ) {
 	$link = admin_url( 'post.php?post=' . (int) $order_id . '&action=edit' );
 	$html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;color:#171717">'
 		. '<p>הזמנה חדשה עם עיצוב אישי: <a href="' . esc_url( $order->get_edit_order_url() ?: $link ) . '">#' . esc_html( $order->get_order_number() ) . '</a>, ' . esc_html( $order->get_formatted_billing_full_name() ) . '.</p>'
-		. $body . '<p style="color:#6B6B69">אחרי ההזמנה שולחים ללקוח סקיצה ב-WhatsApp, ורוקמים או מדפיסים רק אחרי שהוא מאשר.</p></div>';
+		. $body . '<p style="color:#6B6B69">סקיצה ללקוח רק אם יש בעיה בעיצוב, למשל לוגו שלא מתאים לרקמה (הלקוח לא מחכה לסקיצה).</p></div>';
 	wp_mail( $to, 'עיצוב אישי: הזמנה #' . $order->get_order_number(), $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
 }
 add_action( 'woocommerce_order_status_processing', 'kls_notify_order' );
