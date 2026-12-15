@@ -729,10 +729,23 @@ html.embed #ideasTop{display:none}
     front: { maxW: 30, maxH: 40, ppcm: 9.5, cx: 0, cy: -30, vb: [60, 60, 904, 904], letter: 6 },
     back: { maxW: 30, maxH: 40, ppcm: 9.5, cx: 0, cy: -70, vb: [60, 60, 904, 904], letter: 6 } } };
   var SHIRT_LOCAL = [['black', 'שחור', '#171717'], ['white', 'לבן', '#F4F4F2'], ['brown', 'חום', '#563E32'], ['sage', 'ירוק מרווה', '#B3B19C'], ['skyblue', 'תכלת', '#B1C4DA'], ['lavender', 'סגול בהיר', '#B9B6CA']];
+  // the sweatshirt and the long sleeve (15.12, the owner: "אתה יכול להוסיף את הפוטרים והכל"): the same print, their own photos
+  var GARM = {
+    shirt: { name: 'חולצה', dir: 'shirts', price: 119, shape: SHIRT_SHAPE },
+    sweat: { name: 'פוטר', dir: 'sweats', price: 270, shape: { name: 'פוטר', sides: {
+      front: { maxW: 30, maxH: 40, ppcm: 9, cx: 0, cy: -100, vb: [60, 60, 904, 904], letter: 6 },
+      back: { maxW: 30, maxH: 40, ppcm: 9, cx: 0, cy: -120, vb: [60, 60, 904, 904], letter: 6 } } } },
+    ls: { name: 'שרוול ארוך', dir: 'longsleeves', price: 219, shape: { name: 'שרוול ארוך', sides: {
+      front: { maxW: 30, maxH: 40, ppcm: 9.5, cx: 0, cy: -50, vb: [60, 60, 904, 904], letter: 6 },
+      back: { maxW: 30, maxH: 40, ppcm: 9.5, cx: 0, cy: -120, vb: [60, 60, 904, 904], letter: 6 } } } }
+  };
+  var GARM_LOCAL = { shirt: SHIRT_LOCAL, sweat: [['black', 'שחור', '#1E1E1E'], ['grey', 'אפור', '#8C8C8A'], ['green', 'ירוק', '#2F5E45'], ['brown', 'חום', '#5A4234']], ls: [['white', 'לבן', '#F4F4F2'], ['black', 'שחור', '#171717'], ['beige', "בז'", '#D9CBB8']] };
+  function isG(k) { return !!GARM[k]; }
   // the print's colours: the same names as the threads, and gold (any colour prints; these keep the choice short)
   var INKS = THREADS.map(function (t) { return { code: 'P' + t.code, name: t.name, hex: t.hex }; }).concat([{ code: 'PGLD', name: 'זהב', hex: '#AE8E42' }]);
-  function isShirt(v) { v = v || cur(); return !!v && v.shape === 'shirt'; }
-  function P(a, b) { return isShirt() ? b : a; } // the cap's word, the shirt's word
+  function isShirt(v) { v = v || cur(); return !!v && isG(v.shape); } // any garment: the shirt, the sweatshirt, the long sleeve
+  // the cap's word, the shirt's word; on a sweatshirt the shirt's words become the sweatshirt's (a long sleeve is a shirt too)
+  function P(a, b) { if (!isShirt()) return a; return cur().shape === 'sweat' ? b.replace(/חולצה אחת/g, 'פוטר אחד').replace(/חולצות/g, 'פוטרים').replace(/חולצה/g, 'פוטר') : b; }
   function COLS() { return isShirt() ? INKS : THREADS; }
   function KINDS() { return isShirt() ? ['text', 'logo'] : ['gallery', 'text', 'logo']; }
   function syncSides() { // the shirt has two places, the cap four (the same array, so every list that holds it follows)
@@ -744,15 +757,22 @@ html.embed #ideasTop{display:none}
   }
   function imgOf(v, side) { return v.img ? v.img[side] : BASE + 'caps/' + v.id + '-' + side + '.jpg'; }
   function nearestCol(list, hex) { var c = rgb(hex); return list.map(function (t) { var d = rgb(t.hex); return { t: t, d: Math.pow(d[0] - c[0], 2) + Math.pow(d[1] - c[1], 2) + Math.pow(d[2] - c[2], 2) }; }).sort(function (a, b) { return a.d - b.d; })[0].t.code; }
-  function shirtVars() {
-    var c = window.KLS_CFG && KLS_CFG.shirt && KLS_CFG.shirt.colors;
-    if (c) return c.filter(function (o) { return o.sizes && Object.keys(o.sizes).some(function (k) { return o.stock[k]; }); }).map(function (o) {
-      return { id: +o.sizes[Object.keys(o.sizes)[0]], shape: 'shirt', slug: o.slug, name: o.name, hex: o.hex, img: o.img, sizes: o.sizes, stock: o.stock, price: +o.price || 119, prices: o.prices || null };
+  function shirtVars() { // every garment: on the site from the plugin (KLS_CFG.garments; before 15.12 KLS_CFG.shirt), here the local photos
+    var out = [];
+    Object.keys(GARM).forEach(function (g, gi) {
+      if (CFG) { // on the site: only what the site sells
+        var src = (CFG.garments && CFG.garments[g]) || (g === 'shirt' && CFG.shirt), c = src && src.colors;
+        if (c) out = out.concat(c.filter(function (o) { return o.sizes && Object.keys(o.sizes).some(function (k) { return o.stock[k]; }); }).map(function (o) {
+          return { id: +o.sizes[Object.keys(o.sizes)[0]], shape: g, slug: o.slug, name: o.name, hex: o.hex, img: o.img, sizes: o.sizes, stock: o.stock, price: +o.price || GARM[g].price, prices: o.prices || null };
+        }));
+        return;
+      }
+      GARM_LOCAL[g].forEach(function (o, i) { // the mockup: made-up ids, every size in stock
+        var sz = {}, st = {}; SIZES.forEach(function (s, j) { sz[s] = 990000 + gi * 1000 + i * 10 + j; st[s] = true; });
+        out.push({ id: sz.S, shape: g, slug: o[0], name: o[1], hex: o[2], img: { front: BASE + GARM[g].dir + '/' + o[0] + '-front.jpg', back: BASE + GARM[g].dir + '/' + o[0] + '-back.jpg' }, sizes: sz, stock: st, price: GARM[g].price });
+      });
     });
-    return SHIRT_LOCAL.map(function (o, i) { // the mockup: made-up ids, every size in stock
-      var sz = {}, st = {}; SIZES.forEach(function (s, j) { sz[s] = 990000 + i * 10 + j; st[s] = true; });
-      return { id: sz.S, shape: 'shirt', slug: o[0], name: o[1], hex: o[2], img: { front: BASE + 'shirts/' + o[0] + '-front.jpg', back: BASE + 'shirts/' + o[0] + '-back.jpg' }, sizes: sz, stock: st, price: 119 };
-    });
+    return out;
   }
   // a new product: the cap and the shirt carry the design over, except the book (embroidery only); colours go to the nearest
   function setVariant(id) {
@@ -781,7 +801,7 @@ html.embed #ideasTop{display:none}
 
   /* ---------- the cap with its embroidery (same geometry as the plugin, from cap-model.json) ---------- */
   function geo(v, side) {
-    var sh = (v.shape === 'shirt' ? SHIRT_SHAPE : M.shapes[v.shape]).sides[side], c = (side === 'front' ? v.front : v.c && v.c[side]) || [sh.cx, sh.cy]; // per photo when measured (back: centred, above the strap opening)
+    var sh = (isG(v.shape) ? GARM[v.shape].shape : M.shapes[v.shape]).sides[side], c = (side === 'front' ? v.front : v.c && v.c[side]) || [sh.cx, sh.cy]; // per photo when measured (back: centred, above the strap opening)
     var vb = (v.vb && v.vb[side]) || sh.vb || [112, 112, 800, 800], p = vb[2] * 0.025;
     return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k: (v.ppcm && v.ppcm[side]) || sh.ppcm, vb: [vb[0] - p, vb[1] - p, vb[2] + 2 * p, vb[3] + 2 * p], maxW: sh.maxW, maxH: sh.maxH, letter: sh.letter || 2.4 };
   }
@@ -1126,17 +1146,21 @@ html.embed #ideasTop{display:none}
   // the products and their colours: in "change product" (with every colour as a cap) and in the computer's panel (3.12)
   function productHTML(v, grid) {
     // the other product's photos show its front, with the design when it can go there (not a book design on a shirt)
-    var other = (S.capTab === 'shirt') !== isShirt(v), gs = other && S.side !== 'back' ? 'front' : S.side, gx = S.items[gs];
-    if (gx && (S.capTab === 'shirt') && gx.type === 'gallery') gx = null;
-    if (gx && other) { gx = JSON.parse(JSON.stringify(gx)); gx.thread = nearestCol(S.capTab === 'shirt' ? INKS : THREADS, thr(gx.thread).hex); }
-    var capsOf = VAR.filter(function (q2) { return q2.shape === S.capTab; }), shirts = VAR.filter(function (q2) { return q2.shape === 'shirt'; }), sh1 = isShirt(v) ? v : (shirts.find(function (q2) { return q2.name === v.name; }) || shirts[0]);
-    var h = '<div class="ptype">' + Object.keys(M.shapes).filter(function (k) { return k !== 'shirt'; }).map(function (k) {
+    var other = isG(S.capTab) !== isShirt(v), gs = other && S.side !== 'back' ? 'front' : S.side, gx = S.items[gs];
+    if (gx && isG(S.capTab) && gx.type === 'gallery') gx = null;
+    if (gx && other) { gx = JSON.parse(JSON.stringify(gx)); gx.thread = nearestCol(isG(S.capTab) ? INKS : THREADS, thr(gx.thread).hex); }
+    var capsOf = VAR.filter(function (q2) { return q2.shape === S.capTab; }), sh1 = v.shape === S.capTab ? v : (capsOf.find(function (q2) { return q2.name === v.name; }) || capsOf[0]);
+    var h = '<div class="ptype">' + Object.keys(M.shapes).filter(function (k) { return !isG(k); }).map(function (k) {
         var pv = VAR.find(function (q2) { return q2.shape === k && q2.name === v.name; }) || VAR.find(function (q2) { return q2.shape === k; });
         return '<button type="button" class="' + (S.capTab === k ? 'on' : '') + '" data-captab="' + k + '" aria-pressed="' + (S.capTab === k) + '"><img alt="" src="' + BASE + 'caps/' + pv.id + '-front.jpg">' + esc(M.shapes[k].name) + '<small>₪' + PRICE[k] + '</small></button>';
-      }).join('') + (shirts.length ? '<button type="button" class="' + (S.capTab === 'shirt' ? 'on' : '') + '" data-captab="shirt" aria-pressed="' + (S.capTab === 'shirt') + '"><img alt="" src="' + esc((shirts.find(function (q2) { return q2.name === v.name; }) || shirts[0]).img.front) + '">חולצה<small>₪' + basePrice(sh1) + '</small></button>' : '') + '</div>';
+      }).join('') + Object.keys(GARM).map(function (g) { // the shirt, the sweatshirt, the long sleeve (15.12)
+        var pool = VAR.filter(function (q2) { return q2.shape === g; }); if (!pool.length) return '';
+        var pv = (v.shape === g && v) || pool.find(function (q2) { return q2.name === v.name; }) || pool[0];
+        return '<button type="button" class="' + (S.capTab === g ? 'on' : '') + '" data-captab="' + g + '" aria-pressed="' + (S.capTab === g) + '"><img alt="" src="' + esc(pv.img.front) + '">' + esc(GARM[g].name) + '<small>₪' + basePrice(pv) + '</small></button>';
+      }).join('') + '</div>';
     h +=
       '<div class="cdots">' + capsOf.map(function (cv) { return '<button type="button" class="' + (cv.id === S.variant ? 'on' : '') + '" data-variant="' + cv.id + '" style="background:' + cv.hex + '" aria-label="' + esc(cv.name) + '"></button>'; }).join('') + '</div>' +
-      (S.capTab === 'shirt' ? '<div class="cnt"><span>' + capsOf.length + ' צבעים · S עד 3XL</span><span>הדפסה בחזית ובגב · ₪' + (basePrice(sh1) + SHIRT_PRINT) + '</span></div>' :
+      (isG(S.capTab) ? '<div class="cnt"><span>' + capsOf.length + ' צבעים · S עד 3XL</span><span>הדפסה בחזית ובגב · ₪' + (basePrice(sh1) + SHIRT_PRINT) + '</span></div>' :
       '<div class="cnt"><span>' + capsOf.length + ' צבעים</span><span>העיצוב שלכם עובר איתכם</span></div>') +
       (grid ? '<div class="gcap">' + capsOf.map(function (cv) {
         return '<button type="button" data-variant="' + cv.id + '">' + (cv.id === S.variant ? '<span class="ok">✓</span>' : '') + '<span class="img">' + capSVG(cv, gs, gx) + '</span><b>' + esc(M.shapes[cv.shape].name) + '</b><small>' + esc(cv.name) + '</small></button>';
@@ -1490,7 +1514,7 @@ html.embed #ideasTop{display:none}
     T.querySelectorAll('[data-clean]').forEach(function (b) { b.onclick = function () { x.clean = b.dataset.clean === 'true'; fitInside(x, G); render(true); }; });
     // a tap on a type also puts the same colour in that type on the cap, so the difference shows at once
     T.querySelectorAll('[data-captab]').forEach(function (b) { b.onclick = function () { var k = b.dataset.captab, same = VAR.find(function (q2) { return q2.shape === k && q2.name === cur().name; }); S.capTab = k;
-      if (!same && (k === 'shirt') !== isShirt()) { var hx = cur().hex, pool = VAR.filter(function (q2) { return q2.shape === k; }), nc = pool.length && nearestCol(pool.map(function (q3) { return { code: q3.id, hex: q3.hex }; }), hx); same = pool.find(function (q3) { return q3.id === nc; }); } // cap ↔ shirt: the nearest colour, at once
+      if (!same && (isG(k) || isShirt())) { var hx = cur().hex, pool = VAR.filter(function (q2) { return q2.shape === k; }), nc = pool.length && nearestCol(pool.map(function (q3) { return { code: q3.id, hex: q3.hex }; }), hx); same = pool.find(function (q3) { return q3.id === nc; }); } // cap ↔ shirt: the nearest colour, at once
       if (same && same.shape !== cur().shape) { setVariant(same.id); keep(function () { render(true); }); } else render(); }; });
     T.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { S.size = b.dataset.size; render(false); }; });
     T.querySelectorAll('[data-variant]').forEach(function (b) { b.onclick = function () { setVariant(+b.dataset.variant); S.capChosen = true; keep(function () { render(false); }); }; });
@@ -1640,7 +1664,7 @@ html.embed #ideasTop{display:none}
     })).then(function () {
       var fd = new FormData();
       fd.append('nonce', CFG.nonce);
-      fd.append('design', JSON.stringify(isShirt(v) ? { product: 'shirt', variation: +v.sizes[S.size], qty: S.qty, items: items } : { variation: v.id, qty: S.qty, items: items }));
+      fd.append('design', JSON.stringify(isShirt(v) ? { product: v.shape, variation: +v.sizes[S.size], qty: S.qty, items: items } : { variation: v.id, qty: S.qty, items: items }));
       fd.append('previews', JSON.stringify(previews));
       return post(CFG.ajax.add, fd);
     }).then(function (d) {
@@ -1752,7 +1776,7 @@ html.embed #ideasTop{display:none}
     }).then(function (d) {
       var v = VAR.find(function (q) { return q.id === d.variant; }), items = {};
       Object.keys(d.items || {}).forEach(function (s) { var x = d.items[s]; if (!x || typeof x !== 'object') return; if (x.type === 'logo') { if (!LOGOS[x.logoId]) return; x.clean = false; } items[s] = x; });
-      S.variant = v.id; S.shape = v.shape; S.capTab = isShirt(v) ? 'shirt' : v.shape;
+      S.variant = v.id; S.shape = v.shape; S.capTab = v.shape;
       S.qty = Math.max(1, Math.min(+d.qty || 1, (CFG && CFG.maxQty) || 99)); S.items = items;
       syncSides(); Object.keys(S.items).forEach(function (s) { if (SIDES.indexOf(s) < 0) delete S.items[s]; });
       S.side = S.items[d.side] ? d.side : (done()[0] || SIDES[0]);
@@ -1969,7 +1993,7 @@ html.embed #ideasTop{display:none}
       Object.keys(PRICE).forEach(function (k) { var p = VAR.filter(function (v) { return v.shape === k; }).map(function (v) { return v.price; }); if (p.length) PRICE[k] = Math.min.apply(null, p); });
       M.shapes = Object.keys(M.shapes).reduce(function (o, k) { if (VAR.some(function (v) { return v.shape === k; })) o[k] = M.shapes[k]; return o; }, {});
     }
-    VAR = VAR.concat(shirtVars()); if (VAR.some(function (v) { return v.shape === 'shirt'; })) { M.shapes.shirt = SHIRT_SHAPE; PRICE.shirt = VAR.find(function (v) { return v.shape === 'shirt'; }).price; } // the shirt, after the caps
+    VAR = VAR.concat(shirtVars()); Object.keys(GARM).forEach(function (g) { var p = VAR.filter(function (v) { return v.shape === g; }); if (p.length) { M.shapes[g] = GARM[g].shape; PRICE[g] = Math.min.apply(null, p.map(function (v) { return v.price; })); } }); // the shirt, after the caps
     GAL = d[1].map(function (g) { var m = g.s.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100]; var parts = g.n.split(/\s+-\s+/), heb = parts.find(function (x) { return /[֐-׿]/.test(x); }); return { id: String(g.id), c: g.c, m: g.m, s: g.s, vb: vb, dw: g.dw || 0, short: (heb || parts[0]).replace(/\s*\d+(\.\d+)?\s*cm$/i, '').trim() }; });
     GAL.forEach(function (g) { if (CATS.indexOf(g.c) < 0) CATS.push(g.c); });
     S.variant = (VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR[0]).id;
@@ -1982,7 +2006,9 @@ html.embed #ideasTop{display:none}
     if (DESK.addEventListener) DESK.addEventListener('change', function () { render(false); }); // the window made wider or narrower
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     // ?make=shirt: opened from the shirt on the custom-design page, the shirt at once
-    if (/[?&]make=shirt/.test(location.search) && !isShirt() && PRICE.shirt) { var sv = VAR.find(function (v) { return v.shape === 'shirt' && v.slug === 'white'; }) || VAR.find(function (v) { return v.shape === 'shirt'; }); setVariant(sv.id); S.capTab = 'shirt'; render(true); }
+    // ?make=sweat / ?make=ls: the sweatshirt or the long sleeve (15.12)
+    var mk = (location.search.match(/[?&]make=(shirt|sweat|ls)(?:&|$)/) || [])[1];
+    if (mk && PRICE[mk] && cur().shape !== mk) { var sv = VAR.find(function (v) { return v.shape === mk && v.slug === 'white'; }) || VAR.find(function (v) { return v.shape === mk; }); setVariant(sv.id); S.capTab = mk; render(true); }
     // ?make=cap: the cap on the custom-design page opens a cap, also after a shirt was designed here (UX review 6.12: it reopened the shirt)
     if (/[?&]make=cap/.test(location.search) && isShirt()) { var cv = VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR.find(function (v) { return !isShirt(v); }); setVariant(cv.id); S.capTab = cv.shape; render(true); }
     // the link did its work: a reload keeps what the customer chose since (a shirt or a cap), not the link's product

@@ -40,7 +40,7 @@ add_filter( 'woocommerce_cart_item_thumbnail', function ( $thumb, $line ) {
 	}
 	$p   = $line['kls']['previews'];
 	$url = $p['front'] ?? reset( $p );
-	return '<img src="' . esc_url( $url ) . '" alt="' . ( kls_is_shirt( $line['kls']['design'] ?? null ) ? 'החולצה שעיצבתם' : 'הכובע שעיצבתם' ) . '" width="300" height="200" style="object-fit:contain;background:#fff">';
+	return '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( kls_word( $line['kls']['design'] ?? null, 'the' ) . ' שעיצבתם' ) . '" width="300" height="200" style="object-fit:contain;background:#fff">';
 }, 10, 2 );
 
 /** Quantity limit for designed caps (above it: the B2B price list). */
@@ -88,7 +88,7 @@ add_action( 'woocommerce_before_calculate_totals', function ( $cart ) {
 
 /** "כובעים" or "חולצות", for the messages about a designed line. */
 function kls_units( $design ) {
-	return kls_is_shirt( $design ) ? 'חולצות' : 'כובעים';
+	return kls_word( $design, 'plural' );
 }
 
 /**

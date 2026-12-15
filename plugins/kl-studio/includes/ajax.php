@@ -89,7 +89,7 @@ function kls_cart_payload() {
 			'each'  => (float) $p->get_price(),
 			'total' => (float) $line['line_total'] + (float) $line['line_tax'],
 			'max'   => ! empty( $line['kls'] ) ? (int) kls_settings()['max_qty'] : 0,
-			'per'   => kls_is_shirt( $line['kls']['design'] ?? null ) ? 'לחולצה' : 'לכובע',
+			'per'   => kls_word( $line['kls']['design'] ?? null, 'per' ),
 		);
 	}
 	return array(
@@ -198,7 +198,7 @@ function kls_ajax_add_to_cart() {
 		kls_fail( 'בחרו כמות של 1 לפחות.' );
 	}
 	if ( $qty > (int) $s['max_qty'] ) {
-		kls_fail( sprintf( 'אפשר להזמין כאן עד %d ' . ( kls_is_shirt( $design ) ? 'חולצות' : 'כובעים' ) . '. לכמות גדולה יותר יש מחירון לעסקים.', (int) $s['max_qty'] ) );
+		kls_fail( sprintf( 'אפשר להזמין כאן עד %d ' . kls_word( $design, 'plural' ) . '. לכמות גדולה יותר יש מחירון לעסקים.', (int) $s['max_qty'] ) );
 	}
 	$previews  = isset( $_POST['previews'] ) ? json_decode( wp_unslash( $_POST['previews'] ), true ) : array(); // phpcs:ignore
 	$variation = wc_get_product( $design['variation'] );
