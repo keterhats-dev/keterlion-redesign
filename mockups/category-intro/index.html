@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פסקאות פתיחה לקטגוריות, כתרליון</title>
+<meta name="claude:search" content="הדמיה של עמודי קטגוריה בחנות כובעים: שורת פתיחה קצרה מתחת לכותרת, וטקסט הסבר עם קישורים בתחתית העמוד. אפשר לעבור בין חמש קטגוריות ולראות כל אחת במחשב ובטלפון. עיצוב לבן ושחור עם נגיעות זהב.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#171717;--gray:#6B6B69;--line:#DDD3BD;--gold:#AE8E42;--cream:#F4EEE1;--light:#F4F4F2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{background:var(--ink);color:#fff;padding:28px 0 26px}
+header.top h1{font-weight:900;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 10px}
+header.top h1 i{color:var(--gold);font-style:normal}
+header.top p{margin:0;color:#cfcfcd;max-width:760px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.tabs button{font:500 15px Heebo,sans-serif;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;padding:9px 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--gray);font-size:14px;margin:8px 0 22px}
+.legend b{display:inline-block;width:14px;height:14px;background:#FFF4D6;border:1px dashed var(--gold);vertical-align:-2px;margin-left:6px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start;padding-bottom:40px}
+@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr)}.phone{justify-self:center}}
+.cap{font-weight:500;font-size:14px;color:var(--gray);margin:0 0 8px}
+.frame{border:1px solid var(--line);background:#fff}
+.desk .frame{overflow:hidden}
+.phone .frame{width:375px;max-width:100%;border:10px solid var(--ink);border-radius:28px;overflow:hidden}
+.bar{background:var(--ink);color:var(--cream);font-size:12px;text-align:center;padding:6px 10px}
+.bar span{color:var(--gold)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+.logo{font:900 18px Heebo,sans-serif;letter-spacing:.5px}
+.logo:after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:4px}
+.nav{display:flex;gap:18px;font-size:14px}
+.ic{display:flex;gap:8px}.ic i{width:30px;height:30px;border:1px solid var(--ink);border-radius:4px;display:block}
+.page{padding:14px 18px 0}
+.crumb{font-size:12px;color:var(--gray)}
+.h1{font:900 34px/1.1 Heebo,sans-serif;margin:6px 0 0}
+.h1:after{content:".";color:var(--gold)}
+.new{background:#FFF4D6;outline:1px dashed var(--gold);outline-offset:3px}
+.intro{color:var(--gray);font-size:15px;line-height:1.55;max-width:620px;margin:8px 0 14px}
+.chips{display:flex;gap:6px;overflow:hidden;margin-bottom:12px}
+.chips span{flex:none;border:1px solid var(--ink);border-radius:4px;font-size:12px;padding:5px 10px}
+.chips span:first-child{background:var(--ink);color:#fff}
+.ship{background:var(--light);font-size:12px;text-align:center;padding:7px;margin-bottom:14px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.phone .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card .img{aspect-ratio:1;display:grid;place-items:center;background:#fff}
+.card .img svg{width:78%}
+.card .n{font-size:12px;margin-top:4px}.card .p{font-weight:700;font-size:12px}
+.card .btn{background:var(--ink);color:#fff;border-radius:4px;font-size:11px;text-align:center;padding:6px;margin-top:6px}
+.more{text-align:center;color:var(--gray);font-size:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.about{padding:22px 0 24px}
+.about h2{font:900 22px/1.2 Heebo,sans-serif;margin:0 0 8px}
+.about h2:after{content:".";color:var(--gold)}
+.about p{font-size:14px;color:var(--ink);margin:0 0 12px;max-width:720px}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{border:1px solid var(--ink);border-radius:4px;font-size:13px;padding:6px 12px;color:var(--ink);text-decoration:none}
+.links a.cta{background:var(--ink);color:#fff}
+.foot{background:var(--ink);height:46px}
+.copy{border-top:1px solid var(--line);padding:30px 0 50px}
+.copy h2{font:900 26px Heebo,sans-serif;margin:0 0 6px}
+.copy>p{color:var(--gray);margin:0 0 18px}
+.tbl{display:grid;gap:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.6fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row b{font-weight:500}
+.row .t{color:var(--gray)}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.nav{display:none}}
+.note{font-size:13px;color:var(--gray);margin-top:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>פסקאות פתיחה לקטגוריות<i>.</i></h1>
+<p>שלב ב' בקידום בגוגל. שורה אחת קצרה מתחת לכותרת אומרת לגוגל וללקוח מה יש בעמוד, בלי להרחיק את המוצרים. ההסבר המלא והקישורים יורדים לתחתית העמוד, למקום שכבר קיים בתבנית.</p>
+</div></header>
+
+<div class="wrap">
+<div class="tabs" id="tabs"></div>
+<div class="legend"><span><b></b>מה שנוסף או השתנה</span><span>כל השאר נשאר כמו היום</span></div>
+
+<div class="stage">
+ <div class="desk"><p class="cap">מחשב</p><div class="frame" id="desk"></div></div>
+ <div class="phone"><p class="cap">טלפון</p><div class="frame" id="mob"></div></div>
+</div>
+
+<section class="copy">
+<h2>כל הטקסטים, לאישור</h2>
+<p>לא ממציאים כלום: רק מה שכבר נמכר באתר. בלי מחירים, כדי שלא יתיישנו.</p>
+<div class="tbl" id="tbl"></div>
+<p class="note">דד קאפ: הטקסט הנוכחי בתחתית ("מתאפיין במצחייה קצרה יותר...") מוחלף בגרסה המסודרת. בשאר ארבע הקטגוריות היום אין טקסט בכלל.</p>
+</section>
+</div>
+
+<script>
+{
+const C=[
+{k:'dad',name:'Dad Cap',h1:'דד קאפ',chips:['דד קאפ','בייסבול','סנאפבק','באקט','כובעי צמר'],
+ intro:'כובע Dad Cap: גזרה נמוכה, מצחייה מעוגלת ובד רך שיושב קרוב לראש. רוב הכובעים שלנו בגזרה הזאת.',
+ h2:'מה זה כובע Dad Cap',
+ body:'Dad Cap (דד קאפ) הוא כובע מצחייה בגזרה נמוכה: הגוף רך ולא קשיח, המצחייה מעוגלת וקצרה יחסית, והכובע יושב קרוב לראש. הוא נוח ליום-יום ומתאים כמעט לכל סגנון. ברוב כובעי ה-Dad Cap של כתרליון יש רקמה של משפט או סמל, בעברית ובאנגלית, כמו Go A Head ו-It\'s All In Your Head.',
+ links:['כובע בייסבול','כובע סנאפבק'],names:['Go A Head','Alive','Grateful','It\'s All In Your Head']},
+{k:'bucket',name:'כובע טמבל באקט',h1:'כובע טמבל באקט',chips:['באקט','דד קאפ','בייסבול','סנאפבק','כובעי צמר'],
+ intro:'כובעי טמבל באקט רחבי שוליים עם רקמה: של כתרליון בצבעים שקטים, ושל Goorin Bros עם החיות.',
+ h2:'כובע טמבל, באקט, איך שתקראו לו',
+ body:'כובע הטמבל הוא כובע עם שוליים מסביב, שמגן מהשמש על הפנים, על האוזניים ועל העורף. בעולם קוראים לו Bucket Hat. אצלנו יש שתי משפחות: כובעי הבאקט של כתרליון עם רקמה, בשחור, בז\', ירוק, כחול, חום ואפור, וכובעי Goorin Bros עם רקמת החיות שלהם.',
+ links:['דד קאפ','כובע בייסבול'],names:['באקט שחור','באקט בז\'','Queen','Black Sheep']},
+{k:'wool',name:'כובעי צמר',h1:'כובעי צמר',chips:['כובעי צמר','דד קאפ','בייסבול','באקט','סנאפבק'],
+ intro:'כובע צמר (כובע גרב) עם רקמת כתרליון, לימים הקרים.',
+ h2:'כובע צמר לחורף',
+ body:'כובע צמר, או כובע גרב, הוא כובע סרוג שנצמד לראש ושומר על החום בחורף. הכובע של כתרליון מגיע בכמה צבעים, עם רקמת המותג מלפנים. אפשר לקבל אותו במשלוח עד הבית או לאסוף מהחנות בנחלת בנימין 13, תל אביב.',
+ links:['פוטרים','דד קאפ'],names:['כובע צמר','','','']},
+{k:'base',name:'כובע בייסבול',h1:'כובע בייסבול',chips:['בייסבול','דד קאפ','סנאפבק','באקט','כובעי צמר'],
+ intro:'כובעי בייסבול עם מצחייה מעוגלת ורקמה, בעיצוב ישראלי: חביבי, מגן דוד, Piece Of God ועוד.',
+ h2:'כובע בייסבול עם אמירה',
+ body:'כובע בייסבול הוא כובע המצחייה הקלאסי: מצחייה מעוגלת, גוף בגובה בינוני וסגירה מתכווננת מאחור. בכתרליון כל כובע בייסבול מגיע עם רקמה: מילה, משפט או סמל עם אמירה ישראלית.',
+ links:['דד קאפ','כובע סנאפבק'],names:['Habibi','מגן דוד','Piece Of God','See All Good']},
+{k:'shirts',name:'ביגוד',h1:'ביגוד',chips:['הכל','חולצות','שרוול ארוך','פוטרים'],
+ intro:'חולצות טי, חולצות שרוול ארוך ופוטרים של כתרליון, וגם חולצה ופוטר בעיצוב אישי.',
+ h2:'הביגוד של כתרליון',
+ body:'הביגוד ממשיך את מה שהתחיל בכובעים: בגדים פשוטים ונוחים עם אמירה ישראלית. יש חולצות טי מכותנה של 230 גרם, חולצות שרוול ארוך ופוטרים בכמה צבעים, וחולצות עם הדפס, כמו פרח שושן צחור.',
+ links:['כובעים'],names:['פוטר שחור','חולצה ארוכה','שושן צחור','טישרט סגול'],shirt:1}
+];
+const cap='<svg viewBox="0 0 100 70"><path d="M12 48c0-22 14-36 34-36s32 14 32 34" fill="#2b2b2b"/><path d="M46 48c14 0 34-2 48 4-10 6-34 8-50 4z" fill="#1f1f1f"/><rect x="34" y="28" width="26" height="4" fill="#e9e3d3"/></svg>';
+const tee='<svg viewBox="0 0 100 90"><path d="M30 8l-22 14 10 16 10-6v50h44V32l10 6 10-16-22-14c-4 6-10 9-20 9s-16-3-20-9z" fill="#2b2b2b"/><rect x="40" y="36" width="20" height="4" fill="#e9e3d3"/></svg>';
+const page=(c,m)=>`
+<div class="bar">משלוח חינם מעל ₪249 <span>✱</span> איסוף עצמי מנחלת בנימין 13 <span>✱</span> עיצוב אישי</div>
+<div class="hdr"><div class="ic"><i></i><i></i></div>${m?'':'<div class="nav"><span>חנות</span><span>כובעים</span><span>עיצוב אישי</span><span>ביגוד</span><span>סיטונאות</span></div>'}<div class="logo">KETERLION</div></div>
+<div class="page">
+<div class="crumb">עמוד הבית / ${c.shirt?'':'סוג כובע / '}${c.name}</div>
+<div class="h1">${c.h1}</div>
+<p class="intro new">${c.intro}</p>
+<div class="chips">${c.chips.map(x=>`<span>${x}</span>`).join('')}</div>
+<div class="ship">משלוח חינם מעל ₪249 · איסוף עצמי מנחלת בנימין 13</div>
+<div class="grid">${c.names.slice(0,m?2:4).filter((x,i)=>x||i==0).map(x=>`<div class="card"><div class="img">${c.shirt?tee:cap}</div><div class="n">${x}</div><div class="p">₪</div><div class="btn">הוספה לסל</div></div>`).join('')}</div>
+<div class="more">… כל המוצרים בקטגוריה …</div>
+<div class="about new"><h2>${c.h2}</h2><p>${c.body}</p>
+<div class="links">${c.links.map(x=>`<a href="#">${x}</a>`).join('')}<a class="cta" href="#">${c.shirt?'חולצה בעיצוב אישי':'כובע בעיצוב אישי, גם כובע אחד'}</a></div></div>
+</div><div class="foot"></div>`;
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i?'false':'true'}">${c.name}</button>`).join('');
+const show=i=>{const c=C[i];document.getElementById('desk').innerHTML=page(c,0);document.getElementById('mob').innerHTML=page(c,1);tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i))};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+document.getElementById('tbl').innerHTML=C.map(c=>`<div class="row"><b>${c.name}</b><div class="t"><b>למעלה:</b> ${c.intro}</div><div><b>${c.h2}.</b> ${c.body} <span class="t">קישורים: ${c.links.join(', ')}, ${c.shirt?'חולצה בעיצוב אישי':'כובע בעיצוב אישי'}</span></div></div>`).join('');
+show(0);
+}
+</script>
+</body>
+</html>
