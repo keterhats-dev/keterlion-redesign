@@ -149,7 +149,7 @@ function kl_feed_item( $prod, $group, $title, $img, $b ) {
 	$now = (float) $prod->get_price();
 	if ( $reg <= 0 ) $reg = $now;
 	$st  = $prod->get_stock_status();
-	$av  = $st === 'instock' ? 'in_stock' : ( $st === 'onbackorder' ? 'backorder' : 'out_of_stock' );
+	$av  = $st === 'instock' ? 'in_stock' : 'out_of_stock'; // backorder דורש availability_date
 
 	$x  = '<item>';
 	$x .= '<g:id>' . kl_feed_x( $id ) . '</g:id>';
