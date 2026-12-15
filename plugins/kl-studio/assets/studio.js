@@ -485,7 +485,7 @@
     h += '<table class="kls-tiers"><thead><tr><th>כמות</th><th>מחיר לכובע</th><th>מה כלול</th></tr></thead><tbody>';
     var tps = Object.keys(TYPE_PRICE).map(function (k) { return TYPE_PRICE[k]; });
     h += '<tr class="' + (S.qty === 1 ? 'on' : '') + '"><td>1</td><td>' + money(base + Math.min.apply(null, tps)) + '–' + money(base + Math.max.apply(null, tps)).slice(C.currency.length) + '</td><td>לפי סוג העיצוב</td></tr>';
-    TIERS.forEach(function (t) { var on = S.qty >= t.min && S.qty <= t.max; h += '<tr class="' + (on ? 'on' : '') + '"><td>' + t.min + '–' + t.max + '</td><td>' + money(base + qAdd(t.min)) + '</td><td>עיצוב אחד</td></tr>'; });
+    TIERS.forEach(function (t) { var on = S.qty >= t.min && S.qty <= t.max; h += '<tr class="' + (on ? 'on' : '') + '"><td>' + (t.min === t.max ? t.min : t.min + '–' + t.max) + '</td><td>' + money(base + qAdd(t.min)) + '</td><td>עיצוב אחד</td></tr>'; });
     h += '</tbody></table>';
     var next = TIERS.find(function (t) { return t.min > S.qty; });
     if (next && active().length) { var save1 = perCap() - (base + qAdd(next.min) + EXTRA * (active().length - 1)); if (save1 > 0) h += '<p class="kls-nudge">עוד ' + (next.min - S.qty) + ' ' + (next.min - S.qty === 1 ? 'כובע' : 'כובעים') + ', וכל כובע יוצא זול ב-' + money(save1) + '.</p>'; }

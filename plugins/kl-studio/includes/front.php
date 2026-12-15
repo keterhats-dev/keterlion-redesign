@@ -1262,8 +1262,8 @@ html.embed #ideasTop{display:none}
      on one side or both. Sizes S–3XL, each a variation of the shirt product. On the site the colours, photos, sizes and stock
      come from the plugin (KLS_CFG.shirt.colors); here, the local photos. */
   var CAP_SIDES = SIDES.slice(), SHIRT_PRINT = 100, SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
-  var TIERS = [[2, 5, 50], [6, 9, 10], [10, 23, 0]]; // quantity: added to the cap price, one design included (the plugin's tiers)
-  var TTIERS = { gallery: [[2, 5, 40], [6, 9, 25], [10, 23, 0]], text: [[2, 5, 60], [6, 9, 35], [10, 23, 5]], logo: [[2, 5, 100], [6, 9, 50], [10, 23, 10]] }; // the same, by design type (the owner, 15.12.2026: logo 229 / 200 / 150 / 110)
+  var TIERS = [[2, 2, 50], [3, 5, 50], [6, 9, 10], [10, 23, 0]]; // quantity: added to the cap price, one design included (the plugin's tiers)
+  var TTIERS = { gallery: [[2, 2, 40], [3, 5, 30], [6, 9, 25], [10, 23, 0]], text: [[2, 2, 60], [3, 5, 50], [6, 9, 35], [10, 23, 5]], logo: [[2, 2, 100], [3, 5, 80], [6, 9, 50], [10, 23, 10]] }; // the same, by design type (the owner, 15.12.2026: logo 229 / 200 / 180 / 150 / 110)
   // on the site the prices come from the plugin's settings (3.12 test: they were fixed here, so a change there showed one price and charged another)
   if (CFG && CFG.price) { var cp = CFG.price; if (cp.type) Object.keys(ADD).forEach(function (k) { if (cp.type[k] != null) ADD[k] = +cp.type[k]; }); if (cp.extra != null) EXTRA = +cp.extra; if (cp.shirtPrint != null) SHIRT_PRINT = +cp.shirtPrint; if (cp.tiers && cp.tiers.length) TIERS = cp.tiers.map(function (t) { return [+t.min, +t.max, +t.add]; }); if (cp.typeTiers) Object.keys(cp.typeTiers).forEach(function (k) { var a = cp.typeTiers[k]; if (a && a.length) TTIERS[k] = a.map(function (t) { return [+t.min, +t.max, +t.add]; }); }); }
   function tierAdd(q, ty) { var T = (ty && TTIERS[ty]) || TIERS, a = null; T.forEach(function (t) { if (q >= t[0] && q <= t[1]) a = t[2]; }); if (a == null && T.length && q > T[T.length - 1][1]) a = T[T.length - 1][2]; return a == null ? 0 : a; }
@@ -1820,7 +1820,7 @@ html.embed #ideasTop{display:none}
     else if (name === 'sum') { // the quantity and the order in one sheet (the mockup's "הוספה לסל")
       // as in hatstore (3.12): a table of the price per cap by quantity, the chosen row black with arrows, then the quantity
       q = ['כמה כובעים?', 'אותו עיצוב. ככל שיותר, כל כובע זול יותר'];
-      h = '<table class="qtab"><tbody>' + [[1, 1, 'כובע אחד']].concat(TIERS.map(function (t) { return [t[0], t[1], t[0] + '–' + t[1] + ' כובעים']; })).map(function (t) {
+      h = '<table class="qtab"><tbody>' + [[1, 1, 'כובע אחד']].concat(TIERS.map(function (t) { return [t[0], t[1], t[0] === t[1] ? t[0] + ' כובעים' : t[0] + '–' + t[1] + ' כובעים']; })).map(function (t) {
           var save = S.qty, p, on = S.qty >= t[0] && S.qty <= t[1]; S.qty = t[0]; p = perCap(); S.qty = save;
           return '<tr class="' + (on ? 'on' : '') + '" data-qset="' + t[0] + '"><td class="a">' + (on ? '←' : '') + '</td><td>' + t[2] + '</td><td>₪' + p + ' לכובע</td><td class="a">' + (on ? '→' : '') + '</td></tr>';
         }).join('') + '</tbody></table>' + b2bHTML() +

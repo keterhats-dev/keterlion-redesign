@@ -10,8 +10,8 @@ function kls_defaults() {
 		'type_price'  => array( 'gallery' => 50, 'text' => 79, 'logo' => 129 ), // one cap: added to the cap price, by the dearest decoration
 		'extra'       => 35,              // every decorated side after the first, per cap
 		'shirt_print' => 100,             // the shirt's print, front, back or both (3.12.2026)
-		'tiers'       => '2-5:50, 6-9:10, 10-23:0', // quantity: added to the cap price, includes one decoration of any type
-		'type_tiers'  => array( 'gallery' => '2-5:40, 6-9:25, 10-23:0', 'text' => '2-5:60, 6-9:35, 10-23:5', 'logo' => '2-5:100, 6-9:50, 10-23:10' ), // the same by type; the dearest counts (the owner, 15.12.2026: logo 229 / 200 / 150 / 110)
+		'tiers'       => '2-2:50, 3-5:50, 6-9:10, 10-23:0', // quantity: added to the cap price, includes one decoration of any type
+		'type_tiers'  => array( 'gallery' => '2-2:40, 3-5:30, 6-9:25, 10-23:0', 'text' => '2-2:60, 3-5:50, 6-9:35, 10-23:5', 'logo' => '2-2:100, 3-5:80, 6-9:50, 10-23:10' ), // the same by type; the dearest counts (the owner, 15.12.2026: logo 229 / 200 / 180 / 150 / 110)
 		'max_qty'     => 23,
 		'text_max'    => 18,
 		'min_letter'  => 0.8,             // cm
