@@ -49,16 +49,53 @@ add_filter( 'elementor/widget/render_content', function ( $content, $widget ) {
 		return $content . '<p class="kl-intro">' . esc_html( $intros[ $term->term_id ] ) . '</p>';
 	}
 	if ( 'woocommerce-archive-products' === $name ) {
-		$about = kl_cat_about();
-		if ( empty( $about[ $term->term_id ] ) ) { return $content; }
-		list( $h2, $links, $cta ) = $about[ $term->term_id ];
-		$a = '';
-		foreach ( $links as $l ) { $a .= '<a href="' . esc_url( home_url( $l[1] ) ) . '">' . esc_html( $l[0] ) . '</a>'; }
-		$a .= '<a class="kl-cta" href="' . esc_url( home_url( $cta[1] ) ) . '">' . esc_html( $cta[0] ) . '</a>';
-		return $content . '<div class="kl-about"><h2>' . esc_html( $h2 ) . '</h2><p>' . esc_html( wp_strip_all_tags( term_description( $term ) ) ) . '</p><p class="kl-links">' . $a . '</p></div>';
+		return $content . kl_cat_about_html( $term->term_id );
 	}
 	return $content;
 }, 10, 2 );
+
+/* התוכן הפנימי של הבלוק (כותרת, פסקה, קישורים), או מחרוזת ריקה לקטגוריה שאין לה טקסט */
+function kl_cat_about_inner( $term_id ) {
+	$about = kl_cat_about();
+	if ( empty( $about[ $term_id ] ) ) { return ''; }
+	list( $h2, $links, $cta ) = $about[ $term_id ];
+	$a = '';
+	foreach ( $links as $l ) { $a .= '<a href="' . esc_url( home_url( $l[1] ) ) . '">' . esc_html( $l[0] ) . '</a>'; }
+	$a .= '<a class="kl-cta" href="' . esc_url( home_url( $cta[1] ) ) . '">' . esc_html( $cta[0] ) . '</a>';
+	return '<h2>' . esc_html( $h2 ) . '</h2><p>' . esc_html( wp_strip_all_tags( term_description( $term_id, 'product_cat' ) ) ) . '</p><p class="kl-links">' . $a . '</p>';
+}
+function kl_cat_about_html( $term_id ) {
+	$in = kl_cat_about_inner( $term_id );
+	return $in ? '<div class="kl-about">' . $in . '</div>' : '';
+}
+
+/* 15.12: סינון הכובעים (kl-hat-filters) מחליף סוג כובע בלי לטעון את העמוד מחדש (history.pushState).
+   כאן מחליפים גם את שורת הפתיחה ואת הבלוק לפי הכתובת החדשה, ומסתירים אותם כשאין טקסט (כל הכובעים, סוג + קולקציה). */
+add_action( 'wp_footer', function () {
+	if ( ! function_exists( 'is_product_category' ) || ! is_product_category() ) { return; }
+	$map = array();
+	foreach ( kl_cat_intros() as $id => $intro ) {
+		$t = get_term( $id, 'product_cat' );
+		if ( ! $t || is_wp_error( $t ) ) { continue; }
+		$map[ urldecode( $t->slug ) ] = array( 'i' => $intro, 'a' => kl_cat_about_inner( $id ) );
+	}
+	?>
+<script id="kl-category-intro-js">
+(function(){
+var M=<?php echo wp_json_encode( $map ); ?>;
+function el(sel,parentSel,tag,cls){ var e=document.querySelector(sel); if(e) return e; var p=document.querySelector(parentSel); if(!p) return null; e=document.createElement(tag); e.className=cls; p.appendChild(e); return e; }
+function apply(){
+  var s=decodeURIComponent(location.pathname).split('/').filter(Boolean), d=M[s[s.length-1]]||null;
+  var i=el('.kl-intro','.elementor-widget-theme-archive-title .elementor-widget-container, .elementor-widget-theme-archive-title','p','kl-intro');
+  if(i){ i.textContent=d?d.i:''; i.hidden=!d; }
+  var a=el('.kl-about','.elementor-element-11c6bb9 .elementor-widget-container, .elementor-element-11c6bb9','div','kl-about');
+  if(a){ a.innerHTML=d?d.a:''; a.hidden=!d; }
+}
+var push=history.pushState; history.pushState=function(){ var r=push.apply(this,arguments); try{ apply(); }catch(e){} return r; };
+})();
+</script>
+	<?php
+} );
 
 add_action( 'wp_head', function () {
 	if ( ! function_exists( 'is_product_category' ) || ! is_product_category() ) { return; }
