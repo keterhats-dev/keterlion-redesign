@@ -2011,8 +2011,12 @@ html.embed #ideasTop{display:none}
     if (mk && PRICE[mk] && cur().shape !== mk) { var sv = VAR.find(function (v) { return v.shape === mk && v.slug === 'white'; }) || VAR.find(function (v) { return v.shape === mk; }); setVariant(sv.id); S.capTab = mk; render(true); }
     // ?make=cap: the cap on the custom-design page opens a cap, also after a shirt was designed here (UX review 6.12: it reopened the shirt)
     if (/[?&]make=cap/.test(location.search) && isShirt()) { var cv = VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR.find(function (v) { return !isShirt(v); }); setVariant(cv.id); S.capTab = cv.shape; render(true); }
+    // ?v=22565 (&size=M): opened from the custom-design page's block (15.12), with the product, colour and size chosen there
+    var pv = +((location.search.match(/[?&]v=(\d+)(?:&|$)/) || [])[1]), pz = (location.search.match(/[?&]size=([A-Za-z0-9]+)(?:&|$)/) || [])[1];
+    var tv = pv && VAR.find(function (v) { return v.id === pv; });
+    if (tv) { if (tv.id !== S.variant) setVariant(tv.id); S.capTab = tv.shape; S.capChosen = true; if (pz && isShirt(tv) && tv.stock[pz]) S.size = pz; render(true); }
     // the link did its work: a reload keeps what the customer chose since (a shirt or a cap), not the link's product
-    if (/[?&]make=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])make=[^&]*&?/, '$1').replace(/[?&]$/, ''));
+    if (/[?&](make|v|size)=/.test(location.search) && history.replaceState) { var qs = new URLSearchParams(location.search); ['make', 'v', 'size'].forEach(function (k) { qs.delete(k); }); qs = qs.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); }
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { if ($('loading')) $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; else toast('משהו השתבש. נסו לרענן את הדף.'); });

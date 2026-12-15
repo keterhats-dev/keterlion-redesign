@@ -71,32 +71,65 @@ function kls_shirt_info() {
 }
 
 /**
- * The custom-design page (3.12.2026, the owner approved mockup v5: "כן, לבנות"): a narrow photo strip, then two big ways in,
- * a cap (the tool, full screen) or a shirt; under them the sliders, small, so they don't take over the screen. The sliders are
- * drawn from the tool's own lists (window.klsTiles in a hidden frame) and a tap opens that cap in the tool.
+ * What the custom-design page offers (15.12.2026): the caps by cut and the garments, each colour in stock with its photo and
+ * price, so the block on the page is drawn at once (no wait for the tool). The ids are what the tool opens with (?v=).
+ */
+function kls_landing_data() {
+	$model = kls_cap_model();
+	$s     = kls_settings();
+	$caps  = array();
+	foreach ( kls_variants() as $v ) {
+		if ( ! $v['stock'] ) {
+			continue;
+		}
+		$k = $v['shape'];
+		if ( ! isset( $caps[ $k ] ) ) {
+			$caps[ $k ] = array( 'k' => $k, 'name' => $model['shapes'][ $k ]['name'] ?? $k, 'price' => (float) $v['price'], 'colors' => array() );
+		}
+		$caps[ $k ]['price']    = min( $caps[ $k ]['price'], (float) $v['price'] );
+		$caps[ $k ]['colors'][] = array( 'id' => $v['id'], 'name' => $v['name'], 'hex' => $v['hex'], 'img' => $v['img']['front'], 'price' => (float) $v['price'] );
+	}
+	$garm = array();
+	foreach ( kls_garments() as $g => $info ) {
+		$cols = array();
+		foreach ( kls_shirt_colors( $g ) as $c ) {
+			if ( ! $c['sizes'] || ! array_filter( $c['stock'] ) ) {
+				continue;
+			}
+			$cols[] = array( 'id' => (int) reset( $c['sizes'] ), 'name' => $c['name'], 'hex' => $c['hex'], 'img' => $c['img']['front'], 'back' => $c['img']['back'], 'price' => (float) $c['price'], 'prices' => $c['prices'], 'stock' => $c['stock'] );
+		}
+		if ( $cols ) {
+			$garm[] = array( 'k' => $g, 'name' => $info['name'], 'colors' => $cols );
+		}
+	}
+	return array(
+		'caps'       => array_values( $caps ),
+		'garments'   => $garm,
+		'embroidery' => (float) min( $s['type_price'] ), // the cheapest embroidery, shown as "+ רקמה מ-₪…"
+		'print'      => (float) $s['shirt_print'],
+	);
+}
+
+/**
+ * The custom-design page. 15.12.2026 (the owner: "כן, להעלות"): one block in the old custom page's style, pick what to design,
+ * the cut, colour and size, and "התחילו לעצב" opens the tool full screen with it (?v=, ?size=). Under it the sliders, small.
+ * The sliders are drawn from the tool's own lists (window.klsTiles in a hidden frame) and a tap opens that cap in the tool.
+ * (3.12–15.12 it was a photo strip and two big ways in, a cap or a shirt.)
  */
 function kls_shortcode() {
 	if ( ! function_exists( 'WC' ) ) {
 		return '';
 	}
-	$photo = apply_filters( 'kls_landing_photo', kls_media_url( 'kl-landing-embroidery' ) );
 	$shirt = kls_shirt_info();
 	if ( $shirt['colors'] ) { // the shirt opens in our tool now (3.12), not in the Zakeke page
 		$shirt['url'] = add_query_arg( array( 'kiosk' => '1', 'make' => 'shirt' ), get_permalink() );
 	}
-	$min   = PHP_INT_MAX; // the cheapest cap with the cheapest embroidery (a design from the book)
-	foreach ( kls_variants() as $v ) {
-		$min = min( $min, (float) $v['price'] );
-	}
 	$repl = array(
-		'{{PHOTO}}'     => esc_url( $photo ),
+		'{{DATA}}'      => wp_json_encode( kls_landing_data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ),
+		'{{KIOSKBASE}}' => esc_url( add_query_arg( 'kiosk', '1', get_permalink() ) ),
 		'{{TOOL}}'      => esc_url( add_query_arg( 'embed', '1', get_permalink() ) ),
 		'{{KIOSK}}'     => esc_url( add_query_arg( array( 'kiosk' => '1', 'make' => 'cap' ), get_permalink() ) ),
-		'{{CAPIMG}}'    => esc_url( KLS_URL . 'assets/caps/22565-front.jpg' ),
-		'{{CAPFROM}}'   => PHP_INT_MAX === $min ? '' : ' · מ-₪' . (int) ( $min + min( kls_settings()['type_price'] ) ),
 		'{{SHIRT}}'     => esc_url( $shirt['url'] ),
-		'{{SHIRTIMG}}'  => esc_url( $shirt['imgs'] ? $shirt['imgs'][0] : '' ),
-		'{{SHIRTPR}}'   => (int) $shirt['total'],
 		'{{SHIRTIMGS}}' => implode( '', array_map( function ( $u ) use ( $shirt ) { return '<a class="card" href="' . esc_url( $shirt['url'] ) . '"><span class="img"><img src="' . esc_url( $u ) . '" alt="" loading="lazy"></span></a>'; }, $shirt['imgs'] ) ),
 	);
 	return strtr( kls_landing_html(), $repl );
@@ -106,31 +139,88 @@ function kls_landing_html() {
 	return <<<'KLSLANDING'
 <div class="kll" dir="rtl">
 <style>
-body.kls-page .page-header,body.kls-page .entry-title{display:none} /* the strip is the page title */
+body.kls-page .page-header,body.kls-page .entry-title{display:none} /* the block has its own title */
 body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll{--ink:#171717;--gold:#AE8E42;--cream:#F4EEE1;--line:#DDD3BD;--sub:#6B6B69;--muted:#BDB7AA;font-family:Heebo,system-ui,sans-serif;color:var(--ink);margin:0 calc(50% - 50vw);width:100vw;overflow:hidden}
 .kll *{box-sizing:border-box}.kll a{color:inherit;text-decoration:none}
 .kll .w{max-width:1240px;margin:0 auto;padding:0 16px}
-.kll .strip{position:relative;height:118px;overflow:hidden;background:var(--ink);color:#fff}
-.kll .strip>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-.kll .strip::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(23,23,23,.92) 0%,rgba(23,23,23,.55) 55%,rgba(23,23,23,.1) 100%)}
-.kll .strip .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center}
-.kll .eb{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.18em;color:var(--cream)}.kll .eb::before{content:"";width:26px;height:3px;background:var(--gold)}
-.kll .strip h1{font-weight:900;font-size:28px;line-height:1;margin:6px 0 0;letter-spacing:-.02em;color:#fff}.kll h1 i,.kll h2 i{font-style:normal;color:var(--gold)}
-/* the two ways in */
-.kll .pick{padding:18px 0 4px}
-.kll .pick h2{font-weight:900;font-size:24px;line-height:1;margin:0;letter-spacing:-.02em}
-.kll .pick>p{margin:6px 0 14px;color:var(--sub);font-size:14px}
-.kll .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kll .go{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);background:#fff}
-.kll .go .im{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:#fff}
-.kll .go .im img{width:92%;height:92%;object-fit:contain;display:block}
-.kll .go .tx{padding:10px 10px 12px;border-top:1px solid var(--line);margin-top:auto}
-.kll .go b{display:block;font-weight:900;font-size:20px;line-height:1.1}
-.kll .go small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
-.kll .go .btn{margin-top:10px;background:var(--ink);color:#fff;border-radius:4px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:700;font-size:15px}
-.kll .go .btn span{width:26px;height:26px;background:#fff;color:var(--ink);border-radius:4px;display:grid;place-items:center;font-size:14px}
-.kll .go .new{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;padding:3px 8px;z-index:1}
+/* the one block (15.12.2026, the owner: "כן, להעלות"): the old custom-design page's style, the start goes into the tool */
+.kll .one{padding:26px 0 8px}
+.kll .one h1{font-size:40px;font-weight:900;line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}
+.kll .one h1 i,.kll .one h2 i{font-style:normal;color:var(--gold)}
+.kll .one .sub{font-size:17px;font-weight:500;color:var(--sub);margin:0 0 18px}
+.kll .one .lbl{font-weight:900;font-size:15px;margin:0 0 10px}
+.kll .one .lbl span{color:var(--sub);font-weight:500}
+.kll .kl-tag{display:inline-block;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;padding:1px 7px;line-height:1.6}
+.kll .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 24px}
+.kll .kind{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink);text-align:right}
+.kll .kind img{width:56px;height:56px;object-fit:contain;flex:0 0 56px}
+.kll .kind b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+.kll .kind small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.kll .kind .kl-tag{position:absolute;top:-10px;left:10px}
+.kll .kind .ck{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center}
+.kll .kind.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kll .kind.on .ck{display:grid}
+.kll .kind.on .kl-tag{display:none}
+.kll .kind:hover{border-color:var(--ink)}
+.kll .main{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:start}
+.kll .main>.opts{grid-column:1;grid-row:1}.kll .main>.pv{grid-column:2;grid-row:1} /* RTL: the options on the right, the product on the left */
+.kll .pv{position:relative;aspect-ratio:1/1;border:1px solid #EEE9DD;display:grid;place-items:center;background:#fff}
+.kll .pv img{width:86%;height:86%;object-fit:contain;transition:opacity .18s}
+.kll .pv img.out{opacity:0}
+.kll .chip{position:absolute;top:12px;right:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;display:flex;align-items:center;gap:8px}
+.kll .chip i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+.kll .side{position:absolute;top:12px;left:12px;display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.kll .side:empty{display:none}
+.kll .side button{border:0;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer}
+.kll .side button.on{background:var(--ink);color:#fff}
+.kll .opts h2{font-size:28px;font-weight:900;margin:0 0 4px;line-height:1.1}
+.kll .opts .what{font-size:15px;color:var(--sub);margin:0 0 20px}
+.kll .step{margin-bottom:20px}
+.kll .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kll .seg button{min-height:52px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.kll .seg button b{font-size:16px;font-weight:700}
+.kll .seg button em{font-style:normal;font-size:14px}
+.kll .seg button.on{background:var(--ink);color:#fff}
+.kll .hint{font-size:13px;color:var(--sub);margin-top:6px}
+.kll .colors{display:flex;flex-wrap:wrap;gap:9px}
+.kll .color{position:relative;width:42px;height:42px;border-radius:50%;border:0;padding:3px;background:#fff;box-shadow:inset 0 0 0 1px #CFC6B2;cursor:pointer;flex:0 0 42px}
+.kll .color i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.kll .color.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.kll .sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.kll .size{min-height:46px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0}
+.kll .size.on{background:var(--ink);color:#fff}
+.kll .size:disabled{border-color:#D6D6D3;color:#BDBDBA;cursor:default;text-decoration:line-through}
+.kll .bar{display:flex;align-items:center;gap:16px;margin-top:6px}
+.kll .price{font-size:24px;font-weight:900;white-space:nowrap}
+.kll .price small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.kll .start{flex:1;max-width:340px;min-height:58px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.kll .start:disabled{background:#BDBDBA;border-color:#BDBDBA;cursor:default}
+.kll .list{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;line-height:2}
+.kll button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:900px){.kll .main{gap:28px}}
+@media (max-width:767px){
+  .kll .one{padding-top:18px}
+  .kll .one h1{font-size:30px}
+  .kll .one .sub{font-size:15px;margin-bottom:14px}
+  .kll .kinds{gap:6px;margin-bottom:14px}
+  .kll .kind{flex-direction:column;gap:2px;padding:6px 4px 7px;text-align:center}
+  .kll .kind img{width:52px;height:52px;flex-basis:auto}
+  .kll .kind b{font-size:13px}
+  .kll .kind small{display:none}
+  .kll .kind .kl-tag{top:-9px;left:auto;right:3px;font-size:10px;padding:0 5px}
+  .kll .kind .ck{top:3px;left:3px;width:16px;height:16px;font-size:9px}
+  .kll .main{display:block}
+  .kll .pv{margin-bottom:16px}
+  .kll .opts h2,.kll .opts .what{display:none}
+  .kll .colors{flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+  .kll .colors::-webkit-scrollbar{display:none}
+  .kll .color{width:38px;height:38px;flex-basis:38px}
+  .kll .sizes{gap:5px}
+  .kll .size{min-height:44px;font-size:13px}
+  .kll .bar{position:sticky;bottom:0;z-index:5;background:#fff;padding:10px 0 12px;border-top:1px solid var(--line);margin-top:0}
+  .kll .start{max-width:none}
+}
 .kll .sticker{position:absolute;top:-10px;left:-6px;width:62px;height:62px;border-radius:50%;background:var(--ink);color:#fff;font:400 12px/1.05 'Suez One',serif;display:grid;place-items:center;text-align:center;transform:rotate(-12deg);z-index:2}
 .kll .facts{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:14px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--sub)}
 .kll .facts span{display:flex;align-items:center;gap:5px}.kll .facts span::before{content:"✱";color:var(--gold);font-size:11px}
@@ -153,15 +243,115 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .hidden-tool{position:fixed;width:390px;height:700px;left:0;top:0;border:0;visibility:hidden;pointer-events:none;z-index:-1} /* loaded only to draw the sliders */
 @media (min-width:821px){.kll .w{padding:0 20px}.kll .strip{height:160px}.kll .strip h1{font-size:40px}.kll .pick{padding-top:28px}.kll .pick h2{font-size:32px}.kll .two{max-width:640px;gap:16px}.kll .go .im{aspect-ratio:4/3}.kll .facts{max-width:640px}.kll .card{flex-basis:150px}.kll .rail{margin:0;padding:0 0 6px}.kll .cats{margin:0 0 8px;padding:0}}
 </style>
-<section class="strip"><img src="{{PHOTO}}" alt=""><div class="w in"><div class="eb">עיצוב אישי</div><h1>מה שבראש שלך,<br>על הראש שלך<i>.</i></h1></div></section>
 <div class="w">
-  <section class="pick"><h2>מה מעצבים<i>?</i></h2><p>בוחרים מוצר ונכנסים לכלי. רואים הכול על המוצר לפני שמזמינים.</p>
-    <div class="two">
-      <a class="go" href="{{KIOSK}}"><span class="sticker">גם כובע<br>אחד</span><span class="im"><img src="{{CAPIMG}}" alt=""></span><span class="tx"><b>כובע</b><small>רקמה{{CAPFROM}}</small><span class="btn">לעצב כובע <span>←</span></span></span></a>
-      <a class="go" href="{{SHIRT}}"><span class="new">חדש</span><span class="im"><img src="{{SHIRTIMG}}" alt=""></span><span class="tx"><b>חולצה</b><small>הדפסה בצבע מלא · ₪{{SHIRTPR}}</small><span class="btn">לעצב חולצה <span>←</span></span></span></a>
+<section class="one" id="kll-one">
+  <h1>עיצוב אישי<i>.</i></h1>
+  <p class="sub">הלוגו או הטקסט שלכם, גם פריט אחד</p>
+  <div class="lbl">מה מעצבים?</div>
+  <div class="kinds" role="radiogroup" aria-label="מה מעצבים"></div>
+  <div class="main">
+    <div class="pv"><img id="kll-img" alt=""><div class="chip"><i id="kll-dot"></i><span id="kll-cname"></span></div><div class="side" id="kll-side"></div></div>
+    <div class="opts">
+      <h2><span id="kll-title"></span><i>.</i></h2>
+      <p class="what" id="kll-what"></p>
+      <div id="kll-steps"></div>
+      <div class="bar"><div class="price" id="kll-price"></div><button type="button" class="start" id="kll-go"></button></div>
+      <div class="list">✓ בלי מינימום, גם פריט אחד<br>✓ מוכן תוך 2 ימי עסקים<br>✓ סקיצה ב-WhatsApp לאישור לפני שמתחילים</div>
     </div>
-    <div class="facts"><span>מוכן תוך 2 ימי עסקים</span><span>סקיצה ב-WhatsApp לפני</span><span>נחלת בנימין 13</span></div>
-  </section>
+  </div>
+</section>
+</div>
+<script>
+(function () {
+  // the products, prices and stock come from the site (kls_landing_data); "התחילו לעצב" opens the tool with that product
+  var D = {{DATA}}, BASE = '{{KIOSKBASE}}'.replace(/&(amp|#038);/g, '&');
+  var DESC = { dad: 'גזרה נמוכה ורכה', baseball: 'גזרה גבוהה ומובנית' };
+  var LONG = { ls: 'חולצת שרוול ארוך' };
+  var root = document.getElementById('kll-one'); if (!root || !D) return;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var kinds = [];
+  if (D.caps.length) kinds.push({ k: 'cap', n: 'כובע', small: D.caps.map(function (c) { return c.name; }).join(' או '), img: D.caps[0].colors[black(D.caps[0].colors)].img });
+  D.garments.forEach(function (g, i) { kinds.push({ k: g.k, n: g.name, small: 'הדפס בחזית ובגב', img: g.colors[black(g.colors)].img, isNew: g.k !== 'shirt', gi: i }); });
+  if (!kinds.length) { root.hidden = true; return; }
+  function black(list) { var i = list.map(function (c) { return c.name; }).indexOf("שחור"); return i < 0 ? 0 : i; } // black first, as in the tool
+  var st = { k: kinds[0].k, shape: 0, c: D.caps.length ? black(D.caps[0].colors) : 0, g: 0, side: "front", size: null };
+  var kw = root.querySelector('.kinds');
+  kinds.forEach(function (it) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'kind'; b.dataset.k = it.k; b.setAttribute('role', 'radio');
+    b.innerHTML = (it.isNew ? '<span class="kl-tag">חדש</span>' : '') + '<span class="ck">✓</span><img src="' + esc(it.img) + '" alt=""><span><b>' + esc(it.n) + '</b><small>' + esc(it.small) + '</small></span>';
+    b.onclick = function () { if (st.k === it.k) return; st.k = it.k; st.c = black(it.gi != null ? D.garments[it.gi].colors : D.caps[st.shape].colors); st.side = 'front'; st.size = null; if (it.gi != null) st.g = it.gi; render(); };
+    kw.appendChild(b);
+  });
+  function setImg(src, alt) {
+    var img = $('kll-img'); if (img.dataset.src === src) return;
+    img.dataset.src = src; img.classList.add('out');
+    var pre = new Image(); pre.onload = pre.onerror = function () { if (img.dataset.src !== src) return; img.src = src; img.alt = alt; requestAnimationFrame(function () { img.classList.remove("out"); }); }; pre.src = src; // a later pick wins
+  }
+  function colorRow(list, cur, pick) {
+    var w = document.createElement('div'); w.className = 'colors'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'צבע');
+    list.forEach(function (c, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'color' + (i === cur ? ' on' : '');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === cur); b.setAttribute('aria-label', c.name); b.title = c.name;
+      b.innerHTML = '<i style="background:' + esc(c.hex) + '"></i>'; b.onclick = function () { pick(i); }; w.appendChild(b);
+    });
+    return w;
+  }
+  function step(label, el) { var s = document.createElement('div'); s.className = 'step'; s.innerHTML = '<div class="lbl">' + label + '</div>'; s.appendChild(el); return s; }
+  function go(id, size) { location.href = BASE + (BASE.indexOf('?') < 0 ? '?' : '&') + 'v=' + id + (size ? '&size=' + encodeURIComponent(size) : ''); }
+  function render() {
+    kw.querySelectorAll('.kind').forEach(function (b) { var on = b.dataset.k === st.k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    var steps = $('kll-steps'), sd = $('kll-side'), btn = $('kll-go'); steps.innerHTML = ''; sd.innerHTML = '';
+    if (st.k === 'cap') {
+      var sh = D.caps[st.shape], c = sh.colors[st.c];
+      $('kll-title').textContent = 'כובע בעיצוב אישי'; $('kll-what').textContent = kinds[0].small;
+      if (D.caps.length > 1) {
+        var seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'radiogroup');
+        D.caps.forEach(function (s, i) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = i === st.shape ? 'on' : '';
+          b.innerHTML = '<b>' + esc(s.name) + '</b><em>₪' + Math.round(s.price) + '</em>';
+          b.onclick = function () { var name = sh.colors[st.c].name; st.shape = i; var j = s.colors.map(function (x) { return x.name; }).indexOf(name); st.c = j < 0 ? 0 : j; render(); };
+          seg.appendChild(b);
+        });
+        var s1 = step('1. בוחרים גזרה', seg);
+        if (DESC[sh.k]) { var h = document.createElement('div'); h.className = 'hint'; h.textContent = DESC[sh.k]; s1.appendChild(h); }
+        steps.appendChild(s1);
+      }
+      steps.appendChild(step((D.caps.length > 1 ? '2. ' : '1. ') + 'בוחרים צבע <span>· ' + esc(c.name) + '</span>', colorRow(sh.colors, st.c, function (i) { st.c = i; render(); })));
+      setImg(c.img, sh.name + ', ' + c.name);
+      $('kll-dot').style.background = c.hex; $('kll-cname').textContent = sh.name + ' · ' + c.name;
+      $('kll-price').innerHTML = '₪' + Math.round(c.price) + (D.embroidery ? '<small>+ רקמה מ-₪' + Math.round(D.embroidery) + '</small>' : '');
+      btn.disabled = false; btn.textContent = 'התחילו לעצב ←';
+      btn.onclick = function () { go(c.id); };
+    } else {
+      var g = D.garments[st.g], gc = g.colors[st.c];
+      $('kll-title').textContent = (LONG[g.k] || g.name) + ' בעיצוב אישי'; $('kll-what').textContent = (LONG[g.k] || g.name) + ' · הדפס בחזית ובגב';
+      [['front', 'חזית'], ['back', 'גב']].forEach(function (s) {
+        if (s[0] === 'back' && !gc.back) return;
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = s[1]; b.className = st.side === s[0] ? 'on' : '';
+        b.onclick = function () { st.side = s[0]; render(); }; sd.appendChild(b);
+      });
+      steps.appendChild(step('1. בוחרים צבע <span>· ' + esc(gc.name) + '</span>', colorRow(g.colors, st.c, function (i) { st.c = i; if (st.size && !g.colors[i].stock[st.size]) st.size = null; render(); })));
+      var sz = document.createElement('div'); sz.className = 'sizes'; sz.setAttribute('role', 'radiogroup');
+      Object.keys(gc.stock).forEach(function (s) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (st.size === s ? ' on' : ''); b.textContent = s;
+        if (!gc.stock[s]) { b.disabled = true; b.setAttribute('aria-label', s + ' אזל'); }
+        b.onclick = function () { st.size = s; render(); }; sz.appendChild(b);
+      });
+      steps.appendChild(step('2. בוחרים מידה' + (st.size ? ' <span>· ' + esc(st.size) + '</span>' : ''), sz));
+      setImg(st.side === 'back' && gc.back ? gc.back : gc.img, g.name + ', ' + gc.name);
+      $('kll-dot').style.background = gc.hex; $('kll-cname').textContent = g.name + ' · ' + gc.name;
+      var p = st.size && gc.prices && gc.prices[st.size] ? gc.prices[st.size] : gc.price;
+      $('kll-price').innerHTML = '₪' + Math.round(p) + (D.print ? '<small>+ ₪' + Math.round(D.print) + ' הדפס</small>' : '');
+      btn.disabled = !st.size; btn.textContent = st.size ? 'התחילו לעצב ←' : 'בחרו מידה';
+      btn.onclick = function () { if (st.size) go(gc.id, st.size); };
+    }
+  }
+  render();
+})();
+</script>
+<div class="w">
   <section class="sec"><div class="hd"><h3>נרקמו אצלנו לאחרונה</h3></div><div class="rail" id="kll-real"><div class="wait">טוענים…</div></div></section>
   <section class="sec"><div class="hd"><h3>השראה מספר הרקמות</h3></div><div class="cats" id="kll-cats"></div><div class="rail" id="kll-ideas"><div class="wait">טוענים…</div></div></section>
   <section class="sec"><div class="hd"><h3>חולצות שהדפסנו</h3><a class="more" href="{{SHIRT}}">לעצב חולצה</a></div><div class="rail">{{SHIRTIMGS}}</div></section>
@@ -949,13 +1139,13 @@ html.embed #ideasTop{display:none}
    column, the cap big, and a panel always open beside it (no sheet from below, no bar of three): what you design is in the
    panel, the tabs above its content, and the price with "add to cart" always at its foot */
 @media (min-width:900px){
-  .app{display:grid;grid-template-columns:100px minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:none;margin:0;column-gap:0}
+  .app{display:grid;grid-template-columns:440px minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:none;margin:0;column-gap:0}
   .app>.brand{grid-column:1/-1;grid-row:1}
-  .app>.thumbs{grid-column:1;grid-row:2/5;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;padding:22px 14px}
+  .app>.thumbs{grid-column:3;grid-row:2/5;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;padding:22px 14px}
   .app>.thumbs button{flex:none;width:68px;max-width:none;height:68px;border-bottom:0;border-radius:6px}
   .app>.stagew{grid-column:2;grid-row:2/5;min-height:0}
   .stagew>.top{inset:16px auto auto 16px}
-  .app>.sheetp{grid-column:3;grid-row:2;position:relative;left:auto;right:auto;bottom:auto;display:flex;max-height:none;height:auto;min-height:0;margin:0;border-radius:0;box-shadow:none;border-inline-start:1px solid var(--line);transform:none!important;transition:none;z-index:1}
+  .app>.sheetp{grid-column:1;grid-row:2;position:relative;left:auto;right:auto;bottom:auto;display:flex;max-height:none;height:auto;min-height:0;margin:0;border-radius:0;box-shadow:none;border-inline-end:1px solid var(--line);transform:none!important;transition:none;z-index:1}
   .app[data-step=view]>.sheetp{display:flex}
   .app[data-step=cap]>.sheetp,.app[data-step=sum]>.sheetp{max-height:none;height:auto}
   .app[data-step=sum]>.sheetp{grid-row:2/5}
@@ -966,9 +1156,9 @@ html.embed #ideasTop{display:none}
   .app>.sheetp .tiles{order:3;flex:1;min-height:0;overflow-y:auto;padding:14px 28px 20px}
   .app>.sheetp .bar{order:4;padding:12px 28px 18px}
   .app>.sheetp .sdone{top:22px;left:24px}
-  .app>.below,.app:not([data-step=view])>.below{grid-column:3;grid-row:3;display:flex;padding:14px 28px 4px;border-inline-start:1px solid var(--line);border-top:1px solid var(--line)}
+  .app>.below,.app:not([data-step=view])>.below{grid-column:1;grid-row:3;display:flex;padding:14px 28px 4px;border-inline-end:1px solid var(--line);border-top:1px solid var(--line)}
   .app>.below .links{display:none}
-  .app>.bar3,.app:not([data-step=view])>.bar3{grid-column:3;grid-row:4;display:block;height:auto;padding:8px 28px 20px;border:0;border-inline-start:1px solid var(--line)}
+  .app>.bar3,.app:not([data-step=view])>.bar3{grid-column:1;grid-row:4;display:block;height:auto;padding:8px 28px 20px;border:0;border-inline-end:1px solid var(--line)}
   .app>.bar3 #bmore,.app>.bar3 #bcap{display:none}
   .app>.bar3 .buy{width:100%;height:54px;border-radius:4px}
   .app[data-step=sum]>.below,.app[data-step=sum]>.bar3{display:none}
@@ -2353,8 +2543,12 @@ html.embed #ideasTop{display:none}
     if (mk && PRICE[mk] && cur().shape !== mk) { var sv = VAR.find(function (v) { return v.shape === mk && v.slug === 'white'; }) || VAR.find(function (v) { return v.shape === mk; }); setVariant(sv.id); S.capTab = mk; render(true); }
     // ?make=cap: the cap on the custom-design page opens a cap, also after a shirt was designed here (UX review 6.12: it reopened the shirt)
     if (/[?&]make=cap/.test(location.search) && isShirt()) { var cv = VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }) || VAR.find(function (v) { return !isShirt(v); }); setVariant(cv.id); S.capTab = cv.shape; render(true); }
+    // ?v=22565 (&size=M): opened from the custom-design page's block (15.12), with the product, colour and size chosen there
+    var pv = +((location.search.match(/[?&]v=(\d+)(?:&|$)/) || [])[1]), pz = (location.search.match(/[?&]size=([A-Za-z0-9]+)(?:&|$)/) || [])[1];
+    var tv = pv && VAR.find(function (v) { return v.id === pv; });
+    if (tv) { if (tv.id !== S.variant) setVariant(tv.id); S.capTab = tv.shape; S.capChosen = true; if (pz && isShirt(tv) && tv.stock[pz]) S.size = pz; render(true); }
     // the link did its work: a reload keeps what the customer chose since (a shirt or a cap), not the link's product
-    if (/[?&]make=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])make=[^&]*&?/, '$1').replace(/[?&]$/, ''));
+    if (/[?&](make|v|size)=/.test(location.search) && history.replaceState) { var qs = new URLSearchParams(location.search); ['make', 'v', 'size'].forEach(function (k) { qs.delete(k); }); qs = qs.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); }
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
     if (back && done().length) toast('המשכנו מאיפה שעצרתם');
   }).catch(function () { if ($('loading')) $('loading').textContent = 'לא הצלחנו לטעון. נסו לרענן.'; else toast('משהו השתבש. נסו לרענן את הדף.'); });
