@@ -995,17 +995,20 @@ html.embed #ideasTop{display:none}
   function perCap() {
     var v = cur(), l = done(); if (!l.length) return v.price || PRICE[v.shape];
     if (isShirt(v)) return shirtBase(v) + SHIRT_PRINT; // the shirt: one price for the print, front, back or both, at any quantity
-    var first = S.qty === 1 ? Math.max.apply(null, l.map(function (s) { return typePrice(S.items[s]); })) : tierAdd(S.qty);
-    return (v.price || PRICE[v.shape]) + first + EXTRA * (l.length - 1);
+    if (S.qty === 1) return (v.price || PRICE[v.shape]) + oneCost(l.map(function (s) { return S.items[s].type; }));
+    return (v.price || PRICE[v.shape]) + tierAdd(S.qty) + EXTRA * (l.length - 1);
   }
+  // one cap: the dearest design at its type price; every other side +EXTRA, but another logo costs the logo price (the owner, 15.12.2026)
+  function leadOf(types) { var b = 0; types.forEach(function (t, j) { if (ADD[t] > ADD[types[b]]) b = j; }); return b; }
+  function sideCost(types, j) { return j === leadOf(types) ? ADD[types[j]] : types[j] === 'logo' ? ADD.logo : EXTRA; }
+  function oneCost(types) { return types.reduce(function (a, t, j) { return a + sideCost(types, j); }, 0); }
 
   // what one more design of this type adds to the price now (a second side costs EXTRA, a dearer type lifts the first)
   // the tile's price, in the phone's sheet and the computer's panel alike (UX review 6.12: the phone showed none)
   function incFor(t) {
     var l = done(); if (S.qty > 1) return l.length ? EXTRA : tierAdd(S.qty);
-    if (!l.length) return ADD[t];
-    var mx = Math.max.apply(null, l.map(function (s) { return typePrice(S.items[s]); }));
-    return Math.max(mx, ADD[t]) - mx + EXTRA;
+    var ts = l.map(function (s) { return S.items[s].type; });
+    return oneCost(ts.concat(t)) - oneCost(ts);
   }
 
   /* ---------- saving (4): the design is kept in this browser, so coming back continues where it stopped ---------- */
@@ -1405,11 +1408,12 @@ html.embed #ideasTop{display:none}
     var v = cur(), l = done(), h = '<div class="lines"><div class="line"><span class="t">' + esc(M.shapes[v.shape].name) + '<small>' + esc(v.name) + (isShirt(v) && S.size ? ' · מידה ' + S.size : '') + '</small></span><span class="p">₪' + (isShirt(v) ? v.price : PRICE[v.shape]) + '</span>' + (withEdit ? '<button class="edit" data-edit="cap">לשנות</button>' : '') + '</div>';
     // the design's price sits on the side that costs it: the dearest type (one cap) or the first side (more caps); the rest +EXTRA
     // (3.12 test: a book design on the front showed the logo's +₪129 from the back, and the cap line showed the cheapest colour)
-    var lead = 0; if (S.qty === 1) l.forEach(function (s, j) { if (typePrice(S.items[s]) > typePrice(S.items[l[lead]])) lead = j; });
-    var leadP = perCap() - basePrice(v) - EXTRA * (l.length - 1);
+    var ts = l.map(function (s) { return S.items[s].type; }), lead = S.qty === 1 ? leadOf(ts) : 0;
+    var sideP = function (i) { return S.qty === 1 ? sideCost(ts, i) : EXTRA; };
+    var leadP = perCap() - basePrice(v) - l.reduce(function (a, s, i) { return a + (i === lead ? 0 : sideP(i)); }, 0);
     l.forEach(function (s, i) {
       var x = S.items[s], G = geo(v, s), sw = smallWarn(x, G);
-      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? (i === 0 ? '+₪' + SHIRT_PRINT : 'כלול') : '+₪' + (i === lead ? leadP : EXTRA)) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
+      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? (i === 0 ? '+₪' + SHIRT_PRINT : 'כלול') : '+₪' + (i === lead ? leadP : sideP(i))) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
     });
     h += '<div class="line"><span class="t">כמות</span><span class="p">× ' + S.qty + '</span>' + '' + '</div></div>';
     return h + '<div class="total"><span>סה״כ</span><span>₪' + perCap() * S.qty + '</span></div>' + promiseHTML();

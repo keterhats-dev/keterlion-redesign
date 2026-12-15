@@ -95,7 +95,10 @@
     var base = variant().price, list = active();
     if (!list.length) return base;
     var first;
-    if (S.qty === 1) { first = 0; list.forEach(function (s) { first = Math.max(first, TYPE_PRICE[item(s).type]); }); }
+    if (S.qty === 1) { // the dearest design at its type price; other sides +EXTRA, another logo the logo price (15.12.2026)
+      var ps = list.map(function (s) { return TYPE_PRICE[item(s).type]; }), lead = ps.indexOf(Math.max.apply(null, ps));
+      return base + list.reduce(function (a, s, i) { return a + (i === lead ? ps[i] : item(s).type === 'logo' ? TYPE_PRICE.logo : EXTRA); }, 0);
+    }
     else { var t = tier(S.qty); first = t ? t.add : 0; }
     return base + first + EXTRA * (list.length - 1);
   }
@@ -506,7 +509,11 @@
     if (it.type === 'logo') return 'הלוגו שלכם';
     return '';
   }
-  function linePrice(s, i) { if (i === 0) return S.qty === 1 ? '+' + money(Math.max.apply(null, active().map(function (x) { return TYPE_PRICE[item(x).type]; }))) : '+' + money(tier(S.qty).add); return '+' + money(EXTRA); }
+  function linePrice(s, i) {
+    if (S.qty !== 1) return '+' + money(i === 0 ? tier(S.qty).add : EXTRA);
+    var ps = active().map(function (x) { return TYPE_PRICE[item(x).type]; }), lead = ps.indexOf(Math.max.apply(null, ps));
+    return '+' + money(i === lead ? ps[i] : item(s).type === 'logo' ? TYPE_PRICE.logo : EXTRA);
+  }
 
   function render() {
     renderStage(); renderStepper();

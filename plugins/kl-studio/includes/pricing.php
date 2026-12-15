@@ -141,10 +141,17 @@ function kls_unit_price( $design, $qty, $base ) {
 	}
 	$qty = max( 1, (int) $qty );
 	if ( 1 === $qty ) {
-		$first = 0;
-		foreach ( $items as $it ) {
-			$first = max( $first, (float) $s['type_price'][ $it['type'] ] );
+		// one cap: the dearest design costs its type price; every other side +extra, but another logo costs the logo price (user, 15.12.2026)
+		$prices = array();
+		foreach ( $items as $side => $it ) { // keyed by side
+			$prices[ $side ] = (float) $s['type_price'][ $it['type'] ];
 		}
+		$lead = array_search( max( $prices ), $prices, true );
+		$sum  = 0;
+		foreach ( $items as $i => $it ) {
+			$sum += $i === $lead ? $prices[ $i ] : ( 'logo' === $it['type'] ? (float) $s['type_price']['logo'] : (float) $s['extra'] );
+		}
+		return (float) $base + $sum;
 	} else {
 		$first = 0;
 		foreach ( kls_tiers() as $t ) {
