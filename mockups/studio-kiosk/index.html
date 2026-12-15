@@ -607,13 +607,13 @@ html.embed #ideasTop{display:none}
    column, the cap big, and a panel always open beside it (no sheet from below, no bar of three): what you design is in the
    panel, the tabs above its content, and the price with "add to cart" always at its foot */
 @media (min-width:900px){
-  .app{display:grid;grid-template-columns:100px minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:none;margin:0;column-gap:0}
+  .app{display:grid;grid-template-columns:440px minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:none;margin:0;column-gap:0}
   .app>.brand{grid-column:1/-1;grid-row:1}
-  .app>.thumbs{grid-column:1;grid-row:2/5;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;padding:22px 14px}
+  .app>.thumbs{grid-column:3;grid-row:2/5;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;padding:22px 14px}
   .app>.thumbs button{flex:none;width:68px;max-width:none;height:68px;border-bottom:0;border-radius:6px}
   .app>.stagew{grid-column:2;grid-row:2/5;min-height:0}
   .stagew>.top{inset:16px auto auto 16px}
-  .app>.sheetp{grid-column:3;grid-row:2;position:relative;left:auto;right:auto;bottom:auto;display:flex;max-height:none;height:auto;min-height:0;margin:0;border-radius:0;box-shadow:none;border-inline-start:1px solid var(--line);transform:none!important;transition:none;z-index:1}
+  .app>.sheetp{grid-column:1;grid-row:2;position:relative;left:auto;right:auto;bottom:auto;display:flex;max-height:none;height:auto;min-height:0;margin:0;border-radius:0;box-shadow:none;border-inline-end:1px solid var(--line);transform:none!important;transition:none;z-index:1}
   .app[data-step=view]>.sheetp{display:flex}
   .app[data-step=cap]>.sheetp,.app[data-step=sum]>.sheetp{max-height:none;height:auto}
   .app[data-step=sum]>.sheetp{grid-row:2/5}
@@ -624,9 +624,9 @@ html.embed #ideasTop{display:none}
   .app>.sheetp .tiles{order:3;flex:1;min-height:0;overflow-y:auto;padding:14px 28px 20px}
   .app>.sheetp .bar{order:4;padding:12px 28px 18px}
   .app>.sheetp .sdone{top:22px;left:24px}
-  .app>.below,.app:not([data-step=view])>.below{grid-column:3;grid-row:3;display:flex;padding:14px 28px 4px;border-inline-start:1px solid var(--line);border-top:1px solid var(--line)}
+  .app>.below,.app:not([data-step=view])>.below{grid-column:1;grid-row:3;display:flex;padding:14px 28px 4px;border-inline-end:1px solid var(--line);border-top:1px solid var(--line)}
   .app>.below .links{display:none}
-  .app>.bar3,.app:not([data-step=view])>.bar3{grid-column:3;grid-row:4;display:block;height:auto;padding:8px 28px 20px;border:0;border-inline-start:1px solid var(--line)}
+  .app>.bar3,.app:not([data-step=view])>.bar3{grid-column:1;grid-row:4;display:block;height:auto;padding:8px 28px 20px;border:0;border-inline-end:1px solid var(--line)}
   .app>.bar3 #bmore,.app>.bar3 #bcap{display:none}
   .app>.bar3 .buy{width:100%;height:54px;border-radius:4px}
   .app[data-step=sum]>.below,.app[data-step=sum]>.bar3{display:none}
