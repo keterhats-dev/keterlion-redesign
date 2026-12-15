@@ -9,7 +9,9 @@ function kls_defaults() {
 		'product_id'  => 22544,           // "כובע מותאם אישית": the variations (shape × colour) are the caps we sell
 		'type_price'  => array( 'gallery' => 50, 'text' => 79, 'logo' => 129 ), // one cap: added to the cap price, by the dearest decoration
 		'extra'       => 35,              // every decorated side after the first, per cap
-		'shirt_print' => 100,             // the shirt's print, front, back or both (3.12.2026)
+		'shirt_print' => 60,              // one shirt: the print on one side (was ₪100 on any side and quantity until 15.12.2026)
+		'shirt_tiers' => '2-2:50, 3-5:40, 6-9:30, 10-23:20', // more shirts: the print by quantity (the owner, 15.12.2026)
+		'shirt_extra' => 35,              // the print on the second side, per shirt
 		'tiers'       => '2-2:50, 3-5:50, 6-9:10, 10-23:0', // quantity: added to the cap price, includes one decoration of any type
 		'type_tiers'  => array( 'gallery' => '2-2:40, 3-5:30, 6-9:25, 10-23:0', 'text' => '2-2:60, 3-5:50, 6-9:35, 10-23:5', 'logo' => '2-2:100, 3-5:80, 6-9:50, 10-23:10' ), // the same by type; the dearest counts (the owner, 15.12.2026: logo 229 / 200 / 180 / 150 / 110)
 		'max_qty'     => 23,
@@ -37,6 +39,18 @@ function kls_settings() {
 }
 
 /** "2-5:50, 6-9:10" → [ ['min'=>2,'max'=>5,'add'=>50], ... ] sorted by min. */
+/** Parses "2-5:50, 6-9:10" into rows sorted by min. */
+function kls_parse_tiers( $str ) {
+	$out = array();
+	foreach ( explode( ',', (string) $str ) as $part ) {
+		if ( preg_match( '/^\s*(\d+)\s*-\s*(\d+)\s*:\s*(-?\d+(?:\.\d+)?)\s*$/', $part, $m ) ) {
+			$out[] = array( 'min' => (int) $m[1], 'max' => (int) $m[2], 'add' => (float) $m[3] );
+		}
+	}
+	usort( $out, function ( $a, $b ) { return $a['min'] - $b['min']; } );
+	return $out;
+}
+
 function kls_tiers( $type = '' ) {
 	$out = array();
 	$s   = kls_settings();

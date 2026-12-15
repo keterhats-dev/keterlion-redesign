@@ -460,7 +460,7 @@ add_action( 'template_redirect', function () {
 			'shirt'     => kls_shirt_info(), // "change product" (3.12): the shirt next to the caps
 			'garments'  => array_map( function ( $g ) { return array( 'colors' => kls_shirt_colors( $g ) ); }, array_combine( array_keys( kls_garments() ), array_keys( kls_garments() ) ) ), // + the sweatshirt and the long sleeve (15.12)
 			// the prices and limits shown in the tool come from the settings too (test 6.12: they were fixed in the tool)
-			'price'     => array( 'type' => $s['type_price'], 'extra' => (float) $s['extra'], 'shirtPrint' => (float) $s['shirt_print'], 'tiers' => kls_tiers(), 'typeTiers' => array( 'gallery' => kls_tiers( 'gallery' ), 'text' => kls_tiers( 'text' ), 'logo' => kls_tiers( 'logo' ) ) ),
+			'price'     => array( 'type' => $s['type_price'], 'extra' => (float) $s['extra'], 'shirtPrint' => (float) $s['shirt_print'], 'shirtTiers' => kls_parse_tiers( $s['shirt_tiers'] ), 'shirtExtra' => (float) $s['shirt_extra'], 'tiers' => kls_tiers(), 'typeTiers' => array( 'gallery' => kls_tiers( 'gallery' ), 'text' => kls_tiers( 'text' ), 'logo' => kls_tiers( 'logo' ) ) ),
 			'minLetter' => (float) $s['min_letter'],
 			'textMax'   => (int) $s['text_max'],
 			'delivery'  => (string) $s['delivery'],
@@ -1261,11 +1261,12 @@ html.embed #ideasTop{display:none}
      Front and back only; a text or a logo, printed in full colour (no book: the book is embroidery); one price for the print,
      on one side or both. Sizes S–3XL, each a variation of the shirt product. On the site the colours, photos, sizes and stock
      come from the plugin (KLS_CFG.shirt.colors); here, the local photos. */
-  var CAP_SIDES = SIDES.slice(), SHIRT_PRINT = 100, SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+  var CAP_SIDES = SIDES.slice(), SHIRT_PRINT = 60, SHIRT_TIERS = [[2, 2, 50], [3, 5, 40], [6, 9, 30], [10, 23, 20]], SHIRT_EXTRA = 35, SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
   var TIERS = [[2, 2, 50], [3, 5, 50], [6, 9, 10], [10, 23, 0]]; // quantity: added to the cap price, one design included (the plugin's tiers)
   var TTIERS = { gallery: [[2, 2, 40], [3, 5, 30], [6, 9, 25], [10, 23, 0]], text: [[2, 2, 60], [3, 5, 50], [6, 9, 35], [10, 23, 5]], logo: [[2, 2, 100], [3, 5, 80], [6, 9, 50], [10, 23, 10]] }; // the same, by design type (the owner, 15.12.2026: logo 229 / 200 / 180 / 150 / 110)
   // on the site the prices come from the plugin's settings (3.12 test: they were fixed here, so a change there showed one price and charged another)
-  if (CFG && CFG.price) { var cp = CFG.price; if (cp.type) Object.keys(ADD).forEach(function (k) { if (cp.type[k] != null) ADD[k] = +cp.type[k]; }); if (cp.extra != null) EXTRA = +cp.extra; if (cp.shirtPrint != null) SHIRT_PRINT = +cp.shirtPrint; if (cp.tiers && cp.tiers.length) TIERS = cp.tiers.map(function (t) { return [+t.min, +t.max, +t.add]; }); if (cp.typeTiers) Object.keys(cp.typeTiers).forEach(function (k) { var a = cp.typeTiers[k]; if (a && a.length) TTIERS[k] = a.map(function (t) { return [+t.min, +t.max, +t.add]; }); }); }
+  if (CFG && CFG.price) { var cp = CFG.price; if (cp.type) Object.keys(ADD).forEach(function (k) { if (cp.type[k] != null) ADD[k] = +cp.type[k]; }); if (cp.extra != null) EXTRA = +cp.extra; if (cp.shirtPrint != null) SHIRT_PRINT = +cp.shirtPrint; if (cp.shirtTiers && cp.shirtTiers.length) SHIRT_TIERS = cp.shirtTiers.map(function (t) { return [+t.min, +t.max, +t.add]; }); if (cp.shirtExtra != null) SHIRT_EXTRA = +cp.shirtExtra; if (cp.tiers && cp.tiers.length) TIERS = cp.tiers.map(function (t) { return [+t.min, +t.max, +t.add]; }); if (cp.typeTiers) Object.keys(cp.typeTiers).forEach(function (k) { var a = cp.typeTiers[k]; if (a && a.length) TTIERS[k] = a.map(function (t) { return [+t.min, +t.max, +t.add]; }); }); }
+  function printAt(q) { if (q < 2) return SHIRT_PRINT; var a = SHIRT_PRINT; SHIRT_TIERS.forEach(function (t) { if (q >= t[0]) a = t[2]; }); return a; } // one shirt: the print price; more: the tier (the last one above it)
   function tierAdd(q, ty) { var T = (ty && TTIERS[ty]) || TIERS, a = null; T.forEach(function (t) { if (q >= t[0] && q <= t[1]) a = t[2]; }); if (a == null && T.length && q > T[T.length - 1][1]) a = T[T.length - 1][2]; return a == null ? 0 : a; }
   function shirtBase(v) { return +((v.prices && S.size && v.prices[S.size]) || v.price); } // a size may cost more (2XL, 3XL)
   function basePrice(v) { return isShirt(v) ? shirtBase(v) : (v.price || PRICE[v.shape]); }
@@ -1532,7 +1533,7 @@ html.embed #ideasTop{display:none}
   /* ---------- price (as in the plugin) ---------- */
   function perCap() {
     var v = cur(), l = done(); if (!l.length) return v.price || PRICE[v.shape];
-    if (isShirt(v)) return shirtBase(v) + SHIRT_PRINT; // the shirt: one price for the print, front, back or both, at any quantity
+    if (isShirt(v)) return shirtBase(v) + printAt(S.qty) + SHIRT_EXTRA * (l.length - 1); // the shirt: the print by quantity, a second side +SHIRT_EXTRA (the owner, 15.12.2026)
     if (S.qty === 1) return (v.price || PRICE[v.shape]) + oneCost(l.map(function (s) { return S.items[s].type; }));
     return (v.price || PRICE[v.shape]) + qtyAdd(l.map(function (s) { return S.items[s].type; })) + EXTRA * (l.length - 1);
   }
@@ -1543,6 +1544,14 @@ html.embed #ideasTop{display:none}
   function qtyAdd(types) { return Math.max.apply(null, types.map(function (t) { return tierAdd(S.qty, t); })); }
   function oneCost(types) { return types.reduce(function (a, t, j) { return a + sideCost(types, j); }, 0); }
 
+  // the price per cap (or shirt) by quantity, the chosen row black with arrows (as in hatstore, 3.12; shirts too since 15.12)
+  function qtabHTML() {
+    var one = P('כובע אחד', 'חולצה אחת'), many = P(' כובעים', ' חולצות'), per = P(' לכובע', ' לחולצה');
+    return '<table class="qtab"><tbody>' + [[1, 1, one]].concat(TIERS.map(function (t) { return [t[0], t[1], (t[0] === t[1] ? t[0] : t[0] + '–' + t[1]) + many]; })).map(function (t) {
+      var save = S.qty, p, on = S.qty >= t[0] && S.qty <= t[1]; S.qty = t[0]; p = perCap(); S.qty = save;
+      return '<tr class="' + (on ? 'on' : '') + '" data-qset="' + t[0] + '"><td class="a">' + (on ? '←' : '') + '</td><td>' + t[2] + '</td><td>₪' + p + per + '</td><td class="a">' + (on ? '→' : '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
   // what one more design of this type adds to the price now (a second side costs EXTRA, a dearer type lifts the first)
   // the tile's price, in the phone's sheet and the computer's panel alike (UX review 6.12: the phone showed none)
   function incFor(t) {
@@ -1709,7 +1718,7 @@ html.embed #ideasTop{display:none}
       }).join('') + '</div>';
     h +=
       '<div class="cdots">' + capsOf.map(function (cv) { return '<button type="button" class="' + (cv.id === S.variant ? 'on' : '') + '" data-variant="' + cv.id + '" style="background:' + cv.hex + '" aria-label="' + esc(cv.name) + '"></button>'; }).join('') + '</div>' +
-      (isG(S.capTab) ? '<div class="cnt"><span>' + capsOf.length + ' צבעים · S עד 3XL</span><span>הדפסה בחזית ובגב · ₪' + (basePrice(sh1) + SHIRT_PRINT) + '</span></div>' :
+      (isG(S.capTab) ? '<div class="cnt"><span>' + capsOf.length + ' צבעים · S עד 3XL</span><span>עם הדפסה · ₪' + (basePrice(sh1) + SHIRT_PRINT) + '</span></div>' :
       '<div class="cnt"><span>' + capsOf.length + ' צבעים</span><span>העיצוב שלכם עובר איתכם</span></div>') +
       (grid ? '<div class="gcap">' + capsOf.map(function (cv) {
         return '<button type="button" data-variant="' + cv.id + '">' + (cv.id === S.variant ? '<span class="ok">✓</span>' : '') + '<span class="img">' + capSVG(cv, gs, gx) + '</span><b>' + esc(M.shapes[cv.shape].name) + '</b><small>' + esc(cv.name) + '</small></button>';
@@ -1812,18 +1821,15 @@ html.embed #ideasTop{display:none}
       h = '<div class="sizel"><b style="color:var(--ink);font-weight:500">מידה</b><span>S עד 3XL</span></div>' + sizeChart() + '<div class="sizes">' + SIZES.filter(function (s) { return v.sizes[s]; }).map(function (s) {
           return '<button type="button" data-size="' + s + '" class="' + (S.size === s ? 'on' : '') + '"' + (v.stock[s] ? '' : ' disabled aria-label="' + s + ' אזל"') + '>' + s + '</button>';
         }).join('') + '</div>' +
-        '<div class="qrow"><span>כמות</span><div class="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>' + S.qty + '</output><button type="button" data-q="1" aria-label="יותר">+</button></div></div>' +
-        orderHTML(true) + b2bHTML();
+        qtabHTML() + '<div class="qrow"><span>כמות</span><div class="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>' + S.qty + '</output><button type="button" data-q="1" aria-label="יותר">+</button></div></div>' +
+        orderHTML(true) + b2bHTML(); // the price table sits above the quantity (15.12)
       goOn = !!S.size && !!v.stock[S.size]; go = goOn ? 'הוספה לסל' : 'בוחרים מידה';
       if (done().some(function (s) { return S.items[s].type === 'logo'; })) h += '<p class="hint">אחרי ההזמנה בודקים כל לוגו. אם הוא לא מתאים להדפסה, נחזור אליכם ב-WhatsApp ונתאים אותו יחד. אם לא נמצא פתרון, תקבלו החזר כספי</p>';
     }
     else if (name === 'sum') { // the quantity and the order in one sheet (the mockup's "הוספה לסל")
       // as in hatstore (3.12): a table of the price per cap by quantity, the chosen row black with arrows, then the quantity
       q = ['כמה כובעים?', 'אותו עיצוב. ככל שיותר, כל כובע זול יותר'];
-      h = '<table class="qtab"><tbody>' + [[1, 1, 'כובע אחד']].concat(TIERS.map(function (t) { return [t[0], t[1], t[0] === t[1] ? t[0] + ' כובעים' : t[0] + '–' + t[1] + ' כובעים']; })).map(function (t) {
-          var save = S.qty, p, on = S.qty >= t[0] && S.qty <= t[1]; S.qty = t[0]; p = perCap(); S.qty = save;
-          return '<tr class="' + (on ? 'on' : '') + '" data-qset="' + t[0] + '"><td class="a">' + (on ? '←' : '') + '</td><td>' + t[2] + '</td><td>₪' + p + ' לכובע</td><td class="a">' + (on ? '→' : '') + '</td></tr>';
-        }).join('') + '</tbody></table>' + b2bHTML() +
+      h = qtabHTML() + b2bHTML() +
         '<div class="qrow"><span>כמות</span><div class="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>' + S.qty + '</output><button type="button" data-q="1" aria-label="יותר">+</button></div></div>' +
         orderHTML(true); go = 'הוספה לסל';
       // the logo rule the plugin asks the customer to accept (settings.php kls_logo_rules): adding to the cart accepts it
@@ -1887,7 +1893,7 @@ html.embed #ideasTop{display:none}
       S.tab = 'text'; show('design');
     }; });
     $('bp').textContent = '₪' + perCap() * S.qty;
-    $('bprice').lastChild.textContent = S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') : !done().length ? P('+ רקמה מ-₪' + Math.min(ADD.gallery, ADD.text, ADD.logo), '+ הדפס ₪' + SHIRT_PRINT) : P('הנחה מ-2 כובעים', 'הדפס בחזית ובגב באותו מחיר'); // an empty cap says what the design adds (UX review 6.12: the page said from ₪150, the tool ₪100) // the quantity shows with the total (3.12 test)
+    $('bprice').lastChild.textContent = S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') : !done().length ? P('+ רקמה מ-₪' + Math.min(ADD.gallery, ADD.text, ADD.logo), '+ הדפס ₪' + SHIRT_PRINT) : P('הנחה מ-2 כובעים', 'הנחה מ-2 חולצות'); // an empty cap says what the design adds (UX review 6.12: the page said from ₪150, the tool ₪100) // the quantity shows with the total (3.12 test)
   }
   /* "סיום": the sheet closes. An empty design is let go; "what to embroider" on another place goes back without one */
   function finish() {
@@ -1953,7 +1959,7 @@ html.embed #ideasTop{display:none}
     var leadP = perCap() - basePrice(v) - l.reduce(function (a, s, i) { return a + (i === lead ? 0 : sideP(i)); }, 0);
     l.forEach(function (s, i) {
       var x = S.items[s], G = geo(v, s), sw = smallWarn(x, G);
-      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? (i === 0 ? '+₪' + SHIRT_PRINT : 'כלול') : '+₪' + (i === lead ? leadP : sideP(i))) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
+      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? '+₪' + (i === 0 ? printAt(S.qty) : SHIRT_EXTRA) : '+₪' + (i === lead ? leadP : sideP(i))) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
     });
     h += '<div class="line"><span class="t">כמות</span><span class="p">× ' + S.qty + '</span>' + '' + '</div></div>';
     return h + '<div class="total"><span>סה״כ</span><span>₪' + perCap() * S.qty + '</span></div>' + promiseHTML();

@@ -132,8 +132,19 @@ function kls_clamp( $v, $min, $max ) {
 /** Price of one cap: the cap itself + decoration, by quantity. */
 function kls_unit_price( $design, $qty, $base ) {
 	$s     = kls_settings();
-	if ( kls_is_shirt( $design ) ) { // one price for the print, on one side or both, at any quantity
-		return (float) $base + ( $design['items'] ? (float) $s['shirt_print'] : 0 );
+	if ( kls_is_shirt( $design ) ) { // the print by quantity, and the second side +shirt_extra (the owner, 15.12.2026)
+		if ( ! $design['items'] ) {
+			return (float) $base;
+		}
+		$print = (float) $s['shirt_print'];
+		if ( (int) $qty > 1 ) {
+			foreach ( kls_parse_tiers( $s['shirt_tiers'] ) as $t ) {
+				if ( (int) $qty >= $t['min'] ) {
+					$print = $t['add']; // the last tier at or below the quantity
+				}
+			}
+		}
+		return (float) $base + $print + (float) $s['shirt_extra'] * ( count( $design['items'] ) - 1 );
 	}
 	$items = $design['items'];
 	if ( ! $items ) {
@@ -227,7 +238,7 @@ function kls_describe_design( $side_item, $staff = true ) {
  * The shirt in the same tool (3.12.2026, the owner approved mockups/studio-shirt/v2: "כן, לבנות").
  * Product "חולצה בעיצוב אישי" (slug custom-shirt): 6 colours × S–3XL, each a variation.
  * Front and back only; a text or a logo, printed in full colour (no embroidery book); the print costs the same on one side
- * or both (₪100 by default, settings 'shirt_print'). No quantity discount: none was set for shirts.
+ * or both until 15.12.2026; since then shirt_print (one shirt), shirt_tiers (more) and shirt_extra (the second side).
  */
 
 /** The print area of the shirt, in cm (A3). Same keys as the cap model's sides. */
