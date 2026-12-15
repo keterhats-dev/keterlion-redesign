@@ -10,7 +10,7 @@ html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#fff;fo
 .top{position:absolute;inset:0 0 auto 0;height:300px;background:#171717;color:#fff;padding:52px 64px 0}
 .k{color:#AE8E42;font-size:34px;font-weight:700;display:flex;align-items:center;gap:18px}
 .k:before{content:"";width:48px;height:4px;background:#AE8E42}
-h1{margin:14px 0 0;font-weight:900;font-size:84px;line-height:1.02;letter-spacing:-1px}
+h1{margin:14px 0 0;font-weight:900;font-size:78px;line-height:1.02;letter-spacing:-1px}
 h1 i{font-style:normal;color:#AE8E42}
 .ims{position:absolute;top:330px;right:30px;left:30px;bottom:110px;display:grid;grid-template-columns:1.25fr .9fr;align-items:center;gap:10px}
 .ims img{width:100%;display:block;object-fit:contain;max-height:640px}
@@ -25,14 +25,13 @@ h1 i{font-style:normal;color:#AE8E42}
 <div class="top"><div class="k">מבצע חימומים · עד 31.12</div><h1 id="t"></h1></div>
 <div class="ims"><img id="a" alt=""><img id="b" alt=""></div>
 <div class="plus">+</div>
-<div class="stk"><span>מתנה<br><em style="color:#AE8E42;font-style:normal;font-size:30px">בשווי ₪99</em></span></div>
 <div class="foot"><b>KETERLION</b><span>כתרליון דואגת לחימומים בחורף</span></div>
 <script>
 {
 const q=new URLSearchParams(location.search);
 document.getElementById('a').src='img/'+q.get('a');
 document.getElementById('b').src='img/'+q.get('b');
-document.getElementById('t').innerHTML=(q.get('ls')?'קונים חולצה ארוכה,':'קונים פוטר,')+'<br>מקבלים <i>כובע צמר</i>';
+document.getElementById('t').innerHTML=(q.get('ls')?'קונים חולצה ארוכה,':'קונים פוטר,')+'<br>מקבלים <i>כובע צמר מתנה</i>';
 }
 </script>
 </body>

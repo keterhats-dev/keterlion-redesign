@@ -229,10 +229,11 @@ add_action( 'wp_head', function () {
 				n.nodeValue = t.replace(/משלוח חינם מעל ₪249\s*✱\s*איסוף עצמי מנחלת בנימין 13\s*✱\s*עיצוב אישי/, BAR);
 			}
 		}
-		if (document.body.classList.contains('single-product')) { return; }
+		if (/(^| )(single-product|woocommerce-cart|woocommerce-checkout)( |$)/.test(document.body.className)) { return; }
 		document.querySelectorAll('a[href]').forEach(function (a) {
 			var p = dec(a.pathname || '');
 			if (L.indexOf(p) === -1) { return; }
+			if (a.closest('.elementor-menu-cart__container, .widget_shopping_cart, .woocommerce-mini-cart, .cart_item')) { return; }
 			var img = a.querySelector('img');
 			if (!img) { return; }
 			var box = img.parentElement;
