@@ -158,7 +158,7 @@ function kls_landing_html() {
 <style>
 body.kls-page .page-header,body.kls-page .entry-title{display:none} /* the block has its own title */
 body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
-.kll{--ink:#171717;--gold:#AE8E42;--cream:#F4EEE1;--line:#DDD3BD;--sub:#6B6B69;--muted:#BDB7AA;font-family:Heebo,system-ui,sans-serif;color:var(--ink);margin:0 calc(50% - 50vw);width:100vw;overflow:hidden}
+.kll{--ink:#171717;--gold:#AE8E42;--cream:#F4EEE1;--line:#DDD3BD;--sub:#6B6B69;--muted:#BDB7AA;font-family:Heebo,system-ui,sans-serif;color:var(--ink);margin:0 calc(50% - 50vw);width:100vw;overflow:hidden;overflow:clip}
 .kll *{box-sizing:border-box}.kll a{color:inherit;text-decoration:none}
 .kll .w{max-width:1240px;margin:0 auto;padding:0 16px}
 /* the one block (15.12.2026, the owner: "כן, להעלות"): the old custom-design page's style, the start goes into the tool */
@@ -298,10 +298,9 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .night .cats button{background:transparent;color:#fff;border-color:#fff}
 .kll .night .cats button.on{background:#fff;color:var(--ink)}
 .kll .night .wait{color:#aaa}
-/* 16.12 (the owner: "הכפתור התחילו לעצב יורד יחד עם הגלישה"): on a computer too the price and the button are fixed at the bottom (they sat below the first screen) */
+/* 16.12, second note ("מחובר לתחתית במקום להיות חלק מהדף"): on a computer not a full-width strip but a box in the options column that sticks to the bottom of the screen while scrolling the options */
 @media (min-width:768px){
-  .kll .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;margin:0;padding:12px max(20px,calc((100vw - 1240px) / 2 + 20px));border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
-  .kll{padding-bottom:92px}
+  .kll .bar{position:sticky;bottom:16px;z-index:5;background:#fff;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.10)}
 }
 @media (max-width:767px){
   .kll .top{padding:22px 0 14px;padding-left:70px}
