@@ -240,8 +240,8 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
   .kll .sizes{gap:5px}
   .kll .size{min-height:44px;font-size:13px}
   /* 16.12 audit: sticky did not hold (its column starts below the first screen), so the button sat below the fold; now it is always at the bottom. The end padding keeps the price clear of the accessibility button */
-  .kll .bar{position:fixed;left:56px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;background:none;padding:0;border:0;margin-top:0;box-shadow:none} /* 16.12 (the owner: "בטלפון שגם יהיה כפתור"): a floating box, not a strip glued to the edge; 56px on the left leaves room for the accessibility button */
-  .kll{padding-bottom:96px}
+  .kll .bar{margin-top:16px} /* 16.12 (the owner: "אני לא רוצה את זה צף"): a plain button in the page, under the options, on a phone too */
+
   .kll .start{max-width:none}
 }
 .kll .sticker{position:absolute;top:-10px;left:-6px;width:62px;height:62px;border-radius:50%;background:var(--ink);color:#fff;font:400 12px/1.05 'Suez One',serif;display:grid;place-items:center;text-align:center;transform:rotate(-12deg);z-index:2}
@@ -300,11 +300,11 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .night .wait{color:#aaa}
 /* 16.12, second note ("מחובר לתחתית במקום להיות חלק מהדף"): on a computer not a full-width strip but a box in the options column that sticks to the bottom of the screen while scrolling the options */
 @media (min-width:768px){
-  .kll .bar{position:sticky;bottom:16px;z-index:5;margin-top:16px}
+  .kll .bar{margin-top:16px}
 }
 /* 16.12 (the owner: "לא צריך לרשום את המחיר שם בתוך הכפתור"): the floating bar is only the button, on a phone and a computer */
 .kll .bar .price{display:none}
-.kll .bar .start{flex:1;max-width:none;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.kll .bar .start{flex:1;max-width:none}
 @media (max-width:767px){
   .kll .top{padding:22px 0 14px;padding-left:70px}
   .kll .top h1{font-size:46px}
