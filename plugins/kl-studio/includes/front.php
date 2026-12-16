@@ -557,7 +557,9 @@ add_action( 'template_redirect', function () {
 			$caps[ $v['id'] ] = array( 'price' => $v['price'], 'stock' => $v['stock'] );
 		}
 		$cfg = array(
-			'ajax'   => array( 'upload' => WC_AJAX::get_endpoint( 'kls_upload' ), 'add' => WC_AJAX::get_endpoint( 'kls_add_to_cart' ), 'cart' => WC_AJAX::get_endpoint( 'kls_cart' ), 'share' => WC_AJAX::get_endpoint( 'kls_share' ), 'shared' => WC_AJAX::get_endpoint( 'kls_shared' ) ),
+			'ajax'   => array( 'upload' => WC_AJAX::get_endpoint( 'kls_upload' ), 'add' => WC_AJAX::get_endpoint( 'kls_add_to_cart' ), 'cart' => WC_AJAX::get_endpoint( 'kls_cart' ), 'share' => WC_AJAX::get_endpoint( 'kls_share' ), 'shared' => WC_AJAX::get_endpoint( 'kls_shared' ), 'save' => WC_AJAX::get_endpoint( 'kls_save' ), 'loginCode' => WC_AJAX::get_endpoint( 'kls_login_code' ), 'loginVerify' => WC_AJAX::get_endpoint( 'kls_login_verify' ) ),
+			'user'   => is_user_logged_in(), // 16.12: saving designs in the account
+			'designsUrl' => wc_get_account_endpoint_url( 'my-designs' ),
 			'nonce'  => wp_create_nonce( 'kls' ),
 			'caps'   => (object) $caps,
 			'maxQty' => (int) $s['max_qty'],
@@ -984,6 +986,8 @@ html.embed .brand{display:none} /* inside the custom-design page (3.12) */
 .shopts button small{font-size:13px;color:var(--sub);line-height:1.45}
 .linkbox{direction:ltr;text-align:left;background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;word-break:break-all;margin:12px 0;user-select:all}
 a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.lgin{width:100%;height:50px;border:1px solid #cfcfcf;border-radius:12px;padding:0 14px;font:16px Heebo,sans-serif;margin:4px 0 8px;text-align:left}
+.lgmsg{color:#C21A1A;min-height:1.2em;text-align:start;margin:2px 0 10px}.lgmsg.ok{color:#2F7A4A}
 .shbanner{position:fixed;z-index:40;left:50%;transform:translateX(-50%);width:min(92vw,440px);display:flex;align-items:center;gap:10px;background:#171717;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:fade .25s} /* no fill: shown even where the animation does not run */
 .shbanner i{flex:none;width:26px;height:26px;border-radius:50%;background:#AE8E42;color:#171717;display:grid;place-items:center;font-style:normal;font-weight:800}
 .shbanner span{flex:1;font-size:13px;line-height:1.4;opacity:.9}.shbanner span b{display:block;font-size:14.5px;opacity:1}
@@ -1309,7 +1313,8 @@ html.embed #ideasTop{display:none}
     <button class="ib" id="back" hidden aria-label="חזרה"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="tools" role="group" aria-label="כלים"><button class="ib tb" id="ideasTop" aria-label="רעיונות: כובעים מוכנים לשנות" title="רעיונות"><svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>רעיונות</span></button><button class="ib tb" id="undo" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ביטול</span></button>
     <button class="ib tb" id="restartTop" aria-label="להתחיל מחדש" title="להתחיל מחדש"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>מההתחלה</span></button>
-    <button class="ib tb" id="shareTop" aria-label="לשתף את העיצוב: קישור או תמונה" title="לשתף את העיצוב"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>שיתוף</span></button></span>
+    <button class="ib tb" id="shareTop" aria-label="לשתף את העיצוב: קישור או תמונה" title="לשתף את העיצוב"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>שיתוף</span></button>
+    <button class="ib tb" id="saveTop" aria-label="לשמור את העיצוב בחשבון" title="לשמור את העיצוב"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M6 3h12v18l-6-4.5L6 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>לשמור</span></button></span>
     <span class="stepl" id="stepl"></span>
     <button class="order" id="order" hidden><span>ההזמנה שלי</span><i id="orderp"></i></button>
   </div>
@@ -2469,13 +2474,78 @@ html.embed #ideasTop{display:none}
     };
     if (can) $('lsend').onclick = function () { navigator.share({ title: 'העיצוב שלי · כתרליון', text: msg, url: url }).catch(function () {}); };
   }
+  /* 16.12 (the owner: "שיהיה ללקוח את האופציה לשמור על העיצובים שלו"; mockups/club-account): "לשמור" keeps the design in the
+     customer's account. Not signed in: a code to the email first (no password), then the design is saved */
+  var saving = false;
+  function designLabel() {
+    var v = cur(), words = [];
+    done().forEach(function (s) { var x = S.items[s]; if (x.type === 'text' && x.text) words.push('"' + (x.text + (x.text2 ? ' ' + x.text2 : '')).slice(0, 24) + '"'); else if (x.type === 'logo') words.push('לוגו'); else if (x.type === 'gallery') words.push('עיצוב מוכן'); });
+    var kind = isShirt() ? P('חולצה', 'חולצה') : (v.shape === 'baseball' ? 'בייסבול' : 'Dad Cap');
+    return (words.slice(0, 2).join(' + ') || 'עיצוב') + ' · ' + kind + ' ' + (v.name || '');
+  }
+  $('saveTop').onclick = function () {
+    if (!done().length) { toast(P('בוחרים רקמה קודם, ואז אפשר לשמור', 'בוחרים הדפס קודם, ואז אפשר לשמור')); return; }
+    if (!CFG || !CFG.ajax || !CFG.ajax.save) { toast('בהדמיה אין שמירה אמיתית'); return; }
+    if (CFG.user) saveDesign(); else loginSheet();
+  };
+  function loginSheet() {
+    $('sheetin').innerHTML = '<h2>לשמור את העיצוב</h2><p class="hint" style="text-align:start">העיצוב נשמר בחשבון שלכם, ובפעם הבאה מזמינים אותו בלחיצה. בלי סיסמה: מקלידים אימייל ומקבלים קוד.</p>' +
+      '<input class="lgin" id="lgmail" type="email" placeholder="האימייל שלכם" autocomplete="email" dir="ltr">' +
+      '<div id="lgc" hidden><input class="lgin" id="lgcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="הקוד מהאימייל" dir="ltr"></div>' +
+      '<p class="hint lgmsg" id="lgmsg" role="status"></p><button class="go" style="width:100%" id="lggo">שלחו לי קוד</button>';
+    $('sheet').hidden = false; setTimeout(function () { $('lgmail').focus(); }, 50);
+    var step = 1, busy = false, msg = function (t, ok) { $('lgmsg').textContent = t; $('lgmsg').className = 'hint lgmsg' + (ok ? ' ok' : ''); };
+    function go() {
+      if (busy) return; var mail = $('lgmail').value.trim(), fd = new FormData(); fd.append('nonce', CFG.nonce); fd.append('email', mail);
+      if (!mail) { msg('מקלידים אימייל'); return; }
+      busy = true; $('lggo').disabled = true;
+      if (step === 1) {
+        post(CFG.ajax.loginCode, fd).then(function () { step = 2; $('lgc').hidden = false; $('lggo').textContent = 'כניסה ושמירה'; msg('שלחנו קוד ל-' + mail + '. בדקו גם בספאם.', true); $('lgcode').focus(); })
+          .catch(function (e) { msg(e.message); }).then(function () { busy = false; $('lggo').disabled = false; });
+      } else {
+        fd.append('code', $('lgcode').value);
+        post(CFG.ajax.loginVerify, fd).then(function (d) { CFG.nonce = d.nonce; CFG.user = true; saveDesign(); })
+          .catch(function (e) { msg(e.message); busy = false; $('lggo').disabled = false; });
+      }
+    }
+    $('lggo').onclick = go;
+    $('lgmail').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('lgcode').oninput = function () { if (this.value.replace(/\D/g, '').length === 6) go(); };
+  }
+  function saveDesign() {
+    if (saving) return; saving = true;
+    var v = cur(), sides = done(), items = {}, logos = {};
+    sides.forEach(function (s) { items[s] = JSON.parse(JSON.stringify(S.items[s])); });
+    $('sheetin').innerHTML = '<h2>לשמור את העיצוב</h2><p class="hint" style="text-align:start">שומרים…</p>'; $('sheet').hidden = false;
+    Promise.all(sides.filter(function (s) { return S.items[s].type === 'logo'; }).map(function (s) {
+      var x = S.items[s], L = LOGOS[x.logoId], cl = x.clean !== false && !!L.clean;
+      return uploadLogo(x).then(function (t) { logos[x.logoId] = { tok: t, w: cl ? L.cw : L.w, h: cl ? L.ch : L.h }; });
+    })).then(function () {
+      return sidePNG(v, sides.indexOf(S.side) >= 0 ? S.side : sides[0]).catch(function () { return ''; });
+    }).then(function (pv) {
+      var fd = new FormData(); fd.append('nonce', CFG.nonce); fd.append('label', designLabel());
+      fd.append('design', JSON.stringify({ variant: v.id, shape: v.shape, side: S.side, qty: S.qty, items: items }));
+      fd.append('logos', JSON.stringify(logos)); if (pv) fd.append('preview', pv);
+      return post(CFG.ajax.save, fd);
+    }).then(function (d) {
+      saving = false;
+      $('sheetin').innerHTML = '<h2>נשמר ✓</h2><p class="hint" style="text-align:start">העיצוב בחשבון שלכם, ב"העיצובים שלי". משם פותחים אותו ומזמינים, גם מטלפון אחר.</p>' +
+        '<div class="shotbtns"><button class="go" id="svok">להמשיך לעצב</button><a class="go sec" href="' + esc(d.url || CFG.designsUrl) + '" target="_top">העיצובים שלי</a></div>';
+      $('svok').onclick = closeSheet;
+    }).catch(function (e) {
+      saving = false;
+      if (/להיכנס לחשבון/.test(e.message || '')) { CFG.user = false; loginSheet(); return; }
+      var m = e && e.message && /[֐-׿]/.test(e.message) && e.message.indexOf('לסל') < 0 ? e.message : 'לא הצלחנו לשמור. נסו שוב.';
+      $('sheetin').innerHTML = '<h2>לשמור את העיצוב</h2><p class="hint" style="text-align:start">' + esc(m) + '</p><button class="go" style="width:100%" id="closesheet">סגירה</button>'; $('closesheet').onclick = closeSheet;
+    });
+  }
   /* opening a link: the design as it was saved, the opener's own copy (the logo is copied on the server to an upload of their own) */
   function blobToData(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(b); }); }
   function loadShared(id) {
     var fd = new FormData(); fd.append('id', id);
     fetch(CFG.ajax.shared, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (j) {
       if (!j || !j.success) throw new Error((j && j.data && j.data.message) || 'לא הצלחנו לפתוח את הקישור');
-      var d = j.data.d || {}, L = j.data.logos || {};
+      var d = j.data.d || {}, L = j.data.logos || {}; openedMine = !!j.data.mine;
       if (!VAR.some(function (v) { return v.id === d.variant; })) throw new Error(P('הכובע', 'החולצה') + ' מהקישור כבר לא במלאי. אפשר לבחור אחר ולעצב מחדש');
       return Promise.all(Object.keys(L).map(function (k) {
         return fetch(L[k].url).then(function (r) { return r.blob(); }).then(blobToData).then(function (u) { LOGOS[k] = { orig: u, w: L[k].w || 600, h: L[k].h || 600, tokOrig: L[k].tok }; });
@@ -2491,9 +2561,10 @@ html.embed #ideasTop{display:none}
       sharedBanner();
     }).catch(function (e) { toast(e && e.message ? e.message : 'לא הצלחנו לפתוח את הקישור'); });
   }
+  var openedMine = false;
   function sharedBanner() {
     var b = document.createElement('div'); b.className = 'shbanner'; b.setAttribute('role', 'status');
-    b.innerHTML = '<i>✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span><button type="button" aria-label="סגירה">✕</button>';
+    b.innerHTML = (openedMine ? '<i>✓</i><span><b>העיצוב השמור שלכם</b>אפשר לשנות, או להוסיף לסל כמו שהוא</span>' : '<i>✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span>') + '<button type="button" aria-label="סגירה">✕</button>';
     var br = document.querySelector('.brand'); b.style.top = ((br && !document.documentElement.classList.contains('embed') ? br.getBoundingClientRect().bottom : 0) + 8) + 'px';
     document.body.appendChild(b); var off = function () { b.remove(); }; b.querySelector('button').onclick = off; setTimeout(off, 9000);
   }

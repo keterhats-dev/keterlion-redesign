@@ -295,20 +295,28 @@ function kls_ajax_share() {
 		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
 	}
 	kls_rate_limit( 'share', 30 );
+	$id   = kls_store_design( kls_share_dir() );
+	$page = isset( $_POST['page'] ) ? esc_url_raw( wp_unslash( $_POST['page'] ) ) : ''; // phpcs:ignore
+	$base = $page && wp_parse_url( $page, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ? strtok( $page, '?#' ) : home_url( '/studio/' );
+	wp_send_json_success( array( 'id' => $id, 'url' => add_query_arg( 'd', $id, $base ) ) );
+}
+
+/** Writes the posted design (design, logos, preview) to $dir under a new id and returns the id. Shared by links and saved designs. */
+function kls_store_design( $dir, $extra = array() ) {
 	$raw = isset( $_POST['design'] ) ? wp_unslash( $_POST['design'] ) : ''; // phpcs:ignore -- JSON, cleaned below
 	if ( ! is_string( $raw ) || strlen( $raw ) > 65536 ) {
 		kls_fail( 'העיצוב גדול מדי לשמירה.' );
 	}
 	$d = json_decode( $raw, true );
 	if ( ! is_array( $d ) || empty( $d['items'] ) || ! is_array( $d['items'] ) || empty( $d['variant'] ) ) {
-		kls_fail( 'אין עדיין עיצוב לשתף.' );
+		kls_fail( 'אין עדיין עיצוב לשמור.' );
 	}
 	$d = kls_share_clean( $d );
 
-	$dir = kls_share_dir();
+	$other = kls_share_dir() === $dir ? kls_saved_dir() : kls_share_dir(); // one id space for links and saved designs
 	do {
 		$id = kls_share_id();
-	} while ( file_exists( $dir . '/' . $id . '.json' ) );
+	} while ( file_exists( $dir . '/' . $id . '.json' ) || file_exists( $other . '/' . $id . '.json' ) );
 
 	$logos = array();
 	$in    = isset( $_POST['logos'] ) ? json_decode( wp_unslash( $_POST['logos'] ), true ) : array(); // phpcs:ignore
@@ -334,7 +342,7 @@ function kls_ajax_share() {
 	if ( ! $d['items'] ) {
 		kls_fail( 'לא הצלחנו לשמור את הלוגו. נסו שוב.' );
 	}
-	$ok = file_put_contents( $dir . '/' . $id . '.json', wp_json_encode( array( 't' => time(), 'd' => $d, 'logos' => $logos ), JSON_UNESCAPED_UNICODE ) ); // phpcs:ignore
+	$ok = file_put_contents( $dir . '/' . $id . '.json', wp_json_encode( array_merge( array( 't' => time(), 'd' => $d, 'logos' => $logos ), $extra ), JSON_UNESCAPED_UNICODE ) ); // phpcs:ignore
 	if ( ! $ok ) {
 		kls_fail( 'לא הצלחנו לשמור. נסו שוב.', 500 );
 	}
@@ -346,9 +354,7 @@ function kls_ajax_share() {
 			file_put_contents( $dir . '/' . $id . '.jpg', $bin ); // phpcs:ignore
 		}
 	}
-	$page = isset( $_POST['page'] ) ? esc_url_raw( wp_unslash( $_POST['page'] ) ) : ''; // phpcs:ignore
-	$base = $page && wp_parse_url( $page, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ? strtok( $page, '?#' ) : home_url( '/studio/' );
-	wp_send_json_success( array( 'id' => $id, 'url' => add_query_arg( 'd', $id, $base ) ) );
+	return $id;
 }
 
 /** Opens a shared design. POST: id. Every logo is copied to a new upload of its own, so the copy is the opener's to change and order. */
@@ -360,11 +366,22 @@ function kls_ajax_shared() {
 	kls_rate_limit( 'shared', 120 );
 	$dir  = kls_share_dir();
 	$file = $dir . '/' . $id . '.json';
-	$s    = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore
-	if ( ! is_array( $s ) || empty( $s['d'] ) ) {
-		kls_fail( 'הקישור לא נמצא. אולי פג תוקפו.', 404 );
+	$mine = false;
+	if ( ! file_exists( $file ) && is_user_logged_in() ) { // a design the customer saved in the account (16.12): no expiry, the owner only
+		$sdir = kls_saved_dir();
+		$sf   = $sdir . '/' . $id . '.json';
+		$ss   = file_exists( $sf ) ? json_decode( (string) file_get_contents( $sf ), true ) : null; // phpcs:ignore
+		if ( is_array( $ss ) && (int) ( $ss['u'] ?? 0 ) === get_current_user_id() ) {
+			$dir  = $sdir;
+			$file = $sf;
+			$mine = true;
+		}
 	}
-	if ( time() - (int) $s['t'] > KLS_SHARE_DAYS * DAY_IN_SECONDS ) {
+	$s = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore
+	if ( ! is_array( $s ) || empty( $s['d'] ) ) {
+		kls_fail( is_user_logged_in() ? 'העיצוב לא נמצא. אולי פג תוקפו.' : 'הקישור לא נמצא. אולי פג תוקפו, או שזה עיצוב שמור: נכנסים לחשבון ופותחים אותו מ"העיצובים שלי".', 404 );
+	}
+	if ( ! $mine && time() - (int) $s['t'] > KLS_SHARE_DAYS * DAY_IN_SECONDS ) {
 		kls_fail( 'הקישור כבר לא בתוקף (הוא עובד ' . KLS_SHARE_DAYS . ' יום). אפשר לעצב מחדש.', 410 );
 	}
 	$b     = kls_storage_dirs();
@@ -380,7 +397,7 @@ function kls_ajax_shared() {
 			$logos[ $lid ] = array( 'tok' => $tok, 'url' => kls_path_to_url( $dest ), 'w' => (int) $l['w'], 'h' => (int) $l['h'] );
 		}
 	}
-	wp_send_json_success( array( 'd' => $s['d'], 'logos' => (object) $logos, 'days' => max( 0, KLS_SHARE_DAYS - (int) floor( ( time() - (int) $s['t'] ) / DAY_IN_SECONDS ) ) ) );
+	wp_send_json_success( array( 'd' => $s['d'], 'logos' => (object) $logos, 'mine' => $mine, 'days' => $mine ? 0 : max( 0, KLS_SHARE_DAYS - (int) floor( ( time() - (int) $s['t'] ) / DAY_IN_SECONDS ) ) ) );
 }
 
 /** Daily: links older than 90 days go, with their logos. */
@@ -411,4 +428,227 @@ add_action( 'kls_standalone_head', function () {
 	if ( file_exists( $f ) ) {
 		echo '<meta property="og:image" content="' . esc_url( kls_path_to_url( $f ) ) . '"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600">';
 	}
+} );
+
+/* ---------- customer accounts: saved designs (16.12.2026) ---------- */
+/**
+ * The owner (16.12): "שיהיה ללקוח את האופציה לשמור על העיצובים שלו" (the club's benefits wait; mockups/club-account).
+ * Sign-in without a password: kls_login_code mails 6 digits, kls_login_verify checks them, opens an account for a new email
+ * (its earlier guest orders join the account) and signs in. Staff accounts do not sign in this way.
+ * A saved design is stored like a design link (kls_store_design) in uploads/kl-studio/saved/, never expires, opens for its
+ * owner only, and is listed in the user's meta kls_designs. The account's "העיצובים שלי" tab lists them.
+ */
+add_action( 'wc_ajax_kls_login_code', 'kls_ajax_login_code' );
+add_action( 'wc_ajax_kls_login_verify', 'kls_ajax_login_verify' );
+add_action( 'wc_ajax_kls_save', 'kls_ajax_save' );
+add_action( 'wc_ajax_kls_unsave', 'kls_ajax_unsave' );
+
+define( 'KLS_MAX_SAVED', 40 );
+
+function kls_saved_dir() {
+	$d = kls_base_dir()['dir'] . '/saved';
+	if ( ! is_dir( $d ) ) {
+		wp_mkdir_p( $d );
+	}
+	if ( ! file_exists( $d . '/index.php' ) ) {
+		file_put_contents( $d . '/index.php', "<?php // Silence is golden.\n" ); // phpcs:ignore
+	}
+	if ( ! file_exists( $d . '/.htaccess' ) ) {
+		file_put_contents( $d . '/.htaccess', "<FilesMatch \"\\.json$\">\n  Require all denied\n</FilesMatch>\n" ); // phpcs:ignore
+	}
+	return $d;
+}
+
+/** The user's saved designs, newest first: [ { id, t, label } ]. */
+function kls_designs( $uid ) {
+	$l = get_user_meta( $uid, 'kls_designs', true );
+	return is_array( $l ) ? $l : array();
+}
+
+function kls_login_key( $email ) {
+	return 'kls_lc_' . md5( strtolower( $email ) . wp_salt( 'nonce' ) );
+}
+
+/** POST: nonce, email. Mails a 6-digit code, valid 15 minutes. */
+function kls_ajax_login_code() {
+	if ( ! kls_check_request() ) {
+		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	kls_rate_limit( 'login_code', 10 );
+	$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore
+	if ( ! is_email( $email ) ) {
+		kls_fail( 'האימייל לא נראה תקין. בדקו ונסו שוב.' );
+	}
+	$key = kls_login_key( $email );
+	$old = get_transient( $key );
+	if ( is_array( $old ) && $old['t'] > time() - 60 ) {
+		kls_fail( 'שלחנו קוד לפני רגע. בדקו את האימייל (גם בספאם), או בקשו שוב בעוד דקה.' );
+	}
+	$code = (string) random_int( 100000, 999999 );
+	set_transient( $key, array( 'h' => wp_hash_password( $code ), 'n' => 0, 't' => time() ), 15 * MINUTE_IN_SECONDS );
+	$body = "הקוד שלכם לכניסה לחשבון בכתרליון:\n\n" . $code . "\n\nהקוד בתוקף 15 דקות. אם לא ביקשתם אותו, אפשר להתעלם מההודעה.\n\nכתרליון · KETERLION\n" . home_url( '/' );
+	if ( ! wp_mail( $email, 'הקוד שלכם לכניסה: ' . $code, $body ) ) {
+		kls_fail( 'לא הצלחנו לשלוח אימייל. נסו שוב, או כתבו לנו ב-WhatsApp.', 500 );
+	}
+	wp_send_json_success( array( 'sent' => true ) );
+}
+
+/** POST: nonce, email, code. Signs in (opening an account for a new email). Returns a fresh nonce for the signed-in user. */
+function kls_ajax_login_verify() {
+	if ( ! kls_check_request() ) {
+		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	kls_rate_limit( 'login_verify', 30 );
+	$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore
+	$code  = isset( $_POST['code'] ) ? preg_replace( '/\D/', '', (string) wp_unslash( $_POST['code'] ) ) : ''; // phpcs:ignore
+	$key   = kls_login_key( $email );
+	$c     = is_email( $email ) ? get_transient( $key ) : null;
+	if ( ! is_array( $c ) ) {
+		kls_fail( 'הקוד פג או שלא נשלח. בקשו קוד חדש.' );
+	}
+	if ( $c['n'] >= 5 ) {
+		delete_transient( $key );
+		kls_fail( 'יותר מדי ניסיונות. בקשו קוד חדש.' );
+	}
+	if ( 6 !== strlen( $code ) || ! wp_check_password( $code, $c['h'] ) ) {
+		$c['n']++;
+		set_transient( $key, $c, 15 * MINUTE_IN_SECONDS );
+		kls_fail( 'הקוד לא נכון. בדקו ונסו שוב.' );
+	}
+	delete_transient( $key );
+	$user = get_user_by( 'email', $email );
+	if ( $user && ( user_can( $user, 'edit_posts' ) || user_can( $user, 'manage_woocommerce' ) ) ) {
+		kls_fail( 'לחשבון הזה נכנסים עם סיסמה, מהעמוד "החשבון שלי".' );
+	}
+	if ( ! $user ) {
+		add_filter( 'woocommerce_email_enabled_customer_new_account', '__return_false' ); // they sign in with codes: no password mail
+		$uid = wc_create_new_customer( $email, wc_create_new_customer_username( $email ), wp_generate_password( 24 ) );
+		if ( is_wp_error( $uid ) ) {
+			kls_fail( 'לא הצלחנו לפתוח חשבון. כתבו לנו ב-WhatsApp.', 500 );
+		}
+		$user = get_user_by( 'id', $uid );
+	}
+	wc_update_new_customer_past_orders( $user->ID ); // orders made as a guest with this email join the account
+	add_action( 'set_logged_in_cookie', function ( $cookie ) { $_COOKIE[ LOGGED_IN_COOKIE ] = $cookie; } ); // so the new nonce is the signed-in one
+	wp_set_current_user( $user->ID );
+	wp_set_auth_cookie( $user->ID, true );
+	wp_send_json_success( array( 'nonce' => wp_create_nonce( 'kls' ), 'designs' => count( kls_designs( $user->ID ) ) ) );
+}
+
+/** POST: nonce, design, logos, preview, label. Saves the design in the signed-in customer's account. */
+function kls_ajax_save() {
+	if ( ! is_user_logged_in() ) {
+		kls_fail( 'צריך להיכנס לחשבון כדי לשמור.', 401 );
+	}
+	if ( ! kls_check_request() ) {
+		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	kls_rate_limit( 'save', 60 );
+	$uid  = get_current_user_id();
+	$list = kls_designs( $uid );
+	if ( count( $list ) >= KLS_MAX_SAVED ) {
+		kls_fail( 'שמרתם כבר ' . KLS_MAX_SAVED . ' עיצובים. מוחקים אחד ב"העיצובים שלי", ואז אפשר לשמור.' );
+	}
+	$id    = kls_store_design( kls_saved_dir(), array( 'u' => $uid ) );
+	$label = isset( $_POST['label'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST['label'] ) ), 0, 80 ) : ''; // phpcs:ignore
+	array_unshift( $list, array( 'id' => $id, 't' => time(), 'label' => $label ) );
+	update_user_meta( $uid, 'kls_designs', $list );
+	wp_send_json_success( array( 'id' => $id, 'count' => count( $list ), 'url' => wc_get_account_endpoint_url( 'my-designs' ) ) );
+}
+
+/** POST: nonce, id. Deletes a saved design of the signed-in customer, with its files. */
+function kls_ajax_unsave() {
+	if ( ! is_user_logged_in() || ! kls_check_request() ) {
+		kls_fail( 'פג תוקף הדף. רעננו ונסו שוב.', 403 );
+	}
+	$id   = isset( $_POST['id'] ) ? (string) wp_unslash( $_POST['id'] ) : ''; // phpcs:ignore
+	$uid  = get_current_user_id();
+	$list = kls_designs( $uid );
+	$keep = array_values( array_filter( $list, function ( $x ) use ( $id ) { return $x['id'] !== $id; } ) );
+	if ( count( $keep ) === count( $list ) || ! preg_match( '/^[A-Za-z0-9]{6}$/', $id ) ) {
+		kls_fail( 'העיצוב לא נמצא.', 404 );
+	}
+	update_user_meta( $uid, 'kls_designs', $keep );
+	foreach ( (array) glob( kls_saved_dir() . '/' . $id . '*' ) as $f ) {
+		if ( $f && preg_match( '/^' . $id . '(\.json|\.jpg|-L\d+\.(png|jpg))$/', basename( $f ) ) ) {
+			@unlink( $f ); // phpcs:ignore
+		}
+	}
+	wp_send_json_success( array( 'count' => count( $keep ) ) );
+}
+
+/* The account: a "העיצובים שלי" tab (/my-account/my-designs/), after the dashboard */
+add_filter( 'woocommerce_get_query_vars', function ( $vars ) {
+	$vars['my-designs'] = 'my-designs';
+	return $vars;
+} );
+add_action( 'init', function () { // the new endpoint needs the rewrite rules flushed once
+	if ( get_option( 'kls_rewrite' ) !== 'my-designs-1' ) {
+		add_rewrite_endpoint( 'my-designs', EP_ROOT | EP_PAGES );
+		flush_rewrite_rules( false );
+		update_option( 'kls_rewrite', 'my-designs-1' );
+	}
+}, 99 );
+add_filter( 'woocommerce_endpoint_my-designs_title', function () {
+	return 'העיצובים שלי';
+} );
+add_filter( 'woocommerce_account_menu_items', function ( $items ) {
+	$out = array();
+	foreach ( $items as $k => $v ) {
+		$out[ $k ] = $v;
+		if ( 'dashboard' === $k ) {
+			$out['my-designs'] = 'העיצובים שלי';
+		}
+	}
+	return isset( $out['my-designs'] ) ? $out : array( 'my-designs' => 'העיצובים שלי' ) + $items;
+} );
+add_action( 'woocommerce_account_my-designs_endpoint', function () {
+	$list   = kls_designs( get_current_user_id() );
+	$studio = home_url( '/studio/' );
+	$dir    = kls_saved_dir();
+	echo '<div class="kls-my">';
+	if ( ! $list ) {
+		echo '<p class="kls-empty">עוד לא שמרתם עיצובים. בכלי העיצוב לוחצים "לשמור", והעיצוב מחכה כאן להזמנה הבאה.</p>';
+	}
+	echo '<div class="kls-grid">';
+	foreach ( $list as $x ) {
+		$img = file_exists( $dir . '/' . $x['id'] . '.jpg' ) ? kls_path_to_url( $dir . '/' . $x['id'] . '.jpg' ) : '';
+		echo '<div class="kls-card" data-id="' . esc_attr( $x['id'] ) . '">'
+			. '<a class="kls-img" href="' . esc_url( add_query_arg( 'd', $x['id'], $studio ) ) . '">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' ) . '</a>'
+			. '<b>' . esc_html( $x['label'] ? $x['label'] : 'עיצוב' ) . '</b><small>נשמר ' . esc_html( wp_date( 'j.n.Y', (int) $x['t'] ) ) . '</small>'
+			. '<span class="kls-two"><a class="button kls-open" href="' . esc_url( add_query_arg( 'd', $x['id'], $studio ) ) . '">לפתוח ולהזמין</a>'
+			. '<button type="button" class="kls-del" aria-label="למחוק את העיצוב">למחוק</button></span></div>';
+	}
+	echo '<a class="kls-card kls-new" href="' . esc_url( $studio ) . '"><span>+</span>עיצוב חדש</a></div></div>';
+	echo '<style>.kls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:8px}'
+		. '.kls-card{border:1px solid #DDD3BD;padding:10px;display:flex;flex-direction:column;gap:4px;font-family:Heebo,sans-serif}'
+		. '.kls-img{display:block;background:#F4F4F2;aspect-ratio:1}.kls-img img{width:100%;height:100%;object-fit:contain;display:block}'
+		. '.kls-card b{font-size:15px;font-weight:500;margin-top:4px}.kls-card small{color:#6B6B69;font-size:13px}'
+		. '.kls-two{display:flex;gap:6px;margin-top:6px}.kls-two .button{flex:1;text-align:center;background:#171717;color:#fff;border-radius:4px;padding:9px 6px;font-size:14px}'
+		. '.kls-del{border:1px solid #171717;background:#fff;color:#171717;border-radius:4px;padding:9px 10px;font-size:14px;cursor:pointer}'
+		. '.kls-new{align-items:center;justify-content:center;border-style:dashed;color:#6B6B69;min-height:220px;text-decoration:none}.kls-new span{font-size:34px;color:#171717;line-height:1}'
+		. '.kls-empty{color:#6B6B69}</style>';
+	$ajax  = WC_AJAX::get_endpoint( 'kls_unsave' );
+	$nonce = wp_create_nonce( 'kls' );
+	echo '<script>document.querySelectorAll(".kls-del").forEach(function(b){b.onclick=function(){if(!confirm("למחוק את העיצוב?"))return;var c=b.closest(".kls-card"),f=new FormData();f.append("nonce",' . wp_json_encode( $nonce ) . ');f.append("id",c.dataset.id);b.disabled=true;fetch(' . wp_json_encode( $ajax ) . ',{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)c.remove();else{b.disabled=false;alert((j&&j.data&&j.data.message)||"לא הצלחנו למחוק. נסו שוב.")}})}});</script>';
+} );
+
+/* The account's sign-in page: a code to the email, above the usual password form */
+add_action( 'woocommerce_before_customer_login_form', function () {
+	$code   = WC_AJAX::get_endpoint( 'kls_login_code' );
+	$verify = WC_AJAX::get_endpoint( 'kls_login_verify' );
+	$nonce  = wp_create_nonce( 'kls' );
+	echo '<div class="kls-login" id="kls-login"><h2>כניסה עם קוד באימייל</h2><p>בלי סיסמה: מקלידים אימייל, מקבלים קוד של 6 ספרות, ונכנסים. אם הזמנתם בעבר עם האימייל הזה, ההזמנות יחכו לכם בחשבון.</p>'
+		. '<div id="kls-l1"><input type="email" id="kls-le" placeholder="האימייל שלכם" autocomplete="email" dir="ltr"><button type="button" class="button" id="kls-lsend">שלחו לי קוד</button></div>'
+		. '<div id="kls-l2" hidden><input type="text" id="kls-lc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="הקוד מהאימייל" dir="ltr"><button type="button" class="button" id="kls-lgo">כניסה</button></div>'
+		. '<p class="kls-lmsg" id="kls-lmsg" role="status"></p><p class="kls-or">או עם סיסמה</p></div>'
+		. '<style>.kls-login{border:1px solid #DDD3BD;padding:18px;margin-bottom:24px;font-family:Heebo,sans-serif}.kls-login h2{margin:0 0 6px;font-size:22px;font-weight:900}.kls-login>p{color:#6B6B69;margin:0 0 12px}'
+		. '#kls-l1,#kls-l2{display:flex;gap:8px;flex-wrap:wrap}#kls-l1 input,#kls-l2 input{flex:1;min-width:200px;height:48px;border:1px solid #CFC6B2;border-radius:4px;padding:0 12px;font-size:16px}'
+		. '.kls-login .button{background:#171717;color:#fff;border-radius:4px;min-height:48px;padding:0 20px}.kls-lmsg{color:#C21A1A;min-height:1em;margin:8px 0 0}.kls-lmsg.ok{color:#2F7A4A}'
+		. '.kls-or{display:flex;align-items:center;gap:10px;color:#6B6B69!important;margin:16px 0 0!important}.kls-or:before,.kls-or:after{content:"";flex:1;height:1px;background:#DDD3BD}</style>'
+		. '<script>(function(){var $=function(i){return document.getElementById(i)},N=' . wp_json_encode( $nonce ) . ',msg=function(t,ok){var m=$("kls-lmsg");m.textContent=t;m.className="kls-lmsg"+(ok?" ok":"")};'
+		. 'function post(u,d){var f=new FormData();f.append("nonce",N);for(var k in d)f.append(k,d[k]);return fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw new Error((j&&j.data&&j.data.message)||"משהו השתבש. נסו שוב.");return j.data})}'
+		. '$("kls-lsend").onclick=function(){var e=$("kls-le").value.trim();if(!e){msg("מקלידים אימייל");return}this.disabled=true;var b=this;post(' . wp_json_encode( $code ) . ',{email:e}).then(function(){$("kls-l2").hidden=false;msg("שלחנו קוד ל-"+e+". בדקו גם בספאם.",true);$("kls-lc").focus();b.disabled=false}).catch(function(x){msg(x.message);b.disabled=false})};'
+		. '$("kls-lgo").onclick=function(){var b=this;b.disabled=true;post(' . wp_json_encode( $verify ) . ',{email:$("kls-le").value.trim(),code:$("kls-lc").value}).then(function(){msg("נכנסתם ✓",true);location.reload()}).catch(function(x){msg(x.message);b.disabled=false})};'
+		. '$("kls-lc").addEventListener("input",function(){if(this.value.replace(/\\D/g,"").length===6)$("kls-lgo").click()})})();</script>';
 } );
