@@ -652,3 +652,95 @@ add_action( 'woocommerce_before_customer_login_form', function () {
 		. '$("kls-lgo").onclick=function(){var b=this;b.disabled=true;post(' . wp_json_encode( $verify ) . ',{email:$("kls-le").value.trim(),code:$("kls-lc").value}).then(function(){msg("נכנסתם ✓",true);location.reload()}).catch(function(x){msg(x.message);b.disabled=false})};'
 		. '$("kls-lc").addEventListener("input",function(){if(this.value.replace(/\\D/g,"").length===6)$("kls-lgo").click()})})();</script>';
 } );
+
+/* ---------- ordering again from an earlier order (16.12.2026) ---------- */
+/**
+ * The owner (16.12): "להזמין שוב מהזמנה קודמת הכי חשוב". In the account, every designed item of an order has "להזמין שוב":
+ * /studio/?o=<order item id> opens the tool with that design (kls_order_design), to change or add to the cart as it is.
+ * The logo comes back from the order's folder (copied to a fresh upload). Only the order's own customer may open it.
+ */
+add_action( 'wc_ajax_kls_order_design', 'kls_ajax_order_design' );
+
+/** The order item with a design, if it belongs to the signed-in customer; else null. */
+function kls_my_order_item( $iid ) {
+	if ( ! is_user_logged_in() || ! $iid ) {
+		return null;
+	}
+	$item  = WC_Order_Factory::get_order_item( absint( $iid ) );
+	$order = $item ? $item->get_order() : null;
+	if ( ! $order || (int) $order->get_customer_id() !== get_current_user_id() || ! $item->get_meta( '_kls_design' ) ) {
+		return null;
+	}
+	return $item;
+}
+
+/** POST: item. Returns { d: the design as ordered (cm), qty, logos: { logoId: { tok, url, w, h } } }. */
+function kls_ajax_order_design() {
+	if ( ! is_user_logged_in() ) {
+		kls_fail( 'נכנסים לחשבון, ואז "להזמין שוב" פותח את העיצוב.', 401 );
+	}
+	kls_rate_limit( 'order_design', 120 );
+	$item = kls_my_order_item( isset( $_POST['item'] ) ? (int) $_POST['item'] : 0 ); // phpcs:ignore -- read only, the owner only
+	$d    = $item ? json_decode( (string) $item->get_meta( '_kls_design' ), true ) : null;
+	if ( ! is_array( $d ) || empty( $d['items'] ) ) {
+		kls_fail( 'לא מצאנו את העיצוב מההזמנה הזאת בחשבון שלכם.', 404 );
+	}
+	$files = json_decode( (string) $item->get_meta( '_kls_files' ), true );
+	$files = is_array( $files ) ? $files : array();
+	$b     = kls_storage_dirs();
+	$logos = array();
+	$items = array();
+	$n     = 0;
+	foreach ( $d['items'] as $side => $it ) {
+		if ( ! is_array( $it ) ) {
+			continue;
+		}
+		if ( 'logo' === ( $it['type'] ?? '' ) ) {
+			$src = ! empty( $files[ $side ]['logo'] ) ? str_replace( $b['url'], $b['dir'], (string) $files[ $side ]['logo'] ) : '';
+			if ( ! $src || ! file_exists( $src ) || 0 !== strpos( realpath( $src ), realpath( $b['dir'] ) ) ) {
+				$src = kls_upload_path( $it['token'] ?? '' );
+			}
+			if ( ! $src ) {
+				continue; // the logo is gone: that side is left out, not shown broken
+			}
+			$tok  = kls_token();
+			$dest = $b['dir'] . '/tmp/' . $tok . '.' . pathinfo( $src, PATHINFO_EXTENSION );
+			if ( ! copy( $src, $dest ) ) {
+				continue;
+			}
+			$sz  = @getimagesize( $dest ); // phpcs:ignore
+			$lid = 'L' . time() . ( ++$n );
+			$logos[ $lid ] = array( 'tok' => $tok, 'url' => kls_path_to_url( $dest ), 'w' => $sz ? (int) $sz[0] : 600, 'h' => $sz ? (int) $sz[1] : 600 );
+			unset( $it['token'] );
+			$it['logoId'] = $lid;
+		}
+		$items[ $side ] = $it;
+	}
+	if ( ! $items ) {
+		kls_fail( 'הלוגו מההזמנה הזאת כבר לא נשמר אצלנו. אפשר להעלות אותו שוב.', 404 );
+	}
+	$d['items'] = $items;
+	wp_send_json_success( array( 'd' => $d, 'qty' => (int) $item->get_quantity(), 'logos' => (object) $logos ) );
+}
+
+/* "להזמין שוב" in the account: under every designed item of an order, and in the orders list */
+add_action( 'woocommerce_order_item_meta_end', function ( $item_id, $item, $order, $plain = false ) {
+	if ( $plain || ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'view-order' ) || ! kls_my_order_item( $item_id ) ) {
+		return;
+	}
+	echo '<p class="kls-again-row"><a class="button kls-again" href="' . esc_url( add_query_arg( 'o', (int) $item_id, home_url( '/studio/' ) ) ) . '">להזמין שוב</a> <small>נפתח בכלי: אפשר לשנות, או להוסיף לסל כמו שהוא</small></p>'
+		. '<style>.kls-again-row{margin:10px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.kls-again{background:#171717!important;color:#fff!important;border-radius:4px!important;padding:10px 18px!important}.kls-again-row small{color:#6B6B69}</style>';
+}, 10, 4 );
+add_filter( 'woocommerce_my_account_my_orders_actions', function ( $actions, $order ) {
+	$ids = array();
+	foreach ( $order->get_items() as $iid => $item ) {
+		if ( $item->get_meta( '_kls_design' ) ) {
+			$ids[] = $iid;
+		}
+	}
+	if ( $ids && (int) $order->get_customer_id() === get_current_user_id() && ! is_wc_endpoint_url( 'view-order' ) ) { // inside the order each item has its own button
+		// one designed item: straight to the tool; several: the order, where each has its own button
+		$actions = array( 'kls-again' => array( 'url' => 1 === count( $ids ) ? add_query_arg( 'o', $ids[0], home_url( '/studio/' ) ) : $order->get_view_order_url(), 'name' => 'להזמין שוב' ) ) + $actions;
+	}
+	return $actions;
+}, 10, 2 );

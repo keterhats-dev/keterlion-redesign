@@ -543,7 +543,7 @@ add_action( 'template_redirect', function () {
 	// (inside that page's frame, no brand bar) and at ?kiosk (full screen, with the brand bar); the older flow at ?classic.
 	$embed = isset( $_GET['embed'] ); // phpcs:ignore WordPress.Security.NonceVerification
 	// 7.12: a design link (/studio/?d=7Hk2pQ, share.php) opens the tool full screen too
-	if ( $embed || isset( $_GET['kiosk'] ) || isset( $_GET['d'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+	if ( $embed || isset( $_GET['kiosk'] ) || isset( $_GET['d'] ) || isset( $_GET['o'] ) ) { // ?o=: ordering again from an earlier order (16.12) // phpcs:ignore WordPress.Security.NonceVerification
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
@@ -557,7 +557,7 @@ add_action( 'template_redirect', function () {
 			$caps[ $v['id'] ] = array( 'price' => $v['price'], 'stock' => $v['stock'] );
 		}
 		$cfg = array(
-			'ajax'   => array( 'upload' => WC_AJAX::get_endpoint( 'kls_upload' ), 'add' => WC_AJAX::get_endpoint( 'kls_add_to_cart' ), 'cart' => WC_AJAX::get_endpoint( 'kls_cart' ), 'share' => WC_AJAX::get_endpoint( 'kls_share' ), 'shared' => WC_AJAX::get_endpoint( 'kls_shared' ), 'save' => WC_AJAX::get_endpoint( 'kls_save' ), 'loginCode' => WC_AJAX::get_endpoint( 'kls_login_code' ), 'loginVerify' => WC_AJAX::get_endpoint( 'kls_login_verify' ) ),
+			'ajax'   => array( 'upload' => WC_AJAX::get_endpoint( 'kls_upload' ), 'add' => WC_AJAX::get_endpoint( 'kls_add_to_cart' ), 'cart' => WC_AJAX::get_endpoint( 'kls_cart' ), 'share' => WC_AJAX::get_endpoint( 'kls_share' ), 'shared' => WC_AJAX::get_endpoint( 'kls_shared' ), 'save' => WC_AJAX::get_endpoint( 'kls_save' ), 'loginCode' => WC_AJAX::get_endpoint( 'kls_login_code' ), 'loginVerify' => WC_AJAX::get_endpoint( 'kls_login_verify' ), 'orderDesign' => WC_AJAX::get_endpoint( 'kls_order_design' ) ),
 			'user'   => is_user_logged_in(), // 16.12: saving designs in the account
 			'designsUrl' => wc_get_account_endpoint_url( 'my-designs' ),
 			'nonce'  => wp_create_nonce( 'kls' ),
@@ -1151,6 +1151,11 @@ html.embed #ideasTop{display:none}
 .three b{font-size:15px;font-weight:700}
 .three small{font-size:12px;color:var(--sub);line-height:1.3}
 .three .tp{font-style:normal;font-weight:700;font-size:13px;color:var(--ink);margin-top:2px}
+/* 16.12 (the owner: "הכפתורים ספר הרקמות, טקסט והלוגו שלכם תחליף לשחורים") */
+.three button{background:var(--ink);color:#fff}
+.three button small{color:#c9c9c9}
+.three button.on{background:var(--ink);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.three button .tp{color:#fff}
 /* the text: field, font and size */
 .sheetp .field{border-radius:10px;border-color:transparent;padding:13px 14px;font-size:18px;text-align:start;margin-bottom:8px}
 .ctl{display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -2561,10 +2566,45 @@ html.embed #ideasTop{display:none}
       sharedBanner();
     }).catch(function (e) { toast(e && e.message ? e.message : 'לא הצלחנו לפתוח את הקישור'); });
   }
+  /* 16.12 ("להזמין שוב מהזמנה קודמת"): ?o=<order item> opens a design as it was ordered. The order keeps sizes in cm and the
+     font's id; here they become the tool's own (the scale is found by halving until the width in cm matches) */
+  function loadOrder(iid) {
+    var fd = new FormData(); fd.append('item', iid); fd.append('nonce', CFG.nonce);
+    fetch(CFG.ajax.orderDesign, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (j) {
+      if (!j || !j.success) throw new Error((j && j.data && j.data.message) || 'לא הצלחנו לפתוח את ההזמנה');
+      var L = j.data.logos || {};
+      return Promise.all(Object.keys(L).map(function (k) {
+        return fetch(L[k].url).then(function (r) { return r.blob(); }).then(blobToData).then(function (u) { LOGOS[k] = { orig: u, w: L[k].w || 600, h: L[k].h || 600, tokOrig: L[k].tok }; });
+      })).then(function () { return j.data; });
+    }).then(function (data) {
+      var d = data.d || {}, v = null, size = null;
+      if (d.product) { // a shirt: the order keeps the size's variation
+        VAR.forEach(function (q) { if (v || q.shape !== d.product || !q.sizes) return; Object.keys(q.sizes).forEach(function (k) { if (+q.sizes[k] === +d.variation) { v = q; size = k; } }); });
+      } else v = VAR.find(function (q) { return q.id === +d.variation; });
+      if (!v) throw new Error((d.product ? 'הצבע או המידה' : 'הכובע') + ' מההזמנה כבר לא במלאי. אפשר לבחור צבע אחר ולעצב שוב');
+      S.variant = v.id; S.shape = v.shape; S.capTab = v.shape; S.size = size && v.stock && v.stock[size] ? size : null;
+      S.items = {}; syncSides();
+      Object.keys(d.items || {}).forEach(function (s) {
+        var o = d.items[s]; if (!o || SIDES.indexOf(s) < 0) return;
+        var x = newItem(o.type); x.thread = o.thread || x.thread; x.dx = +o.dx || 0; x.dy = +o.dy || 0; x.rot = +o.rot || 0;
+        if (o.type === 'text') { x.text = o.text || ''; x.text2 = o.text2 || ''; x.font = Math.max(0, FONT_IDS.indexOf(o.font)); x.arc = +o.arc || 0; }
+        else if (o.type === 'gallery') x.id = String(o.id);
+        else if (o.type === 'logo') { if (!LOGOS[o.logoId]) return; x.logoId = o.logoId; x.clean = false; }
+        else return;
+        var G = geo(v, s), want = +o.w || 0, lo = 0.05, hi = 3;
+        if (want > 0) for (var i = 0; i < 30; i++) { x.scale = (lo + hi) / 2; var z = sizeOf(x, G); if (!z) break; if (z.w / G.k < want) lo = x.scale; else hi = x.scale; }
+        S.items[s] = x;
+      });
+      if (!done().length) throw new Error('לא הצלחנו לפתוח את העיצוב מההזמנה. אפשר לעצב שוב, או לכתוב לנו ב-WhatsApp');
+      S.qty = Math.max(1, Math.min(+data.qty || 1, (CFG && CFG.maxQty) || 99));
+      S.side = done()[0]; stepI = STEPS.indexOf('view'); stack = []; addedSnap = null; hist.length = 0; commit(); persistLogos(); render(true);
+      openedMine = 'order'; sharedBanner();
+    }).catch(function (e) { toast(e && e.message ? e.message : 'לא הצלחנו לפתוח את ההזמנה', 5000); });
+  }
   var openedMine = false;
   function sharedBanner() {
     var b = document.createElement('div'); b.className = 'shbanner'; b.setAttribute('role', 'status');
-    b.innerHTML = (openedMine ? '<i>✓</i><span><b>העיצוב השמור שלכם</b>אפשר לשנות, או להוסיף לסל כמו שהוא</span>' : '<i>✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span>') + '<button type="button" aria-label="סגירה">✕</button>';
+    b.innerHTML = (openedMine === 'order' ? '<i>✓</i><span><b>ההזמנה הקודמת שלכם</b>אפשר לשנות, או להוסיף לסל כמו שהיא</span>' : openedMine ? '<i>✓</i><span><b>העיצוב השמור שלכם</b>אפשר לשנות, או להוסיף לסל כמו שהוא</span>' : '<i>✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span>') + '<button type="button" aria-label="סגירה">✕</button>';
     var br = document.querySelector('.brand'); b.style.top = ((br && !document.documentElement.classList.contains('embed') ? br.getBoundingClientRect().bottom : 0) + 8) + 'px';
     document.body.appendChild(b); var off = function () { b.remove(); }; b.querySelector('button').onclick = off; setTimeout(off, 9000);
   }
@@ -2788,6 +2828,8 @@ html.embed #ideasTop{display:none}
     // ?d=7Hk2pQ: a design link (7.12). The design opens as saved; the address becomes the tool's own, so a reload keeps the opener's changes
     var dm = location.search.match(/[?&]d=([A-Za-z0-9]{6})(?:&|$)/);
     if (dm && CFG && CFG.ajax && CFG.ajax.shared) { loadShared(dm[1]); if (history.replaceState) history.replaceState(null, '', location.pathname + '?kiosk=1'); }
+    var om = location.search.match(/[?&]o=(\d{1,12})(?:&|$)/); // ordering again (16.12)
+    if (om && CFG && CFG.ajax && CFG.ajax.orderDesign) { loadOrder(om[1]); if (history.replaceState) history.replaceState(null, '', location.pathname + '?kiosk=1'); }
     if (DESK.addEventListener) DESK.addEventListener('change', function () { render(false); }); // the window made wider or narrower
     // ?start=real-2 / ?start=idea-5: opened from a cap on the custom-design page, that cap is loaded at once (3.12)
     // ?make=shirt: opened from the shirt on the custom-design page, the shirt at once
