@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עיצוב אישי · 4 כיוונים לעמוד שלפני הכלי</title>
+<meta name="claude:search" content="Four mockup directions for a custom embroidered cap and shirt landing page, in Hebrew, with a switcher between options and between phone and desktop views. Real cap photos in many colours with drawn embroidery, a live text preview, a dark poster version and a gallery of ready designs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+/* 16.12.2026: mockup only (the owner: "כל המוצרים בדף בשחור... כמה אופציות שיראה ממש מדליק וסטייל").
+   Four directions for /studio/ before the tool. Photos are the tool's own (plugins/kl-studio/assets), the embroidery is drawn on top. */
+:root{--ink:#171717;--white:#fff;--gold:#AE8E42;--cream:#F4EEE1;--line:#DDD3BD;--sub:#6B6B69;--soft:#F4F4F2;--red:#C21A1A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,sans-serif;color:var(--ink);background:#e9e7e2}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+/* the switcher above the mockups (not part of the page) */
+.sw{position:sticky;top:0;z-index:99;background:#111;color:#fff;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;font-size:14px}
+.sw b{font-weight:500;color:#bbb;margin-inline-end:6px}
+.sw button{background:#2a2a2a;color:#fff;border:0;border-radius:4px;padding:8px 12px}
+.sw button.on{background:var(--gold);color:#111;font-weight:700}
+.sw .dv{margin-inline-start:14px}
+.stage{margin:0 auto;background:#fff;min-height:100vh;transition:max-width .3s}
+body.phone .stage{max-width:390px;box-shadow:0 0 0 1px #ccc,0 20px 60px rgba(0,0,0,.15);margin:18px auto}
+.opt{display:none}.opt.on{display:block}
+/* the site header, the same in every option */
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}
+.hd .wm{font:900 18px/1 Heebo;letter-spacing:.12em}
+.hd .wm i{color:var(--gold);font-style:normal}
+.hd .ic{width:38px;height:38px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-size:15px}
+.hd .ic.b{background:var(--ink);color:#fff}
+/* the embroidery drawn on a photo */
+.ph{position:relative;overflow:hidden;background:#fff}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover}
+.emb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-weight:800;white-space:nowrap;letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.25),0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.emb.sh{top:34%}
+.emb.svg{width:22%;top:43%}
+.emb.svg svg{width:100%;height:auto;display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 22px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.btn.w{background:#fff;color:var(--ink)}
+.btn.g{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.sticker{width:74px;height:74px;border-radius:50%;background:var(--ink);color:#fff;font:400 13px/1.05 'Suez One',serif;display:grid;place-items:center;text-align:center;transform:rotate(-12deg)}
+.dot{color:var(--gold)}
+.kick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--sub)}
+.kick:before{content:"";width:22px;height:2px;background:var(--gold)}
+.mq{overflow:hidden;white-space:nowrap;background:var(--ink);color:#fff;font-weight:500;font-size:14px;padding:9px 0}
+.mq span{display:inline-block;animation:mq 22s linear infinite}
+.mq i{color:var(--gold);font-style:normal;margin:0 14px}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.note{background:#FFF8E6;border:1px dashed var(--gold);color:#6b5a2b;font-size:13px;padding:10px 14px;margin:14px 16px;border-radius:4px;line-height:1.5}
+
+/* ===== A: the wall of colours ===== */
+.A .hero{padding:22px 16px 10px;position:relative}
+.A h1{font:900 clamp(34px,9vw,64px)/1 Heebo;letter-spacing:-.01em;padding-left:84px}
+.A .lead{margin-top:10px;font-size:16px;color:var(--sub);max-width:520px}
+.A .stk{position:absolute;top:18px;left:16px}
+.A .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:16px;border-top:1px solid var(--line)}
+.A .wall .ph{border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.A .wall .ph:nth-child(3n+1){border-inline-start:0}
+.A .wall .ph img{transform:scale(1.08)}
+.A .wall .ph:hover img{transform:scale(1.14);transition:transform .4s}
+@media(min-width:900px){body:not(.phone) .A .wall{grid-template-columns:repeat(6,1fr)}body:not(.phone) .A .wall .ph:nth-child(3n+1){border-inline-start:1px solid var(--line)}body:not(.phone) .A .wall .ph:nth-child(6n+1){border-inline-start:0}}
+.A .pick{padding:20px 16px 8px}
+.A .pick h2{font:500 18px Heebo;margin-bottom:12px}
+.A .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:900px){body:not(.phone) .A .cards{grid-template-columns:repeat(4,1fr)}}
+.A .card{border:1px solid var(--line);border-radius:4px;overflow:hidden;text-decoration:none;display:block;position:relative}
+.A .card .ph{background:var(--c,#f4f4f2)}
+.A .card .ph img{mix-blend-mode:multiply}
+.A .card .t{padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line)}
+.A .card b{font-weight:700;font-size:15px}
+.A .card small{color:var(--sub);font-size:13px}
+.A .card .new{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;padding:3px 7px}
+.A .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center}
+.A .bar .p{font:900 24px Heebo}.A .bar .p small{display:block;font:400 12px Heebo;color:var(--sub)}
+.A .bar .btn{flex:1}
+.A .facts{display:flex;gap:16px;flex-wrap:wrap;padding:14px 16px 18px;font-size:13.5px;color:var(--sub)}
+.A .facts span:before{content:"✓ ";color:var(--ink)}
+
+/* ===== B: type it and see it ===== */
+.B .hero{display:grid;gap:0}
+@media(min-width:900px){body:not(.phone) .B .hero{grid-template-columns:1fr 1fr;min-height:620px}}
+.B .show{position:relative;background:var(--bgc,#efe9dd);transition:background .5s;display:grid;place-items:center;padding:18px}
+.B .show .ph{background:transparent;width:min(420px,100%)}
+.B .show .ph img{mix-blend-mode:multiply}
+.B .show .emb{font-size:clamp(18px,5vw,28px);transition:color .3s}
+.B .dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.B .dots button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.B .dots button.on{box-shadow:0 0 0 2px var(--ink)}
+.B .side{padding:22px 16px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.B h1{font:900 clamp(32px,8vw,56px)/1.02 Heebo}
+.B .inp{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.B .inp input{flex:1;border:0;padding:0 14px;height:58px;font:700 20px Heebo;outline:0;min-width:0}
+.B .inp span{display:grid;place-items:center;padding:0 12px;color:var(--sub);font-size:13px}
+.B .chips{display:flex;gap:8px;flex-wrap:wrap}
+.B .chips button{border:1px solid var(--line);background:#fff;border-radius:4px;padding:8px 12px;font-size:14px}
+.B .chips button:hover{border-color:var(--ink)}
+.B .prods{display:flex;gap:8px}
+.B .prods button{flex:1;border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px 4px;font-size:13px;font-weight:500}
+.B .prods button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.B .prods small{display:block;color:var(--sub);font-weight:400}
+.B .go{display:flex;gap:12px;align-items:center}
+.B .go .btn{flex:1}
+.B .go .p{font:900 24px Heebo}
+.B .tip{font-size:13px;color:var(--sub)}
+
+/* ===== C: night in the alley ===== */
+.C{background:var(--ink);color:#fff}
+.C .hd{background:var(--ink);border-color:#333}.C .hd .ic{border-color:#fff}.C .hd .ic.b{background:#fff;color:var(--ink)}
+.C .hero{padding:26px 16px 0;position:relative}
+.C .kick{color:#bbb}
+.C h1{font:900 clamp(44px,13vw,104px)/.92 Heebo;margin-top:12px;letter-spacing:-.02em;padding-left:84px}
+.C h1 em{font-style:normal;color:var(--cream);display:block}
+.C .lead{color:#cfcfcf;margin-top:12px;font-size:16px;max-width:520px}
+.C .stk{position:absolute;top:22px;left:16px}.C .sticker{background:var(--gold);color:var(--ink)}
+.C .cta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.C .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 16px 8px;scrollbar-width:none}
+.C .rail::-webkit-scrollbar{display:none}
+.C .tile{flex:0 0 74%;max-width:360px;scroll-snap-align:start;position:relative;text-decoration:none;color:#fff}
+@media(min-width:900px){body:not(.phone) .C .tile{flex-basis:23%}}
+.C .tile .ph{background:var(--c);border-radius:0;--k:1}
+.C .tile .ph img{mix-blend-mode:multiply}
+.C .tile .cap{display:flex;justify-content:space-between;align-items:baseline;padding:10px 2px;border-bottom:1px solid #333}
+.C .tile b{font:800 20px Heebo}.C .tile small{color:#aaa}
+.C .tile .num{position:absolute;top:10px;right:12px;font:900 13px Heebo;color:var(--ink);background:#fff;padding:2px 7px}
+.C .steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #333;border-bottom:1px solid #333;margin:22px 0 0}
+.C .steps div{padding:16px 12px;border-inline-start:1px solid #333}.C .steps div:first-child{border:0}
+.C .steps i{font:900 28px Heebo;color:var(--gold);font-style:normal;display:block}
+.C .steps b{font-weight:700;display:block;margin-top:4px}.C .steps small{color:#aaa;font-size:13px}
+.C .foot{padding:18px 16px 24px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:#bbb}
+.C .foot span:before{content:"✱ ";color:var(--gold)}
+
+/* ===== D: what people made here ===== */
+.D .hero{padding:22px 16px 6px}
+.D h1{font:900 clamp(30px,8vw,52px)/1.05 Heebo}
+.D .lead{color:var(--sub);margin-top:8px}
+.D .filters{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;scrollbar-width:none;position:sticky;top:0;background:#fff;z-index:3;border-bottom:1px solid var(--line)}
+.D .filters button{flex:none;border:1px solid var(--ink);background:#fff;border-radius:4px;padding:8px 14px;font-size:14px;font-weight:500}
+.D .filters button.on{background:var(--ink);color:#fff}
+.D .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line)}
+@media(min-width:900px){body:not(.phone) .D .grid{grid-template-columns:repeat(4,1fr)}}
+.D .item{background:#fff;position:relative}
+.D .item .ph img{transform:scale(1.05)}
+.D .item .t{padding:8px 10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.D .item b{font-size:14px;font-weight:700}.D .item small{display:block;color:var(--sub);font-size:12px}
+.D .item .use{border:1px solid var(--ink);background:#fff;border-radius:4px;font-size:12.5px;font-weight:700;padding:7px 9px;white-space:nowrap}
+.D .item .tag{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;padding:3px 7px}
+.D .item.big{grid-column:span 2}
+.D .item.big .ph img{aspect-ratio:2/1;object-fit:cover;transform:none}
+.D .blank{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px}
+.D .blank b{font:900 24px/1.1 Heebo}
+.D .blank .btn{background:#fff;color:var(--ink);border-color:#fff}
+</style>
+</head>
+<body class="phone">
+<div class="sw"><b>כיוון:</b>
+  <button data-o="A" class="on">א׳ קיר הצבעים</button>
+  <button data-o="B">ב׳ כותבים ורואים</button>
+  <button data-o="C">ג׳ לילה ברחוב</button>
+  <button data-o="D">ד׳ מה עשו אצלנו</button>
+  <span class="dv"></span>
+  <button data-d="phone" class="on">טלפון</button><button data-d="desk">מחשב</button>
+</div>
+<div class="stage">
+
+<!-- ============ A ============ -->
+<section class="opt A on" id="A">
+  <header class="hd"><span class="ic b">🛍</span><span class="wm">KETERLION<i>.</i></span><span class="ic">☰</span></header>
+  <div class="hero">
+    <div class="kick">עיצוב אישי</div>
+    <h1 style="margin-top:8px">הכובע שלכם<span class="dot">.</span><br>המילה שלכם<span class="dot">.</span></h1>
+    <p class="lead">18 צבעים, טקסט, לוגו או עיצוב מספר הרקמות. רוקמים גם כובע אחד.</p>
+    <div class="stk"><div class="sticker">גם כובע<br>אחד</div></div>
+  </div>
+  <div class="wall" id="wallA"></div>
+  <div class="pick">
+    <h2>מה מעצבים?</h2>
+    <div class="cards" id="cardsA"></div>
+  </div>
+  <div class="facts"><span>בלי מינימום</span><span>מוכן תוך 2 ימי עסקים מההזמנה</span><span>משלוח עד 4 ימי עסקים</span></div>
+  <div class="bar"><div class="p">₪149<small>כובע עם רקמה, מ-</small></div><a class="btn" href="#">התחילו לעצב ←</a></div>
+  <p class="note">א׳: כל הצבעים בבת אחת. קיר של כובעים אמיתיים בכל הצבעים, כל אחד עם רקמה אחרת, ומתחת ארבעה כרטיסי מוצר בצבע (לא שחור). לחיצה על כובע בקיר פותחת את הכלי עליו.</p>
+</section>
+
+<!-- ============ B ============ -->
+<section class="opt B" id="B">
+  <header class="hd"><span class="ic b">🛍</span><span class="wm">KETERLION<i>.</i></span><span class="ic">☰</span></header>
+  <div class="hero">
+    <div class="show" id="showB"><div class="ph" style="width:min(420px,100%)"><img id="imgB" alt=""><div class="emb" id="embB"></div></div>
+      <div class="dots" id="dotsB"></div></div>
+    <div class="side">
+      <div class="kick">עיצוב אישי · גם פריט אחד</div>
+      <h1>כתבו משהו<span class="dot">.</span><br>תראו אותו רקום<span class="dot">.</span></h1>
+      <div class="inp"><input id="inB" maxlength="18" value="תל אביב" aria-label="הטקסט שלכם"><span>עד 18 תווים</span></div>
+      <div class="chips" id="chipsB"></div>
+      <div class="prods" id="prodsB"></div>
+      <div class="go"><div class="p" id="priceB">₪178</div><a class="btn" href="#">להמשיך לעצב ←</a></div>
+      <div class="tip">ממשיכים בכלי עם מה שכתבתם: פונט, צבע חוט, מיקום, צד נוסף או לוגו</div>
+    </div>
+  </div>
+  <div class="mq"><span>גם כובע אחד <i>✱</i> מוכן תוך 2 ימי עסקים מההזמנה <i>✱</i> משלוח עד 4 ימי עסקים <i>✱</i> 11 פונטים בעברית <i>✱</i> 18 צבעי כובע <i>✱</i> גם כובע אחד <i>✱</i> מוכן תוך 2 ימי עסקים מההזמנה <i>✱</i> משלוח עד 4 ימי עסקים <i>✱</i> 11 פונטים בעברית <i>✱</i> 18 צבעי כובע <i>✱</i></span></div>
+  <p class="note">ב׳: הכי מהיר. הלקוח מקליד כבר בעמוד, רואה את זה רקום על כובע שמחליף צבעים, ו"להמשיך לעצב" פותח את הכלי עם הטקסט (כמו קישור שיתוף). מתאים למי שבא מפרסומת.</p>
+</section>
+
+<!-- ============ C ============ -->
+<section class="opt C" id="C">
+  <header class="hd"><span class="ic b">🛍</span><span class="wm" style="color:#fff">KETERLION<i>.</i></span><span class="ic">☰</span></header>
+  <div class="hero">
+    <div class="kick">KETERLION · עיצוב אישי</div>
+    <h1 dir="ltr" style="text-align:right">IT'S ALL<br>IN YOUR<em>HEAD.</em></h1>
+    <p class="lead">מה שבראש שלכם, רקום על הכובע. טקסט, לוגו או עיצוב מהספר שלנו, בכל אחד מ-18 צבעים.</p>
+    <div class="cta"><a class="btn g" href="#">התחילו לעצב ←</a><a class="btn w" href="#" style="background:transparent;color:#fff;border-color:#fff">רעיונות</a></div>
+    <div class="stk"><div class="sticker">גם כובע<br>אחד</div></div>
+  </div>
+  <div class="rail" id="railC"></div>
+  <div class="steps"><div><i>1</i><b>בוחרים</b><small>כובע, חולצה או פוטר</small></div><div><i>2</i><b>מעצבים</b><small>טקסט, לוגו או מהספר</small></div><div><i>3</i><b>מקבלים</b><small>מוכן תוך 2 ימי עסקים</small></div></div>
+  <div class="mq" style="background:var(--gold);color:var(--ink)"><span>גם כובע אחד <i style="color:#fff">✱</i> בלי מינימום <i style="color:#fff">✱</i> משלוח עד 4 ימי עסקים <i style="color:#fff">✱</i> נחלת בנימין 13 <i style="color:#fff">✱</i> גם כובע אחד <i style="color:#fff">✱</i> בלי מינימום <i style="color:#fff">✱</i> משלוח עד 4 ימי עסקים <i style="color:#fff">✱</i> נחלת בנימין 13 <i style="color:#fff">✱</i></span></div>
+  <div class="foot"><span>כובע עם רקמה מ-₪149</span><span>חולצה עם הדפס מ-₪179</span><span>מ-2 פריטים זול יותר</span></div>
+  <p class="note" style="margin-top:0">ג׳: הכי "מותג". רקע שחור, הסלוגן בגדול, כפתור זהב אחד (חריג מכוון: הפעולה היחידה בעמוד), ופס מוצרים לגלילה, כל אחד על רקע בצבע שלו עם רקמה.</p>
+</section>
+
+<!-- ============ D ============ -->
+<section class="opt D" id="D">
+  <header class="hd"><span class="ic b">🛍</span><span class="wm">KETERLION<i>.</i></span><span class="ic">☰</span></header>
+  <div class="hero">
+    <div class="kick">עיצוב אישי</div>
+    <h1>בחרו אחד<span class="dot">.</span> שנו מה שרוצים<span class="dot">.</span></h1>
+    <p class="lead">עיצובים שלקוחות הכינו אצלנו. לוחצים "להתחיל מזה", ומשנים את המילה, הצבע או המוצר.</p>
+  </div>
+  <div class="filters" id="filtD"></div>
+  <div class="grid" id="gridD"></div>
+  <p class="note">ד׳: מתחילים מהשראה. כמו "רעיונות" בכלי, אבל כבר בעמוד ובגדול, עם סינון (שם, מילה, ספר הרקמות, חולצות). הכרטיס השחור הוא למי שרוצה להתחיל מאפס.</p>
+</section>
+
+</div>
+<script>
+var A = 'img/';
+// cap variations (front photos) with the colour each one is
+var CAPS = [['22565','#171717','שחור'],['22606','#C60F2D','אדום'],['22605','#AEA286','בז כהה'],['22596','#36455D','נייבי'],['22597','#E6E5EA','לבן'],['22599','#CF9452','כאמל'],['22598','#405F4B','ירוק'],['22564','#88B0C9','תכלת'],['22607','#6B2B3E','בורדו'],['22595','#9484C2','סגול'],['22563','#E4DED3','שמנת'],['22603','#4B3C39','חום'],['22568','#7C7D5D','זית'],['22602','#E2ADB5','ורוד'],['22604','#CCC4B2','בז'],['22601','#DABEBB','ורוד עתיק'],['22552','#d9822b','כתום'],['22547','#9a9a98','אפור']];
+// what is embroidered on each (text in the right thread, or a drawing)
+var BIRD = '<svg viewBox="0 0 100 50"><path d="M2 30 C20 18 34 20 46 30 C52 16 70 6 98 10 C78 14 62 24 56 36 C44 30 26 26 2 30Z" fill="currentColor"/></svg>';
+var STAR = '<svg viewBox="0 0 100 100"><path d="M50 4l13 29 31 3-23 21 7 31-28-16-28 16 7-31L6 36l31-3z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>';
+var WORDS = [['51','#fff',22],['אמא','#fff',18],['TEL AVIV','#171717',13],['דנה','#fff',19],['WIFEY','#171717',14],[BIRD,'#fff'],['להתרגש','#fff',13],['HABIBI','#E4DED3',13],['A','#fff',26],['ים','#171717',22],['KEEP IT SIMPLE','#fff',9],[STAR,'#fff'],['נשמה','#fff',16],['2016','#fff',17],['HUBBY','#171717',14],['בית','#171717',18],[BIRD,'#171717'],['יאללה','#fff',15]];
+function emb(w, sh) {
+  if (w[0].charAt(0) === '<') return '<div class="emb svg" style="color:' + w[1] + '">' + w[0] + '</div>';
+  return '<div class="emb' + (sh ? ' sh' : '') + '" style="color:' + w[1] + ';font-size:calc(' + w[2] + 'px * var(--k,.78))">' + w[0] + '</div>';
+}
+var PRODS = [['כובע','₪149',A + '22606-front.jpg','#f6dfe2',['אמא','#fff',20],0],['חולצה','₪179',A + 'shirt-sage.jpg','#e8eee6',['TEL AVIV','#171717',15],1],['פוטר','₪330',A + 'sweat-brown.jpg','#efe5dc',['יאללה','#F4EEE1',18],1],['שרוול ארוך','₪279',A + 'ls-beige.jpg','#f3eee4',['2016','#171717',18],1]];
+
+// A
+document.getElementById('wallA').innerHTML = CAPS.map(function (c, i) { return '<div class="ph" title="' + c[2] + '"><img src="' + A + '' + c[0] + '-front.jpg" alt="' + c[2] + '">' + emb(WORDS[i]) + '</div>'; }).join('');
+document.getElementById('cardsA').innerHTML = PRODS.map(function (p, i) { return '<a class="card" href="#" style="--c:' + p[3] + '">' + (i > 1 ? '<span class="new">חדש</span>' : '') + '<div class="ph"><img src="' + p[2] + '" alt="">' + emb(p[4], p[5]) + '</div><div class="t"><b>' + p[0] + '</b><small>מ-' + p[1] + '</small></div></a>'; }).join('');
+
+// B
+var bi = 0, bp = 0, BCOL = [['22605','#fff','#ece6d8'],['22606','#fff','#f6dfe2'],['22596','#fff','#e3e7ee'],['22564','#fff','#e4eef4'],['22563','#171717','#f1ede5'],['22598','#fff','#e3ebe5']];
+var BPROD = [['כובע', 178, null], ['חולצה', 179, 'shirt-sage.jpg'], ['פוטר', 330, 'sweat-grey.jpg']];
+function drawB() {
+  var c = BCOL[bi], p = BPROD[bp], img = document.getElementById('imgB'), e = document.getElementById('embB');
+  img.src = A + (p[2] || ('' + c[0] + '-front.jpg'));
+  document.getElementById('showB').style.setProperty('--bgc', c[2]);
+  e.textContent = document.getElementById('inB').value || 'הטקסט שלכם'; e.style.color = p[2] ? '#171717' : c[1]; e.className = 'emb' + (p[2] ? ' sh' : '');
+  document.querySelectorAll('#dotsB button').forEach(function (b, i) { b.classList.toggle('on', i === bi); });
+  document.querySelectorAll('#prodsB button').forEach(function (b, i) { b.classList.toggle('on', i === bp); });
+  document.getElementById('priceB').textContent = '₪' + p[1];
+}
+document.getElementById('dotsB').innerHTML = BCOL.map(function (c, i) { var cap = CAPS.find(function (x) { return x[0] === c[0]; }); return '<button style="background:' + cap[1] + '" aria-label="' + cap[2] + '" data-i="' + i + '"></button>'; }).join('');
+document.getElementById('chipsB').innerHTML = ['שם', 'תאריך', 'אמא', 'TEL AVIV', 'הלוגו שלי ↑'].map(function (t) { return '<button>' + t + '</button>'; }).join('');
+document.getElementById('prodsB').innerHTML = BPROD.map(function (p, i) { return '<button data-p="' + i + '">' + p[0] + '<small>₪' + p[1] + '</small></button>'; }).join('');
+document.getElementById('dotsB').onclick = function (e) { var b = e.target.closest('button'); if (b) { bi = +b.dataset.i; drawB(); } };
+document.getElementById('prodsB').onclick = function (e) { var b = e.target.closest('button'); if (b) { bp = +b.dataset.p; drawB(); } };
+document.getElementById('chipsB').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var v = { 'שם': 'נועה', 'תאריך': '16.12.26', 'אמא': 'אמא', 'TEL AVIV': 'TEL AVIV' }[b.textContent]; if (v) { document.getElementById('inB').value = v; drawB(); } };
+document.getElementById('inB').oninput = drawB;
+setInterval(function () { if (document.getElementById('B').classList.contains('on') && document.activeElement.id !== 'inB') { bi = (bi + 1) % BCOL.length; drawB(); } }, 2600);
+drawB();
+
+// C
+var CT = [['כובע','₪149',A + '22606-front.jpg','#C60F2D',['51','#fff',30],0],['כובע','₪149',A + '22564-front.jpg','#88B0C9',['ים','#fff',30],0],['חולצה','₪179',A + 'shirt-sage.jpg','#AEB9A6',['TEL AVIV','#171717',18],1],['פוטר','₪330',A + 'sweat-green.jpg','#5E6B55',['יאללה','#F4EEE1',22],1],['שרוול ארוך','₪279',A + 'ls-beige.jpg','#CFC4AE',['2016','#171717',22],1],['כובע','₪149',A + '22599-front.jpg','#CF9452',[BIRD,'#fff'],0]];
+document.getElementById('railC').innerHTML = CT.map(function (p, i) { return '<a class="tile" href="#"><span class="num">0' + (i + 1) + '</span><div class="ph" style="--c:' + p[3] + '"><img src="' + p[2] + '" alt="">' + emb(p[4], p[5]) + '</div><div class="cap"><b>' + p[0] + '</b><small>מ-' + p[1] + '</small></div></a>'; }).join('');
+
+// D
+var FD = ['הכול', 'שמות', 'מילים', 'ספר הרקמות', 'מספרים', 'חולצות'];
+document.getElementById('filtD').innerHTML = FD.map(function (f, i) { return '<button class="' + (i ? '' : 'on') + '">' + f + '</button>'; }).join('');
+var DI = [[A + '22565-front.jpg', ['51','#fff',26], '"51"', 'Dad Cap שחור', 'אמיתי'], [A + '22605-front.jpg', [BIRD,'#fff'], 'ציפור', 'Dad Cap בז כהה', 'ספר הרקמות'], [A + '22604-front.jpg', ['WIFEY','#171717',16], 'WIFEY', 'Dad Cap בז', 'אמיתי'], [A + '22606-front.jpg', [STAR,'#fff'], 'מגן', 'Dad Cap אדום', 'ספר הרקמות'], [A + 'shirt-white.jpg', ['נשמה','#171717',22], 'נשמה', 'חולצה לבנה', ''], [A + '22604-front.jpg', ['להתרגש','#9a6b2e',14], 'להתרגש', 'Dad Cap בז', 'אמיתי'], [A + '22596-front.jpg', ['HUBBY','#fff',16], 'HUBBY', 'Dad Cap נייבי', 'אמיתי'], [A + 'sweat-grey.jpg', ['אמא שלי','#171717',20], 'אמא שלי', 'פוטר אפור', '']];
+var dh = '';
+DI.forEach(function (d, i) {
+  if (i === 4) dh += '<div class="item blank"><b>יש לכם רעיון משלכם?</b><span style="color:#ccc;font-size:14px">טקסט, לוגו או עיצוב מהספר, על כובע או חולצה</span><a class="btn" href="#">להתחיל מאפס ←</a></div>';
+  dh += '<div class="item">' + (d[4] ? '<span class="tag">' + d[4] + '</span>' : '') + '<div class="ph"><img src="' + d[0] + '" alt="">' + emb(d[1], !/^img.2/.test(d[0])) + '</div><div class="t"><div><b>' + d[2] + '</b><small>' + d[3] + '</small></div><button class="use">להתחיל מזה</button></div></div>';
+});
+document.getElementById('gridD').innerHTML = dh;
+document.getElementById('filtD').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+
+// the switcher
+document.querySelector('.sw').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.o) { document.querySelectorAll('[data-o]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.querySelectorAll('.opt').forEach(function (s) { s.classList.toggle('on', s.id === b.dataset.o); }); scrollTo(0, 0); }
+  if (b.dataset.d) { document.querySelectorAll('[data-d]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.body.classList.toggle('phone', b.dataset.d === 'phone'); }
+};
+</script>
+</body>
+</html>
