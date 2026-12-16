@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עמוד העיצוב האישי · 4 סגנונות</title>
+<meta name="claude:search" content="Mockup of a Hebrew custom-design page for caps and shirts, shown in four visual styles with the same content: pick a product, cut, colour and size, see the product large and start designing. Switch between styles and between phone and desktop views. Products are shown in black.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+/* 16.12.2026, mockup only. The owner: "הדמיה לעמוד של כמה סגנונות עיצוב... יותר יפה ומסודרת. לא צריך את כל הצבעים", all products in black.
+   The same page (/studio/, the block before the tool) and the same content, in four styles. Prices from the site. */
+:root{--ink:#171717;--gold:#AE8E42;--cream:#F4EEE1;--line:#DDD3BD;--sub:#6B6B69;--soft:#F4F4F2}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:Heebo,sans-serif;color:var(--ink);background:#e7e5e0}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sw{position:sticky;top:0;z-index:99;background:#111;color:#fff;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;font-size:14px}
+.sw b{font-weight:500;color:#aaa}
+.sw button{background:#2a2a2a;color:#fff;border-radius:4px;padding:8px 12px}
+.sw button.on{background:var(--gold);color:#111;font-weight:700}
+.sw i{width:14px}
+.stage{margin:0 auto;background:#fff;min-height:100vh;position:relative;overflow:hidden}
+body.phone .stage{max-width:390px;margin:18px auto 60px;box-shadow:0 0 0 1px #ccc,0 20px 60px rgba(0,0,0,.15)}
+.pg{display:none}.pg.on{display:block}
+.note{background:#FFF8E6;border:1px dashed var(--gold);color:#6b5a2b;font-size:13.5px;padding:10px 14px;margin:16px;border-radius:4px;line-height:1.55}
+/* the site's header, the same for all */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}
+.hdr .wm{font:900 18px/1 Heebo;letter-spacing:.12em}.hdr .wm i{color:var(--gold);font-style:normal}
+.hdr .ic{width:38px;height:38px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-size:14px}
+.hdr .ic.b{background:var(--ink);color:#fff}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+
+/* ===== the shared block (every style restyles it) ===== */
+.top{position:relative}
+.kick{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--sub)}
+.kick:before{content:"";width:22px;height:2px;background:var(--gold)}
+h1{font-weight:900;letter-spacing:-.01em}
+h1 i,h2 i{font-style:normal;color:var(--gold)}
+.sub{color:var(--sub)}
+.sticker{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--ink);color:#fff;font:400 12.5px/1.05 'Suez One',serif;display:grid;place-items:center;text-align:center;transform:rotate(-12deg)}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kind{position:relative;text-align:center}
+.kind img{width:100%;aspect-ratio:1;object-fit:contain}
+.kind b{display:block;font-weight:700}
+.kind small{display:block;color:var(--sub)}
+.kind b span{display:none}.s4 .kind b span{display:inline}
+.kind .new{position:absolute;top:6px;right:6px;background:var(--ink);color:var(--gold);font-size:10.5px;font-weight:700;padding:1px 6px}
+.main{display:grid;gap:20px}
+.pv{position:relative;display:grid;place-items:center}
+.pv img{width:88%;aspect-ratio:1;object-fit:contain;transition:opacity .18s}
+.chip{position:absolute;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.chip i{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(0,0,0,.2)}
+.side{position:absolute;display:flex;overflow:hidden}
+.side button{font-size:13px;font-weight:700;padding:5px 12px}
+.opts h2{font-weight:900;line-height:1.1}
+.step{padding:14px 0}
+.lbl{font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:baseline}
+.lbl span{color:var(--sub);font-weight:400}
+.lbl em{font-style:normal}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.seg b{font-weight:700}
+.hint{font-size:13px;color:var(--sub);margin-top:6px}
+.colors{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.color{width:40px;height:40px;border-radius:50%;padding:3px;box-shadow:inset 0 0 0 1px #CFC6B2;flex:none}
+.color i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.color.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.morec{font-size:13px;font-weight:500;color:var(--sub);padding:0 4px;box-shadow:inset 0 -1px var(--gold)}
+.sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.size{min-height:46px;font-weight:700;font-size:15px}
+.bar{display:flex;align-items:center;gap:14px;margin-top:8px}
+.price{font:900 26px Heebo;white-space:nowrap}
+.price small{display:block;font:400 12px Heebo;color:var(--sub)}
+.start{flex:1;min-height:56px;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.start:disabled{opacity:.45;cursor:default}
+.help{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:10px;font-size:15px;font-weight:500}
+.help svg{width:19px;height:19px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--sub);margin-top:14px}
+.facts span:before{content:"✱ ";color:var(--gold)}
+.mq{overflow:hidden;white-space:nowrap;font-weight:500;font-size:14px;padding:9px 0;display:none}
+.mq span{display:inline-block;animation:mq 26s linear infinite}
+.mq i{font-style:normal;margin:0 14px;color:var(--gold)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media(prefers-reduced-motion:reduce){.mq span{animation:none}}
+.ex{padding:22px 0 26px}
+.ex h3{font-weight:500;font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.ex h3 a{font-size:13px;box-shadow:inset 0 -1px var(--gold)}
+.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.rail::-webkit-scrollbar{display:none}
+.tile{flex:0 0 132px;scroll-snap-align:start}
+.tile .im{position:relative;aspect-ratio:1;overflow:hidden;container-type:inline-size}
+.tile .im img{width:100%;height:100%;object-fit:cover;transform:scale(1.06)}
+.tile .emb{position:absolute;left:50%;top:var(--t,46%);transform:translate(-50%,-50%);font-weight:800;white-space:nowrap;line-height:1;font-size:calc(var(--s) * 1cqw);color:var(--c,#fff)}
+.tile b{display:block;font-size:13px;font-weight:500;margin-top:6px}
+.tile small{display:block;font-size:12px;color:var(--sub)}
+
+/* desktop for every style */
+@media(min-width:900px){
+  body:not(.phone) .main{grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
+  body:not(.phone) .tile{flex-basis:200px}
+}
+/* phone: the button bar always at the bottom (as on the site now) */
+body.phone .bar,.ph-bar{position:sticky;bottom:0;z-index:5}
+@media(max-width:899px){.bar{position:sticky;bottom:0;z-index:5}}
+
+/* ================= 1: סמטה (the site's own language, tidier) ================= */
+.s1 .top{padding:24px 0 18px;padding-left:84px}
+.s1 h1{font-size:clamp(34px,6vw,52px);line-height:1;margin-top:10px}
+.s1 .sub{font-size:16px;margin-top:8px}
+.s1 .sticker{top:22px;left:0}
+.s1 .kinds{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.s1 .kind{padding:10px 6px 12px;border-inline-start:1px solid var(--line)}
+.s1 .kind:first-child{border:0}
+.s1 .kind img{width:78%;margin:0 auto}
+.s1 .kind b{font-size:15px;margin-top:4px}.s1 .kind small{font-size:12px}
+.s1 .kind.on{box-shadow:inset 0 -3px var(--ink)}
+.s1 .kind.on b:after{content:" ✓"}
+.s1 .main{padding-top:18px}
+.s1 .pv{background:#fff}
+.s1 .chip{top:10px;right:0;background:var(--ink);color:#fff;padding:6px 12px}
+.s1 .side{top:10px;left:0;border:1px solid var(--ink);border-radius:4px}
+.s1 .side button.on{background:var(--ink);color:#fff}
+.s1 .opts h2{font-size:30px;display:none}
+.s1 .step{border-top:1px solid var(--line)}
+.s1 .step:first-child{border:0;padding-top:0}
+.s1 .lbl em{display:inline-grid;place-items:center;width:28px;height:28px;background:var(--ink);color:#fff;border-radius:4px;font-weight:500;font-size:14px}
+.s1 .seg button,.s1 .size{border:1px solid var(--ink);border-radius:4px}
+.s1 .seg button.on,.s1 .size.on{background:var(--ink);color:#fff}
+.s1 .bar{background:#fff;border-top:1px solid var(--line);padding:12px 0}
+.s1 .start{background:var(--ink);color:#fff;border-radius:4px;justify-content:space-between;padding:0 8px 0 18px}
+.s1 .start span:last-child{width:40px;height:40px;border-radius:4px;background:#fff;color:var(--ink);display:grid;place-items:center}
+.s1 .help{border:1px solid var(--ink);border-radius:4px}
+.s1 .facts{border-top:1px solid var(--line);padding-top:12px}
+.s1 .mq{display:block;background:var(--ink);color:#fff;margin-top:24px}
+.s1 .tile .im{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ================= 2: סטודיו (light, rounded, app-like, as the tool itself) ================= */
+.s2{background:var(--soft)}
+.s2 .top{padding:22px 0 14px;text-align:center}
+.s2 .kick{justify-content:center}.s2 .kick:before{display:none}
+.s2 h1{font-size:clamp(30px,5vw,44px);margin-top:4px}
+.s2 .sub{margin-top:6px}
+.s2 .sticker{display:none}
+.s2 .kinds{background:#fff;border-radius:999px;padding:5px;gap:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);max-width:560px;margin:0 auto}
+.s2 .kind{border-radius:999px;padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.s2 .kind img{width:30px;height:30px}
+.s2 .kind b{font-size:14px}.s2 .kind small,.s2 .kind .new{display:none}
+.s2 .kind.on{background:var(--ink);color:#fff}
+.s2 .kind.on img{filter:invert(1) brightness(1.6);mix-blend-mode:screen}
+.s2 .main{padding-top:16px}
+.s2 .pv{background:#fff;border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.s2 .chip{bottom:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:7px 14px;box-shadow:0 2px 10px rgba(0,0,0,.1);white-space:nowrap}
+.s2 .side{top:14px;left:14px;background:var(--soft);border-radius:999px;padding:3px}
+.s2 .side button{border-radius:999px}.s2 .side button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.s2 .opts h2{font-size:26px;margin-bottom:6px}
+.s2 .step{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.s2 .lbl em{display:none}
+.s2 .seg button,.s2 .size{border-radius:999px;background:var(--soft)}
+.s2 .seg button.on,.s2 .size.on{background:var(--ink);color:#fff}
+.s2 .seg button.on b:before{content:"✓ "}
+.s2 .bar{background:var(--ink);color:#fff;border-radius:18px;padding:8px 8px 8px 8px;padding-inline-start:16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.s2 .bar .price small{color:#bbb}
+.s2 .start{background:#fff;color:var(--ink);border-radius:999px;min-height:50px}
+.s2 .help{background:#fff;border-radius:999px}
+.s2 .facts{justify-content:center}
+.s2 .ex h3{padding:0 2px}
+.s2 .tile .im{border-radius:16px;background:#fff}
+
+/* ================= 3: לילה (a black band on top, the product on white) ================= */
+.s3 .band{background:var(--ink);color:#fff;margin:0 -16px;padding:0 16px}
+body:not(.phone) .s3 .band{margin:0;padding:0}
+.s3 .top{padding:28px 0 20px;padding-left:84px}
+.s3 .kick{color:#bbb}
+.s3 h1{font-size:clamp(40px,8vw,76px);line-height:.95;margin-top:12px}
+.s3 h1 span{color:var(--cream)}
+.s3 .sub{color:#cfcfcf;margin-top:10px;font-size:16px}
+.s3 .sticker{top:26px;left:0;background:var(--gold);color:var(--ink)}
+.s3 .kinds{gap:8px;padding-bottom:20px}
+.s3 .kind{background:#fff;color:var(--ink);padding:8px 4px 10px;border-radius:4px;outline:1px solid transparent}
+.s3 .kind img{width:80%;margin:0 auto}
+.s3 .kind b{font-size:14px}.s3 .kind small{font-size:11.5px}
+.s3 .kind.on{outline:3px solid var(--gold);outline-offset:-3px}
+.s3 .main{padding-top:20px}
+.s3 .pv{background:#fff;border:1px solid #EEE9DD}
+.s3 .chip{top:12px;right:12px;background:var(--ink);color:#fff;padding:6px 12px}
+.s3 .side{top:12px;left:12px;border:1px solid var(--ink);border-radius:4px}
+.s3 .side button.on{background:var(--ink);color:#fff}
+.s3 .opts h2{font-size:28px;margin-bottom:4px}
+.s3 .step{border-bottom:1px solid var(--line)}
+.s3 .lbl em{color:var(--gold);font-weight:900}
+.s3 .seg button,.s3 .size{border:1px solid var(--ink);border-radius:4px}
+.s3 .seg button.on,.s3 .size.on{background:var(--ink);color:#fff}
+.s3 .bar{background:#fff;padding:12px 0}
+.s3 .start{background:var(--ink);color:#fff;border-radius:4px}
+.s3 .help{border:1px solid var(--ink);border-radius:4px}
+.s3 .mq{display:block;background:var(--gold);color:var(--ink);margin-top:24px}.s3 .mq i{color:#fff}
+.s3 .ex{background:var(--ink);color:#fff;margin:0 -16px;padding:22px 16px 28px}
+body:not(.phone) .s3 .ex{margin:0}
+.s3 .ex small{color:#aaa}.s3 .tile .im{background:#fff}
+
+/* ================= 4: קטלוג (big product tiles, everything in one clear line) ================= */
+.s4 .top{padding:22px 0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--ink)}
+.s4 h1{font-size:clamp(30px,5vw,46px);line-height:1}
+.s4 .kick{display:none}
+.s4 .sub{font-size:15px}
+.s4 .sticker{position:static;width:62px;height:62px;font-size:11.5px}
+.s4 .kinds{gap:10px;padding:16px 0 4px}
+.s4 .kind{padding:0;text-align:right}
+.ki{display:block}
+.s4 .ki{background:var(--soft)}.s4 .kind img{padding:10%;mix-blend-mode:multiply}
+.s4 .kind.on .ki{box-shadow:inset 0 0 0 2px var(--ink)}
+.s4 .pv img,.s4 .tile .im img{mix-blend-mode:multiply}
+.s4 .kind b{font-size:16px;margin-top:8px;display:flex;justify-content:space-between}
+.s4 .kind b span{font-weight:400;color:var(--sub);font-size:13px}
+.s4 .kind small{display:none}
+
+.s4 .kind.on b{box-shadow:inset 0 -2px var(--gold)}
+@media(max-width:899px){.s4 .kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.phone .s4 .kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.phone .s4 .kind img{aspect-ratio:4/3}
+.s4 .main{padding-top:18px}
+.s4 .pv{background:var(--soft)}
+.s4 .chip{bottom:12px;right:12px;font-weight:500}
+.s4 .side{top:12px;left:12px;gap:4px}
+.s4 .side button{background:#fff;border-radius:4px}.s4 .side button.on{background:var(--ink);color:#fff}
+.s4 .opts h2{font-size:24px;padding-bottom:6px}
+.s4 .step{border-top:1px solid var(--line)}
+.s4 .lbl{justify-content:space-between}.s4 .lbl em{display:none}
+.s4 .seg button,.s4 .size{border:1px solid var(--line);border-radius:4px}
+.s4 .seg button.on,.s4 .size.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.s4 .bar{background:#fff;border-top:1px solid var(--ink);padding:12px 0}
+.s4 .start{background:var(--ink);color:#fff;border-radius:4px}
+.s4 .help{box-shadow:inset 0 -1px var(--gold);min-height:36px;width:max-content;margin-inline:auto}
+.s4 .tile .im{background:var(--soft)}
+</style>
+</head>
+<body class="phone">
+<div class="sw"><b>סגנון:</b>
+  <button data-o="1" class="on">1 · סמטה</button>
+  <button data-o="2">2 · סטודיו</button>
+  <button data-o="3">3 · לילה</button>
+  <button data-o="4">4 · קטלוג</button>
+  <i></i>
+  <button data-d="phone" class="on">טלפון</button><button data-d="desk">מחשב</button>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+{
+const I = 'img/';
+const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
+// the products as on the site (16.12): black first; only a few colours shown, the rest behind "+ עוד"
+const CAPS = [
+  { k: 'dad', name: 'Dad Cap', price: 99, hint: 'גזרה נמוכה ורכה', more: 12, colors: [['שחור', '#171717', '22565'], ['לבן', '#E6E5EA', '22597'], ['בז כהה', '#AEA286', '22605'], ['כחול נייבי', '#36455D', '22596'], ['אדום', '#C60F2D', '22606'], ['ירוק', '#405F4B', '22598']], back: '22565-back.jpg' },
+  { k: 'baseball', name: 'בייסבול', price: 99, hint: 'גזרה גבוהה ומובנית', more: 2, colors: [['שחור', '#171717', '23336'], ['לבן', '#EEEEEE', '22553'], ['בז׳', '#CCC4B2', '22548'], ['כחול נייבי', '#2C3A52', '22551'], ['ירוק', '#405F4B', '22550'], ['אפור', '#9A9A98', '22547']], back: '23336-back.jpg' }
+];
+const GARM = [
+  { k: 'shirt', name: 'חולצה', price: 119, colors: [['שחור', '#171717', 'shirt-black'], ['לבן', '#F2F2F0', 'shirt-white'], ['חום', '#6B4F3A', 'shirt-brown'], ['ירוק מרווה', '#AEB9A6', 'shirt-sage'], ['תכלת', '#A9C8E0', 'shirt-skyblue'], ['סגול בהיר', '#C9B8DC', 'shirt-lavender']] },
+  { k: 'sweat', name: 'פוטר', price: 270, isNew: 1, colors: [['שחור', '#171717', 'sweat-black'], ['אפור', '#9A9A98', 'sweat-grey'], ['חום', '#6B4F3A', 'sweat-brown'], ['ירוק', '#5E6B55', 'sweat-green']] },
+  { k: 'ls', name: 'שרוול ארוך', price: 219, isNew: 1, colors: [['שחור', '#171717', 'ls-black'], ['לבן', '#F2F2F0', 'ls-white'], ["בז'", '#CFC4AE', 'ls-beige']] }
+];
+const KINDS = [{ k: 'cap', n: 'כובע', small: 'Dad Cap או בייסבול', img: I + '22565-front.jpg', from: 99 }].concat(GARM.map((g, i) => ({ k: g.k, n: g.name, small: 'הדפס בחזית ובגב', img: I + g.colors[0][2] + '.jpg', from: g.price, isNew: g.isNew, gi: i })));
+const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+// sample designs for the strip under the block (all on black products)
+const EX = [[I + '22565-front.jpg', '51', 14, 'Dad Cap · שחור'], [I + '23336-front.jpg', 'TEL AVIV', 8, 'בייסבול · שחור'], [I + 'shirt-black.jpg', 'נשמה', 9, 'חולצה · שחור', '34%'], [I + '22565-front.jpg', 'אמא', 11, 'Dad Cap · שחור'], [I + 'sweat-black.jpg', 'יאללה', 8, 'פוטר · שחור', '36%'], [I + '23336-front.jpg', 'A', 16, 'בייסבול · שחור']];
+const NOTES = {
+  1: '1 · סמטה: השפה של האתר, רק מסודרת יותר. כותרת גדולה עם מדבקה, ארבעה מוצרים בשורה עם קווים דקים בבז׳, שלבים ממוספרים בריבועים שחורים, כפתור שחור עם ריבוע חץ, ופס רץ בסוף.',
+  2: '2 · סטודיו: כמו הכלי עצמו. רקע אפור בהיר, פינות עגולות, בחירת מוצר כפס גלולות למעלה, כל שלב בכרטיס לבן, ופס מחיר שחור צף. הכי "אפליקציה".',
+  3: '3 · לילה: פס שחור למעלה עם כותרת ענקית והמוצרים על ריבועים לבנים, ומתחת המוצר והבחירות על לבן. מדבקה בזהב ופס רץ בזהב. הכי "מותג".',
+  4: '4 · קטלוג: הכי נקי. ארבעה מוצרים גדולים עם המחיר, ואחר כך המוצר על רקע אפור בהיר והבחירות בשורות. מעט קישוטים, הרבה אוויר.'
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function page(n) {
+  const kinds = KINDS.map(k => `<button type="button" class="kind" data-k="${k.k}">${k.isNew ? '<span class="new">חדש</span>' : ''}<span class="ki"><img src="${k.img}" alt=""></span><b>${k.n}<span>מ-₪${k.from}</span></b><small>${k.small}</small></button>`).join('');
+  const top = `<div class="top"><div><div class="kick">עיצוב אישי</div><h1>${n === 3 ? 'עיצוב אישי<i>.</i><br><span>גם פריט אחד.</span>' : 'עיצוב אישי<i>.</i>'}</h1><p class="sub">הלוגו או הטקסט שלכם, על כובע או חולצה. גם פריט אחד.</p></div><div class="sticker">גם כובע<br>אחד</div></div>`;
+  const head = n === 3 ? `<div class="band"><div class="w">${top}<div class="kinds">${kinds}</div></div></div>` : `<div class="w">${top}<div class="kinds">${kinds}</div></div>`;
+  return `<section class="pg s${n}" id="p${n}" data-n="${n}">
+  <header class="hdr"><span class="ic b">🛍</span><span class="wm">KETERLION<i>.</i></span><span class="ic">☰</span></header>
+  ${head}
+  <div class="w"><div class="main">
+    <div class="pv"><img class="pimg" alt=""><div class="chip"><i></i><span></span></div><div class="side"></div></div>
+    <div class="opts"><h2><span class="ttl"></span><i>.</i></h2><div class="steps"></div>
+      <div class="bar"><div class="price"></div><button type="button" class="start"></button></div>
+      <a class="help" href="#">${WA}צריכים עזרה? כתבו לנו ב-WhatsApp</a>
+      <div class="facts"><span>בלי מינימום</span><span>מוכן תוך 2 ימי עסקים מההזמנה</span><span>משלוח עד 4 ימי עסקים</span></div>
+    </div></div></div>
+  <div class="mq"><span>${'גם כובע אחד <i>✱</i> בלי מינימום <i>✱</i> מוכן תוך 2 ימי עסקים מההזמנה <i>✱</i> משלוח עד 4 ימי עסקים <i>✱</i> נחלת בנימין 13 <i>✱</i> '.repeat(2)}</span></div>
+  <div class="w"><div class="ex"><h3>רעיונות לעיצוב <a href="#">לכל הרעיונות</a></h3><div class="rail">${EX.map(e => `<a class="tile" href="#"><div class="im"><img src="${e[0]}" alt=""><span class="emb" style="--s:${e[2]};${e[4] ? '--t:' + e[4] : ''}">${e[1]}</span></div><b>"${e[1]}"</b><small>${e[3]}</small></a>`).join('')}</div></div></div>
+  <p class="note">${NOTES[n]} הטקסטים על המוצרים בפס הרעיונות מצוירים רק להמחשה.</p>
+</section>`;
+}
+
+const stage = document.getElementById('stage');
+stage.innerHTML = [1, 2, 3, 4].map(page).join('');
+const ST = {};
+[1, 2, 3, 4].forEach(n => { ST[n] = { k: 'cap', shape: 0, c: 0, size: null, side: 'front', all: false }; draw(n); });
+document.getElementById('p1').classList.add('on');
+
+function draw(n) {
+  const s = ST[n], root = document.getElementById('p' + n), q = sel => root.querySelector(sel);
+  root.querySelectorAll('.kind').forEach(b => b.classList.toggle('on', b.dataset.k === s.k));
+  let html = '', img, cname, hex, price, small, ok = true, num = 0;
+  const L = (t, extra) => `<div class="lbl"><em>${['א', 'ב', 'ג'][num++]}</em>${t}${extra ? ' <span>· ' + esc(extra) + '</span>' : ''}</div>`;
+  const colors = (list, more) => `<div class="colors">${list.slice(0, s.all ? 99 : 6).map((c, i) => `<button type="button" class="color${i === s.c ? ' on' : ''}" data-c="${i}" aria-label="${esc(c[0])}" title="${esc(c[0])}"><i style="background:${c[1]}"></i></button>`).join('')}${more && !s.all ? `<span class="morec">+ עוד ${more} צבעים בכלי</span>` : ''}</div>`;
+  if (s.k === 'cap') {
+    const sh = CAPS[s.shape], c = sh.colors[s.c];
+    q('.ttl').textContent = 'כובע בעיצוב אישי';
+    html += `<div class="step">${L('בוחרים גזרה')}<div class="seg">${CAPS.map((x, i) => `<button type="button" class="${i === s.shape ? 'on' : ''}" data-shape="${i}"><b>${x.name}</b><span>₪${x.price}</span></button>`).join('')}</div><div class="hint">${sh.hint}</div></div>`;
+    html += `<div class="step">${L('בוחרים צבע', c[0])}${colors(sh.colors, sh.more)}</div>`;
+    img = s.side === 'back' ? I + sh.back : I + c[2] + '-front.jpg'; cname = sh.name + ' · ' + c[0]; hex = c[1];
+    price = sh.price; small = '+ רקמה מ-₪50';
+    q('.side').innerHTML = s.c === 0 ? ['front', 'back'].map(x => `<button type="button" class="${s.side === x ? 'on' : ''}" data-side="${x}">${x === 'front' ? 'חזית' : 'גב'}</button>`).join('') : '';
+  } else {
+    const g = GARM.find(x => x.k === s.k), c = g.colors[s.c];
+    q('.ttl').textContent = g.name + ' בעיצוב אישי';
+    html += `<div class="step">${L('בוחרים צבע', c[0])}${colors(g.colors, 0)}</div>`;
+    html += `<div class="step">${L('בוחרים מידה', s.size)}<div class="sizes">${SIZES.map(z => `<button type="button" class="size${s.size === z ? ' on' : ''}" data-size="${z}">${z}</button>`).join('')}</div></div>`;
+    img = I + c[2] + (s.side === 'back' && s.c === 0 ? '-back' : '') + '.jpg'; cname = g.name + ' · ' + c[0]; hex = c[1];
+    price = g.price; small = '+ ₪60 הדפס'; ok = !!s.size;
+    q('.side').innerHTML = s.c === 0 ? ['front', 'back'].map(x => `<button type="button" class="${s.side === x ? 'on' : ''}" data-side="${x}">${x === 'front' ? 'חזית' : 'גב'}</button>`).join('') : '';
+  }
+  q('.steps').innerHTML = html;
+  q('.pimg').src = img;
+  q('.chip i').style.background = hex; q('.chip span').textContent = cname;
+  q('.price').innerHTML = '₪' + price + '<small>' + small + '</small>';
+  const st = q('.start'); st.disabled = !ok;
+  st.innerHTML = ok ? (n === 1 ? '<span>התחילו לעצב</span><span>←</span>' : 'התחילו לעצב ←') : 'בחרו מידה';
+}
+
+stage.addEventListener('click', e => {
+  const root = e.target.closest('.pg'); if (!root) return;
+  const n = +root.dataset.n, s = ST[n], b = e.target.closest('button,a');
+  if (!b) return;
+  if (b.tagName === 'A') { e.preventDefault(); return; }
+  if (b.dataset.k) { if (s.k !== b.dataset.k) { s.k = b.dataset.k; s.c = 0; s.size = null; s.side = 'front'; s.all = false; } }
+  else if (b.dataset.shape) { s.shape = +b.dataset.shape; s.c = 0; s.side = 'front'; s.all = false; }
+  else if (b.dataset.c) { s.c = +b.dataset.c; s.side = 'front'; }
+  else if (b.dataset.size) s.size = b.dataset.size;
+  else if (b.dataset.side) s.side = b.dataset.side;
+  else if (b.hasAttribute('data-more')) s.all = true;
+  else return;
+  draw(n);
+});
+
+document.querySelector('.sw').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.o) { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pg').forEach(p => p.classList.toggle('on', p.id === 'p' + b.dataset.o)); scrollTo(0, 0); }
+  if (b.dataset.d) { document.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x === b)); document.body.classList.toggle('phone', b.dataset.d === 'phone'); }
+});
+}
+</script>
+</body>
+</html>
