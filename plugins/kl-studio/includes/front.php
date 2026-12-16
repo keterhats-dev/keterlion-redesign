@@ -265,13 +265,65 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .end{height:26px}
 .kll .hidden-tool{position:fixed;width:390px;height:700px;left:0;top:0;border:0;visibility:hidden;pointer-events:none;z-index:-1} /* loaded only to draw the sliders */
 @media (min-width:821px){.kll .w{padding:0 20px}.kll .strip{height:160px}.kll .strip h1{font-size:40px}.kll .pick{padding-top:28px}.kll .pick h2{font-size:32px}.kll .two{max-width:640px;gap:16px}.kll .go .im{aspect-ratio:4/3}.kll .facts{max-width:640px}.kll .card{flex-basis:150px}.kll .rail{margin:0;padding:0 0 6px}.kll .cats{margin:0 0 8px;padding:0}}
+/* 16.12.2026, style 3 "לילה" (the owner chose it from mockups/studio-landing-v3, with his own words on top): a black band with
+   the title and the products on white tiles, the block on white, a gold marquee, and the strips on black. The products stay in black. */
+.kll .band{background:var(--ink);color:#fff}
+.kll .top{position:relative;padding:30px 0 18px;padding-left:100px}
+.kll .top h1{font-size:72px;font-weight:900;line-height:.95;letter-spacing:-.02em;margin:0}
+.kll .top h1 i{font-style:normal;color:var(--gold)}
+.kll .top h1 span{display:block;font-size:.5em;line-height:1.1;color:var(--cream);margin-top:10px;letter-spacing:-.01em}
+.kll .top .sub{font-size:17px;color:#cfcfcf;margin:12px 0 0}
+.kll .top .sticker{top:30px;left:0;width:80px;height:80px;font-size:14px;background:var(--gold);color:var(--ink)}
+.kll .band .lbl{font-weight:500;font-size:15px;color:#bbb;margin:0 0 10px}
+.kll .band .kinds{margin:0;padding-bottom:24px}
+.kll .band .kind{flex-direction:column;gap:4px;padding:10px 8px 12px;text-align:center;border:0;outline:1px solid transparent}
+.kll .band .kind img{width:70%;height:auto;aspect-ratio:1;flex:none;max-width:150px}
+.kll .band .kind:hover{border:0;outline-color:#bbb}
+.kll .band .kind.on{outline:3px solid var(--gold);outline-offset:-3px;box-shadow:none}
+.kll .band .kind .ck{background:var(--gold);color:var(--ink)}
+.kll .band .kind .kl-tag{top:8px;left:auto;right:8px}
+.kll .band .kind.on .kl-tag{display:inline-block}
+.kll .one{padding-top:24px}
+.kll .one .lbl em{font-style:normal;color:var(--gold);font-weight:900;margin-left:4px}
+.kll .seg button{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:10px 14px;min-height:64px;text-align:right}
+.kll .seg .cn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kll .seg small{font-size:13px;color:var(--sub)}
+.kll .seg button.on small{color:#cfcfcf}
+.kll .mq{overflow:hidden;white-space:nowrap;background:var(--gold);color:var(--ink);font-weight:500;font-size:14px;padding:9px 0;margin-top:26px}
+.kll .mq span{display:inline-block;animation:kllmq 28s linear infinite}
+.kll .mq i{font-style:normal;color:#fff;margin:0 14px}
+@keyframes kllmq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.kll .mq span{animation:none}}
+.kll .night{background:var(--ink);color:#fff;padding:10px 0 12px}
+.kll .night .cats button{background:transparent;color:#fff;border-color:#fff}
+.kll .night .cats button.on{background:#fff;color:var(--ink)}
+.kll .night .wait{color:#aaa}
+@media (max-width:767px){
+  .kll .top{padding:22px 0 14px;padding-left:70px}
+  .kll .top h1{font-size:46px}
+  .kll .top h1 span{font-size:.44em;margin-top:8px}
+  .kll .top .sub{font-size:15px}
+  .kll .top .sticker{top:22px;width:62px;height:62px;font-size:12px}
+  .kll .band .kinds{gap:6px;padding-bottom:18px}
+  .kll .band .kind{padding:6px 3px 8px}
+  .kll .band .kind img{width:88%}
+  .kll .band .kind .kl-tag{top:3px;right:3px}
+  .kll .one{padding-top:18px}
+  .kll .mq{margin-top:18px}
+}
 </style>
-<div class="w">
-<section class="one" id="kll-one">
-  <h1>עיצוב אישי<i>.</i></h1>
-  <p class="sub">הלוגו או הטקסט שלכם, גם פריט אחד</p>
+<div id="kll-one">
+<div class="band"><div class="w">
+  <div class="top">
+    <h1>עיצוב אישי<i>.</i><span>רוקמים לכם כובע בעיצוב אישי</span></h1>
+    <p class="sub">הלוגו או הטקסט שלכם, ברקמה על כובע</p>
+    <div class="sticker" aria-hidden="true">גם כובע<br>אחד</div>
+  </div>
   <div class="lbl">מה מעצבים?</div>
   <div class="kinds" role="radiogroup" aria-label="מה מעצבים"></div>
+</div></div>
+<div class="w">
+<section class="one">
   <div class="main">
     <div class="pv"><img id="kll-img" alt=""><div class="chip"><i id="kll-dot"></i><span id="kll-cname"></span></div><div class="side" id="kll-side"></div></div>
     <div class="opts">
@@ -285,27 +337,31 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
   </div>
 </section>
 </div>
+</div>
+<div class="mq" aria-hidden="true"><span>גם כובע אחד <i>✱</i> בלי מינימום <i>✱</i> מוכן תוך 2 ימי עסקים מההזמנה <i>✱</i> משלוח עד 4 ימי עסקים <i>✱</i> נחלת בנימין 13 <i>✱</i> גם כובע אחד <i>✱</i> בלי מינימום <i>✱</i> מוכן תוך 2 ימי עסקים מההזמנה <i>✱</i> משלוח עד 4 ימי עסקים <i>✱</i> נחלת בנימין 13 <i>✱</i></span></div>
 <script>
 (function () {
   // the products, prices and stock come from the site (kls_landing_data); "התחילו לעצב" opens the tool with that product
   var D = {{DATA}}, BASE = '{{KIOSKBASE}}'.replace(/&(amp|#038);/g, '&');
-  var DESC = { dad: 'גזרה נמוכה ורכה', baseball: 'גזרה גבוהה ומובנית' };
+  var DESC = { dad: "גזרה נמוכה, בד רך ונוח", baseball: "גזרה גבוהה ומובנית" }, BOTH = "בשתי הגזרות: 100% כותנה ורצועה אחורית מתכווננת"; // 16.12: from the cap pages on the site
   var LONG = { ls: 'חולצת שרוול ארוך' };
   var root = document.getElementById('kll-one'); if (!root || !D) return;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var kinds = [];
   if (D.caps.length) kinds.push({ k: 'cap', n: 'כובע', small: D.caps.map(function (c) { return c.name; }).join(' או '), img: D.caps[0].colors[black(D.caps[0].colors)].img });
-  D.garments.forEach(function (g, i) { kinds.push({ k: g.k, n: g.name, small: 'הדפס בחזית ובגב', img: g.colors[black(g.colors)].img, isNew: g.k !== 'shirt', gi: i }); });
+  D.garments.forEach(function (g, i) { kinds.push({ k: g.k, n: g.name, small: 'הדפס בחזית ובגב', img: g.colors[black(g.colors, g.k)].img, isNew: g.k !== 'shirt', gi: i }); });
   if (!kinds.length) { root.hidden = true; return; }
-  function black(list) { var i = list.map(function (c) { return c.name; }).indexOf("שחור"); return i < 0 ? 0 : i; } // black first, as in the tool
+  function black(list, k) { // 16.12 (the owner): the cap in black, the shirt in white, the long sleeve in beige (cream), the hoodie in grey
+    var names = list.map(function (c) { return c.name; }), want = { shirt: "לבן", sweat: "אפור", ls: "בז'" }[k] || "שחור", i = names.indexOf(want);
+    if (i < 0) i = names.indexOf("שחור"); return i < 0 ? 0 : i; }
   var st = { k: kinds[0].k, shape: 0, c: D.caps.length ? black(D.caps[0].colors) : 0, g: 0, side: "front", size: null };
   var kw = root.querySelector('.kinds');
   kinds.forEach(function (it) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'kind'; b.dataset.k = it.k; b.setAttribute('role', 'radio');
     b.innerHTML = (it.isNew ? '<span class="kl-tag">חדש</span>' : '') + '<span class="ck">✓</span><img src="' + esc(it.img) + '" alt=""><span><b>' + esc(it.n) + '</b><small>' + esc(it.small) + '</small></span>';
-    b.onclick = function () { if (st.k === it.k) return; st.k = it.k; st.c = black(it.gi != null ? D.garments[it.gi].colors : D.caps[st.shape].colors); st.side = 'front'; st.size = null; if (it.gi != null) st.g = it.gi; render(); };
+    b.onclick = function () { if (st.k === it.k) return; st.k = it.k; st.c = black(it.gi != null ? D.garments[it.gi].colors : D.caps[st.shape].colors, it.k); st.side = 'front'; st.size = null; if (it.gi != null) st.g = it.gi; render(); };
     kw.appendChild(b);
   });
   function setImg(src, alt) {
@@ -334,15 +390,15 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
         var seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'radiogroup');
         D.caps.forEach(function (s, i) {
           var b = document.createElement('button'); b.type = 'button'; b.className = i === st.shape ? 'on' : '';
-          b.innerHTML = '<b>' + esc(s.name) + '</b><em>₪' + Math.round(s.price) + '</em>';
+          b.innerHTML = "<span class=\"cn\"><b>" + esc(s.name) + "</b><em>₪" + Math.round(s.price) + "</em></span>" + (DESC[s.k] ? "<small>" + esc(DESC[s.k]) + "</small>" : "");
           b.onclick = function () { var name = sh.colors[st.c].name; st.shape = i; var j = s.colors.map(function (x) { return x.name; }).indexOf(name); st.c = j < 0 ? 0 : j; render(); };
           seg.appendChild(b);
         });
-        var s1 = step('1. בוחרים גזרה', seg);
-        if (DESC[sh.k]) { var h = document.createElement('div'); h.className = 'hint'; h.textContent = DESC[sh.k]; s1.appendChild(h); }
+        var s1 = step("<em>1</em> בוחרים גזרה", seg);
+        var h = document.createElement("div"); h.className = "hint"; h.textContent = BOTH; s1.appendChild(h);
         steps.appendChild(s1);
       }
-      steps.appendChild(step((D.caps.length > 1 ? '2. ' : '1. ') + 'בוחרים צבע <span>· ' + esc(c.name) + '</span>', colorRow(sh.colors, st.c, function (i) { st.c = i; render(); })));
+      steps.appendChild(step((D.caps.length > 1 ? "<em>2</em> " : "<em>1</em> ") + 'בוחרים צבע <span>· ' + esc(c.name) + '</span>', colorRow(sh.colors, st.c, function (i) { st.c = i; render(); })));
       setImg(c.img, sh.name + ', ' + c.name);
       $('kll-dot').style.background = c.hex; $('kll-cname').textContent = sh.name + ' · ' + c.name;
       $('kll-price').innerHTML = '₪' + Math.round(c.price) + (D.embroidery ? '<small>+ רקמה מ-₪' + Math.round(D.embroidery) + '</small>' : '');
@@ -356,14 +412,14 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
         var b = document.createElement('button'); b.type = 'button'; b.textContent = s[1]; b.className = st.side === s[0] ? 'on' : '';
         b.onclick = function () { st.side = s[0]; render(); }; sd.appendChild(b);
       });
-      steps.appendChild(step('1. בוחרים צבע <span>· ' + esc(gc.name) + '</span>', colorRow(g.colors, st.c, function (i) { st.c = i; if (st.size && !g.colors[i].stock[st.size]) st.size = null; render(); })));
+      steps.appendChild(step('<em>1</em> בוחרים צבע <span>· ' + esc(gc.name) + '</span>', colorRow(g.colors, st.c, function (i) { st.c = i; if (st.size && !g.colors[i].stock[st.size]) st.size = null; render(); })));
       var sz = document.createElement('div'); sz.className = 'sizes'; sz.setAttribute('role', 'radiogroup');
       Object.keys(gc.stock).forEach(function (s) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (st.size === s ? ' on' : ''); b.textContent = s;
         if (!gc.stock[s]) { b.disabled = true; b.setAttribute('aria-label', s + ' אזל'); }
         b.onclick = function () { st.size = s; render(); }; sz.appendChild(b);
       });
-      steps.appendChild(step('2. בוחרים מידה' + (st.size ? ' <span>· ' + esc(st.size) + '</span>' : ''), sz));
+      steps.appendChild(step("<em>2</em> בוחרים מידה" + (st.size ? ' <span>· ' + esc(st.size) + '</span>' : ''), sz));
       setImg(st.side === 'back' && gc.back ? gc.back : gc.img, g.name + ', ' + gc.name);
       $('kll-dot').style.background = gc.hex; $('kll-cname').textContent = g.name + ' · ' + gc.name;
       var p = st.size && gc.prices && gc.prices[st.size] ? gc.prices[st.size] : gc.price;
@@ -375,12 +431,12 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
   render();
 })();
 </script>
-<div class="w">
+<div class="night"><div class="w">
   <section class="sec"><div class="hd"><h3>נרקמו אצלנו לאחרונה</h3></div><div class="rail" id="kll-real"><div class="wait">טוענים…</div></div></section>
   <section class="sec"><div class="hd"><h3>השראה מספר הרקמות</h3></div><div class="cats" id="kll-cats"></div><div class="rail" id="kll-ideas"><div class="wait">טוענים…</div></div></section>
   <section class="sec"><div class="hd"><h3>חולצות שהדפסנו</h3><a class="more" href="{{SHIRT}}">לעצב חולצה</a></div><div class="rail">{{SHIRTIMGS}}</div></section>
   <div class="end"></div>
-</div>
+</div></div>
 <iframe class="hidden-tool" id="kll-tool" src="{{TOOL}}" title="" aria-hidden="true" tabindex="-1"></iframe>
 <script>
 (function () {
