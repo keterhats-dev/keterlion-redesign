@@ -10,12 +10,13 @@
 h1{font-size:150px;font-weight:900;line-height:1;margin:24px 0 0;letter-spacing:-2px}h1 i{font-style:normal;color:#AE8E42}
 .p{font-size:52px;color:#F4EEE1;margin-top:40px;line-height:1.5}
 .cta{margin-top:70px;align-self:flex-start;background:#AE8E42;color:#171717;border-radius:4px;padding:28px 56px;font-size:56px;font-weight:900}
-.stk{position:absolute;left:90px;top:300px;width:250px;height:250px;border-radius:50%;background:#fff;color:#171717;border:5px solid #171717;box-shadow:0 0 0 4px #fff;font-family:'Suez One',serif;display:flex;align-items:center;justify-content:center;text-align:center;font-size:54px;line-height:1.05;transform:rotate(-10deg)}
+.stk{position:absolute;background:#171717;color:#AE8E42;border:1px solid #AE8E42;font-family:Heebo,sans-serif;font-weight:700;font-size:30px;letter-spacing:.5px;padding:12px 22px;line-height:1;white-space:nowrap}
 .foot{position:absolute;bottom:90px;right:80px;left:80px;display:flex;justify-content:space-between;font-size:36px;color:#BDB7AA}.foot b{color:#fff;letter-spacing:4px}
 </style></head><body>
 <script>
 const q=new URLSearchParams(location.search),s=q.get('s');
-if(s==='end'){document.body.innerHTML='<div class="end"><div class="stk">גם כובע<br>אחד</div><div class="k">עיצוב אישי</div><h1>מה שבראש<br>שלך<i>.</i></h1><div class="p">רקמת טקסט מ-₪179<br>מוכן תוך 2 ימי עסקים</div><div class="cta">להתחיל לעצב</div><div class="foot"><b>KETERLION</b><span>keterlion.com/studio</span></div></div>'}
+if(s==='end'){document.body.innerHTML='<div class="end"><div class="stk" style="left:80px;top:470px;font-size:40px">גם כובע אחד</div><div class="k">עיצוב אישי</div><h1>מה שבראש<br>שלך<i>.</i></h1><div class="p">רקמת טקסט מ-₪179<br>מוכן תוך 2 ימי עסקים</div><div class="cta">להתחיל לעצב</div><div class="foot"><b>KETERLION</b><span>keterlion.com/studio</span></div></div>'}
+else if(s==='b'){document.body.innerHTML='<div class="brand">KETERLION</div>'}
 else if(s==='hook'){document.body.innerHTML='<div class="tag" style="top:150px"><b style=\"font-weight:900\">כל כובע, סיפור אחר<i style=\"font-style:normal;color:#AE8E42\">.</i></b></div><div class="brand">KETERLION</div>'}
 else{const t={'1':'מעצבים','2':'רוקמים','3':'חובשים'}[s];document.body.innerHTML='<div class="tag"><span>'+s+'</span>'+t+'</div><div class="brand">KETERLION</div>'}
 </script></body></html>
