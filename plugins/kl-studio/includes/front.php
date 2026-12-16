@@ -298,6 +298,11 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .night .cats button{background:transparent;color:#fff;border-color:#fff}
 .kll .night .cats button.on{background:#fff;color:var(--ink)}
 .kll .night .wait{color:#aaa}
+/* 16.12 (the owner: "הכפתור התחילו לעצב יורד יחד עם הגלישה"): on a computer too the price and the button are fixed at the bottom (they sat below the first screen) */
+@media (min-width:768px){
+  .kll .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;margin:0;padding:12px max(20px,calc((100vw - 1240px) / 2 + 20px));border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+  .kll{padding-bottom:92px}
+}
 @media (max-width:767px){
   .kll .top{padding:22px 0 14px;padding-left:70px}
   .kll .top h1{font-size:46px}
