@@ -80,7 +80,7 @@ function kls_shirt_info() {
 	$from = $cols ? min( array_map( function ( $c ) { return (float) $c['price']; }, $cols ) ) : 119.0;
 	return array(
 		'url'   => apply_filters( 'kls_landing_shirt_url', home_url( '/product/custom-shirt/' ) ),
-		'imgs'  => array_values( apply_filters( 'kls_landing_shirt_imgs', array_filter( array( kls_media_url( 'kl-landing-shirt-1' ), kls_media_url( 'kl-landing-shirt-2' ), kls_media_url( 'kl-landing-shirt-3' ) ) ) ) ),
+		'imgs'  => array_values( apply_filters( 'kls_landing_shirt_imgs', array_filter( array( kls_media_url( 'kl-landing-shirt-4' ) /* 16.12: a real order, #25833 "2007" */, kls_media_url( 'kl-landing-shirt-1' ), kls_media_url( 'kl-landing-shirt-2' ), kls_media_url( 'kl-landing-shirt-3' ) ) ) ) ),
 		'price' => $from, // the cheapest shirt, and with the print (settings 'shirt_print'): ₪119 + ₪100 by default
 		'total' => $from + (float) kls_settings()['shirt_print'],
 		'colors' => $cols, // the shirt in the tool itself (3.12, pricing.php)
