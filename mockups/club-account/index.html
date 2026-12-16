@@ -71,6 +71,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .co .acc label{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px}
 .co .acc input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin-top:1px}
 .co .acc .sm{margin:6px 32px 0 0}
+.co .disc{display:flex;justify-content:space-between;font-size:14px;color:var(--ok);font-weight:700;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.punch{background:#232323;border-radius:6px;padding:10px 12px;margin-top:12px}
+.punch .pt{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#cfcfcf}.punch .pt b{color:#fff;font-size:14px}
+.holes{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.holes i{aspect-ratio:1;border-radius:50%;border:1.5px dashed #666;display:grid;place-items:center;font-style:normal;font-size:11px;color:#777}
+.holes i.on{background:var(--gold);border:0;color:var(--ink);font-weight:900}
+.holes i.free{border:1.5px solid var(--gold);color:var(--gold);font-weight:900;font-size:9px}
 .co .tot{display:flex;justify-content:space-between;font-weight:900;font-size:18px;border-top:1px solid var(--line);padding-top:10px;margin:6px 0 12px}
 
 /* 3: my account, orders */
@@ -130,8 +137,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <div class="stagec"><div class="im"><img src="img/22605-front.jpg" alt=""><span class="emb" style="--s:8">TEL AVIV</span></div></div>
     <div class="sheet">
       <div class="grab"></div>
-      <h3>לשמור את העיצוב?</h3>
-      <div class="why"><span>העיצוב נשמר בחשבון, גם בטלפון אחר</span><span>בהזמנה הבאה: "להזמין שוב" בלחיצה</span><span>כל ההזמנות שלכם במקום אחד</span></div>
+      <h3>לשמור את העיצוב ולקבל 10%?</h3>
+      <div class="why"><span><b>10% הנחה</b> על ההזמנה הראשונה</span><span>כל כובע נכנס לכרטיסייה, <b>העשירי חינם</b></span><span>העיצוב נשמר בחשבון, ו"להזמין שוב" בלחיצה</span></div>
       <button class="gg"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6C12.3 13.3 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.8A14.5 14.5 0 0 1 9.5 24c0-1.7.3-3.3.9-4.8l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-3.8-13.6-9.2l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>להמשיך עם Google</button>
       <div class="or">או באימייל</div>
       <input class="in" placeholder="האימייל שלכם" aria-label="אימייל">
@@ -142,7 +149,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 </div></div>
 
 <!-- 2 -->
-<div class="scr"><h2><em>2</em>חשבון בתשלום</h2><p>מי שמזמין כאורח רואה תיבה אחת: "לשמור את העיצובים וההזמנות". החשבון נפתח עם האימייל של ההזמנה.</p>
+<div class="scr"><h2><em>2</em>חשבון בתשלום</h2><p>מי שמזמין כאורח רואה תיבה אחת. כשמסמנים אותה, ההנחה יורדת מיד. (באתר התיבה לא תהיה מסומנת מראש. כאן היא מסומנת כדי להראות את ההנחה)</p>
 <div class="ph">
   <div class="hdr"><span class="ic b">🛍</span><span class="wm">KETERLION<i>.</i></span><span class="ic">☰</span></div>
   <div class="body co">
@@ -150,8 +157,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <div class="sumr"><div class="im"><img src="img/22605-front.jpg" alt=""><span class="emb" style="--s:12">TEL AVIV</span></div><div><b>Dad Cap · בז כהה</b><span class="sm">רקמה בחזית: TEL AVIV · חוט לבן</span></div></div>
     <lab>אימייל</lab><input class="in" value="noa@example.com" aria-label="אימייל">
     <lab>שם מלא</lab><input class="in" value="נועה לוי" aria-label="שם">
-    <div class="acc"><label><input type="checkbox">לשמור את העיצובים וההזמנות שלי</label><p class="sm">נפתח לכם חשבון עם האימייל הזה. בפעם הבאה תוכלו להזמין שוב בלחיצה. בלי סיסמה לזכור</p></div>
-    <div class="tot"><span>סה״כ</span><span>₪149</span></div>
+    <div class="acc"><label><input type="checkbox" checked>להצטרף למועדון ולקבל 10% הנחה עכשיו</label><p class="sm">נפתח לכם חשבון עם האימייל הזה: העיצובים וההזמנות נשמרים, וכל כובע נכנס לכרטיסייה. העשירי חינם. בלי סיסמה לזכור</p></div>
+    <div class="disc"><span>הנחת הצטרפות למועדון 10%</span><span>-₪14.90</span></div><div class="tot"><span>סה״כ</span><span>₪134.10</span></div>
     <button class="btn">למעבר לתשלום</button>
   </div>
 </div></div>
@@ -162,6 +169,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   <div class="hdr"><span class="ic b">🛍</span><span class="wm">KETERLION<i>.</i></span><span class="ic">👤<span class="dot"></span></span></div>
   <div class="body acct">
     <div class="hi"><h3>היי נועה<i>.</i></h3><p>3 הזמנות · 2 עיצובים שמורים</p>
+      <div class="punch"><div class="pt"><b>הכרטיסייה שלי</b><span>עוד 6 כובעים לכובע חינם</span></div><div class="holes"><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i class="free">חינם</i></div></div>
       <div class="tabs"><button class="on">ההזמנות שלי</button><button>העיצובים שלי</button><button>פרטים</button></div></div>
     <div class="ord"><div class="top"><span><b>#26104</b> · 14.12.2026</span><span class="pill go">נשלח</span></div>
       <div class="row"><div class="im"><img src="img/22605-front.jpg" alt=""><span class="emb" style="--s:12">TEL AVIV</span></div><div><b>Dad Cap · בז כהה</b><p class="sm">רקמה בחזית: TEL AVIV<br>× 2</p></div></div>
@@ -199,9 +207,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   <ul><li>להפעיל הרשמה בעמוד "החשבון שלי" ובתשלום (היום שתיהן כבויות, וכל הלקוחות קונים כאורחים)</li><li>לעצב מחדש את "החשבון שלי" בשפת האתר, עם הלשוניות "ההזמנות שלי", "העיצובים שלי" ו"פרטים"</li></ul>
   <h3>בכלי (KL Studio)</h3>
   <ul><li>כפתור "לשמור" ששומר את העיצוב בחשבון, ולא רק בדפדפן כמו היום</li><li>כל הזמנה שומרת את העיצוב שלה, ו"להזמין שוב" מכניס לסל את אותו פריט בדיוק</li><li>"לשנות ולהזמין" פותח את הכלי עם העיצוב</li></ul>
+  <h3>ההטבות (המשתמש, 16.12)</h3>
+  <ul><li>מי שנרשם מקבל 10% הנחה בהזמנה הראשונה. ההנחה נכנסת לבד בתשלום, בלי קוד</li><li>כרטיסייה: כל כובע נכנס לכרטיסייה, והעשירי חינם. היא מוצגת בחשבון, ובכלי ליד המחיר ("עוד 6 לכובע חינם")</li><li>מי שכבר הזמין בעבר מקבל חשבון. כשהוא נכנס בפעם הראשונה עם האימייל של ההזמנות, ההזמנות הקודמות מופיעות אצלו. לא נשלח אליו אימייל בלי שביקש</li></ul>
   <h3>כניסה בלי סיסמה</h3>
   <ul><li>קישור כניסה באימייל (הכי פשוט ללקוח), ואפשר להוסיף כניסה עם Google. Google דורש הגדרה חד־פעמית בחשבון Google שלכם</li></ul>
-  <div class="q"><b>שאלות פתוחות:</b> האם "מועדון לקוחות" כולל גם הטבה (הנחה, משלוח חינם, נקודות)? אם כן, מה בדיוק. האם להוסיף כניסה עם Google, או רק קישור באימייל? האם לצרף ללקוחות שכבר הזמינו (69 חשבונות קיימים והזמנות כאורח) את ההזמנות הקודמות שלהם לפי האימייל?</div>
+  <div class="q"><b>מה עוד צריך להחליט:</b><br>1. מה נכנס לכרטיסייה: כל כובע (גם מהקולקציה), או רק כובע בעיצוב אישי? וגם כובעים שנקנו בחנות בנחלת בנימין?<br>2. הכובע העשירי חינם: איזה כובע? הכי זול בהזמנה, עד סכום מסוים, או גם עם רקמה?<br>3. ההזמנות של מי שכבר הזמין: האם הן נספרות בכרטיסייה?<br>4. ה-10%: על כל ההזמנה? ומה עם מבצעים אחרים באותו זמן (כמו מבצע החימומים)?<br>5. כניסה: רק קישור באימייל, או גם Google?</div>
 </section>
 </body>
 </html>
