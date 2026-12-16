@@ -240,7 +240,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
   .kll .sizes{gap:5px}
   .kll .size{min-height:44px;font-size:13px}
   /* 16.12 audit: sticky did not hold (its column starts below the first screen), so the button sat below the fold; now it is always at the bottom. The end padding keeps the price clear of the accessibility button */
-  .kll .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));padding-inline-end:64px;border-top:1px solid var(--line);margin-top:0;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+  .kll .bar{position:fixed;left:56px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;background:none;padding:0;border:0;margin-top:0;box-shadow:none} /* 16.12 (the owner: "בטלפון שגם יהיה כפתור"): a floating box, not a strip glued to the edge; 56px on the left leaves room for the accessibility button */
   .kll{padding-bottom:96px}
   .kll .start{max-width:none}
 }
@@ -300,8 +300,11 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .night .wait{color:#aaa}
 /* 16.12, second note ("מחובר לתחתית במקום להיות חלק מהדף"): on a computer not a full-width strip but a box in the options column that sticks to the bottom of the screen while scrolling the options */
 @media (min-width:768px){
-  .kll .bar{position:sticky;bottom:16px;z-index:5;background:#fff;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.10)}
+  .kll .bar{position:sticky;bottom:16px;z-index:5;margin-top:16px}
 }
+/* 16.12 (the owner: "לא צריך לרשום את המחיר שם בתוך הכפתור"): the floating bar is only the button, on a phone and a computer */
+.kll .bar .price{display:none}
+.kll .bar .start{flex:1;max-width:none;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 @media (max-width:767px){
   .kll .top{padding:22px 0 14px;padding-left:70px}
   .kll .top h1{font-size:46px}
