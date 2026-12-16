@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;900&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;background:transparent;font-family:Heebo,sans-serif;overflow:hidden}
+.tag{position:absolute;top:150px;right:60px;background:#171717;color:#fff;padding:18px 34px;font-size:64px;font-weight:900;border-radius:4px;display:flex;gap:18px;align-items:center}
+.tag span{color:#AE8E42}
+.brand{position:absolute;bottom:120px;left:0;right:0;text-align:center;color:#fff;font-weight:900;letter-spacing:6px;font-size:36px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.end{position:absolute;inset:0;background:#171717;color:#fff;padding:0 80px;display:flex;flex-direction:column;justify-content:center}
+.k{color:#AE8E42;font-size:40px;font-weight:700;display:flex;align-items:center;gap:18px}.k:before{content:"";width:56px;height:5px;background:#AE8E42}
+h1{font-size:150px;font-weight:900;line-height:1;margin:24px 0 0;letter-spacing:-2px}h1 i{font-style:normal;color:#AE8E42}
+.p{font-size:52px;color:#F4EEE1;margin-top:40px;line-height:1.5}
+.cta{margin-top:70px;align-self:flex-start;background:#AE8E42;color:#171717;border-radius:4px;padding:28px 56px;font-size:56px;font-weight:900}
+.stk{position:absolute;left:90px;top:300px;width:250px;height:250px;border-radius:50%;background:#fff;color:#171717;border:5px solid #171717;box-shadow:0 0 0 4px #fff;font-family:'Suez One',serif;display:flex;align-items:center;justify-content:center;text-align:center;font-size:54px;line-height:1.05;transform:rotate(-10deg)}
+.foot{position:absolute;bottom:90px;right:80px;left:80px;display:flex;justify-content:space-between;font-size:36px;color:#BDB7AA}.foot b{color:#fff;letter-spacing:4px}
+</style></head><body>
+<script>
+const q=new URLSearchParams(location.search),s=q.get('s');
+if(s==='end'){document.body.innerHTML='<div class="end"><div class="stk">גם כובע<br>אחד</div><div class="k">עיצוב אישי</div><h1>מה שבראש<br>שלך<i>.</i></h1><div class="p">רקמת טקסט מ-₪179<br>מוכן תוך 2 ימי עסקים</div><div class="cta">להתחיל לעצב</div><div class="foot"><b>KETERLION</b><span>keterlion.com/studio</span></div></div>'}
+else if(s==='hook'){document.body.innerHTML='<div class="tag" style="top:150px"><b style=\"font-weight:900\">כל כובע, סיפור אחר<i style=\"font-style:normal;color:#AE8E42\">.</i></b></div><div class="brand">KETERLION</div>'}
+else{const t={'1':'מעצבים','2':'רוקמים','3':'חובשים'}[s];document.body.innerHTML='<div class="tag"><span>'+s+'</span>'+t+'</div><div class="brand">KETERLION</div>'}
+</script></body></html>

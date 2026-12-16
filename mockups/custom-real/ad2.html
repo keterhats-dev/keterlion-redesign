@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:#fff;font-family:Heebo,sans-serif;color:#171717}
+.k{color:#AE8E42;font-size:30px;font-weight:700;display:flex;align-items:center;gap:16px}.k:before{content:"";width:44px;height:4px;background:#AE8E42}
+h1{margin:12px 0 0;font-weight:900;line-height:1.02;letter-spacing:-1px}.dot{color:#AE8E42}
+.stk{position:absolute;width:200px;height:200px;border-radius:50%;background:#171717;color:#fff;border:4px solid #fff;box-shadow:0 0 0 3px #171717;font-family:'Suez One',serif;display:flex;align-items:center;justify-content:center;text-align:center;font-size:42px;line-height:1.05;transform:rotate(-10deg)}
+.foot{position:absolute;inset:auto 0 0 0;height:100px;border-top:1px solid #DDD3BD;display:flex;align-items:center;justify-content:space-between;padding:0 60px;font-size:30px;font-weight:500;background:#fff}
+.foot b{font-weight:900;letter-spacing:2px}.foot span{color:#6B6B69}
+img{display:block;object-fit:cover}
+.price{position:absolute;right:60px;bottom:136px;background:#fff;padding:14px 26px;font-size:34px;font-weight:700;border-radius:4px}
+.S{width:1080px;height:1080px;position:relative}
+.top{position:absolute;top:0;right:0;left:0;background:#171717;color:#fff;padding:40px 60px 36px}
+.S .ph{position:absolute;top:0;left:0;width:1080px;height:980px}
+/* grid */
+.G .top{position:static;background:#fff;color:#171717;padding:44px 60px 0}
+.G .grid{position:absolute;top:230px;right:0;left:0;bottom:100px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px}
+.G .grid .c{overflow:hidden}.G .grid img{width:100%;height:100%}
+</style></head><body>
+<div id="A" class="S">
+ <img class="ph" src="img/crown.jpg" style="object-position:50% 62%">
+ <div class="top"><div class="k">עיצוב אישי</div><h1 style="font-size:74px">מה שבראש שלך,<br>על הראש שלך<span class="dot">.</span></h1></div>
+ <div class="stk" style="left:50px;top:330px">גם כובע<br>אחד</div>
+ <div class="price">רקמת טקסט מ-₪179</div>
+ <div class="foot"><b>KETERLION</b><span>מוכן תוך 2 ימי עסקים</span></div>
+</div>
+<div id="B" class="S G">
+ <div class="top"><div class="k">נרקם אצלנו לאחרונה</div><h1 style="font-size:68px">כל כובע, סיפור אחר<span class="dot">.</span></h1></div>
+ <div class="grid"><div class="c"><img src="img/crown.jpg" style="transform:scale(1.9);transform-origin:52% 50%"></div><div class="c"><img src="img/lit.jpg" style="transform:scale(1.7);transform-origin:44% 52%"></div><div class="c"><img src="img/flower.jpg" style="transform:scale(1.4);transform-origin:48% 48%"></div><div class="c"><img src="img/rocket.jpg" style="transform:scale(1.5);transform-origin:50% 46%"></div><div class="c"><img src="img/sun.jpg" style="transform:scale(1.8);transform-origin:52% 58%"></div><div class="c"><img src="img/dove.jpg" style="transform:scale(1.6);transform-origin:46% 55%"></div></div>
+ <div class="foot"><b>KETERLION</b><span>עיצוב אישי, גם כובע אחד</span></div>
+</div>
+<div id="E" class="S">
+ <img class="ph" src="img/saba.jpg" style="object-position:50% 70%">
+ <div class="top"><div class="k">מתנה שאין לאף אחד</div><h1 style="font-size:74px">לסבא, לאבא,<br>לחבר הכי טוב<span class="dot">.</span></h1></div>
+ <div class="stk" style="left:50px;top:720px">גם כובע<br>אחד</div>
+ <div class="price">רקמת טקסט מ-₪179</div>
+ <div class="foot"><b>KETERLION</b><span>מוכן תוך 2 ימי עסקים</span></div>
+</div>
+<script>const o=new URLSearchParams(location.search).get('only');if(o)for(const id of ['A','B','E'])if(id!==o)document.getElementById(id).remove();</script>
+</body></html>
