@@ -58,6 +58,23 @@ function kls_media_url( $slug ) {
 	return $a ? wp_get_attachment_url( $a[0]->ID ) : '';
 }
 
+/** The free-shipping threshold of the shipping zones (the lowest enabled "free shipping" with a minimum), 0 if none. */
+function kls_free_ship_min() {
+	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		return 0;
+	}
+	$min = 0;
+	foreach ( WC_Shipping_Zones::get_zones() as $z ) {
+		foreach ( $z['shipping_methods'] as $m ) {
+			if ( 'free_shipping' === $m->id && 'yes' === $m->enabled && (float) $m->get_option( 'min_amount' ) > 0 ) {
+				$v   = (float) $m->get_option( 'min_amount' );
+				$min = $min ? min( $min, $v ) : $v;
+			}
+		}
+	}
+	return $min;
+}
+
 function kls_shirt_info() {
 	$cols = kls_shirt_colors();
 	$from = $cols ? min( array_map( function ( $c ) { return (float) $c['price']; }, $cols ) ) : 119.0;
@@ -222,7 +239,9 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
   .kll .color{width:38px;height:38px;flex-basis:38px}
   .kll .sizes{gap:5px}
   .kll .size{min-height:44px;font-size:13px}
-  .kll .bar{position:sticky;bottom:0;z-index:5;background:#fff;padding:10px 0 12px;border-top:1px solid var(--line);margin-top:0}
+  /* 16.12 audit: sticky did not hold (its column starts below the first screen), so the button sat below the fold; now it is always at the bottom. The end padding keeps the price clear of the accessibility button */
+  .kll .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));padding-inline-end:64px;border-top:1px solid var(--line);margin-top:0;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+  .kll{padding-bottom:96px}
   .kll .start{max-width:none}
 }
 .kll .sticker{position:absolute;top:-10px;left:-6px;width:62px;height:62px;border-radius:50%;background:var(--ink);color:#fff;font:400 12px/1.05 'Suez One',serif;display:grid;place-items:center;text-align:center;transform:rotate(-12deg);z-index:2}
@@ -406,6 +425,34 @@ add_action( 'template_redirect', function () {
 	exit;
 }, 1 );
 
+/**
+ * 16.12.2026 (the owner: "all the fixes", audit items 2 and 3): the same take-over for the garments, and the old custom page.
+ * - The shirt, hoodie and long-sleeve product pages (still Zakeke) open the tool on that garment (?kiosk=1&make=...).
+ * - The old landing page (/custom-2026/, also reached from /custom/ and /keterlion-by-you/) moves to the studio page for good.
+ * Both follow the take_over setting, so turning it off brings the old pages back.
+ */
+add_action( 'template_redirect', function () {
+	$s = kls_settings();
+	if ( empty( $s['take_over'] ) || empty( $s['page_id'] ) || 'publish' !== get_post_status( (int) $s['page_id'] ) ) {
+		return;
+	}
+	$studio = get_permalink( (int) $s['page_id'] );
+	if ( is_singular( 'product' ) ) {
+		$slug = get_post_field( 'post_name', get_queried_object_id() );
+		foreach ( kls_garments() as $key => $g ) {
+			if ( $g['slug'] === $slug ) {
+				wp_safe_redirect( add_query_arg( array( 'kiosk' => '1', 'make' => $key ), $studio ), 302 );
+				exit;
+			}
+		}
+		return;
+	}
+	if ( is_page() && in_array( (int) get_queried_object_id(), array_map( 'intval', (array) apply_filters( 'kls_old_pages', array( 23988 ) ) ), true ) ) {
+		wp_safe_redirect( $studio, 301 );
+		exit;
+	}
+}, 1 );
+
 /** Keep the studio page out of page caches: the config carries live prices, stock and a nonce. */
 add_action( 'template_redirect', function () {
 	if ( kls_is_studio_page() ) {
@@ -464,6 +511,7 @@ add_action( 'template_redirect', function () {
 			'minLetter' => (float) $s['min_letter'],
 			'textMax'   => (int) $s['text_max'],
 			'delivery'  => (string) $s['delivery'],
+			'freeShip'  => kls_free_ship_min(), // 16.12 audit: "₪X more for free shipping" in the cart
 			'b2b'       => $s['b2b_url'] ?: ( ( $b2b = get_page_by_path( 'b2b-2026' ) ) ? get_permalink( $b2b ) : '' ), // "24 ומעלה" links here (UX review 6.12)
 			'shirtSizes' => kls_shirt_sizes(),
 			// the site's header in the tool (7.12, option B): its main menu and the running strip above it (from 900 px)
@@ -976,8 +1024,8 @@ html.embed .bwa{display:none}
 .app[data-step=view] .stagew .ptag{bottom:4px}
 .stagew>.top{inset:10px 10px auto auto;display:block}
 .stagew>.top>.tools{flex-direction:column;gap:8px}
-.stagew>.top>.tools .tb{width:44px;height:48px;border-radius:10px;gap:2px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.stagew>.top>.tools .tb span{font-size:8.5px}
+.stagew>.top>.tools .tb{width:52px;height:50px;border-radius:10px;gap:3px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.stagew>.top>.tools .tb span{font-size:11px;color:var(--ink)} /* 16.12 audit: 8.5px could not be read on a phone */
 .stagew>.top>.order{display:none!important}
 html.embed #ideasTop{display:none}
 .stagew .vnav{width:40px;height:50px;border-radius:0;border:0;box-shadow:none;background:rgba(255,255,255,.9)}
@@ -1113,6 +1161,8 @@ html.embed #ideasTop{display:none}
 .cline .cq output{min-width:40px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .cartf{flex:none;background:var(--soft);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
 .cartf .tot{text-align:center;font-size:18px;font-weight:700}
+.cartf .free{text-align:center;font-size:13.5px;line-height:1.4;background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.cartf .free.ok{background:none;color:var(--sub)}
 .cartf a,.cartf button{display:flex;align-items:center;justify-content:center;height:54px;border-radius:4px;font:700 16px Heebo;text-decoration:none}
 .cartf .ck{background:var(--ink);color:#fff;border:0}
 .cartf .more{background:#fff;color:var(--ink);border:1px solid var(--ink)}
@@ -1330,7 +1380,7 @@ html.embed #ideasTop{display:none}
         if (isShirt(v) && (x.type === 'gallery' || (s !== 'front' && s !== 'back'))) { delete S.items[s]; lost = lost || filled(x); return; }
         if (x.thread) x.thread = nearestCol(isShirt(v) ? INKS : THREADS, thr(x.thread).hex);
       });
-      if (lost) toast('מה שנרקם בצדי הכובע או מספר הרקמות נשאר לכובע · ↶ ביטול מחזיר');
+      if (lost) toast('ספר הרקמות והרקמה בצדי הכובע זמינים רק בכובע, ולכן לא עברו ל' + (M.shapes[v.shape] ? M.shapes[v.shape].name : 'חולצה') + ' · ↶ ביטול מחזיר', 5000);
     }
     if (was && was.id !== v.id) { // a colour that won't show on the new product (white print on a white shirt) moves to the one that stands out most (full test order 6.12)
       var swapped = false;
@@ -1624,7 +1674,7 @@ html.embed #ideasTop{display:none}
   function row(attrs, on, ico, title, sub, price) { return '<button class="row' + (on ? ' on' : '') + '" style="--i:' + (n++) + '" ' + attrs + '>' + ico + '<span class="tx"><b>' + title + '</b><small>' + sub + '</small></span><span class="pr">' + price + '</span>' + CHEV + '</button>'; }
   function fontTiles(x) {
     var all = lines(x).join(' '), fl = fontsFor(all), sample = (x.text || '').trim() || 'כתרליון';
-    return fl.map(function (f) { var i = FONTS.indexOf(f); return tile('data-font="' + i + '"', x.font === i, '<span class="fontsample" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(f.he || hasLat(sample) ? sample.slice(0, 8) : 'Abc') + '</span><small>' + esc(f.name) + '</small>'); }).join('');
+    return fl.map(function (f) { var i = FONTS.indexOf(f); return tile('data-font="' + i + '"', x.font === i, '<span class="fontsample" style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(f.he || hasLat(sample) ? (sample.length > 8 ? sample.slice(0, 7).trim() + '…' : sample) : 'Abc') + '</span><small>' + esc(f.name) + '</small>'); }).join('');
   }
   /* (7) quick start: ready-made caps. The choice of designs and colours is a placeholder until the owner picks the best sellers */
   /* "caps designed here" (1.12, the owner: "show caps people designed, ready made from what they designed"): a tap loads the
@@ -1840,6 +1890,7 @@ html.embed #ideasTop{display:none}
     // "סיום" closes the sheet; on the very first "what to embroider" there is nothing to go back to
     var sd = $('sdone'); sd.hidden = name === 'view'; // every sheet can be put away, back to the bottom bar (3.12)
     sd.textContent = name === 'type' || name === 'sum' ? '✕ סגירה' : 'סיום ✓';
+    $('restartTop').disabled = !done().length; // 16.12 audit: nothing to start over from yet
     $('bmore').lastChild.textContent = done().length ? P('עוד רקמה', 'עוד הדפס') : P('להוסיף רקמה', 'להוסיף הדפס');
     renderBelow();
     // the same screen drawn again after a tap (a design, a colour): no entrance animation, so the tiles stay still under the finger
@@ -1884,7 +1935,7 @@ html.embed #ideasTop{display:none}
   var PEN = '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   function renderBelow() {
     var x = it(), has = filled(x), l = '';
-    l = has ? '<button type="button" data-bl="edit"><i>' + PEN + '</i>לשנות את העיצוב</button>' + (needThread() ? '<button type="button" data-bl="thread"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="' + thr(x.thread).hex + '" stroke="rgba(0,0,0,.2)"/></svg></i>' + P('צבע החוט', 'צבע ההדפס') + '</button>' : '')
+    l = has ? '<button type="button" data-bl="edit"><i>' + PEN + '</i>לשנות את העיצוב</button>' + (needThread() ? '<button type="button" data-bl="thread"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="' + thr(x.thread).hex + '" stroke="rgba(0,0,0,.38)" stroke-width="1.2"/></svg></i>' + P('צבע החוט', 'צבע ההדפס') + '</button>' : '')
       : '<button type="button" data-bl="add"><i>+</i>' + P('לרקום ', 'להדפיס ') + ON[S.side] + '</button>';
     $('blinks').innerHTML = l;
     $('blinks').querySelectorAll('[data-bl]').forEach(function (b) { b.onclick = function () {
@@ -1965,8 +2016,10 @@ html.embed #ideasTop{display:none}
     var sideP = function (i) { return S.qty === 1 ? sideCost(ts, i) : EXTRA; };
     var leadP = perCap() - basePrice(v) - l.reduce(function (a, s, i) { return a + (i === lead ? 0 : sideP(i)); }, 0);
     l.forEach(function (s, i) {
-      var x = S.items[s], G = geo(v, s), sw = smallWarn(x, G);
-      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? '+₪' + (i === 0 ? printAt(S.qty) : SHIRT_EXTRA) : '+₪' + (i === lead ? leadP : sideP(i))) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
+      var x = S.items[s], G = geo(v, s), sw = smallWarn(x, G), sz = sizeOf(x, G);
+      // 16.12 audit (and the tester): the width in cm, and "צד נוסף" on the side that costs the extra price, so +₪35 next to a design is not read as its price
+      var more = (sz ? ' · רוחב ' + (sz.w / G.k).toFixed(1) + ' ס״מ' : '') + (l.length > 1 && (isShirt(v) ? i > 0 : i !== lead) ? ' · צד נוסף' : '');
+      h += '<div class="line"><span class="t">' + LABEL[s] + '<small>' + esc(describe(x)) + (x.type !== 'logo' || hasCap(x) ? P(' · חוט ', ' · צבע ') + thr(x.thread).name : '') + more + '</small>' + (sw ? '<small class="warn">האותיות קטנות מדי לרקמה</small>' : '') + '</span><span class="p">' + (isShirt(v) ? '+₪' + (i === 0 ? printAt(S.qty) : SHIRT_EXTRA) : '+₪' + (i === lead ? leadP : sideP(i))) + '</span>' + (withEdit ? '<button class="edit" data-editside="' + s + '">לשנות</button>' : '') + '</div>';
     });
     h += '<div class="line"><span class="t">כמות</span><span class="p">× ' + S.qty + '</span>' + '' + '</div></div>';
     return h + '<div class="total"><span>סה״כ</span><span>₪' + perCap() * S.qty + '</span></div>' + promiseHTML();
@@ -2020,6 +2073,9 @@ html.embed #ideasTop{display:none}
       var t = b.dataset.type, prev = S.items[S.side];
       if (!prev || prev.type !== t) S.items[S.side] = newItem(t);
       S.tab = 'text'; show('design');
+      // 16.12 audit: one tap less. Text: the keyboard opens at once. Logo: the file picker opens at once (same tap, so the phone allows it)
+      if (t === 'text' && $('txt') && !$('txt').value) $('txt').focus();
+      if (t === 'logo' && !S.items[S.side].logoId && $('file')) $('file').click();
     }; });
     T.querySelectorAll('[data-dside]').forEach(function (b) { b.onclick = function () { // the computer's panel: a side, to embroider or to change
       var s = b.dataset.dside; if (s !== S.side) goSide(s);
@@ -2258,6 +2314,31 @@ html.embed #ideasTop{display:none}
     cartCall({}).then(drawCart).catch(function (e) { $('cartl').innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
   }
   function closeCart() { $('cartd').hidden = true; }
+  /* 16.12 audit: the phone's "back" closes what is open (the cart, a sheet, a step) instead of leaving the tool.
+     While something is open there is one extra history entry; closing it with a button takes that entry back. */
+  (function () {
+    if (CFG && CFG.embed) return;
+    var pushed = false, skip = false;
+    function isOpen() { return !$('cartd').hidden || !$('sheet').hidden || !$('sdone').hidden; }
+    function sync() {
+      var o = isOpen();
+      if (o && !pushed) { history.pushState({ kls: 1 }, ''); pushed = true; }
+      else if (!o && pushed) { pushed = false; skip = true; history.back(); }
+    }
+    window.addEventListener('popstate', function () {
+      if (skip) { skip = false; return; }
+      pushed = false;
+      if (!$('cartd').hidden) closeCart(); else if (!$('sheet').hidden) closeSheet(); else if (!$('sdone').hidden) $('sdone').click();
+      setTimeout(sync, 0);
+    });
+    new MutationObserver(function () { setTimeout(sync, 0); }).observe($('app'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    ['cartd', 'sheet'].forEach(function (id) { new MutationObserver(function () { setTimeout(sync, 0); }).observe($(id), { attributes: true, attributeFilter: ['hidden'] }); });
+  })();
+  // 16.12 audit: a ₪150 cap is ₪99 short of free shipping, and a second cap is ₪140; say so in the cart
+  function freeHTML(total) {
+    var f = +((CFG && CFG.freeShip) || 0); if (!f || !total) return '';
+    return total >= f ? '<div class="free ok">✓ המשלוח בארץ חינם</div>' : '<div class="free">עוד ₪' + Math.ceil(f - total) + ' למשלוח חינם בארץ' + (S && S.qty === 1 && done().length ? ' · ' + P('כובע שני', 'חולצה שנייה') + ' באותו עיצוב מוזיל את שניהם' : '') + '</div>';
+  }
   function drawCart(d) {
     var c = $('bcount'); c.textContent = d.count; c.hidden = !d.count;
     $('cartl').innerHTML = d.lines.length ? d.lines.map(function (l) {
@@ -2267,7 +2348,7 @@ html.embed #ideasTop{display:none}
         '<div class="act"><button type="button" class="del" data-cdel="' + esc(l.key) + '" aria-label="להוציא מהסל">' + TRASH + '</button>' +
         '<div class="cq"><button type="button" data-ckey="' + esc(l.key) + '" data-cq="' + (l.qty - 1) + '"' + (l.qty < 2 ? ' disabled' : '') + ' aria-label="פחות">−</button><output>' + l.qty + '</output><button type="button" data-ckey="' + esc(l.key) + '" data-cq="' + (l.qty + 1) + '"' + (l.max && l.qty >= l.max ? ' disabled' : '') + ' aria-label="יותר">+</button></div></div></div>';
     }).join('') : '<p class="hint">הסל ריק</p>';
-    $('cartf').innerHTML = (d.lines.length ? promiseHTML() + '<div class="tot">סה״כ: ₪' + Math.round(d.total) + '</div><a class="ck" href="' + esc(d.checkout) + '" target="_top">למעבר לתשלום</a>' : '') +
+    $('cartf').innerHTML = (d.lines.length ? promiseHTML() + freeHTML(d.total) + '<div class="tot">סה״כ: ₪' + Math.round(d.total) + '</div><a class="ck" href="' + esc(d.checkout) + '" target="_top">למעבר לתשלום</a>' : '') +
       '<button type="button" class="more" id="cartmore">' + (addedSnap ? P('לעצב עוד כובע', 'לעצב עוד חולצה') : 'להמשיך לעצב') + '</button><a class="all" href="' + esc(d.cart) + '" target="_top">לסל המלא באתר</a>';
     $('cartmore').onclick = function () { if (addedSnap) startOver(); else closeCart(); };
     $('cartl').querySelectorAll('[data-cdel]').forEach(function (b) { b.onclick = function () { busy(); cartCall({ op: 'remove', key: b.dataset.cdel }).then(drawCart).catch(cartErr); }; });
@@ -2366,7 +2447,7 @@ html.embed #ideasTop{display:none}
       if (canShare) $('shotsend').onclick = function () { navigator.share({ files: [file], title: 'העיצוב שלי · כתרליון' }).catch(function () {}); };
     }).catch(function () { $('sheetin').innerHTML = '<h2>תמונה של העיצוב</h2><p class="hint">לא הצלחנו להכין תמונה. נסו שוב.</p><button class="go" style="width:100%" id="closesheet">סגירה</button>'; $('closesheet').onclick = closeSheet; });
   }
-  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+  function toast(t, ms) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, ms || 2600); }
 
   /* on the cap: one finger moves the design, the corner circle resizes and turns it, two fingers do both */
   var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
