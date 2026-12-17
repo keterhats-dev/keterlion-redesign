@@ -1133,6 +1133,10 @@ html.embed #ideasTop{display:none}
 .tb2 em{font-style:normal;font-weight:700;font-size:17px;line-height:20px;height:20px}
 .tb2.on{background:#fff;border-color:var(--line);border-bottom-color:var(--ink)}
 .tb2:disabled{opacity:.35}
+/* 16.12 (the owner: the tool's buttons black, so they stand apart from the open sheet and are easy to find). The open one is white, joined to the sheet */
+.tb2{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb2.on{background:#fff;color:var(--ink);border:1px solid var(--ink);border-bottom:3px solid var(--ink)}
+.tb2:disabled{opacity:.3}
 .sheetp .bar{background:#fff;border-top:1px solid var(--line);padding:10px 16px 12px}
 .app:not([data-step=sum]) .sheetp .bar{display:none}
 .app[data-step=view] .sheetp{display:none}
@@ -1154,7 +1158,7 @@ html.embed #ideasTop{display:none}
 /* 16.12 (the owner: "הכפתורים ספר הרקמות, טקסט והלוגו שלכם תחליף לשחורים") */
 .three button{background:var(--ink);color:#fff}
 .three button small{color:#c9c9c9}
-.three button.on{background:var(--ink);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.three button.on{background:var(--ink);border-color:#fff;box-shadow:0 0 0 2px var(--ink)}
 .three button .tp{color:#fff}
 /* the text: field, font and size */
 .sheetp .field{border-radius:10px;border-color:transparent;padding:13px 14px;font-size:18px;text-align:start;margin-bottom:8px}
