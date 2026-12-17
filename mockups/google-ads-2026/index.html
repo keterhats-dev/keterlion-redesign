@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כתרליון: קמפיינים בגוגל</title>
+<meta name="claude:search" content="הדמיה של שני קמפיינים ב-Google Ads לחנות כובעים: קמפיין חיפוש לעיצוב אישי וקמפיין שופינג על כל הקטלוג. מוצגים תצוגה מקדימה של המודעות בטלפון, כותרות ותיאורים עם ספירת תווים, מילות מפתח, הגדרות ותקציב לבחירה. עיצוב לבן ושחור עם נגיעות זהב.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#171717,#f2f2f0);--mut:light-dark(#6B6B69,#a5a5a2);--line:light-dark(#DDD3BD,#3a362d);--gold:#AE8E42;--soft:light-dark(#F4F4F2,#1d1d1d);--card:light-dark(#fff,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:#171717;color:#fff}
+header .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:44px}
+.eb{color:var(--gold);font-weight:500;font-size:14px;display:flex;align-items:center;gap:8px}
+.eb::before{content:"";width:22px;height:1px;background:var(--gold)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:900;margin:10px 0 16px}
+h1 i{color:var(--gold);font-style:normal}
+header p{color:#d9d6cf;margin:0 0 10px;max-width:60ch}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:22px;border-top:1px solid #3a362d}
+.keys div{padding:14px 0 0;border-left:1px solid #3a362d;padding-left:14px}
+.keys div:last-child{border-left:0}
+.keys b{display:block;font-size:26px;font-weight:900;color:#F4EEE1}
+.keys span{font-size:13px;color:#bdb8ad}
+/* phone */
+.ph{justify-self:center;width:min(360px,100%);background:#fff;color:#202124;border-radius:28px;padding:14px;box-shadow:0 0 0 8px #2b2b2b;font-family:Arial,Heebo,sans-serif}
+.sb{display:flex;align-items:center;gap:8px;border:1px solid #dfe1e5;border-radius:24px;padding:9px 14px;font-size:15px;margin-bottom:12px}
+.sb::before{content:"";width:12px;height:12px;border:2px solid #9aa0a6;border-radius:50%}
+.ad{padding:4px 2px 12px;border-bottom:1px solid #ecedef}
+.sp{font-size:12px;font-weight:700;margin-bottom:2px}
+.dom{display:flex;gap:8px;align-items:center;font-size:12.5px;color:#4d5156;margin-bottom:4px}
+.fav{width:26px;height:26px;border-radius:50%;background:#171717;color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}
+.hl{color:#1a0dab;font-size:18px;line-height:1.3;margin:2px 0 4px}
+.ds{font-size:14px;color:#4d5156;line-height:1.45}
+.co{font-size:13px;color:#4d5156;margin-top:4px}
+.sl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sl span{border:1px solid #dadce0;border-radius:16px;padding:5px 11px;font-size:13px;color:#1a0dab}
+.org{padding-top:12px;font-size:13px;color:#70757a}
+.org b{display:block;color:#1a0dab;font-size:16px;font-weight:400;margin:2px 0}
+.note{font-size:13px;color:var(--mut)}
+header .note{color:#9b968c;text-align:center;margin-top:12px}
+/* sections */
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:900;line-height:1.1;margin:6px 0 10px}
+h2 i{color:var(--gold);font-style:normal}
+h3{font-size:18px;font-weight:500;margin:28px 0 10px}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+ul.tx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ul.tx li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+ul.tx li small{color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{border:1px solid var(--ink);border-radius:4px;padding:5px 10px;font-size:14px}
+.chips.neg span{border-color:var(--line);color:var(--mut);text-decoration:line-through;text-decoration-color:#C21A1A}
+.grp{margin-bottom:16px}
+.grp b{display:block;font-weight:500;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:13px}
+td:first-child{font-weight:500;width:32%}
+/* shopping */
+.shop{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.pc{flex:0 0 132px;scroll-snap-align:start;border:1px solid #ecedef;border-radius:10px;overflow:hidden;background:#fff;font-size:12.5px}
+.pc img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f4f4f2}
+.pc div{padding:7px 8px 9px}
+.pc p{margin:0 0 4px;color:#202124;line-height:1.3;height:2.6em;overflow:hidden}
+.pc b{display:block;color:#202124}
+.pc span{color:#70757a}
+/* budget */
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.op{border:1px solid var(--line);padding:18px;border-radius:4px;background:var(--card)}
+.op.rec{border:1px solid var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
+.op h4{margin:0 0 4px;font-size:17px;font-weight:500}
+.op .big{font-size:34px;font-weight:900;line-height:1.1}
+.op ul{margin:10px 0 0;padding-inline-start:18px;color:var(--mut);font-size:14px}
+.bar{height:8px;background:var(--soft);margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:36px;height:36px;background:#171717;color:#fff;display:grid;place-items:center;font-weight:900;border-radius:4px}
+.steps b{font-weight:500}
+.steps p{margin:2px 0 0;color:var(--mut);font-size:14.5px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;background:#171717;color:var(--gold);margin-inline-start:6px;vertical-align:2px}
+footer{background:#171717;color:#bdb8ad;padding:28px 0;font-size:14px}
+footer b{color:#fff}
+@media(max-width:860px){header .w,.two{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}td:first-child{width:40%}}
+@media(max-width:420px){.keys b{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="w">
+  <div>
+   <div class="eb">הדמיה · שום דבר עוד לא נבנה בגוגל</div>
+   <h1>שני קמפיינים בגוגל<i>.</i> אחד למי שמחפש עיצוב אישי, ואחד לכל הכובעים.</h1>
+   <p>קמפיין חיפוש מופיע למי שמחפש "כובע בעיצוב אישי" ומוביל ל-keterlion.com/studio. קמפיין שופינג מציג את 409 המוצרים מ-Merchant Center עם תמונה ומחיר.</p>
+   <p>שניהם בחשבון KeterLion ‏842-021-5970. ייבנו מושהים, ומודדים רק רכישה. את התקציב אתה קובע (למטה יש שלוש אפשרויות).</p>
+   <div class="keys">
+    <div><b>2</b><span>קמפיינים חדשים</span></div>
+    <div><b>409</b><span>מוצרים בשופינג</span></div>
+    <div><b>‏~₪4.5</b><span>לקליק בחשבון, פבר׳ 2026</span></div>
+   </div>
+  </div>
+  <div>
+   <div class="ph" aria-label="הדמיה של תוצאת חיפוש בטלפון">
+    <div class="sb">כובע בעיצוב אישי</div>
+    <div class="ad">
+     <div class="sp">ממומן</div>
+     <div class="dom"><span class="fav">K</span><span>כתרליון<br>keterlion.com/studio</span></div>
+     <div class="hl">כובע בעיצוב אישי | גם כובע אחד, בלי מינימום | רקמת טקסט מ-₪179</div>
+     <div class="ds">כותבים מה שבא לכם, בוחרים צבע, ואנחנו רוקמים בסטודיו בתל אביב. גם כובע אחד. רקמת טקסט מ-₪179. מוכן תוך 2 ימי עסקים, ומשלוח עד 4 ימי עסקים.</div>
+     <div class="co">גם כובע אחד · מוכן תוך 2 ימי עסקים · סטודיו בתל אביב</div>
+     <div class="sl"><span>לעצב כובע</span><span>כל המוצרים</span><span>כרטיס מתנה</span><span>צרו קשר</span></div>
+    </div>
+    <div class="org">תוצאה רגילה<b>כובעים בעיצוב אישי – …</b>example.co.il</div>
+   </div>
+   <div class="note">ככה זה ייראה בטלפון. גוגל מרכיב בעצמו את הכותרות והתיאורים מתוך הרשימה.</div>
+  </div>
+ </div>
+</header>
+
+<section>
+ <div class="w">
+  <div class="eb">קמפיין 1</div>
+  <h2>חיפוש: עיצוב אישי<i>.</i></h2>
+  <p class="lead">מודעת טקסט אחת (רספונסיבית) עם 15 כותרות ו-4 תיאורים. גוגל בוחר בכל פעם 2–3 כותרות ותיאור אחד או שניים. כל הטקסטים בנויים מעובדות שכבר אישרת, ואין בהם מבצע או הבטחה חדשה.</p>
+  <div class="two">
+   <div>
+    <h3>כותרות (עד 30 תווים)</h3>
+    <ul class="tx" id="hl"></ul>
+   </div>
+   <div>
+    <h3>תיאורים (עד 90 תווים)</h3>
+    <ul class="tx" id="ds"></ul>
+    <h3>תוספות</h3>
+    <table class="stack">
+     <tr><th>סוג</th><th>תוכן</th></tr>
+     <tr><td>קישורי אתר</td><td>לעצב כובע (/studio/) · כל המוצרים (/all-products/) · כרטיס מתנה (/product/gift-card/) · צרו קשר (/contact/)</td></tr>
+     <tr><td>הערות</td><td>גם כובע אחד · מוכן תוך 2 ימי עסקים · סטודיו בתל אביב · תצוגה חיה באתר</td></tr>
+     <tr><td>מיקום</td><td>מקושר לפרופיל העסק בגוגל, אם הוא בחשבון (לבדוק)</td></tr>
+    </table>
+   </div>
+  </div>
+
+  <div class="two">
+   <div>
+    <h3>מילות מפתח (התאמת ביטוי)</h3>
+    <div id="kw"></div>
+    <p class="note">נלקחו מאשכול 5 במחקר מילות המפתח (keyword-research.md). אין שם נפחי חיפוש, אז אחרי שבוע בודקים בדוח "מונחי חיפוש" מה באמת הביא קליקים.</p>
+   </div>
+   <div>
+    <h3>מילות מפתח שליליות</h3>
+    <div class="chips neg" id="neg"></div>
+    <p class="note">כדי לא לשלם על מי שמחפש בית דפוס זול, מכונת רקמה או קורס. B2B (כובעים לחברות) לא נכנס לכאן, והוא קמפיין נפרד בהמשך.</p>
+    <h3>הגדרות</h3>
+    <table class="stack">
+     <tr><th>הגדרה</th><th>ערך</th></tr>
+     <tr><td>רשת</td><td>חיפוש בגוגל בלבד. בלי רשת המדיה ובלי שותפי חיפוש</td></tr>
+     <tr><td>מיקום</td><td>ישראל, רק מי שנמצא בישראל</td></tr>
+     <tr><td>שפה</td><td>עברית ואנגלית</td></tr>
+     <tr><td>בידינג</td><td>מקסימום קליקים עם תקרה של ₪6 לקליק. אחרי 15 רכישות עוברים למקסימום המרות</td></tr>
+     <tr><td>יעד</td><td>רכישה בלבד ("רכישה בפועל")</td></tr>
+     <tr><td>עמוד נחיתה</td><td>keterlion.com/studio עם utm_campaign=google_custom_2026</td></tr>
+    </table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w two">
+  <div>
+   <div class="eb">קמפיין 2</div>
+   <h2>שופינג: כל הכובעים<i>.</i></h2>
+   <p class="lead">מי שמחפש "כובע חביבי" או "כובע מגן דוד" רואה את המוצר עם תמונה, מחיר ושם החנות. המוצרים מגיעים לבד מהאתר דרך Merchant Center, ומתעדכנים כל יום. אין טקסט לכתוב.</p>
+   <table class="stack">
+    <tr><th>הגדרה</th><th>ערך</th></tr>
+    <tr><td>סוג</td><td>שופינג רגיל (Standard Shopping), לא Performance Max. כך רואים בדיוק על אילו מוצרים ומילים משלמים. PMax אפשר לבדוק אחרי שיהיו רכישות</td></tr>
+    <tr><td>מוצרים</td><td>כל 409 המוצרים מ-Merchant Center ‏451027720. אם כרטיס המתנה או מוצרי העיצוב האישי נמצאים ברשימה, מוציאים אותם (אין להם תמונת מוצר אמיתית)</td></tr>
+    <tr><td>בידינג</td><td>מקסימום קליקים עם תקרה של ₪3 לקליק. אחרי 15 רכישות עוברים להחזר על הוצאות (ROAS)</td></tr>
+    <tr><td>מיקום ויעד</td><td>ישראל. רכישה בלבד</td></tr>
+    <tr><td>מילים שליליות</td><td>אותה רשימה כמו בחיפוש, ובנוסף שמות של מותגים שאין לנו במלאי</td></tr>
+   </table>
+  </div>
+  <div>
+   <div class="ph" style="margin-top:10px" aria-label="הדמיה של מודעות שופינג בטלפון">
+    <div class="sb">כובע עם כיתוב בעברית</div>
+    <div class="sp" style="margin:0 2px 6px">ממומן · מוצרים</div>
+    <div class="shop" id="shop"></div>
+   </div>
+   <p class="note" style="text-align:center">המוצרים, התמונות והמחירים כאן אמיתיים, מתוך הרשימה שנשלחת לגוגל.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w">
+  <div class="eb">ההחלטה שלך</div>
+  <h2>כמה להשקיע בשבועיים הראשונים<i>.</i></h2>
+  <p class="lead">החישוב לפי ‏₪4.5 לקליק, הממוצע בחשבון בתחילת פברואר 2026. זה היה קמפיין B2B, ובשופינג הקליק בדרך כלל זול יותר. המספרים הם הערכה, לא הבטחה.</p>
+  <div class="opts" id="opts"></div>
+ </div>
+</section>
+
+<section>
+ <div class="w">
+  <div class="eb">לפני ההפעלה</div>
+  <h2>מה עוד צריך, ומה מחכה לאישור<i>.</i></h2>
+  <ol class="steps">
+   <li><div><b>יעד הקמפיין: רק רכישה</b><span class="tag">אני, בתוך הקמפיין</span><p>בחשבון מוגדרים כיעד גם שיחות, "איך מגיעים" ומנויים ביוטיוב. בשני הקמפיינים החדשים נגדיר רק "רכישה בפועל", כדי שגוגל יחפש קונים.</p></div></li>
+   <li><div><b>להסיר מהאתר את התג הזר AW-319292718</b><span class="tag">אישור נפרד</span><p>הוא לא שייך לחשבון שלנו ושום דבר לא נמדד דרכו. שינוי באתר החי: קודם גיבוי.</p></div></li>
+   <li><div><b>לבנות את שני הקמפיינים, מושהים</b><span class="tag">אחרי שתבחר תקציב</span><p>אתה מפעיל ב-Google Ads. הקמפיינים הישנים נשארים מושהים.</p></div></li>
+   <li><div><b>בהזמנה הראשונה מגוגל: לבדוק שהסכום נמדד נכון</b><p>התג ב-GTM לוקח את הסכום מעמוד התודה ומוחק את התו הראשון. אם יופיע סכום חסר ספרה, מתקנים.</p></div></li>
+   <li><div><b>אחרי שבוע: דוח מונחי חיפוש</b><p>מוסיפים מילים שליליות, ומעבירים תקציב למה שהביא מכירות.</p></div></li>
+  </ol>
+ </div>
+</section>
+
+<footer><div class="w"><b>KETERLION</b> · הדמיה פנימית, 17.12.2026. חשבון Google Ads ‏842-021-5970, Merchant Center ‏451027720.</div></footer>
+
+<script>
+{
+const H=['כובע בעיצוב אישי','רקמה אישית על כובע','גם כובע אחד, בלי מינימום','רקמת טקסט מ-₪179','מוכן תוך 2 ימי עסקים','מעצבים באתר, אנחנו רוקמים','כובע עם שם או משפט רקום','מתנה שאין לאף אחד','סטודיו בנחלת בנימין 13','רואים את הכובע לפני ההזמנה','גם חולצות ופוטרים','מותג כובעים ישראלי','כתרליון KETERLION','כובע רקום בעיצוב שלך','כובע עם רקמה אישית'];
+const D=['כותבים מה שבא לכם, בוחרים צבע, ואנחנו רוקמים בסטודיו בתל אביב. גם כובע אחד.','רקמת טקסט מ-₪179. מוכן תוך 2 ימי עסקים, ומשלוח עד 4 ימי עסקים.','מתנה אישית לסבא, לאבא או לחבר: שם, כינוי או משפט פרטי, רקום על כובע.','מעצבים באתר עם תצוגה חיה, ורואים בדיוק איך הכובע ייראה לפני ההזמנה.'];
+const li=(t,m)=>`<li><span>${t}</span><small>${[...t].length}/${m}</small></li>`;
+document.getElementById('hl').innerHTML=H.map(t=>li(t,30)).join('');
+document.getElementById('ds').innerHTML=D.map(t=>li(t,90)).join('');
+const K=[['עיצוב אישי',['כובע בעיצוב אישי','כובע מעוצב אישית','כובע בהתאמה אישית','כובע בהזמנה אישית','כובע מצחייה בעיצוב אישי']],['רקמה',['כובע עם רקמה אישית','כובע רקום בעיצוב אישי','רקמה על כובעים','רקמה אישית על כובע','רקמה על כובעים תל אביב']],['שם ומשפט',['כובע עם שם','כובע עם שם רקום','כובע עם כיתוב אישי','כובע עם משפט']],['בלי מינימום ומתנה',['כובע בעיצוב אישי בלי מינימום','כובע אחד בעיצוב אישי','כובע מתנה עם שם','מתנה אישית מקורית']]];
+document.getElementById('kw').innerHTML=K.map(([g,a])=>`<div class="grp"><b>${g}</b><div class="chips">${a.map(x=>`<span>"${x}"</span>`).join('')}</div></div>`).join('');
+const N=['זול','סיטונאי','בית דפוס','חינם','מכונת רקמה','קורס','איך לרקום','עבודה','משרות','הדפסה על חולצות','יד שנייה','להורדה'];
+document.getElementById('neg').innerHTML=N.map(x=>`<span>${x}</span>`).join('');
+const P=[['habibi-baseball-beige','כובע חביבי Habibi, בייסבול בז׳'],['magen-david-baseball-white','כובע מגן דוד, בייסבול לבן'],['like-a-boss-dad-white','כובע Like A Boss, Dad Cap לבן'],['chai-dad-green','כובע חי, Dad Cap ירוק']];
+document.getElementById('shop').innerHTML=P.map(([f,t])=>`<div class="pc"><img src="img/${f}.jpg" alt=""><div><p>${t}</p><b>‏₪149.00</b><span>כתרליון</span></div></div>`).join('');
+const O=[['קטן',20,20,'לבדוק אם יש בכלל קונים מגוגל'],['מומלץ',30,30,'מספיק קליקים כדי ללמוד משהו בשבועיים'],['גדול',50,40,'יותר נתונים מהר, יותר סיכון']];
+const max=90*14;
+document.getElementById('opts').innerHTML=O.map(([n,a,b,w],i)=>{const d=a+b,t=d*14,c=Math.round(d/4.5);return `<div class="op${i==1?' rec':''}"><h4>${n}${i==1?' <span class="tag">ההמלצה</span>':''}</h4><div class="big">‏₪${d} ליום</div><div class="note">חיפוש ₪${a} · שופינג ₪${b}</div><div class="bar"><i style="width:${Math.round(t/max*100)}%"></i></div><ul><li>‏₪${t.toLocaleString('he-IL')} בשבועיים</li><li>בערך ${c} קליקים ביום</li><li>${w}</li></ul></div>`}).join('');
+}
+</script>
+</body>
+</html>
