@@ -30,9 +30,9 @@
     "Logos"
   ],
   "lastChange": {
-    "at": "2026-10-29T12:00:00Z",
+    "at": "2026-12-17T12:00:00Z",
     "by": "shneor",
-    "note": "Product photos without a frame; a small gallery inside the product card (next photo on hover, arrows, swipe, dots); shop listings show every product on one page (29.10.2026).",
+    "note": "Less gold (17.12.2026): gold only in small elements (dots, marquee stars, the short eyebrow bar, the cart count, focus ring). Announcement bar text white, tags white on black, link underlines black, no gold buttons.",
     "via": "Claude Code"
   },
   "layout": "files",
