@@ -48,10 +48,20 @@ if ($preload) { [void](Pump 5 (Send 'Page.addScriptToEvaluateOnNewDocument' @{ s
 [void](Pump 18)
 $r = Pump 10 (Send 'Runtime.evaluate' @{ expression = $check; returnByValue = $true; awaitPromise = $true })
 "BEFORE: " + ($r.result | ConvertTo-Json -Depth 6 -Compress)
-if ($click -like 'TAP*') {
+if ($click -match '^(TAP|DRAGJS|EVAL|WAIT)') {
   # real taps, like a finger, in order (steps joined by '||'): 'TAP:<css selector>' or 'TAPJS:<js that returns JSON [x,y,label]>'
   foreach ($step in ($click -split '\|\|')) {
     if ($step -like 'WAIT:*') { [void](Pump ([int]$step.Substring(5))); continue }
+    if ($step -like 'EVAL:*') { $e = Pump 10 (Send 'Runtime.evaluate' @{ expression = $step.Substring(5); returnByValue = $true; awaitPromise = $true }); "EVAL: " + ($e.result.result.value); continue }
+    if ($step -like 'DRAGJS:*') {
+      # a real finger swipe (mobile only): the js returns JSON [x, y, dx, dy]
+      $pos = Pump 10 (Send 'Runtime.evaluate' @{ expression = $step.Substring(7); returnByValue = $true })
+      $v = $pos.result.result.value | ConvertFrom-Json; "DRAG: " + ($v -join ', ')
+      [void](Pump 1 (Send 'Input.dispatchTouchEvent' @{ type = 'touchStart'; touchPoints = @(@{ x = $v[0]; y = $v[1] }) }))
+      for ($k = 1; $k -le 8; $k++) { [void](Pump 1 (Send 'Input.dispatchTouchEvent' @{ type = 'touchMove'; touchPoints = @(@{ x = $v[0] + $v[2] * $k / 8; y = $v[1] + $v[3] * $k / 8 }) })); Start-Sleep -Milliseconds 16 }
+      [void](Pump 1 (Send 'Input.dispatchTouchEvent' @{ type = 'touchEnd'; touchPoints = @() }))
+      [void](Pump 2); continue
+    }
     if ($step -like 'TAPJS:*') { $expr = $step.Substring(6) }
     else {
       $sel = $step.Substring(4)

@@ -42,7 +42,7 @@ li.product:hover .klg-nav{opacity:1}
 </style>
 <script>
 (function(){
-var API='https://keterlion.com/staging/wp-json/wc/store/v1/products', MAX=5, seen=new WeakSet(), queue=[], timer=null;
+var API='https://keterlion.com/wp-json/wc/store/v1/products', MAX=5, seen=new WeakSet(), queue=[], timer=null;
 var rtl=getComputedStyle(document.documentElement).direction==='rtl', hover=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 function pid(li){ var m=li.className.match(/\bpost-(\d+)\b/); if(m) return m[1]; var b=li.querySelector('[data-product_id]'); return b&&b.getAttribute('data-product_id'); }
 function scan(root){ (root||document).querySelectorAll('ul.products li.product').forEach(function(li){ if(seen.has(li)) return; seen.add(li); var id=pid(li); if(id) queue.push([li,id]); }); if(queue.length&&!timer) timer=setTimeout(flush,60); }
@@ -58,10 +58,16 @@ function build(li,imgs){ if(imgs.length<2) return; var a=li.querySelector('a.woo
   var n=tr.children.length, dots=document.createElement('div'); dots.className='klg-dots'; for(var k=0;k<n;k++) dots.appendChild(document.createElement('i')); w.appendChild(dots);
   var prev=document.createElement('span'), next=document.createElement('span'); prev.className='klg-nav klg-prev'; next.className='klg-nav klg-next'; prev.textContent='→'; next.textContent='←'; prev.setAttribute('role','button'); next.setAttribute('role','button'); prev.setAttribute('aria-label','לתמונה הקודמת'); next.setAttribute('aria-label','לתמונה הבאה'); w.appendChild(prev); w.appendChild(next);
   function idx(){ return Math.round(Math.abs(tr.scrollLeft)/(tr.clientWidth||1)); }
-  function to(i,smooth){ i=Math.max(0,Math.min(n-1,i)); tr.scrollTo({left:(rtl?-1:1)*i*tr.clientWidth,behavior:smooth?'smooth':'auto'}); }
-  function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,k){ d.className=k===i?'on':''; }); prev.hidden=i===0; next.hidden=i===n-1; }
+  function to(i,smooth){ i=((i%n)+n)%n; tr.scrollTo({left:(rtl?-1:1)*i*tr.clientWidth,behavior:smooth?'smooth':'auto'}); }
+  function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,k){ d.className=k===i?'on':''; }); }
   tr.addEventListener('scroll',function(){ requestAnimationFrame(sync); },{passive:true}); sync();
   [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); to(idx()+(b===next?1:-1),true); }); });
+  /* 17.12.2026: the photos go round. A swipe past the last photo goes to the first, back from the first goes to the last; the arrows go round too */
+  var tx=null,ty=0,ti=0;
+  tr.addEventListener('touchstart',function(e){ var t=e.touches[0]; tx=t.clientX; ty=t.clientY; ti=idx(); },{passive:true});
+  tr.addEventListener('touchend',function(e){ if(tx===null) return; var t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty, i0=ti; tx=null;
+    if(Math.abs(dx)<30||Math.abs(dx)<Math.abs(dy)) return; var fwd=rtl?dx>0:dx<0;
+    setTimeout(function(){ var i=idx(); if(fwd&&i0===n-1&&i===n-1) to(0,true); else if(!fwd&&i0===0&&i===0) to(n-1,true); },80); },{passive:true});
   if(hover){ li.addEventListener('mouseenter',function(){ if(idx()===0) to(1,false); }); li.addEventListener('mouseleave',function(){ to(0,false); }); }
 }
 function start(){ scan(); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(nd){ if(nd.nodeType===1&&(nd.matches('li.product')||nd.querySelector('li.product'))) scan(nd.parentNode||nd); }); }); }).observe(document.body,{childList:true,subtree:true}); }
