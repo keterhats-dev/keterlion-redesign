@@ -1,0 +1,11 @@
+/* PREVIEW ONLY: less gold inside the KL Studio tool (?kiosk). The logo dot, the cart count and the small dot on a side thumbnail stay gold. */
+.bstrip{color:#fff !important}
+.bnav a:hover,.bnav a[aria-current]{border-bottom-color:#171717 !important}
+.addhere rect{stroke:#6B6B69 !important}
+.handle circle + circle{fill:#171717 !important}
+.go.gold{background:#171717 !important;color:#fff !important}
+.go.gold .gp{background:rgba(255,255,255,.16) !important}
+.qtab td.a,.qtw .ar{color:#171717 !important}
+.shopts button em{color:#fff !important}
+.shbanner i{background:#fff !important;color:#171717 !important}
+.capswap b{text-decoration-color:currentColor !important}

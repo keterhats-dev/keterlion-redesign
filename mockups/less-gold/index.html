@@ -49,6 +49,25 @@ img{display:block;width:100%;height:auto;border:1px solid var(--line);background
 .scroll{display:flex;gap:18px;overflow-x:auto;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap}
 .scroll a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;padding:16px;border:1px solid var(--line);background:#fff;color:#111}
+.kpair>div{display:grid;gap:8px}
+.kl{font-size:12px;font-weight:700;color:#6b6b69}
+.kn{grid-column:1/-1;margin:0;font-size:14px;color:#6b6b69}
+.go{width:100%;border:0;background:#111;color:#fff;border-radius:999px;min-height:54px;padding:0 8px 0 18px;font:700 15px Heebo,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.go .gp{background:rgba(255,255,255,.14);border-radius:999px;height:40px;padding:0 14px;display:grid;place-items:center;font-size:15px}
+.go.gold{background:#AE8E42;color:#111}.go.gold .gp{background:rgba(0,0,0,.1)}
+.qtw{position:relative;margin:0 22px 0 0}
+.qtw .ar{position:absolute;right:-20px;top:38px;color:#AE8E42;font-weight:700;font-size:18px}.qtw .ar.black{color:#171717}
+.qtab{width:100%;border-collapse:collapse;font-size:14px}.qtab td{padding:8px 10px;text-align:center}.qtab tr:nth-child(even) td{background:#F5F4F1}.qtab tr.on td{background:#111;color:#fff;font-weight:700}
+.design{position:relative;height:92px;background:#2a2a2a;border-radius:10px;display:grid;place-items:center}
+.design .txt{color:#fff;font:800 15px Heebo,sans-serif;letter-spacing:.08em;padding:12px 16px;border:1px solid rgba(255,255,255,.7);border-radius:4px}
+.design i{position:absolute;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff;background:#171717;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.design .h{left:18px;bottom:12px}.design .h.gold{background:#AE8E42}.design .x{left:18px;top:12px}
+.shb{display:flex;align-items:center;gap:10px;background:#171717;color:#fff;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.4}
+.shb i{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:#171717;display:grid;place-items:center;font-style:normal;font-weight:800}.shb i.gold{background:#AE8E42}
+.shb b{display:block;font-size:13.5px}
+@media(max-width:760px){.kit{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}.rules section+section{border-right:0;border-top:1px solid var(--line);padding-right:0}.rules section:first-child{padding-left:0}.pair{grid-template-columns:minmax(0,1fr)}.pair.phone{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -56,12 +75,12 @@ footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
 <header class="top"><div class="wrap">
   <h1>פחות זהב באתר<i>.</i></h1>
   <p class="lede">הזהב נשאר רק באלמנטים קטנים: נקודה, כוכבית, פס קצר והמספר על הסל. כל השאר עובר לשחור או ללבן. כאן אפשר לראות את העמודים האמיתיים היום, ולידם איך הם ייראו אחרי השינוי.</p>
-  <p class="note">זו הדמיה. השינוי הוזרק רק בדפדפן במחשב שלי, ובאתר עצמו לא השתנה כלום.</p>
+  <p class="note">✓ השינויים בעמודים כבר באתר מ-17.12. חדש למטה: כלי העיצוב עצמו, שמחכה לאישור. גם שם ה"אחרי" הוא הדמיה, שהוזרקה רק בדפדפן במחשב שלי.</p>
 </div></header>
 
 <div class="wrap">
   <nav class="scroll" aria-label="קפיצה לחלקים">
-    <a href="#top-bar">פס עליון ותפריט</a><a href="#links">קישורים</a><a href="#tags">תגיות</a><a href="#b2b">עסקים</a><a href="#footer">פוטר</a><a href="#b2b-page">עמוד עסקים</a><a href="#phone">טלפון</a><a href="#studio">עמוד הסטודיו</a>
+    <a href="#top-bar">פס עליון ותפריט</a><a href="#links">קישורים</a><a href="#tags">תגיות</a><a href="#b2b">עסקים</a><a href="#footer">פוטר</a><a href="#b2b-page">עמוד עסקים</a><a href="#phone">טלפון</a><a href="#studio">עמוד הסטודיו</a><a href="#tool">כלי העיצוב (חדש)</a>
   </nav>
 
   <div class="rules">
@@ -140,7 +159,39 @@ footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
     <div class="pair"><figure><figcaption>היום</figcaption><img src="s-mq-before.jpg" alt="פס רץ זהב"></figure><figure class="after"><figcaption>אחרי</figcaption><img src="s-mq-after.jpg" alt="פס רץ שחור עם כוכביות זהב"></figure></div>
   </section>
 
-  <footer>מה עוד משתנה, ולא רואים כאן: הקווים בסל ובקופה, וההתראה "לבטל?". אחרי האישור שלך: גיבוי, שינוי באתר, ניקוי המטמון ובדיקה כאורח במחשב ובטלפון.</footer>
+  <section class="cmp" id="tool">
+    <h2>כלי העיצוב עצמו (KL Studio)<i>.</i></h2>
+    <div class="ask"><b>מחכה לאישור שלך</b>כל מה שלמעלה כבר באתר מ-17.12. החלק הזה הוא הכלי שבו מעצבים את הכובע, והוא עוד לא שונה.</div>
+    <p>נשאר בזהב: הנקודה אחרי הלוגו, המספר על הסל, והנקודה הקטנה על צד של כובע שכבר יש בו רקמה. עובר לשחור, לבן או אפור: הטקסט בפס העליון, הקו מתחת ל"עיצוב אישי" בתפריט, המסגרת המקווקוות של אזור הרקמה (אפור, כדי שתיראה גם על כובע שחור וגם על לבן), כפתור "הוספה לסל", העיגול שמגדיל את העיצוב, החצים בטבלת הכמות, והעיגול עם ✓ בהודעה "קיבלתם עיצוב".</p>
+    <div class="pair"><figure><figcaption>היום, המסך הראשון</figcaption><img src="t-d-before.jpg" alt="הכלי היום במחשב"></figure><figure class="after"><figcaption>אחרי</figcaption><img src="t-d-after.jpg" alt="הכלי אחרי במחשב"></figure></div>
+    <div class="pair phone"><figure><figcaption>היום, בטלפון</figcaption><img src="t-m-before.jpg" alt="הכלי היום בטלפון"></figure><figure class="after"><figcaption>אחרי</figcaption><img src="t-m-after.jpg" alt="הכלי אחרי בטלפון"></figure></div>
+    <p>החלקים האלה מופיעים רק בשלבים מאוחרים יותר בכלי, ולכן כאן הם משוחזרים, באותו עיצוב כמו בכלי:</p>
+    <div class="kit">
+      <div class="kpair">
+        <div><span class="kl">היום</span><button class="go gold" type="button" tabindex="-1"><span>הוספה לסל</span><span class="gp">₪…</span></button></div>
+        <div><span class="kl">אחרי</span><button class="go" type="button" tabindex="-1"><span>הוספה לסל</span><span class="gp">₪…</span></button></div>
+        <p class="kn">כפתור ההזמנה, בשלב האחרון</p>
+      </div>
+      <div class="kpair">
+        <div><span class="kl">היום</span><div class="qtw"><span class="ar">←</span><table class="qtab"><tr><td>1</td><td>₪…</td></tr><tr class="on"><td>2–5</td><td>₪…</td></tr><tr><td>6–9</td><td>₪…</td></tr></table></div></div>
+        <div><span class="kl">אחרי</span><div class="qtw"><span class="ar black">←</span><table class="qtab"><tr><td>1</td><td>₪…</td></tr><tr class="on"><td>2–5</td><td>₪…</td></tr><tr><td>6–9</td><td>₪…</td></tr></table></div></div>
+        <p class="kn">החץ בטבלת הכמות</p>
+      </div>
+      <div class="kpair">
+        <div><span class="kl">היום</span><div class="design"><span class="txt">KETERLION</span><i class="h gold" aria-hidden="true">⤡</i><i class="x" aria-hidden="true">✕</i></div></div>
+        <div><span class="kl">אחרי</span><div class="design"><span class="txt">KETERLION</span><i class="h" aria-hidden="true">⤡</i><i class="x" aria-hidden="true">✕</i></div></div>
+        <p class="kn">העיגול שמגדיל ומקטין את העיצוב (העיגול עם ✕ כבר שחור)</p>
+      </div>
+      <div class="kpair">
+        <div><span class="kl">היום</span><div class="shb"><i class="gold">✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span></div></div>
+        <div><span class="kl">אחרי</span><div class="shb"><i>✓</i><span><b>קיבלתם עיצוב</b>אפשר לשנות כל דבר, או להוסיף לסל כמו שהוא</span></div></div>
+        <p class="kn">ההודעה כשפותחים עיצוב ששלחו לכם</p>
+      </div>
+    </div>
+    <p>נשאר כמו שהוא: הזהב בתוך התמונה שמורידים מהכלי (KETERLION בפס השחור), וחוט הזהב שאפשר לבחור לרקמה, כי זה צבע של חוט ולא של העיצוב.</p>
+  </section>
+
+  <footer>מה עוד השתנה, ולא רואים כאן: הקווים בסל ובקופה, וההתראה "לבטל?". השינויים באתר עצמו נעשו אחרי גיבוי, ונבדקו כאורח במחשב ובטלפון.</footer>
 </div>
 </body>
 </html>
