@@ -1896,7 +1896,7 @@ html.embed #ideasTop{display:none}
     if (name === 'design' && x.type === 'logo') {
       q = ['הלוגו שלכם', P('PNG או JPG. אנחנו מכינים אותו לרקמה', 'PNG או JPG, מדפיסים בצבע מלא')];
       var L = LOGOS[x.logoId];
-      h = '<label class="upload' + (L ? ' has' : '') + '"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span class="ico">' + ICON.logo + '</span><b>' + (L ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>' + P('עד 10MB · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים', 'עד 10MB · מדפיסים בצבע מלא') + '</small></label>';
+      h = '<label class="upload' + (L ? ' has' : '') + '"><input type="file" id="file" accept="image/*,.svg,.pdf,.ai,application/pdf" hidden><span class="ico">' + ICON.logo + '</span><b>' + (L ? 'להחליף לוגו' : 'לוחצים להעלאת לוגו') + '</b><small>' + P('PNG, JPG, SVG, PDF או AI · אותיות בגובה 0.8 ס״מ לפחות · עד 4 צבעים', 'PNG, JPG, SVG, PDF או AI · מדפיסים בצבע מלא') + '</small></label>';
       if (L) {
         if (L.clean) h += '<div class="bgpick">' + [[true, 'רקע נוקה', L.clean], [false, 'מקורי', L.orig]].map(function (o) {
           return '<button class="bgopt' + ((x.clean !== false) === o[0] ? ' on' : '') + '" data-clean="' + o[0] + '"><span class="chk"><img src="' + o[2] + '" alt=""></span><span>' + o[1] + '</span></button>';
@@ -2103,6 +2103,71 @@ html.embed #ideasTop{display:none}
   }
 
   /* ---------- the logo (1, 3): white background removed, empty margins trimmed, a note when the file is small ---------- */
+  /* 17.12 (the owner: "PDF SVG הכל"): any logo file becomes a picture here, in the browser, before prepLogo. SVG is drawn
+     as it is; PDF (and Illustrator .ai, which is a PDF inside) by pdf.js, loaded only when needed. The server still gets a PNG */
+  var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+  function logoKind(f) {
+    var n = (f.name || '').toLowerCase(), t = f.type || '';
+    if (t === 'image/svg+xml' || /\.svgz?$/.test(n)) return 'svg';
+    if (t === 'application/pdf' || t === 'application/illustrator' || t === 'application/postscript' || /\.(pdf|ai)$/.test(n)) return 'pdf';
+    if (/\.(eps|ps|psd|cdr|tiff?)$/.test(n)) return 'no';
+    if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|bmp|avif|heic|heif)$/.test(n)) return 'img';
+    return 'no';
+  }
+  function canvasBlob(cv, cb) { cv.toBlob(function (b) { cb(b); }, 'image/png'); }
+  function trimWhite(cv) { // a PDF page is mostly paper: keep only the logo, with a little air
+    var w = cv.width, h = cv.height, px = cv.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1, x, y, i;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = (y * w + x) * 4; if (px[i + 3] > 10 && (px[i] < 235 || px[i + 1] < 235 || px[i + 2] < 235)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 < x0) return null;
+    var pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04), cw = Math.min(w, x1 - x0 + 1 + 2 * pad), ch = Math.min(h, y1 - y0 + 1 + 2 * pad), o = document.createElement('canvas');
+    o.width = cw; o.height = ch; var c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cw, ch); c.drawImage(cv, Math.max(0, x0 - pad), Math.max(0, y0 - pad), cw, ch, 0, 0, cw, ch);
+    return o;
+  }
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
+      s.onload = function () { if (!window.pdfjsLib) return no(); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  function logoToImage(f, ok, fail) {
+    var k = logoKind(f);
+    if (k === 'img') return ok(f);
+    if (k === 'svg') {
+      var r = new FileReader();
+      r.onload = function () {
+        var s = String(r.result), doc = new DOMParser().parseFromString(s, 'image/svg+xml'), el = doc.documentElement;
+        if (!el || el.nodeName.toLowerCase() !== 'svg') return fail('לא הצלחנו לקרוא את קובץ ה-SVG. נסו PNG או PDF');
+        var vb = (el.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(el.getAttribute('width')), h = parseFloat(el.getAttribute('height'));
+        if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { if (!(w > 0 && h > 0) || /%/.test(el.getAttribute('width') || '')) { w = vb[2]; h = vb[3]; } }
+        if (!(w > 0 && h > 0)) { w = h = 1000; }
+        var sc = 1600 / Math.max(w, h); w = Math.round(w * sc); h = Math.round(h * sc);
+        if (!el.getAttribute('viewBox')) el.setAttribute('viewBox', '0 0 ' + parseFloat(el.getAttribute('width') || 1000) + ' ' + parseFloat(el.getAttribute('height') || 1000));
+        el.setAttribute('width', w); el.setAttribute('height', h); if (!el.getAttribute('xmlns')) el.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        var url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(el)], { type: 'image/svg+xml' })), im = new Image();
+        im.onload = function () { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url); canvasBlob(cv, ok); };
+        im.onerror = function () { URL.revokeObjectURL(url); fail('לא הצלחנו לקרוא את קובץ ה-SVG. נסו PNG או PDF'); };
+        im.src = url;
+      };
+      r.onerror = function () { fail('לא הצלחנו לקרוא את הקובץ'); };
+      return r.readAsText(f);
+    }
+    if (k === 'pdf') {
+      toast('פותחים את הקובץ…', 2500);
+      return f.arrayBuffer().then(function (buf) {
+        return loadPdfJs().then(function (lib) { return lib.getDocument({ data: buf }).promise; });
+      }).then(function (pdf) { return pdf.getPage(1); }).then(function (pg) {
+        var v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(8, 3600 / Math.max(v1.width, v1.height)) }), cv = document.createElement('canvas');
+        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () { return cv; });
+      }).then(function (cv) {
+        var t = trimWhite(cv); if (!t) return fail('העמוד הראשון בקובץ ריק. שלחו קובץ שהלוגו בעמוד הראשון שלו');
+        canvasBlob(t, ok);
+      }).catch(function () { fail(/\.ai$/i.test(f.name || '') ? 'לא הצלחנו לפתוח את קובץ ה-AI. שמרו אותו ב-Illustrator כ-PDF או SVG ונסו שוב' : 'לא הצלחנו לפתוח את קובץ ה-PDF. נסו PNG, JPG או SVG'); });
+    }
+    fail('את סוג הקובץ הזה אי אפשר לפתוח. אפשר PNG, JPG, SVG, PDF או AI');
+  }
   function prepLogo(file, done2) {
     var r = new FileReader();
     r.onload = function () {
@@ -2136,6 +2201,7 @@ html.embed #ideasTop{display:none}
         }
         done2({ orig: orig, clean: clean, w: W, h: H, cw: cw, ch: ch, lowq: Math.max(W, H) < 400 || Math.min(W, H) < 120 });
       };
+      im.onerror = function () { toast('לא הצלחנו לפתוח את התמונה. נסו לשמור אותה כ-PNG או JPG', 5000); };
       im.src = r.result;
     };
     r.readAsDataURL(file);
@@ -2204,8 +2270,9 @@ html.embed #ideasTop{display:none}
     }; });
     var fi = $('file'); if (fi) fi.onchange = function () {
       var f = fi.files[0]; if (!f) return;
-      if (!/^image\/(png|jpeg)$/.test(f.type)) { toast('אפשר להעלות רק PNG או JPG'); return; }
-      prepLogo(f, function (L) { var id = 'L' + Date.now(); LOGOS[id] = L; x.logoId = id; persistLogos(); x.clean = true; x.dx = x.dy = 0; render(true); });
+      if (f.size > 30 * 1048576) { toast('הקובץ גדול מדי. אפשר עד 30MB', 5000); fi.value = ''; return; }
+      fi.value = ''; // the same file can be chosen again
+      logoToImage(f, function (img) { prepLogo(img, function (L) { var id = 'L' + Date.now(); LOGOS[id] = L; x.logoId = id; persistLogos(); x.clean = true; x.dx = x.dy = 0; render(true); }); }, function (m) { toast(m, 6000); });
     };
     T.querySelectorAll('[data-clean]').forEach(function (b) { b.onclick = function () { x.clean = b.dataset.clean === 'true'; fitInside(x, G); render(true); }; });
     // a tap on a type also puts the same colour in that type on the cap, so the difference shows at once
