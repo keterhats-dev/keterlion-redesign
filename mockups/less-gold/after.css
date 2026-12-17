@@ -1,0 +1,35 @@
+/* PREVIEW ONLY (injected in a headless browser, never sent to the site): less gold, only small touches.
+   Gold stays: the dot after the logo and headings, the marquee ✱, the short bar before an eyebrow, the cart count. */
+
+/* A. top bar: white text instead of gold */
+p.e-120f109-ca092ac{color:#fff !important}
+
+/* B. menu: hover text and hover underline black instead of gold */
+.elementor-location-header .elementor-nav-menu .elementor-item:hover,
+.elementor-location-header .elementor-nav-menu .elementor-item:focus{color:#171717 !important}
+.elementor-location-header .elementor-nav-menu .elementor-item::after{background-color:#171717 !important}
+
+/* C. text links: black underline instead of gold */
+html body a[data-id="fb8ef72"][class],html body a[data-id="a175427"][class],html body a[data-id="53bffe9"][class],html body a[data-id="ef9b815"][class],
+html body a[class*="e-fb8ef72"],html body a[class*="e-a175427"],html body a[class*="e-53bffe9"],html body a[class*="e-ef9b815"],html body .kl-fs-nav a{border-bottom-color:#171717 !important}
+a{text-decoration-color:currentColor !important}
+
+/* D. product tags: white text on black instead of gold */
+a.woocommerce-LoopProduct-link::before{color:#fff !important}
+.kl-warm-tag{color:#fff !important}
+
+/* E. B2B: the quote button white instead of a gold fill; WhatsApp becomes a white outline */
+a[class*="e-7e3fa10"]{background:#fff !important;color:#171717 !important;border-color:#fff !important}
+a[class*="e-ac0cdcd"]{background:transparent !important;color:#fff !important;border:1px solid #fff !important}
+
+/* G. B2B page: the step numbers 01–04 grey (gold text on white is hard to read) */
+p[class*="e-b923ca6"],p[class*="e-dacf8b6"],p[class*="e-73d2f48"],p[class*="e-d4fe195"]{color:#6B6B69 !important}
+
+/* H. contact page: icons on black white instead of gold */
+[data-id="ae5a58e"] svg,[data-id="ae5a58e"] svg path{fill:#fff !important}
+
+/* F. eyebrow text on black: cream instead of gold (the short bar stays gold) */
+p[class*="e-1882922"],p[class*="e-294f0d3"]{color:#F4EEE1 !important}
+
+/* I. empty cart notice icon */
+.cart-empty.woocommerce-info::before{color:#171717 !important;background-color:#171717 !important}
