@@ -2115,13 +2115,10 @@ html.embed #ideasTop{display:none}
     return 'no';
   }
   function canvasBlob(cv, cb) { cv.toBlob(function (b) { cb(b); }, 'image/png'); }
-  function trimWhite(cv) { // a PDF page is mostly paper: keep only the logo, with a little air
+  function inkBox(cv) { // where the logo is on a PDF page: the box of every pixel that is not paper
     var w = cv.width, h = cv.height, px = cv.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1, x, y, i;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = (y * w + x) * 4; if (px[i + 3] > 10 && (px[i] < 235 || px[i + 1] < 235 || px[i + 2] < 235)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-    if (x1 < x0) return null;
-    var pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04), cw = Math.min(w, x1 - x0 + 1 + 2 * pad), ch = Math.min(h, y1 - y0 + 1 + 2 * pad), o = document.createElement('canvas');
-    o.width = cw; o.height = ch; var c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cw, ch); c.drawImage(cv, Math.max(0, x0 - pad), Math.max(0, y0 - pad), cw, ch, 0, 0, cw, ch);
-    return o;
+    return x1 < x0 ? null : { x0: x0, y0: y0, x1: x1, y1: y1 };
   }
   function loadPdfJs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
@@ -2158,12 +2155,20 @@ html.embed #ideasTop{display:none}
       return f.arrayBuffer().then(function (buf) {
         return loadPdfJs().then(function (lib) { return lib.getDocument({ data: buf }).promise; });
       }).then(function (pdf) { return pdf.getPage(1); }).then(function (pg) {
-        var v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(8, 3600 / Math.max(v1.width, v1.height)) }), cv = document.createElement('canvas');
+        // two passes: a small one finds where the logo is on the page, the second draws only it, ~1800px on its long side
+        var v1 = pg.getViewport({ scale: 1 }), s1 = Math.min(4, 1400 / Math.max(v1.width, v1.height)), vp = pg.getViewport({ scale: s1 }), cv = document.createElement('canvas');
         cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-        return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () { return cv; });
+        return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+          var b = inkBox(cv); if (!b) return null;
+          var bw = (b.x1 - b.x0 + 1) / s1, bh = (b.y1 - b.y0 + 1) / s1, s2 = Math.min(40, 1800 / Math.max(bw, bh)), pad = Math.max(bw, bh) * 0.04;
+          var vp2 = pg.getViewport({ scale: s2, offsetX: -(b.x0 / s1 - pad) * s2, offsetY: -(b.y0 / s1 - pad) * s2 }), c2 = document.createElement('canvas');
+          c2.width = Math.round((bw + 2 * pad) * s2); c2.height = Math.round((bh + 2 * pad) * s2);
+          var g = c2.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c2.width, c2.height);
+          return pg.render({ canvasContext: g, viewport: vp2 }).promise.then(function () { return c2; });
+        });
       }).then(function (cv) {
-        var t = trimWhite(cv); if (!t) return fail('העמוד הראשון בקובץ ריק. שלחו קובץ שהלוגו בעמוד הראשון שלו');
-        canvasBlob(t, ok);
+        if (!cv) return fail('העמוד הראשון בקובץ ריק. שלחו קובץ שהלוגו בעמוד הראשון שלו');
+        canvasBlob(cv, ok);
       }).catch(function () { fail(/\.ai$/i.test(f.name || '') ? 'לא הצלחנו לפתוח את קובץ ה-AI. שמרו אותו ב-Illustrator כ-PDF או SVG ונסו שוב' : 'לא הצלחנו לפתוח את קובץ ה-PDF. נסו PNG, JPG או SVG'); });
     }
     fail('את סוג הקובץ הזה אי אפשר לפתוח. אפשר PNG, JPG, SVG, PDF או AI');
