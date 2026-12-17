@@ -43,7 +43,7 @@ form.variations_form .reset_variations{display:none!important}
     var $gal=$('.woocommerce-product-gallery').first();
     var syncing=false;
 
-    function slides(){return $gal.find('.woocommerce-product-gallery__image');}
+    function slides(){return $gal.find('.woocommerce-product-gallery__image:not(.clone)');} // :not(.clone): the gallery loops (17.12), FlexSlider adds copies of the first and last image
     function slideIndexFor(src){
       if(!src) return -1; var idx=-1, file=src.split('/').pop();
       slides().each(function(i){var im=$(this).find('img'); var u=im.attr('data-large_image')||$(this).find('a').attr('href')||'';
