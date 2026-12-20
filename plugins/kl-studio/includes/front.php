@@ -2412,6 +2412,23 @@ html.embed #ideasTop{display:none}
       return c.toDataURL('image/jpeg', 0.9); // a photo: ~30KB as JPEG instead of ~200KB as PNG, and the upload was most of the wait (measured 6.12)
     }).catch(function () { return ''; });
   }
+  /* 20.12: the design alone on a transparent background, at 300 dpi of its real size (up to 2000 px), for the order mail:
+     the owner imports it into Hatch. Same drawing as the cap, without the photo and the shadow; fonts put inside it */
+  function designPNG(v, side) {
+    var x = S.items[side], G = geo(v, side), sz = x && sizeOf(x, G); if (!sz) return Promise.resolve('');
+    var b = turned(x, sz), cx = G.cx + (x.dx || 0) * G.k, cy = G.cy + (x.dy || 0) * G.k, pad = Math.max(b.w, b.h) * 0.04;
+    var vw = b.w + 2 * pad, vh = b.h + 2 * pad, cm = Math.max(vw, vh) / G.k, px = Math.max(400, Math.min(2000, Math.round(cm / 2.54 * 300)));
+    var W = vw >= vh ? px : Math.round(px * vw / vh), H = vw >= vh ? Math.round(px * vh / vw) : px;
+    var fos = []; if (x.type === 'text') fos.push(FONTS[x.font]); if (sz.cfo) fos.push(sz.cfo);
+    return Promise.all(fos.map(fontCSS)).then(function (css) {
+      var body = decoSVG(x, G).split(SH).join('');
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="' + (cx - vw / 2) + ' ' + (cy - vh / 2) + ' ' + vw + ' ' + vh + '">' + (css.join('') ? '<style>' + css.join('') + '</style>' : '') + body + '</svg>';
+      return new Promise(function (ok, bad) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = bad; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    }).then(function (im) {
+      var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H);
+      return c.toDataURL('image/png');
+    }).catch(function () { return ''; });
+  }
   var adding = false;
   function addToCart() {
     if (!CFG) { toast('בהדמיה לא מוסיפים לסל באמת. בכלי זה יעבור לסל ולתשלום'); return; }
@@ -2422,18 +2439,19 @@ html.embed #ideasTop{display:none}
     if (small.length) { toast('האותיות ' + ON[small[0]] + ' קטנות מדי לרקמה. מגדילים אותן קודם'); S.side = small[0]; show('place'); return; }
     if (S.qty > CFG.maxQty) { toast('עד ' + CFG.maxQty + P(' כובעים', ' חולצות') + '. לכמות גדולה יותר יש מחירון לעסקים'); return; }
     adding = true; setGo('מוסיפים לסל…', false, false);
-    var items = {}, previews = {};
+    var items = {}, previews = {}, designs = {};
     Promise.all(sides.map(function (s) {
       var x = S.items[s], G = geo(v, s), sz = sizeOf(x, G), o = { type: x.type, thread: x.thread, dx: +(x.dx || 0).toFixed(2), dy: +(x.dy || 0).toFixed(2), rot: x.rot || 0, w: +(sz.w / G.k).toFixed(2) };
       if (x.type === 'gallery') o.id = x.id;
       if (x.type === 'text') { o.text = (x.text || '').trim(); o.text2 = (x.text2 || '').trim(); o.font = FONT_IDS[x.font]; o.h = +(letterCm(x, G) || 0).toFixed(2); o.arc = x.arc || 0; }
       items[s] = o;
-      return Promise.all([x.type === 'logo' ? uploadLogo(x).then(function (t) { o.token = t; o.ok = 1; }) : null, sidePNG(v, s).then(function (p) { if (p) previews[s] = p; })]);
+      return Promise.all([x.type === 'logo' ? uploadLogo(x).then(function (t) { o.token = t; o.ok = 1; }) : null, sidePNG(v, s).then(function (p) { if (p) previews[s] = p; }), designPNG(v, s).then(function (p) { if (p) designs[s] = p; })]);
     })).then(function () {
       var fd = new FormData();
       fd.append('nonce', CFG.nonce);
       fd.append('design', JSON.stringify(isShirt(v) ? { product: v.shape, variation: +v.sizes[S.size], qty: S.qty, items: items } : { variation: v.id, qty: S.qty, items: items }));
       fd.append('previews', JSON.stringify(previews));
+      fd.append('designs', JSON.stringify(designs));
       return post(CFG.ajax.add, fd);
     }).then(function (d) {
       adding = false;

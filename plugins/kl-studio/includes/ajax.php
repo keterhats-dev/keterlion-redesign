@@ -201,12 +201,15 @@ function kls_ajax_add_to_cart() {
 		kls_fail( sprintf( 'אפשר להזמין כאן עד %d ' . kls_word( $design, 'plural' ) . '. לכמות גדולה יותר יש מחירון לעסקים.', (int) $s['max_qty'] ) );
 	}
 	$previews  = isset( $_POST['previews'] ) ? json_decode( wp_unslash( $_POST['previews'] ), true ) : array(); // phpcs:ignore
+	$designs   = isset( $_POST['designs'] ) ? json_decode( wp_unslash( $_POST['designs'] ), true ) : array(); // phpcs:ignore (20.12: the design alone, transparent PNG, for the order mail)
+	$designs   = is_array( $designs ) ? array_filter( $designs, function ( $d ) { return is_string( $d ) && 0 === strpos( $d, 'data:image/png;' ); } ) : array();
 	$variation = wc_get_product( $design['variation'] );
 	$attrs     = $variation->get_variation_attributes();
 	$data      = array(
 		'kls' => array(
 			'design'   => $design,
 			'previews' => array_map( 'kls_path_to_url', kls_save_previews( $previews, array_keys( $design['items'] ) ) ),
+			'designs'  => array_map( 'kls_path_to_url', kls_save_previews( $designs, array_keys( $design['items'] ) ) ),
 			'key'      => kls_token(), // every designed cap is its own cart line
 		),
 	);

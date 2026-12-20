@@ -14,13 +14,13 @@ add_action( 'woocommerce_checkout_create_order_line_item', function ( $item, $ca
 	foreach ( $design['items'] as $side => $it ) {
 		$item->add_meta_data( kls_side_label( $side, $design ), esc_html( kls_describe( $it, false ) ) ); // escaped: WooCommerce shows meta through wp_kses, which cut "<3"
 	}
-	$files = kls_build_order_files( $design, $values['kls']['previews'] ?? array(), $values['kls']['key'] );
+	$files = kls_build_order_files( $design, $values['kls']['previews'] ?? array(), $values['kls']['key'], $values['kls']['designs'] ?? array() );
 	$item->add_meta_data( '_kls_design', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ) );
 	$item->add_meta_data( '_kls_files', wp_json_encode( $files, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 }, 10, 3 );
 
 /** Copies logos and previews out of the temporary folders and writes the production SVGs. Returns [ side => [svg, preview, logo] urls ]. */
-function kls_build_order_files( $design, $previews, $key ) {
+function kls_build_order_files( $design, $previews, $key, $designs = array() ) {
 	$b   = kls_storage_dirs();
 	$key = preg_replace( '/[^a-f0-9]/', '', (string) $key ) ?: kls_token();
 	$dir = $b['dir'] . '/orders/' . gmdate( 'Y-m' ) . '-' . $key;
@@ -51,6 +51,12 @@ function kls_build_order_files( $design, $previews, $key ) {
 				$dst = $dir . '/' . $side . '-preview.' . ( preg_match( '/\.jpe?g$/i', $src ) ? 'jpg' : 'png' );
 				copy( $src, $dst );
 				$row['preview'] = kls_path_to_url( $dst );
+			}
+		}
+		if ( ! empty( $designs[ $side ] ) ) { // 20.12: the design alone, transparent PNG
+			$src = str_replace( $b['url'], $b['dir'], $designs[ $side ] );
+			if ( file_exists( $src ) && copy( $src, $dir . '/' . $side . '-design.png' ) ) {
+				$row['design'] = kls_path_to_url( $dir . '/' . $side . '-design.png' );
 			}
 		}
 		$svg = kls_production_svg( $side, $it, $shape['sides'][ $side ] );
@@ -180,6 +186,9 @@ add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
 		if ( ! empty( $f['placement'] ) ) {
 			echo '<a href="' . esc_url( $f['placement'] ) . '" download>מיקום באזור (SVG)</a><br>';
 		}
+		if ( ! empty( $f['design'] ) ) {
+			echo '<a href="' . esc_url( $f['design'] ) . '" download>העיצוב לבד (PNG שקוף)</a><br>';
+		}
 		if ( ! empty( $f['logo'] ) ) {
 			echo '<a href="' . esc_url( $f['logo'] ) . '" download>הלוגו המקורי</a>';
 		}
@@ -208,8 +217,10 @@ function kls_notify_order( $order_id ) {
 	if ( ! $to || ! $order || $order->get_meta( '_kls_notified' ) ) {
 		return;
 	}
-	$names = array( 'svg' => 'קובץ הפקה', 'placement' => 'מיקום על המוצר', 'preview' => 'תמונה', 'logo' => 'הלוגו' );
+	$names = array( 'svg' => 'קובץ הפקה', 'placement' => 'מיקום על המוצר', 'preview' => 'תמונה', 'logo' => 'הלוגו', 'design' => 'העיצוב לבד (PNG שקוף)' );
 	$body  = '';
+	$att   = array(); // 20.12, the owner: every order mail comes with PNG files (the product with the design, the logo, the design alone)
+	$base  = kls_base_dir();
 	foreach ( $order->get_items() as $item ) {
 		$design = json_decode( (string) $item->get_meta( '_kls_design' ), true );
 		if ( ! $design ) {
@@ -221,6 +232,12 @@ function kls_notify_order( $order_id ) {
 			$links = array();
 			foreach ( (array) ( $files[ $side ] ?? array() ) as $k => $url ) {
 				$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $names[ $k ] ?? $k ) . '</a>';
+				if ( in_array( $k, array( 'preview', 'logo', 'design' ), true ) ) {
+					$f = kls_mail_png( str_replace( $base['url'], $base['dir'], $url ) );
+					if ( $f ) {
+						$att[] = $f;
+					}
+				}
 			}
 			$body .= '<li><b>' . esc_html( kls_side_label( $side, $design ) ) . ':</b> ' . esc_html( kls_describe( $it ) ) . ( $links ? '<br>' . implode( ' · ', $links ) : '' ) . '</li>';
 		}
@@ -235,7 +252,34 @@ function kls_notify_order( $order_id ) {
 	$html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;color:#171717">'
 		. '<p>הזמנה חדשה עם עיצוב אישי: <a href="' . esc_url( $order->get_edit_order_url() ?: $link ) . '">#' . esc_html( $order->get_order_number() ) . '</a>, ' . esc_html( $order->get_formatted_billing_full_name() ) . '.</p>'
 		. $body . '<p style="color:#6B6B69">סקיצה ללקוח רק אם יש בעיה בעיצוב, למשל לוגו שלא מתאים לרקמה (הלקוח לא מחכה לסקיצה).</p></div>';
-	wp_mail( $to, 'עיצוב אישי: הזמנה #' . $order->get_order_number(), $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
+	wp_mail( $to, 'עיצוב אישי: הזמנה #' . $order->get_order_number(), $html, array( 'Content-Type: text/html; charset=UTF-8' ), $att );
+}
+
+/** A file of the order folder as a PNG for the mail: a PNG as it is, a JPEG (the preview) or WEBP turned into a PNG next to it. */
+function kls_mail_png( $f ) {
+	if ( ! $f || false !== strpos( $f, '..' ) || ! file_exists( $f ) ) {
+		return '';
+	}
+	$ext = strtolower( pathinfo( $f, PATHINFO_EXTENSION ) );
+	if ( 'png' === $ext ) {
+		return $f;
+	}
+	$png = preg_replace( '/\.[a-z]+$/i', '.png', $f );
+	if ( file_exists( $png ) ) {
+		return $png;
+	}
+	$im = null;
+	if ( in_array( $ext, array( 'jpg', 'jpeg' ), true ) && function_exists( 'imagecreatefromjpeg' ) ) {
+		$im = @imagecreatefromjpeg( $f ); // phpcs:ignore
+	} elseif ( 'webp' === $ext && function_exists( 'imagecreatefromwebp' ) ) {
+		$im = @imagecreatefromwebp( $f ); // phpcs:ignore
+	}
+	if ( ! $im ) {
+		return $f; // can't turn it: the file as it is is better than none
+	}
+	$ok = imagepng( $im, $png );
+	imagedestroy( $im );
+	return $ok ? $png : $f;
 }
 add_action( 'woocommerce_order_status_processing', 'kls_notify_order' );
 add_action( 'woocommerce_order_status_on-hold', 'kls_notify_order' );
