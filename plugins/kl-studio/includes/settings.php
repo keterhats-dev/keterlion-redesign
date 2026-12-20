@@ -113,7 +113,7 @@ function kls_fonts() {
 		array( 'id' => 'sharon', 'name' => 'שרון', 'hatch' => '1-Sharon', 'css' => "'Secular One',sans-serif", 'w' => 400, 'g' => 'Secular+One', 'he' => true, 'en' => false, 'exact' => false ),
 		array( 'id' => 'manuel', 'name' => 'מנואל', 'hatch' => '1-Manuel', 'css' => "'Rubik',sans-serif", 'w' => 700, 'g' => 'Rubik:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
 		array( 'id' => 'mantova', 'name' => 'מנטובה', 'hatch' => '1-Mantova', 'css' => "'Bellefair',serif", 'w' => 400, 'g' => 'Bellefair', 'he' => true, 'en' => false, 'exact' => false ),
-		array( 'id' => 'stam', 'name' => 'סת״ם', 'hatch' => '1-Stam Bold', 'css' => "'Frank Ruhl Libre',serif", 'w' => 900, 'g' => 'Frank+Ruhl+Libre:wght@700;900', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'stam', 'name' => 'סת״ם', 'hatch' => '1-Stam Bold', 'css' => "'Stam Ashkenaz CLM','Frank Ruhl Libre',serif", 'w' => 400, 'g' => 'Frank+Ruhl+Libre:wght@700;900', 'he' => true, 'en' => false, 'exact' => false ),
 		array( 'id' => 'guttman', 'name' => 'כתב יד', 'hatch' => 'Guttman Yad Bold', 'css' => "'Playpen Sans Hebrew','Amatic SC',cursive", 'w' => 700, 'g' => 'Playpen+Sans+Hebrew:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
 		// English. Block 2 is one of Hatch's own embroidery fonts: the preview uses a similar bold block face.
 		array( 'id' => 'block2', 'name' => 'Block 2', 'hatch' => 'Block 2', 'css' => "'Archivo',sans-serif", 'w' => 800, 'g' => 'Archivo:wght@800', 'he' => false, 'en' => true, 'exact' => false ),
