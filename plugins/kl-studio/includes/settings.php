@@ -121,6 +121,27 @@ function kls_fonts() {
 		array( 'id' => 'times', 'name' => 'Times', 'hatch' => 'Times New Roman', 'css' => "'Tinos','Times New Roman',serif", 'w' => 700, 'g' => 'Tinos:wght@700', 'he' => false, 'en' => true, 'exact' => true ),
 		array( 'id' => 'impact', 'name' => 'Impact', 'hatch' => 'Impact', 'css' => "'Anton',Impact,sans-serif", 'w' => 400, 'g' => 'Anton', 'he' => false, 'en' => true, 'exact' => false ),
 		array( 'id' => 'rockwell', 'name' => 'Rockwell', 'hatch' => 'Rockwell', 'css' => "'Arvo',Rockwell,serif", 'w' => 700, 'g' => 'Arvo:wght@700', 'he' => false, 'en' => true, 'exact' => false ),
+		// 20.12 (the owner: "all the Guttman fonts", "and also STaM"): Guttman fonts, Windows fonts that Hatch converts. They must be
+		// installed on the embroidery computer. The preview is a free look-alike until the real files are checked for web use.
+		array( 'id' => 'keren', 'name' => 'קרן', 'hatch' => 'Guttman Keren', 'css' => "'Fredoka',sans-serif", 'w' => 700, 'g' => 'Fredoka:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'kav', 'name' => 'קו', 'hatch' => 'Guttman Kav', 'css' => "'IBM Plex Sans Hebrew',sans-serif", 'w' => 700, 'g' => 'IBM+Plex+Sans+Hebrew:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'haim', 'name' => 'חיים', 'hatch' => 'Guttman Haim', 'css' => "'Karantina',sans-serif", 'w' => 700, 'g' => 'Karantina:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'adii', 'name' => 'עדי', 'hatch' => 'Guttman Adii', 'css' => "'Miriam Libre',sans-serif", 'w' => 700, 'g' => 'Miriam+Libre:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'drogolin', 'name' => 'דרוגולין', 'hatch' => 'Guttman Drogolin', 'css' => "'Bona Nova',serif", 'w' => 700, 'g' => 'Bona+Nova:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'yadbrush', 'name' => 'מכחול', 'hatch' => 'Guttman Yad-Brush', 'css' => "'Amatic SC',cursive", 'w' => 700, 'g' => 'Amatic+SC:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		array( 'id' => 'vilna', 'name' => 'וילנא', 'hatch' => 'Guttman Vilna', 'css' => "'Noto Serif Hebrew',serif", 'w' => 700, 'g' => 'Noto+Serif+Hebrew:wght@700', 'he' => true, 'en' => false, 'exact' => false ),
+		// 20.12: more of Hatch's own embroidery fonts (from the owner's photos of Hatch 4), each with a free web look-alike
+		array( 'id' => 'oldenglish', 'name' => 'Old English', 'hatch' => 'Old English', 'css' => "'UnifrakturMaguntia',serif", 'w' => 400, 'g' => 'UnifrakturMaguntia', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'college', 'name' => 'College', 'hatch' => 'College', 'css' => "'Graduate',serif", 'w' => 400, 'g' => 'Graduate', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'script2', 'name' => 'Script', 'hatch' => 'Script2', 'css' => "'Pacifico',cursive", 'w' => 400, 'g' => 'Pacifico', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'futura', 'name' => 'Futura', 'hatch' => 'Futura', 'css' => "'Jost',sans-serif", 'w' => 700, 'g' => 'Jost:wght@700', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'bodoni', 'name' => 'Bodoni', 'hatch' => 'Bodoni', 'css' => "'Bodoni Moda',serif", 'w' => 700, 'g' => 'Bodoni+Moda:wght@700', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'garamond', 'name' => 'Garamond', 'hatch' => 'Garamond', 'css' => "'EB Garamond',serif", 'w' => 700, 'g' => 'EB+Garamond:wght@700', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'typewriter', 'name' => 'Typewriter', 'hatch' => 'Typewriter', 'css' => "'Courier Prime',monospace", 'w' => 700, 'g' => 'Courier+Prime:wght@700', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'microgramma', 'name' => 'Microgramma', 'hatch' => 'Microgramma', 'css' => "'Michroma',sans-serif", 'w' => 400, 'g' => 'Michroma', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'felttip', 'name' => 'Felt Tip', 'hatch' => 'Felt Tip', 'css' => "'Permanent Marker',cursive", 'w' => 400, 'g' => 'Permanent+Marker', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'racer', 'name' => 'Racer', 'hatch' => 'Racer', 'css' => "'Racing Sans One',sans-serif", 'w' => 400, 'g' => 'Racing+Sans+One', 'he' => false, 'en' => true, 'exact' => false ),
+		array( 'id' => 'stencil', 'name' => 'Stencil', 'hatch' => 'Stencil Block', 'css' => "'Allerta Stencil',sans-serif", 'w' => 400, 'g' => 'Allerta+Stencil', 'he' => false, 'en' => true, 'exact' => false ),
 	);
 }
 
