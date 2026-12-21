@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עמוד מוצר בטלפון: היום מול ההצעה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171717;--line:#DDD3BD;--grey:#6B6B69;--gold:#AE8E42;--soft:#F4F4F2;--cream:#F4EEE1;--red:#C21A1A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,Arial,sans-serif;background:#fff;color:var(--ink);padding:32px 24px 80px}
+.page-h{max-width:1180px;margin:0 auto 28px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.page-h small{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--grey);font-weight:500}
+.page-h small:before{content:"";width:18px;height:2px;background:var(--gold)}
+.page-h h1{font-size:32px;font-weight:900;margin:6px 0}
+.page-h h1 i{font-style:normal;color:var(--gold)}
+.page-h p{color:var(--grey);font-size:15px;max-width:760px;line-height:1.6}
+.stage{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:375px 375px 1fr;gap:36px;align-items:start}
+.col-t{font-weight:500;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between}
+.col-t span{color:var(--grey);font-weight:400;font-size:13px}
+.phone{width:375px;height:780px;border:1px solid #d6d6d6;border-radius:28px;overflow:hidden;position:relative;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.phone .scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.phone .scr::-webkit-scrollbar{display:none}
+.before img{width:100%;display:block}
+.before .cap{font-size:12px;color:var(--grey);padding:10px 14px;background:var(--soft);border-top:1px solid #e6e6e6}
+
+/* ---------- AFTER ---------- */
+.bar{background:var(--ink);color:#fff;font-size:12px;height:30px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.bar b{color:var(--gold);font-weight:400}
+.hdr{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+.hdr .logo{display:flex;align-items:center;gap:6px;font-family:Rockwell,Arvo,serif;font-weight:700;letter-spacing:.5px;font-size:17px}
+.hdr .logo:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:8px}
+.ic{width:36px;height:36px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-size:14px;position:relative}
+.ic.cart{background:var(--ink);color:#fff}
+.ic .n{position:absolute;top:-6px;left:-6px;background:var(--gold);color:#fff;font-size:10px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center}
+.burger{font-size:22px}
+.gal{position:relative;aspect-ratio:1/1;overflow:hidden;background:#fff}
+.track{display:flex;height:100%;transition:transform .35s ease;direction:ltr}
+.track img{width:100%;height:100%;object-fit:contain;flex:0 0 100%}
+.dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#cfcfcf}
+.dots i.on{background:var(--ink)}
+.cnt{position:absolute;top:10px;left:12px;font-size:11px;color:var(--grey)}
+.tag{position:absolute;top:10px;right:12px;background:var(--ink);color:#fff;font-size:11px;padding:3px 8px}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:4px;background:rgba(255,255,255,.9);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;font-size:14px}
+.arr.r{right:8px}.arr.l{left:8px}
+.sum{padding:14px 16px 0}
+.eyebrow{font-size:12px;color:var(--grey);font-weight:500;letter-spacing:.2px}
+.sum h2{font-size:28px;font-weight:900;line-height:1.1;margin:4px 0 2px;display:flex;align-items:baseline;gap:4px}
+.sum h2:after{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.variant{font-size:14px;color:var(--grey)}
+.pr{display:flex;align-items:baseline;justify-content:space-between;margin-top:10px}
+.pr .p{font-size:22px;font-weight:700}
+.pr .stock{font-size:12px;color:var(--grey);display:flex;align-items:center;gap:6px}
+.pr .stock:before{content:"";width:7px;height:7px;border-radius:50%;background:#2e7d32}
+.deal{margin:12px 16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:8px;font-size:13px}
+.deal .lbl{font-weight:500;white-space:nowrap}
+.chips{display:flex;gap:6px;flex:1}
+.chip{flex:1;border:1px solid #cfcfcf;border-radius:4px;padding:6px 0;text-align:center;font-size:13px;cursor:pointer;background:#fff;font-family:inherit}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.buy{display:flex;gap:8px;padding:12px 16px 0}
+.qty{width:92px;border:1px solid var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:16px}
+.qty button{border:0;background:none;font-size:18px;cursor:pointer;width:20px;font-family:inherit}
+.btn{flex:1;height:50px;background:var(--ink);color:#fff;border:0;border-radius:4px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.total{font-size:12px;color:var(--grey);padding:6px 16px 0;min-height:22px}
+.trust{list-style:none;padding:12px 16px 4px;font-size:13px;color:var(--ink)}
+.trust li{padding:4px 0;display:flex;gap:8px}
+.trust li:before{content:"✓";font-weight:700}
+.sec{border-top:1px solid var(--line);margin:12px 16px 0;padding-top:14px}
+.sec h3{font-size:16px;font-weight:500;margin-bottom:6px}
+.story{font-size:15px;line-height:1.6}
+.story q{display:block;font-weight:700;font-size:17px;quotes:none;margin-bottom:4px}
+.from{font-size:12px;color:var(--grey);margin-top:6px}
+dl{display:grid;grid-template-columns:96px 1fr;font-size:14px;row-gap:7px}
+dt{color:var(--grey)}
+.ask{background:#FFF7D6;border:1px dashed #C9A100;padding:0 5px;border-radius:2px;font-size:13px}
+.acc{border-top:1px solid var(--line);margin:12px 16px 0}
+.acc summary{list-style:none;cursor:pointer;padding:13px 0;font-weight:500;font-size:15px;display:flex;justify-content:space-between}
+.acc summary:after{content:"+";font-weight:400}
+.acc[open] summary:after{content:"–"}
+.acc p{font-size:14px;color:var(--grey);line-height:1.6;padding-bottom:12px}
+.custom{margin:14px 16px 0;background:var(--soft);padding:14px;display:flex;justify-content:space-between;align-items:center}
+.custom b{display:block;font-weight:500}
+.custom span{font-size:13px;color:var(--grey)}
+.custom a{font-size:14px;color:var(--ink);font-weight:500;border-bottom:1px solid var(--ink);text-decoration:none;white-space:nowrap}
+.more{padding:18px 16px 110px}
+.more h3{font-size:20px;font-weight:900;margin-bottom:10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mgrid div{aspect-ratio:1;background:var(--soft)}
+.sticky{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + 8px);display:flex;align-items:center;gap:10px;transform:translateY(110%);transition:transform .25s;z-index:6}
+.sticky.show{transform:none}
+.sticky img{width:44px;height:44px;object-fit:contain}
+.sticky .t{flex:1;line-height:1.2}
+.sticky .t b{display:block;font-size:14px}
+.sticky .t span{font-size:13px;color:var(--grey)}
+.sticky .btn{flex:0 0 140px;height:44px;font-size:15px}
+.toast{position:absolute;top:96px;left:16px;right:16px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:4px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:7}
+.toast.on{opacity:1}
+
+/* notes */
+.notes{font-size:14px;line-height:1.6}
+.notes h3{font-size:18px;font-weight:900;margin-bottom:8px}
+.notes ol{padding-right:20px}
+.notes li{margin-bottom:12px}
+.notes li b{font-weight:700}
+.notes .k{display:inline-block;background:#FFF7D6;border:1px dashed #C9A100;padding:0 5px;font-size:12px}
+.notes .q{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;color:var(--grey)}
+@media (max-width:1150px){.stage{grid-template-columns:375px 375px}.notes{grid-column:1/-1}}
+@media (max-width:800px){.stage{grid-template-columns:375px}body{padding:16px 8px}}
+</style>
+</head>
+<body>
+<header class="page-h">
+  <small>הדמיה · 21.12.2026</small>
+  <h1>עמוד מוצר בטלפון: היום מול ההצעה<i>.</i></h1>
+  <p>9 מכל 10 אנשים שנכנסים לעמוד מוצר לא מוסיפים לסל (GA4, 28 יום). ההצעה מתחילה מהמוצר Piece of God. השינוי הוא בתבנית אחת, ולכן יחול על כל המוצרים. בצד ימין גוללים בתוך הטלפון, ובצד שמאל הוא חי: מחליקים תמונות, בוחרים כמות ולוחצים על "הוספה לסל".</p>
+</header>
+
+<div class="stage">
+  <!-- BEFORE -->
+  <div>
+    <div class="col-t">היום <span>צילום מסך מהאתר, 21.12</span></div>
+    <div class="phone before"><div class="scr">
+      <img src="img/before-1.jpg" alt="המסך הראשון היום">
+      <div class="cap">↑ המסך הראשון: תמונה בלבד. השם והמחיר מתחת לקו המסך</div>
+      <img src="img/before-2.jpg" alt="אחרי גלילה">
+      <div class="cap">↑ אחרי גלילה: השם (3 שורות), המחיר. הפס הקבוע למטה תופס רבע מהמסך</div>
+    </div></div>
+  </div>
+
+  <!-- AFTER -->
+  <div>
+    <div class="col-t">ההצעה <span>חי: גוללים ולוחצים</span></div>
+    <div class="phone after">
+      <div class="scr" id="scr">
+        <div class="bar">2 כובעים ב-₪249 <b>✱</b> 3 ב-₪319 <b>✱</b> משלוח חינם מ-₪249</div>
+        <div class="hdr">
+          <span class="burger">☰</span>
+          <span class="logo">🦁 KETERLION</span>
+          <span style="display:flex;gap:8px"><span class="ic">⌕</span><span class="ic cart">👜<span class="n" id="cn">0</span></span></span>
+        </div>
+
+        <div class="gal" id="gal">
+          <div class="track" id="track">
+            <img src="img/p1.jpg" alt=""><img src="img/p2.jpg" alt=""><img src="img/p3.jpg" alt="">
+          </div>
+          <span class="tag">רקמה</span>
+          <span class="cnt" id="gc">1/3</span>
+          <span class="arr r" data-d="-1">›</span><span class="arr l" data-d="1">‹</span>
+          <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+        </div>
+
+        <div class="sum">
+          <div class="eyebrow">מיינדסט · Dad Cap</div>
+          <h2>Piece of God</h2>
+          <div class="variant">אפור כהה משופשף, עם קרעים במצחייה</div>
+          <div class="pr"><span class="p">₪149</span><span class="stock">במלאי, נשלח תוך 4 ימי עסקים</span></div>
+        </div>
+
+        <div class="deal">
+          <span class="lbl">מבצע כמות</span>
+          <div class="chips">
+            <button class="chip on" data-q="1">1 · ₪149</button>
+            <button class="chip" data-q="2">2 · ₪249</button>
+            <button class="chip" data-q="3">3 · ₪319</button>
+          </div>
+        </div>
+
+        <div class="buy" id="buy">
+          <div class="qty"><button data-s="1">+</button><span id="q">1</span><button data-s="-1">−</button></div>
+          <button class="btn" id="add">הוספה לסל</button>
+        </div>
+        <div class="total" id="tot">אפשר לשלב דגמים שונים. המחיר יורד לבד בסל</div>
+
+        <ul class="trust">
+          <li>משלוח עד 4 ימי עסקים, חינם מעל ₪249</li>
+          <li>איסוף עצמי מנחלת בנימין 13, בלי עלות</li>
+          <li>תשלום ב-Bit, באשראי או ב-PayPal</li>
+        </ul>
+
+        <div class="sec">
+          <h3>הסיפור</h3>
+          <div class="story"><q>Piece of God.</q>כל אחד מאיתנו הוא חתיכה קטנה של משהו גדול יותר.</div>
+          <div class="from">מתוך ספר הרקמות של כתרליון</div>
+        </div>
+
+        <div class="sec">
+          <h3>פרטים</h3>
+          <dl>
+            <dt>רקמה</dt><dd>Piece of God., בחוט בז׳ בחזית</dd>
+            <dt>אריה</dt><dd>אריה כתרליון קטן רקום בצד</dd>
+            <dt>גזרה</dt><dd>Dad Cap נמוכה, גוף רך</dd>
+            <dt>בד</dt><dd><span class="ask">? לאשר</span></dd>
+            <dt>סגירה</dt><dd><span class="ask">? רצועה עם אבזם מתכת</span></dd>
+            <dt>מידה</dt><dd><span class="ask">? מידה אחת, מתכוונן</span></dd>
+          </dl>
+        </div>
+
+        <details class="acc"><summary>משלוחים, איסוף והחזרות</summary>
+          <p>משלוח עד 4 ימי עסקים, חינם בהזמנה מעל ₪249. איסוף עצמי מהחנות בנחלת בנימין 13, תל אביב. <span class="ask">? מדיניות החזרה בקצרה</span></p>
+        </details>
+        <details class="acc"><summary>איך שומרים על הכובע</summary>
+          <p><span class="ask">? מהעמוד הקיים "שמירה על הכובע"</span></p>
+        </details>
+
+        <div class="custom">
+          <div><b>רוצים את הרקמה על כובע אחר?</b><span>גם כובע אחד, בלי מינימום</span></div>
+          <a href="#">לעיצוב אישי</a>
+        </div>
+
+        <div class="more"><h3>אולי יעניין אתכם גם</h3><div class="mgrid"><div></div><div></div><div></div><div></div></div></div>
+      </div>
+
+      <div class="sticky" id="sticky">
+        <img src="img/p1.jpg" alt="">
+        <div class="t"><b>Piece of God</b><span id="sp">₪149 · 2 ב-₪249</span></div>
+        <button class="btn" id="add2">הוספה לסל</button>
+      </div>
+      <div class="toast" id="toast">נוסף לסל ✓ <span id="tt"></span></div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <aside class="notes">
+    <h3>מה השתנה</h3>
+    <ol>
+      <li><b>שם ומחיר במסך הראשון.</b> התמונה ברוחב מלא ובלי מסגרת. מתחתיה מיד שם קצר, הצבע והגזרה בשורה קטנה, המחיר ו"במלאי".</li>
+      <li><b>שם קצר:</b> "Piece of God" במקום "כובע piece of god , גזרה נמוכה Dad Cap, בצבע אפור כהה עם קרעים". השם המלא נשאר בכותרת של גוגל (SEO), כך שלא מאבדים חיפושים.</li>
+      <li><b>מבצע הכמות בשורה אחת,</b> ולחיצה על "2 · ₪249" מעדכנת את הכמות לשניים.</li>
+      <li><b>פס קבוע נמוך (60px במקום 198px),</b> עם תמונה, שם, מחיר וכפתור. הוא מופיע רק כשהכפתור הראשי יוצא מהמסך.</li>
+      <li><b>הסיפור מספר הרקמות</b> (Embroidery Collection 2025, ה-PDF שהיה בתפריט). זה מה שהופך כובע עם משפט למשהו שרוצים.</li>
+      <li><b>פרטים בטבלה קצרה:</b> רקמה, אריה, גזרה, בד, סגירה ומידה. <span class="k">? לאשר</span> = פרט שאני לא יודע, ואני אשאל אותך עליו.</li>
+      <li><b>בלי כפילות:</b> המשלוח מופיע פעם אחת ברשימת ה-✓, והפירוט נכנס למגירה שנפתחת.</li>
+      <li><b>תיבת העיצוב האישי מותאמת למוצר:</b> בכובע "רוצים את הרקמה על כובע אחר?", ובחולצה הנוסח יהיה של חולצה.</li>
+    </ol>
+    <p class="q">לחולצות אותו עמוד, ובנוסף: בחירת מידה בכפתורים (S M L XL XXL) במקום רשימה נפתחת, וקישור "טבלת מידות".</p>
+  </aside>
+</div>
+
+<script>
+const track=document.getElementById('track'),dots=[...document.querySelectorAll('#dots i')],gc=document.getElementById('gc');let i=0;
+function go(n){i=(n+3)%3;track.style.transform=`translateX(${-i*100}%)`;dots.forEach((d,k)=>d.classList.toggle('on',k===i));gc.textContent=(i+1)+'/3'}
+document.querySelectorAll('.arr').forEach(a=>a.onclick=()=>go(i+ +a.dataset.d));
+let sx=null;const g=document.getElementById('gal');g.addEventListener('pointerdown',e=>sx=e.clientX);g.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;if(Math.abs(d)>30)go(i+(d<0?1:-1));sx=null});
+const price={1:149,2:249,3:319};let q=1;const qE=document.getElementById('q'),tot=document.getElementById('tot'),sp=document.getElementById('sp');
+function setQ(n){q=Math.max(1,Math.min(9,n));qE.textContent=q;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.q===Math.min(q,3)));
+ const t=q>=3?319+(q-3)*149:price[q];tot.textContent=q===1?'אפשר לשלב דגמים שונים. המחיר יורד לבד בסל':`${q} כובעים: ₪${t}${q>=2?' · משלוח חינם':''}`;sp.textContent=q===1?'₪149 · 2 ב-₪249':`${q} ב-₪${t}`}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>setQ(+c.dataset.q));
+document.querySelectorAll('.qty button').forEach(b=>b.onclick=()=>setQ(q+ +b.dataset.s));
+let cart=0;const toast=document.getElementById('toast');function add(){cart+=q;document.getElementById('cn').textContent=cart;document.getElementById('tt').textContent=cart===1?'· עוד אחד וזה ₪249 עם משלוח חינם':'';toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),2200)}
+document.getElementById('add').onclick=add;document.getElementById('add2').onclick=add;
+const scr=document.getElementById('scr'),buy=document.getElementById('buy'),st=document.getElementById('sticky');
+scr.addEventListener('scroll',()=>{const b=buy.getBoundingClientRect(),s=scr.getBoundingClientRect();st.classList.toggle('show',b.bottom<s.top+86)});
+</script>
+</body>
+</html>
