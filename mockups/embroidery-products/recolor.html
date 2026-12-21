@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>צביעה מחדש של צילום אמיתי</title>
+<style>
+  body { font-family: Heebo, Arial, sans-serif; margin: 20px; background: #fff; color: #171717; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  figure { margin: 0; } canvas, img { width: 100%; height: auto; display: block; border: 1px solid #DDD3BD; }
+  figcaption { font-size: 14px; padding: 6px 0; }
+</style>
+</head>
+<body>
+<h1>ואהבת: צילום אמיתי, צבעים אחרים</h1>
+<p>17.12: לוקחים צילום אמיתי של מוצר קיים ומשנים רק את צבע הכובע ואת צבע החוט. הצורה, התפרים, הצל והרקמה נשארים מהצילום.
+צבע הכובע וטווח האור והצל נמדדים מצילום אמיתי של כובע בצבע הזה.</p>
+<div class="grid" id="out"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const SRC = 'real/' + (Q.get('src') || 'kl-card-22304.jpg');
+// cap colour: a real photo of a hat in that colour. thread: Zakeke thread colours
+// 21.12: one job list per source photo (?src=...)
+const ALL_JOBS = { 'kl-card-23462.jpg': { name: 'See all good', from: 'בורדו משופשף', pre: 'sag-', jobs: [
+  { key: 'orange-white', cap: 'kl-card-22298.jpg', thread: '#F6F6F2', label: 'כתום, חוט לבן (יש צילום אמיתי, להשוואה)', real: 'kl-card-22298.jpg', realLabel: 'See all good כתום' },
+  { key: 'black-white', cap: 'kl-card-23498.jpg', thread: '#F6F6F2', label: 'שחור, חוט לבן' },
+  { key: 'beige-black', cap: 'kl-card-23484.jpg', thread: '#141414', label: 'בז׳, חוט שחור' },
+  { key: 'green-white', cap: 'kl-card-22314.jpg', thread: '#F6F6F2', label: 'ירוק, חוט לבן' },
+  { key: 'purple-white', cap: 'kl-card-22304.jpg', thread: '#F6F6F2', label: 'סגול, חוט לבן' },
+  { key: 'lightbrown-black', cap: 'kl-card-23479.jpg', thread: '#141414', label: 'חום בהיר, חוט שחור' },
+] } };
+const JOBS0 = [
+  { key: 'black-white', cap: 'kl-card-23498.jpg', thread: '#F6F6F2', label: 'שחור, חוט לבן (יש צילום אמיתי, להשוואה)', real: 'kl-card-23498.jpg', realLabel: 'ואהבת שחור' },
+  { key: 'beige-black', cap: 'kl-card-23484.jpg', thread: '#141414', label: 'בז׳, חוט שחור' },
+  { key: 'burgundy-white', cap: 'kl-card-23462.jpg', thread: '#F6F6F2', label: 'בורדו, חוט לבן' },
+  { key: 'green-beige', cap: 'kl-card-22314.jpg', thread: '#D9C49A', label: 'ירוק, חוט בז׳' },
+  { key: 'pink-navy', cap: 'kl-card-23467.jpg', thread: '#1F2A44', label: 'ורוד בהיר, חוט נייבי' },
+  { key: 'orange-white', cap: 'kl-card-22298.jpg', thread: '#F6F6F2', label: 'כתום, חוט לבן' },
+];
+const CFG = ALL_JOBS[SRC.slice(5)] || { name: 'ואהבת', from: 'סגול', pre: '', jobs: JOBS0 }, JOBS = CFG.jobs;
+
+// sRGB <-> CIELAB (D65)
+const lin = c => (c /= 255) <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+const gam = c => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const fL = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+const fI = t => t > 0.206893 ? t * t * t : (t - 16 / 116) / 7.787;
+function toLab(r, g, b) {
+  r = lin(r); g = lin(g); b = lin(b);
+  const x = fL((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = fL(0.2126 * r + 0.7152 * g + 0.0722 * b), z = fL((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function toRgb(L, a, b) {
+  const y = (L + 16) / 116, x = fI(a / 500 + y) * 0.95047, z = fI(y - b / 200) * 1.08883, Y = fI(y);
+  const r = 3.2406 * x - 1.5372 * Y - 0.4986 * z, g = -0.9689 * x + 1.8758 * Y + 0.0415 * z, bb = 0.0557 * x - 0.204 * Y + 1.057 * z;
+  return [gam(Math.max(0, r)), gam(Math.max(0, g)), gam(Math.max(0, bb))].map(v => Math.max(0, Math.min(255, v)));
+}
+const hexLab = h => toLab(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
+const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(s); i.src = s; });
+
+// a photo as Lab + which pixels are the white backdrop (flood fill from the edges) + which are thread
+// where the embroidery is in each source photo: [x0, y0, x1, y1], the front design and the lion
+const BOXES = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]] };
+function analyse(img, boxes) {
+  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, W, H);
+  const N = W * H, L = new Float32Array(N), A = new Float32Array(N), B = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const l = toLab(d.data[i * 4], d.data[i * 4 + 1], d.data[i * 4 + 2]); L[i] = l[0]; A[i] = l[1]; B[i] = l[2]; }
+  const bg = new Uint8Array(N), st = [];
+  const isBg = i => L[i] > 90 && Math.hypot(A[i], B[i]) < 9;
+  for (let i = 0; i < W; i++) st.push(i, N - 1 - i); for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1);
+  while (st.length) { const i = st.pop(); if (bg[i] || !isBg(i)) continue; bg[i] = 1; const px = i % W;
+    if (px > 0) st.push(i - 1); if (px < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < N - W) st.push(i + W); }
+  // the cap's colour: median of the non-backdrop pixels, then the mean of those near it (leaves the thread out)
+  const med = arr => { const s = []; for (let i = 0; i < N; i += 7) if (!bg[i]) s.push(arr[i]); s.sort((p, q) => p - q); return s[s.length >> 1]; };
+  let cL = med(L), cA = med(A), cB = med(B);
+  const dist = i => Math.hypot((L[i] - cL) * 0.45, A[i] - cA, B[i] - cB);
+  let n = 0, sL = 0, sA = 0, sB = 0, sLL = 0;
+  for (let i = 0; i < N; i++) if (!bg[i] && dist(i) < 14) { n++; sL += L[i]; sA += A[i]; sB += B[i]; sLL += L[i] * L[i]; }
+  cL = sL / n; cA = sA / n; cB = sB / n; const sd = Math.sqrt(sLL / n - cL * cL);
+  // thread: only inside the embroidery boxes (the front design, the lion), and closer to the thread's colour than to the cap's
+  const thr = new Float32Array(N); let tn = 0, tL = 0, tLL = 0;
+  const inBox = (x, y) => (boxes || []).some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+  if (boxes) {
+    let n2 = 0, rL = 0, rA = 0, rB = 0; // the thread's own colour: the pixels in the boxes that are far from the cap
+    for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0) && dist(i) > 20) { n2++; rL += L[i]; rA += A[i]; rB += B[i]; }
+    const T = [rL / n2, rA / n2, rB / n2];
+    for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0)) {
+      // 17.12: by colour only, not by lightness, so the shadow around the letters stays cap and the letters keep their shape
+      const dc = Math.hypot(A[i] - cA, B[i] - cB), dt = Math.hypot(A[i] - T[1], B[i] - T[2]);
+      const t = Math.max(0, Math.min(1, (dc - dt) / 8 + 0.3)); thr[i] = t; if (t > 0.9) { tn++; tL += L[i]; tLL += L[i] * L[i]; }
+    }
+  }
+  // drop thread specks that are alone (seam shadows etc.): keep a pixel only if enough neighbours are thread too
+  const keep = new Float32Array(N), R = 2;
+  for (let j = R; j < H - R; j++) for (let i = R; i < W - R; i++) { const k = j * W + i; if (!thr[k]) continue; let s = 0;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) s += thr[k + dy * W + dx] > 0.5;
+    keep[k] = s >= 6 ? thr[k] : 0; }
+  const tm = tn ? tL / tn : cL;
+  return { W, H, d, L, A, B, bg, thr: keep, cap: [cL, cA, cB], sd, tL: tm, tsd: tn ? Math.sqrt(tLL / tn - tm * tm) : 10 };
+}
+
+function recolor(S, capLab, capSd, threadLab) {
+  const out = new ImageData(S.W, S.H), o = out.data, s = S.d.data;
+  const kc = Math.max(0.25, Math.min(1.3, capSd / S.sd));            // the target hat's own range of light and shade
+  // the thread keeps its stitches: the same light and shade as in the photo, and a light thread sits a little
+  // below white so its highlights do not burn out
+  const ktL = 0.9, ktD = 0.55; // dark threads show less of their light and shade
+  const tTop = Math.min(threadLab[0], 100 - 1.2 * S.tsd * ktL), tBot = Math.max(threadLab[0], 3 + 1.0 * S.tsd * ktD);
+  const tBase = threadLab[0] > 50 ? tTop : tBot;
+  const Cc = Math.hypot(S.cap[1], S.cap[2]);
+  for (let i = 0; i < S.W * S.H; i++) {
+    const p = i * 4; o[p + 3] = 255;
+    if (S.bg[i]) { o[p] = s[p]; o[p + 1] = s[p + 1]; o[p + 2] = s[p + 2]; continue; }
+    const dL = S.L[i] - S.cap[0];
+    // 17.12: colour strength as a share of the cap's (the paler underside of the brim, the soft edge against the backdrop
+    // stay paler in the new colour too, instead of being shifted by the old colour's hue)
+    const r = Cc > 8 ? Math.max(0, Math.min(1.5, Math.hypot(S.A[i], S.B[i]) / Cc)) : 1;
+    let t = S.thr[i];
+    // 21.12: at the letters' edge the old thread's light must not leak into the cap colour (it left a pale rim round dark letters)
+    let c1 = [capLab[0] + dL * kc * (1 - t), capLab[1] * (t ? 1 : r), capLab[2] * (t ? 1 : r)];
+    if (t > 0 && t < 1 && tBase > capLab[0] + 20) t = Math.pow(t, 1.6); else if (t > 0 && t < 1 && tBase < capLab[0] - 20) t = Math.pow(t, 0.6); // a light thread on a dark cap: thinner soft edge, so the letters do not swell
+    if (t > 0) {
+      const tdL = S.L[i] - S.tL;
+      const c2 = [tBase + tdL * (threadLab[0] > 50 ? ktL : ktD), threadLab[1], threadLab[2]];
+      c1 = c1.map((v, k) => v * (1 - t) + c2[k] * t);
+    }
+    // the backdrop's edge pixels keep a bit of white, so the outline stays soft
+    const rgb = toRgb(Math.max(0, Math.min(100, c1[0])), c1[1], c1[2]);
+    o[p] = rgb[0]; o[p + 1] = rgb[1]; o[p + 2] = rgb[2];
+  }
+  return out;
+}
+
+(async () => {
+  const src = await load(SRC), S = analyse(src, BOXES[SRC.slice(5)]), out = document.getElementById('out');
+  const add = (cv, cap) => { const f = document.createElement('figure'); f.appendChild(cv); f.insertAdjacentHTML('beforeend', '<figcaption>' + cap + '</figcaption>'); out.appendChild(f); };
+  const orig = document.createElement('canvas'); orig.width = S.W; orig.height = S.H; orig.getContext('2d').drawImage(src, 0, 0);
+  document.querySelector('h1').textContent = CFG.name + ': צילום אמיתי, צבעים אחרים';
+  add(orig, 'המקור: הצילום האמיתי של ' + CFG.name + ' ' + CFG.from);
+  for (const j of JOBS) {
+    const R = analyse(await load('real/' + j.cap));
+    const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; cv.dataset.name = 'recolor-' + CFG.pre + j.key;
+    cv.getContext('2d').putImageData(recolor(S, R.cap, R.sd, hexLab(j.thread)), 0, 0);
+    add(cv, j.label);
+    if (j.real) { const r = document.createElement('canvas'); r.width = S.W; r.height = S.H; r.getContext('2d').drawImage(await load('real/' + j.real), 0, 0); add(r, 'להשוואה: הצילום האמיתי של ' + j.realLabel); }
+  }
+  document.body.dataset.done = '1';
+})();
+</script>
+</body>
+</html>

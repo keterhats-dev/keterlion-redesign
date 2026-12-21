@@ -149,6 +149,61 @@ function embed(ctx, img, x, y, w, h) {
   ctx.drawImage(dc, X, Y);
 }
 
+// 17.12, version 2 (?emb=2): the design wraps round the crown, the stitches stand up off the fabric,
+// and the thread catches the light. Everything comes from the same Zakeke stitch picture, nothing is redrawn
+const EMB = +(new URLSearchParams(location.search).get('emb') || 1);
+function blurData(src, W, H, r) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.filter = 'blur(' + r + 'px)'; x.drawImage(src, 0, 0); return x.getImageData(0, 0, W, H).data;
+}
+function embed2(ctx, img, x, y, w, h, Rpx) {
+  const P = 12, X = Math.floor(x) - P, Y = Math.floor(y) - P, W = Math.ceil(w) + P * 2 + 1, H = Math.ceil(h) + P * 2 + 1;
+  // 1. wrap: a flat patch on a cylinder of radius R, seen from the front. Squeezed at the ends, which also sit a little lower
+  const th = Math.min(1.2, (w / 2) / Rpx), S = 3;
+  const hi = document.createElement('canvas'); hi.width = Math.ceil(w * S); hi.height = Math.ceil(h * S);
+  const hx = hi.getContext('2d'); hx.imageSmoothingQuality = 'high'; hx.drawImage(img, 0, 0, hi.width, hi.height);
+  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const dx = dc.getContext('2d');
+  dx.imageSmoothingQuality = 'high';
+  const span = Math.sin(th) / th; // the wrapped width, as a share of the flat width
+  for (let i = 0; i < W; i++) {
+    const t = ((i + X) - (x + w / 2)) / (w / 2 * span); // -1..1 across the wrapped design
+    if (t < -1 || t > 1) continue;
+    const a = Math.asin(Math.max(-1, Math.min(1, t * Math.sin(th)))) / th; // arc position -1..1
+    const sx = (a + 1) / 2 * hi.width, sw = Math.max(1, hi.width / (w * span) * Math.cos(a * th));
+    const drop = (1 - Math.cos(a * th)) * Rpx * 0.18;
+    dx.drawImage(hi, Math.min(hi.width - sw, Math.max(0, sx - sw / 2)), 0, sw, hi.height, i, y - Y + drop, 1.02, h);
+  }
+  const D = dx.getImageData(0, 0, W, H), A = D.data;
+  // 2. relief: a height map from the stitch outline, lit from the top left
+  const hgt = blurData(dc, W, H, Math.max(0.8, w / 260));
+  const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  const lumBlur = blurData(dc, W, H, Math.max(1, w / 200));
+  // 3. the fabric's light under the design
+  const fab = ctx.getImageData(X, Y, W, H), F = fab.data;
+  const fc = document.createElement('canvas'); fc.width = W; fc.height = H; fc.getContext('2d').putImageData(fab, 0, 0);
+  const light = blurData(fc, W, H, 7);
+  let sum = 0, n = 0; for (let i = 0; i < A.length; i += 4) if (A[i + 3] > 128) { sum += lum(light, i); n++; }
+  const mean = Math.max(8, sum / Math.max(1, n));
+  const al = i => hgt[i + 3] / 255;
+  for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
+    const i = (py * W + px) * 4; if (!A[i + 3]) continue;
+    const gx = al(i + 4) - al(i - 4), gy = al(i + W * 4) - al(i - W * 4);
+    let shade = (-gx * 0.7 - gy * 0.7) * 70; if (shade < 0) shade *= 0.55;                        // the edges facing the light glow, the others fall into shadow
+    const detail = (lum(A, i) - lum(lumBlur, i)) * 0.75;                // the stitch texture, kept after shrinking
+    const sheen = Math.max(0, detail) * 0.35;                            // the thread's gloss on the raised stitches
+    const s = Math.pow(Math.min(1.25, Math.max(0.7, lum(light, i) / mean)), 0.85);
+    const weave = (lum(F, i) - lum(light, i)) * 0.2, grain = (Math.random() - 0.5) * 5;
+    for (let c = 0; c < 3; c++) A[i + c] = Math.max(0, Math.min(255, (A[i + c] + detail + sheen + shade) * s * 0.93 + weave + grain));
+  }
+  dx.putImageData(D, 0, 0);
+  // 4. puckering and the stitches' own shadow on the fabric
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.20)'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 10000 + 1; ctx.shadowOffsetY = 2.5; ctx.drawImage(dc, X - 10000, Y);
+  ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 1.4; ctx.shadowOffsetX = 10000.4; ctx.shadowOffsetY = 0.8; ctx.drawImage(dc, X - 10000, Y);
+  ctx.restore();
+  ctx.drawImage(dc, X, Y);
+}
+
 async function sideCanvas(C, GAL, v, side, items) {
   const photo = await load('../../tools/studio/zakeke-img/' + v.zakeke + '_' + SIDE_ID[side] + '.png');
   let vb = (v.vb && v.vb[side]) || C.shapes[v.shape].sides[side].vb;
@@ -181,7 +236,8 @@ async function sideCanvas(C, GAL, v, side, items) {
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetX = 0.5; ctx.shadowOffsetY = 1.5;
       ctx.drawImage(real, x, y, w, h); ctx.restore();
     } else if (real) {
-      embed(ctx, real, x, y, w, h);
+      if (EMB === 2) embed2(ctx, real, x, y, w, h, 9 * G.k * sc); // the crown's radius, about 9 cm
+      else embed(ctx, real, x, y, w, h);
     } else {
       const art = await svgImage(g, THREADS[it.thread]);
       const big = document.createElement('canvas'); big.width = Math.ceil(w * 2); big.height = Math.ceil(h * 2);
