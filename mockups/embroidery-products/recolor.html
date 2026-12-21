@@ -29,6 +29,8 @@ const ALL_JOBS = {
  'kl-card-23484.jpg': { name: 'Simple', from: 'בז׳, חוט לבן', pre: 'simple-', jobs: [
   K('black', 'kl-card-23498.jpg', 'שחור (יש צילום אמיתי, להשוואה)', { real: 'kl-card-23493.jpg', realLabel: 'Simple שחור' }),
   K('navy', 'kl-card-19095.jpg', 'כחול'), K('burgundy', 'kl-card-16175.jpg', 'בורדו'), K('green', 'kl-card-22314.jpg', 'ירוק'), K('grey', 'kl-card-19215.jpg', 'אפור') ] },
+ 'kl-card-23493.jpg': { name: 'Simple', from: 'שחור, חוט לבן (הכיתוב נקי יותר)', pre: 'simpleb-', jobs: [
+  K('navy', 'kl-card-19095.jpg', 'כחול'), K('burgundy', 'kl-card-16175.jpg', 'בורדו'), K('green', 'kl-card-22314.jpg', 'ירוק'), K('grey', 'kl-card-19215.jpg', 'אפור') ] },
  'kl-card-23472.jpg': { name: 'כד', from: 'בז׳, חוט שחור', pre: 'kad-', jobs: [
   K('white', 'kl-card-3199.jpg', 'לבן'), K('lightblue', 'kl-card-19199.jpg', 'תכלת'), K('pink', 'kl-card-23467.jpg', 'ורוד בהיר'),
   K('khaki', 'kl-card-22026.jpg', 'חאקי'), K('grey', 'kl-card-19215.jpg', 'אפור'), K('orange', 'kl-card-22298.jpg', 'כתום') ] },
@@ -91,8 +93,8 @@ const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = ()
 const BOXES_ = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]],
   'kl-card-22080.jpg': [[418, 450, 558, 610], [1006, 600, 1074, 714]], 'kl-card-22150.jpg': [[432, 430, 568, 575], [1008, 576, 1066, 694]],
   'kl-card-19095.jpg': [[390, 500, 640, 580], [995, 590, 1065, 705]], 'kl-card-23484.jpg': [[415, 505, 585, 588], [985, 580, 1068, 712]],
-  'kl-card-23472.jpg': [[430, 425, 555, 585], [980, 610, 1052, 718]], 'kl-card-16179.jpg': [[390, 320, 465, 472], [815, 455, 868, 552]] };
-const BOXES = BOXES_; BOXES_['kl-card-23484.jpg'].strictBg = true;
+  'kl-card-23472.jpg': [[430, 425, 555, 585], [980, 610, 1052, 718]], 'kl-card-16179.jpg': [[390, 320, 465, 472], [815, 455, 868, 552]], 'kl-card-23493.jpg': [[415, 495, 565, 568], [985, 612, 1075, 738]] };
+const BOXES = BOXES_; BOXES_['kl-card-23484.jpg'].strictBg = true; BOXES_['kl-card-23484.jpg'].chromaAlpha = true;
 function analyse(img, boxes) {
   const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, W, H);
@@ -128,6 +130,9 @@ function analyse(img, boxes) {
       const wL = Math.hypot(cA, cB) < 8 || Math.hypot(T[1] - cA, T[2] - cB) < 12 ? 0.5 : 0;
       const dc = Math.hypot((L[i] - cL) * wL, A[i] - cA, B[i] - cB), dt = Math.hypot((L[i] - T[0]) * wL, A[i] - T[1], B[i] - T[2]);
       let t = Math.max(0, Math.min(1, (dc - dt) / 8 + 0.3));
+      // 21.12: a white thread on a coloured cap (Simple): how much of the pixel is thread, from how much colour it lost, so the
+      // letters keep their own soft edges instead of a hard cut-out
+      if (boxes.chromaAlpha) t = L[i] < cL - 3 ? 0 : Math.max(0, Math.min(1, (1 - Math.hypot(A[i], B[i]) / Math.hypot(cA, cB) - 0.3) / 0.45));
       // 21.12 guards: a light thread is lighter than the cap and a dark one darker (dark folds have little colour and
       // looked like white thread on navy); pixels very close to the cap's colour are cap; nothing next to the backdrop
       const x0 = i % W, y0 = (i / W) | 0;
@@ -143,7 +148,7 @@ function analyse(img, boxes) {
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) s += thr[k + dy * W + dx] > 0.5;
     keep[k] = s >= 6 ? thr[k] : 0; }
   const tm = tn ? tL / tn : cL;
-  return { W, H, d, L, A, B, bg, thr: keep, cap: [cL, cA, cB], sd, tL: tm, tsd: tn ? Math.sqrt(tLL / tn - tm * tm) : 10, T };
+  return { soft: !!(boxes && boxes.chromaAlpha), W, H, d, L, A, B, bg, thr: keep, cap: [cL, cA, cB], sd, tL: tm, tsd: tn ? Math.sqrt(tLL / tn - tm * tm) : 10, T };
 }
 
 function recolor(S, capLab, capSd, threadLab) {
@@ -173,7 +178,7 @@ function recolor(S, capLab, capSd, threadLab) {
     let c1 = [capLab[0] + dL * kc * (1 - t), capLab[1] * (t ? 1 : r), capLab[2] * (t ? 1 : r)];
     if (KEEP && t > 0) {
       // the stitches exactly as photographed; at the soft edge the thread's own lightness, so no old cap colour shows
-      const c2 = [t >= 0.5 ? S.L[i] : S.tL, S.T[1], S.T[2]];
+      const c2 = [t >= 0.5 || S.soft ? S.L[i] : S.tL, S.T[1], S.T[2]];
       c1 = c1.map((v, k) => v * (1 - t) + c2[k] * t); t = 0;
     }
     if (t > 0 && t < 1 && tBase > capLab[0] + 20) t = Math.pow(t, 1.6); else if (t > 0 && t < 1 && tBase < capLab[0] - 20) t = Math.pow(t, 0.6); // a light thread on a dark cap: thinner soft edge, so the letters do not swell
