@@ -20,7 +20,24 @@ const Q = new URLSearchParams(location.search);
 const SRC = 'real/' + (Q.get('src') || 'kl-card-22304.jpg');
 // cap colour: a real photo of a hat in that colour. thread: Zakeke thread colours
 // 21.12: one job list per source photo (?src=...)
-const ALL_JOBS = { 'kl-card-23462.jpg': { name: 'See all good', from: 'בורדו משופשף', pre: 'sag-', jobs: [
+// thread: 'keep' = the embroidery stays exactly as photographed, only the cap changes colour (21.12, the chosen rule)
+const ALL_JOBS = {
+ 'kl-card-22080.jpg': { name: 'תמרור גמל', from: 'חום בהיר, חוט לבן', pre: 'camelw-', jobs: [
+  { key: 'black', cap: 'kl-card-23498.jpg', thread: 'keep', label: 'שחור, החוט הלבן המקורי' },
+  { key: 'navy', cap: 'kl-card-19095.jpg', thread: 'keep', label: 'כחול, החוט הלבן המקורי' },
+  { key: 'burgundy', cap: 'kl-card-16175.jpg', thread: 'keep', label: 'בורדו, החוט הלבן המקורי' },
+  { key: 'green', cap: 'kl-card-22314.jpg', thread: 'keep', label: 'ירוק, החוט הלבן המקורי' },
+  { key: 'grey', cap: 'kl-card-19215.jpg', thread: 'keep', label: 'אפור, החוט הלבן המקורי' },
+  { key: 'orange', cap: 'kl-card-22298.jpg', thread: 'keep', label: 'כתום, החוט הלבן המקורי' },
+ ] },
+ 'kl-card-22150.jpg': { name: 'תמרור גמל', from: 'חום, חוט שחור', pre: 'camelb-', jobs: [
+  { key: 'khaki', cap: 'kl-card-22026.jpg', thread: 'keep', label: 'חאקי, החוט השחור המקורי (יש צילום אמיתי, להשוואה)', real: 'kl-card-22026.jpg', realLabel: 'תמרור גמל חאקי' },
+  { key: 'beige', cap: 'kl-card-23484.jpg', thread: 'keep', label: 'בז׳, החוט השחור המקורי' },
+  { key: 'white', cap: 'kl-card-3199.jpg', thread: 'keep', label: 'לבן, החוט השחור המקורי' },
+  { key: 'lightblue', cap: 'kl-card-19199.jpg', thread: 'keep', label: 'תכלת, החוט השחור המקורי' },
+  { key: 'pink', cap: 'kl-card-23467.jpg', thread: 'keep', label: 'ורוד בהיר, החוט השחור המקורי' },
+ ] },
+ 'kl-card-23462.jpg': { name: 'See all good', from: 'בורדו משופשף', pre: 'sag-', jobs: [
   { key: 'orange-white', cap: 'kl-card-22298.jpg', thread: '#F6F6F2', label: 'כתום, חוט לבן (יש צילום אמיתי, להשוואה)', real: 'kl-card-22298.jpg', realLabel: 'See all good כתום' },
   { key: 'black-white', cap: 'kl-card-23498.jpg', thread: '#F6F6F2', label: 'שחור, חוט לבן' },
   { key: 'beige-black', cap: 'kl-card-23484.jpg', thread: '#141414', label: 'בז׳, חוט שחור' },
@@ -58,7 +75,8 @@ const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = ()
 
 // a photo as Lab + which pixels are the white backdrop (flood fill from the edges) + which are thread
 // where the embroidery is in each source photo: [x0, y0, x1, y1], the front design and the lion
-const BOXES = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]] };
+const BOXES = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]],
+  'kl-card-22080.jpg': [[418, 450, 558, 610], [1006, 600, 1074, 714]], 'kl-card-22150.jpg': [[432, 430, 568, 575], [1008, 576, 1066, 694]] };
 function analyse(img, boxes) {
   const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, W, H);
@@ -77,12 +95,12 @@ function analyse(img, boxes) {
   for (let i = 0; i < N; i++) if (!bg[i] && dist(i) < 14) { n++; sL += L[i]; sA += A[i]; sB += B[i]; sLL += L[i] * L[i]; }
   cL = sL / n; cA = sA / n; cB = sB / n; const sd = Math.sqrt(sLL / n - cL * cL);
   // thread: only inside the embroidery boxes (the front design, the lion), and closer to the thread's colour than to the cap's
-  const thr = new Float32Array(N); let tn = 0, tL = 0, tLL = 0;
+  const thr = new Float32Array(N); let tn = 0, tL = 0, tLL = 0, T = null;
   const inBox = (x, y) => (boxes || []).some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
   if (boxes) {
     let n2 = 0, rL = 0, rA = 0, rB = 0; // the thread's own colour: the pixels in the boxes that are far from the cap
     for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0) && dist(i) > 20) { n2++; rL += L[i]; rA += A[i]; rB += B[i]; }
-    const T = [rL / n2, rA / n2, rB / n2];
+    T = [rL / n2, rA / n2, rB / n2];
     for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0)) {
       // 17.12: by colour only, not by lightness, so the shadow around the letters stays cap and the letters keep their shape
       const dc = Math.hypot(A[i] - cA, B[i] - cB), dt = Math.hypot(A[i] - T[1], B[i] - T[2]);
@@ -95,16 +113,19 @@ function analyse(img, boxes) {
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) s += thr[k + dy * W + dx] > 0.5;
     keep[k] = s >= 6 ? thr[k] : 0; }
   const tm = tn ? tL / tn : cL;
-  return { W, H, d, L, A, B, bg, thr: keep, cap: [cL, cA, cB], sd, tL: tm, tsd: tn ? Math.sqrt(tLL / tn - tm * tm) : 10 };
+  return { W, H, d, L, A, B, bg, thr: keep, cap: [cL, cA, cB], sd, tL: tm, tsd: tn ? Math.sqrt(tLL / tn - tm * tm) : 10, T };
 }
 
 function recolor(S, capLab, capSd, threadLab) {
   const out = new ImageData(S.W, S.H), o = out.data, s = S.d.data;
+  const KEEP = threadLab === 'keep';
+  if (KEEP) threadLab = [S.tL, S.T[1], S.T[2]];
   const kc = Math.max(0.25, Math.min(1.3, capSd / S.sd));            // the target hat's own range of light and shade
   // the thread keeps its stitches: the same light and shade as in the photo, and a light thread sits a little
   // below white so its highlights do not burn out
-  const ktL = 0.9, ktD = 0.55; // dark threads show less of their light and shade
-  const tTop = Math.min(threadLab[0], 100 - 1.2 * S.tsd * ktL), tBot = Math.max(threadLab[0], 3 + 1.0 * S.tsd * ktD);
+  const ktL = 0.9; // a dark thread: the stitches keep their sheen, mapped by how far each pixel is from the thread's mean (z), not by raw lightness
+  const dSpread = 7, dBase = Math.max(threadLab[0], 16);
+  const tTop = Math.min(threadLab[0], 100 - 1.2 * S.tsd * ktL), tBot = dBase;
   const tBase = threadLab[0] > 50 ? tTop : tBot;
   const Cc = Math.hypot(S.cap[1], S.cap[2]);
   for (let i = 0; i < S.W * S.H; i++) {
@@ -117,10 +138,15 @@ function recolor(S, capLab, capSd, threadLab) {
     let t = S.thr[i];
     // 21.12: at the letters' edge the old thread's light must not leak into the cap colour (it left a pale rim round dark letters)
     let c1 = [capLab[0] + dL * kc * (1 - t), capLab[1] * (t ? 1 : r), capLab[2] * (t ? 1 : r)];
+    if (KEEP && t > 0) {
+      // the stitches exactly as photographed; at the soft edge the thread's own lightness, so no old cap colour shows
+      const c2 = [t >= 0.5 ? S.L[i] : S.tL, S.T[1], S.T[2]];
+      c1 = c1.map((v, k) => v * (1 - t) + c2[k] * t); t = 0;
+    }
     if (t > 0 && t < 1 && tBase > capLab[0] + 20) t = Math.pow(t, 1.6); else if (t > 0 && t < 1 && tBase < capLab[0] - 20) t = Math.pow(t, 0.6); // a light thread on a dark cap: thinner soft edge, so the letters do not swell
     if (t > 0) {
       const tdL = S.L[i] - S.tL;
-      const c2 = [tBase + tdL * (threadLab[0] > 50 ? ktL : ktD), threadLab[1], threadLab[2]];
+      const c2 = [threadLab[0] > 50 ? tBase + tdL * ktL : Math.max(2, dBase + tdL / Math.max(4, S.tsd) * dSpread), threadLab[1], threadLab[2]];
       c1 = c1.map((v, k) => v * (1 - t) + c2[k] * t);
     }
     // the backdrop's edge pixels keep a bit of white, so the outline stays soft
@@ -139,7 +165,7 @@ function recolor(S, capLab, capSd, threadLab) {
   for (const j of JOBS) {
     const R = analyse(await load('real/' + j.cap));
     const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; cv.dataset.name = 'recolor-' + CFG.pre + j.key;
-    cv.getContext('2d').putImageData(recolor(S, R.cap, R.sd, hexLab(j.thread)), 0, 0);
+    cv.getContext('2d').putImageData(recolor(S, R.cap, R.sd, j.thread === 'keep' ? 'keep' : hexLab(j.thread)), 0, 0);
     add(cv, j.label);
     if (j.real) { const r = document.createElement('canvas'); r.width = S.W; r.height = S.H; r.getContext('2d').drawImage(await load('real/' + j.real), 0, 0); add(r, 'להשוואה: הצילום האמיתי של ' + j.realLabel); }
   }
