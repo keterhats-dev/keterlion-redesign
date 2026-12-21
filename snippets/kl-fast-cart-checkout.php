@@ -9,7 +9,7 @@
  *           3 products that complete ₪249 when under it, fixed bottom bar on phones, eager product images.
  * Checkout: "how to get it?" cards first (they click the real shipping radios), country only for abroad,
  *           order summary folded at the top on phones, step headings, fixed pay bar on phones, WhatsApp help.
- * Rates:    "Free shipping" → "שליח עד הבית"; the ₪35 courier is hidden when free delivery applies;
+ * Rates:    "Free shipping" → "שליח עד הבית"; the ₪29 courier (₪35 until 21.12.2026) is hidden when free delivery applies;
  *           "International Delivery" → "משלוח לחו״ל".
  */
 
@@ -48,6 +48,17 @@ add_filter( 'woocommerce_package_rates', function ( $rates ) {
 	return $rates;
 }, 100 );
 
+/* ---------- checkout: phone and email first (21.12.2026), so an abandoned checkout still leaves contact details ---------- */
+add_filter( 'woocommerce_checkout_fields', function ( $f ) {
+	foreach ( array( 'billing_phone' => 1, 'billing_email' => 2 ) as $k => $p ) {
+		if ( isset( $f['billing'][ $k ] ) ) {
+			$f['billing'][ $k ]['priority'] = $p;
+			$f['billing'][ $k ]['class']    = array( 'form-row-wide' );
+		}
+	}
+	return $f;
+}, 1000 );
+
 /* ---------- cart: product images load at once ---------- */
 add_filter( 'woocommerce_cart_item_thumbnail', function ( $html ) {
 	return str_replace( 'loading="lazy"', 'loading="eager" fetchpriority="high"', $html );
@@ -57,7 +68,7 @@ add_filter( 'woocommerce_cart_item_thumbnail', function ( $html ) {
 add_action( 'woocommerce_cart_totals_before_order_total', function () {
 	$promo = function_exists( 'kl_chanuka_on' ) && kl_chanuka_on();
 	$small = ! $promo
-		? 'איסוף מהחנות חינם · שליח ₪35 · חינם מעל ₪' . (int) KL_FREE_SHIPPING_MIN
+		? 'איסוף מהחנות חינם · שליח ₪29 · חינם מעל ₪' . (int) KL_FREE_SHIPPING_MIN
 		: 'איסוף מהחנות או שליח עד הבית, חינם';
 	echo '<tr class="kl-ship-later"><th>משלוח</th><td data-title="משלוח">נבחר בשלב הבא<small>' . esc_html( $small ) . '</small></td></tr>';
 } );
@@ -363,7 +374,14 @@ jQuery(function ($) {
 	}
 	$bar.on('click', 'button', function () { $('#place_order').trigger('click'); });
 
-	function all() { payHeading(); paintDeliver(); placeSummary(); payBar(); }
+	/* phone and email first (21.12.2026): the DataLogics plugin moves the phone to the end, so put them back on top */
+	function contactFirst() {
+		var $w = $('.woocommerce-billing-fields__field-wrapper');
+		if ($w.children().first().is('#billing_phone_field') && $w.children().eq(1).is('#billing_email_field')) { return; }
+		$('#billing_email_field').prependTo($w); $('#billing_phone_field').prependTo($w);
+	}
+	function all() { contactFirst(); payHeading(); paintDeliver(); placeSummary(); payBar(); }
+	setTimeout(contactFirst, 1500);
 	$(document.body).on('updated_checkout', all);
 	$(document).on('change', '#billing_country', function () { if (country() === 'IL') { abroad = false; } });
 	if (narrow.addEventListener) { narrow.addEventListener('change', placeSummary); }

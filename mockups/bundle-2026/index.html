@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבצע כמות: כובעים וחולצות</title>
+<meta name="claude:search" content="הדמיה של מבצע כמות בחנות כובעים וחולצות: כובע אחד ב-149, שניים ב-249, שלושה ב-319, וחולצות חלקות 1 ב-119 ו-2 ב-219. מוסיפים פריטים לסל ורואים את ההנחה, את הפס בעמוד המוצר ואת ההודעה בסל. עיצוב לבן ושחור עם קווים בבז'.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#171717;--mut:#6B6B69;--line:#DDD3BD;--gold:#AE8E42;--cream:#F4EEE1;--soft:#F4F4F2;--ok:#2F5A2A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--ink);color:#fff;padding:28px 0 30px}
+h1{font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px}
+h1 i{display:inline-block;width:.22em;height:.22em;background:var(--gold);border-radius:50%;margin-inline-start:.08em}
+header p{margin:0;max-width:66ch;color:#E9E3D6}
+section{padding:32px 0;border-bottom:1px solid var(--line)}
+h2{font-weight:900;font-size:26px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.ladders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.lad{border:1px solid var(--line);padding:16px}
+.lad h3{font-weight:500;font-size:18px;margin:0 0 2px}
+.lad small{color:var(--mut);font-size:13px;display:block;margin-bottom:10px}
+.lad table{width:100%;border-collapse:collapse;font-size:15px}
+.lad td{padding:7px 0;border-top:1px solid var(--line)}
+.lad td:last-child{text-align:left;color:var(--mut)}
+.lad b{font-weight:900;font-size:18px}
+.chg{font-size:13px;color:#C21A1A;margin-top:8px}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:start}
+.phone{max-width:380px;border:1px solid var(--line)}
+.bar{background:var(--ink);color:#fff;font-size:12px;text-align:center;padding:6px}
+.bar em{font-style:normal;color:var(--gold)}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.06em}
+.hd i{width:28px;height:28px;background:var(--ink);border-radius:4px;position:relative}
+.hd i span{position:absolute;top:-6px;left:-6px;background:var(--gold);color:var(--ink);font-size:11px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.scr{padding:14px;font-size:14px}
+.img{aspect-ratio:1.2;background:var(--soft);display:grid;place-items:center;position:relative;margin-bottom:12px}
+.img svg{width:62%}
+.stk{position:absolute;top:10px;left:10px;width:84px;height:84px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;text-align:center;font:15px/1.1 'Suez One',serif;transform:rotate(-8deg)}
+.pn{font-weight:900;font-size:22px;margin:0}
+.pp{font-weight:700;font-size:18px;margin:2px 0 10px}
+.deal{border:1px solid var(--ink);border-radius:4px;padding:10px 12px;margin:0 0 12px}
+.deal b{display:block;font-weight:700}
+.deal .tiers{display:flex;gap:6px;margin-top:6px}
+.deal .tiers span{flex:1;border:1px solid var(--line);border-radius:4px;text-align:center;padding:6px 4px;font-size:13px}
+.deal .tiers span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btns{display:flex;gap:8px}
+button.p{flex:1;height:46px;border:0;border-radius:4px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.s{height:46px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cart h4{font-weight:500;font-size:16px;margin:0 0 8px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li small{display:block;color:var(--mut);font-size:12px}
+.li.disc{color:var(--ok);font-weight:700}
+.nudge{background:var(--cream);padding:10px 12px;margin:10px 0;font-size:13px}
+.nudge b{font-weight:700}
+.tot{display:flex;justify-content:space-between;font-weight:900;font-size:20px;padding:10px 0}
+.ship{font-size:13px;color:var(--mut)}
+.ship.free{color:var(--ok);font-weight:700}
+.empty{color:var(--mut);font-size:13px;padding:8px 0}
+.add{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.add button{font-size:13px;height:36px}
+ol.dec{padding:0;margin:0;list-style:none;border-top:1px solid var(--line)}
+ol.dec li{padding:12px 0;border-bottom:1px solid var(--line)}
+ol.dec b{display:block}
+ol.dec p{margin:2px 0 0;color:var(--mut);font-size:15px}
+footer{padding:24px 0 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>מבצע כמות: כובעים וחולצות<i></i></h1>
+<p>הצעה למבצע הקבוע, לפי מה שכתבת ב-21.12. רואים כאן את מדרגות המחיר, את מה שהלקוח רואה בעמוד המוצר ובסל, ואת ההחלטות שעוד פתוחות. זו רק הדמיה, באתר לא שונה כלום.</p>
+</div></header>
+<main class="wrap">
+
+<section>
+<h2>המדרגות</h2>
+<p class="sub">המחיר יורד לבד בסל, בלי קוד קופון. כובעים וחולצות מודפסות נספרים יחד, כי יש להם אותן מדרגות: כובע וחולצה ב-₪249.</p>
+<div class="ladders" id="lads"></div>
+</section>
+
+<section>
+<h2>מה הלקוח רואה</h2>
+<p class="sub">מוסיפים פריטים לסל ורואים איך ההנחה והמשלוח משתנים. משמאל עמוד מוצר, מימין הסל.</p>
+<div class="demo">
+ <div class="phone">
+  <div class="bar">✱ 2 כובעים ב-₪249 ✱ 3 ב-₪319 ✱ משלוח חינם מ-₪249 <em>✱</em></div>
+  <div class="hd"><i><span id="cnt">0</span></i>KETERLION<span></span></div>
+  <div class="scr">
+   <div class="img"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M20 90 Q100 0 180 90 Z" fill="#8FA9CF"/><path d="M10 92 Q100 78 190 92 L190 98 Q100 86 10 98 Z" fill="#7C96BC"/><circle cx="100" cy="28" r="5" fill="#7C96BC"/></svg><div class="stk">2 ב-249</div></div>
+   <p class="pn">כובע לעדן ירושלמי</p>
+   <p class="pp">₪149</p>
+   <div class="deal"><b>מבצע כמות על כובעים מוכנים</b><div class="tiers" id="tiers"></div></div>
+   <div class="btns"><button class="p" type="button" data-add="hat">הוספה לסל</button></div>
+  </div>
+ </div>
+ <div class="phone cart">
+  <div class="bar">סל קניות</div>
+  <div class="scr">
+   <h4>מה בסל</h4>
+   <div id="lines"></div>
+   <div class="add">
+    <button class="s" type="button" data-add="hat">+ כובע ₪149</button>
+    <button class="s" type="button" data-add="print">+ חולצה מודפסת ₪149</button>
+    <button class="s" type="button" data-add="plain">+ חולצה חלקה ₪119</button>
+    <button class="s" type="button" id="clr">רוקן</button>
+   </div>
+   <div id="nudge"></div>
+   <div class="tot"><span>סה"כ</span><span id="tot">₪0</span></div>
+   <div id="ship" class="ship"></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section>
+<h2>החלטות לפני שבונים</h2>
+<ol class="dec">
+ <li><b>על אילו כובעים</b><p>הצעה: כל הכובעים המוכנים ב-₪149 (כ-200). כובעים במחיר אחר (₪79, ₪99, ₪119, באקט ₪169, סנאפבק ₪189) ועיצוב אישי לא נכנסים.</p></li>
+ <li><b>חולצות חלקות: 8 טישרטים של כתרליון, היום ₪129</b><p>לפי ההצעה שלך, אחת ב-₪119. כלומר גם המחיר הבודד יורד ב-₪10. חולצה בעיצוב אישי (₪119) ושרוול ארוך לא נכנסות.</p></li>
+ <li><b>חולצות מודפסות: שושן צחור, ורד מכלוא, "מי" של רותם בר אור, היום ₪150</b><p>אחת ב-₪149. אם יש עוד חולצות שנחשבות מודפסות, צריך לומר לי אילו.</p></li>
+ <li><b>קופון המועדון (10%)</b><p>הצעה: לא מצטרף למבצע. הכרטיסייה (הכובע העשירי חינם) ממשיכה לספור כל כובע.</p></li>
+ <li><b>מתי מתחילים</b><p>מבצע החימומים רץ עד 31.12. הצעה: להתחיל ב-1.1, ולהעביר אליו את המודעות.</p></li>
+</ol>
+</section>
+</main>
+<footer class="wrap">כתרליון · הדמיה לאישור, 21.12.2026. בדמו יש רק כובע וחולצות לדוגמה.</footer>
+
+<script>
+{
+const L={hat:{n:'כובע מוכן',p:149,g:'A'},print:{n:'חולצה מודפסת',p:149,g:'A'},plain:{n:'חולצה חלקה',p:119,g:'B'}};
+const T={A:[[3,319],[2,249],[1,149]],B:[[2,219],[1,119]]};
+const LAD=[
+ {t:'כובעים מוכנים',s:'כל הכובעים עם רקמה מוכנה ב-₪149',g:'A',chg:''},
+ {t:'חולצות מודפסות',s:'נספרות יחד עם הכובעים',g:'A',chg:'היום ₪150, יורד ל-₪149'},
+ {t:'חולצות חלקות',s:'טישרט כתרליון 230 גרם',g:'B',chg:'היום ₪129, יורד ל-₪119'}
+];
+const ils=n=>'₪'+(Math.round(n*100)/100).toString();
+const $=i=>document.getElementById(i);
+let cart=[];
+function price(g,n){let s=0;for(const [q,p] of T[g]){while(n>=q){s+=p;n-=q}}return s}
+$('lads').innerHTML=LAD.map(l=>`<div class="lad"><h3>${l.t}</h3><small>${l.s}</small><table>${T[l.g].slice().reverse().map(([q,p])=>`<tr><td>${q===1?'אחד':q===2?'שניים':'שלושה'}</td><td><b>${ils(p)}</b></td><td>${ils(p/q)} ליחידה</td></tr>`).join('')}</table>${l.chg?`<div class="chg">${l.chg}</div>`:''}</div>`).join('');
+function draw(){
+ const cnt={A:0,B:0},full={A:0,B:0};
+ cart.forEach(k=>{cnt[L[k].g]++;full[L[k].g]+=L[k].p});
+ const disc={A:full.A-price('A',cnt.A),B:full.B-price('B',cnt.B)};
+ const sub=full.A+full.B-disc.A-disc.B;
+ $('cnt').textContent=cart.length;
+ $('tiers').innerHTML=T.A.slice().reverse().map(([q,p])=>`<span class="${cnt.A===q||(q===3&&cnt.A>3)?'on':''}">${q} ב-${ils(p)}</span>`).join('');
+ const lines=cart.map(k=>`<div class="li"><span>${L[k].n}</span><span>${ils(L[k].p)}</span></div>`).join('');
+ const dl=(g,lbl)=>disc[g]>0?`<div class="li disc"><span>${lbl}<small>${cnt[g]} פריטים ב-${ils(price(g,cnt[g]))}</small></span><span>−${ils(disc[g])}</span></div>`:'';
+ $('lines').innerHTML=lines?lines+dl('A','מבצע כמות')+dl('B','מבצע חולצות חלקות'):'<div class="empty">הסל ריק. מוסיפים פריטים בכפתורים למטה.</div>';
+ let nudge='';
+ if(cnt.A===1)nudge=`<b>עוד כובע או חולצה מודפסת</b> ומשלמים ₪249 על שניים, עם משלוח חינם`;
+ else if(cnt.A===2)nudge=`<b>עוד אחד</b> ומשלמים ₪319 על שלושה. חוסכים עוד ₪79`;
+ else if(cnt.B===1)nudge=`<b>עוד חולצה חלקה</b> ומשלמים ₪219 על שתיים`;
+ $('nudge').innerHTML=nudge?`<div class="nudge">${nudge}</div>`:'';
+ const free=sub>=249,ship=cart.length?(free?0:29):0;
+ $('tot').textContent=ils(sub+ship);
+ $('ship').className='ship'+(free?' free':'');
+ $('ship').textContent=!cart.length?'':free?'משלוח עד הבית חינם':`כולל שליח ₪29 · חינם מ-₪249 (עוד ${ils(249-sub)})`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b){cart.push(b.dataset.add);draw()}});
+$('clr').addEventListener('click',()=>{cart=[];draw()});
+cart=['hat'];draw();
+}
+</script>
+</body>
+</html>
