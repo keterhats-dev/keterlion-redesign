@@ -194,3 +194,27 @@ html body .cart_totals tr.fee td,html body .woocommerce-checkout-review-order-ta
 </style>
 	<?php
 }, 30 );
+
+/* ---------- top bar from 1.1.2027 (21.12.2026: "רוצה שזה ירוץ כמבצע באתר", no ads) ----------
+ * Replaces the default bar text in the browser, date-checked so cached pages switch too.
+ * Until 31.12 the warmers promo (#43) owns the bar. Test before 1.1 with ?kl_bd_bar=1. */
+add_action( 'wp_head', function () {
+	?>
+<script id="kl-bd-bar">
+(function () {
+	var START = Date.parse('2027-01-01T00:00:00+02:00');
+	var BAR = '2 כובעים ב-₪249  ✱  3 ב-₪319  ✱  משלוח חינם מ-₪249';
+	var RX = /משלוח חינם מעל ₪249\s*✱\s*איסוף עצמי מנחלת בנימין 13\s*✱\s*עיצוב אישי|מבצע חימומים\s*✱[^✱]*✱\s*עד 31\.12/;
+	function run() {
+		if (Date.now() < START && location.search.indexOf('kl_bd_bar=1') === -1) { return; }
+		var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+		while ((n = w.nextNode())) {
+			var t = n.nodeValue.replace(/ /g, ' ');
+			if (RX.test(t)) { n.nodeValue = t.replace(RX, BAR); }
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();
+</script>
+	<?php
+}, 3 );
