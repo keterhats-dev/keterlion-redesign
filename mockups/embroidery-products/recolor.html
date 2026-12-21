@@ -90,7 +90,7 @@ const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = ()
 // where the embroidery is in each source photo: [x0, y0, x1, y1], the front design and the lion
 const BOXES_ = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]],
   'kl-card-22080.jpg': [[418, 450, 558, 610], [1006, 600, 1074, 714]], 'kl-card-22150.jpg': [[432, 430, 568, 575], [1008, 576, 1066, 694]],
-  'kl-card-19095.jpg': [[390, 500, 640, 580], [995, 590, 1065, 705]], 'kl-card-23484.jpg': [[420, 518, 572, 562], [985, 580, 1068, 712]],
+  'kl-card-19095.jpg': [[390, 500, 640, 580], [995, 590, 1065, 705]], 'kl-card-23484.jpg': [[415, 505, 585, 588], [985, 580, 1068, 712]],
   'kl-card-23472.jpg': [[430, 425, 555, 585], [980, 610, 1052, 718]], 'kl-card-16179.jpg': [[390, 320, 465, 472], [815, 455, 868, 552]] };
 const BOXES = BOXES_; BOXES_['kl-card-23484.jpg'].strictBg = true;
 function analyse(img, boxes) {
