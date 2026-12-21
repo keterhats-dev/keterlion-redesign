@@ -93,7 +93,10 @@ const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = ()
 const BOXES_ = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]],
   'kl-card-22080.jpg': [[418, 450, 558, 610], [1006, 600, 1074, 714]], 'kl-card-22150.jpg': [[432, 430, 568, 575], [1008, 576, 1066, 694]],
   'kl-card-19095.jpg': [[390, 500, 640, 580], [995, 590, 1065, 705]], 'kl-card-23484.jpg': [[415, 505, 585, 588], [985, 580, 1068, 712]],
-  'kl-card-23472.jpg': [[430, 425, 555, 585], [980, 610, 1052, 718]], 'kl-card-16179.jpg': [[390, 320, 465, 472], [815, 455, 868, 552]], 'kl-card-23493.jpg': [[415, 495, 565, 568], [985, 612, 1075, 738]] };
+  'kl-card-23472.jpg': [[430, 425, 555, 585], [980, 610, 1052, 718]], 'kl-card-16179.jpg': [[390, 320, 465, 472], [815, 455, 868, 552]], 'kl-card-23493.jpg': [[415, 495, 565, 568], [985, 612, 1075, 738]],
+  // 21.12: the other photos of the same products (straight front; the backs have no embroidery)
+  's-22080-2.jpg': [[800, 750, 1045, 1010]], 's-22150-2.jpg': [[800, 740, 1075, 1020]], 's-19095-2.jpg': [[660, 870, 1180, 1000], [1490, 880, 1560, 1000]],
+  's-23493-3.jpg': [[1090, 1330, 1440, 1475]], 's-23472-3.jpg': [[780, 790, 1010, 1075], [1420, 840, 1480, 1000]] };
 const BOXES = BOXES_; BOXES_['kl-card-23484.jpg'].strictBg = true; BOXES_['kl-card-23484.jpg'].chromaAlpha = true;
 function analyse(img, boxes) {
   const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -114,6 +117,9 @@ function analyse(img, boxes) {
   let n = 0, sL = 0, sA = 0, sB = 0, sLL = 0;
   for (let i = 0; i < N; i++) if (!bg[i] && dist(i) < 14) { n++; sL += L[i]; sA += A[i]; sB += B[i]; sLL += L[i] * L[i]; }
   cL = sL / n; cA = sA / n; cB = sB / n; const sd = Math.sqrt(sLL / n - cL * cL);
+  // 21.12: the white backdrop seen through the opening at the back is not reached from the edges: near-white, well above the
+  // cap, outside the embroidery
+  if (cL < 80) for (let i = 0; i < N; i++) if (!bg[i] && L[i] > 90 && Math.hypot(A[i], B[i]) < 8 && !(boxes || []).some(b => i % W >= b[0] - 6 && i % W <= b[2] + 6 && ((i / W) | 0) >= b[1] - 6 && ((i / W) | 0) <= b[3] + 6)) bg[i] = 1;
   // thread: only inside the embroidery boxes (the front design, the lion), and closer to the thread's colour than to the cap's
   const thr = new Float32Array(N); let tn = 0, tL = 0, tLL = 0, T = null;
   const inBox = (x, y) => (boxes || []).some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
@@ -147,6 +153,7 @@ function analyse(img, boxes) {
   for (let j = R; j < H - R; j++) for (let i = R; i < W - R; i++) { const k = j * W + i; if (!thr[k]) continue; let s = 0;
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) s += thr[k + dy * W + dx] > 0.5;
     keep[k] = s >= 6 ? thr[k] : 0; }
+  if (!T) T = [cL, cA, cB]; // no embroidery in this photo (the back)
   const tm = tn ? tL / tn : cL;
   return { soft: !!(boxes && boxes.chromaAlpha), W, H, d, L, A, B, bg, thr: keep, cap: [cL, cA, cB], sd, tL: tm, tsd: tn ? Math.sqrt(tLL / tn - tm * tm) : 10, T };
 }
@@ -195,14 +202,16 @@ function recolor(S, capLab, capSd, threadLab) {
 }
 
 (async () => {
-  const src = await load(SRC), S = analyse(src, BOXES[SRC.slice(5)]), out = document.getElementById('out');
+  // 21.12: ?photo= another photo of the same product (front, back); the same colours, the name gets -2 / -3
+  const PHOTO = Q.get('photo'), SUF = PHOTO ? '-' + PHOTO.replace(/\.[a-z]+$/, '').split('-').pop() : '';
+  const src = await load(PHOTO ? 'real/' + PHOTO : SRC), S = analyse(src, BOXES[PHOTO || SRC.slice(5)]), out = document.getElementById('out');
   const add = (cv, cap) => { const f = document.createElement('figure'); f.appendChild(cv); f.insertAdjacentHTML('beforeend', '<figcaption>' + cap + '</figcaption>'); out.appendChild(f); };
   const orig = document.createElement('canvas'); orig.width = S.W; orig.height = S.H; orig.getContext('2d').drawImage(src, 0, 0);
   document.querySelector('h1').textContent = CFG.name + ': צילום אמיתי, צבעים אחרים';
   add(orig, 'המקור: הצילום האמיתי של ' + CFG.name + ' ' + CFG.from);
   for (const j of JOBS) {
     const R = analyse(await load('real/' + j.cap));
-    const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; cv.dataset.name = 'recolor-' + CFG.pre + j.key;
+    const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; cv.dataset.name = 'recolor-' + CFG.pre + j.key + SUF;
     cv.getContext('2d').putImageData(recolor(S, R.cap, R.sd, j.thread === 'keep' ? 'keep' : hexLab(j.thread)), 0, 0);
     add(cv, j.label);
     if (j.real) { const r = document.createElement('canvas'); r.width = S.W; r.height = S.H; r.getContext('2d').drawImage(await load('real/' + j.real), 0, 0); add(r, 'להשוואה: הצילום האמיתי של ' + j.realLabel); }
