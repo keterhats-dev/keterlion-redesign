@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קופה בטלפון: לפני ואחרי</title>
+<meta name="claude:search" content="הדמיה של עמוד התשלום של חנות כובעים בטלפון, היום מול ההצעה. אפשר לבחור אפשרות משלוח ולראות איך הסכום משתנה, ואיך נראה טופס שבו הטלפון והמייל בראש. עיצוב לבן ושחור עם קווים בבז'.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#171717;--mut:#6B6B69;--line:#DDD3BD;--gold:#AE8E42;--cream:#F4EEE1;--soft:#F4F4F2;--red:#C21A1A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+header{background:var(--ink);color:#fff;padding:28px 16px 30px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px}
+h1 i{display:inline-block;width:.22em;height:.22em;background:var(--gold);border-radius:50%;font-style:normal;margin-inline-start:.08em}
+header p{margin:0;max-width:62ch;color:#E9E3D6}
+h2{font-weight:900;font-size:26px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 18px}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.opt{border:1px solid var(--line);border-radius:4px;padding:14px;cursor:pointer;background:#fff;text-align:start;font:inherit;color:inherit}
+.opt b{display:block;font-weight:700}
+.opt span{color:var(--mut);font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:1px solid var(--line);margin-top:18px}
+.calc div{padding:14px 0 4px;border-bottom:1px solid var(--line)}
+.calc small{display:block;color:var(--mut);font-size:13px}
+.calc strong{font-size:28px;font-weight:900}
+.note{font-size:14px;color:var(--mut);margin:12px 0 0}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:start}
+.col h3{font-weight:500;font-size:18px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;background:var(--ink);color:#fff}
+.tag.old{background:var(--soft);color:var(--mut)}
+.phone{max-width:380px;border:1px solid var(--line);background:#fff;position:relative}
+.bar{background:var(--ink);color:#fff;font-size:12px;text-align:center;padding:6px}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.06em}
+.hd i{width:28px;height:28px;background:var(--ink);border-radius:4px;display:inline-block}
+.scr{padding:14px;font-size:14px}
+.steps{display:flex;gap:6px;font-size:12px;margin-bottom:12px}
+.steps span{border:1px solid var(--line);padding:3px 8px;border-radius:4px;color:var(--mut)}
+.steps .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.blk{margin:0 0 14px}
+.blk>b{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.ship{border:1px solid var(--line);border-radius:4px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;cursor:pointer;align-items:center}
+.ship.sel{background:var(--cream);border-color:var(--ink)}
+.ship small{display:block;color:var(--mut);font-size:12px}
+.ship em{font-style:normal;font-weight:700;white-space:nowrap}
+.free{color:#1E6B3A}
+label.f{display:block;font-size:12px;font-weight:500;margin:8px 0 3px}
+input.t{width:100%;border:1px solid #CFCFCB;border-radius:4px;padding:9px 10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0}
+.chk input{width:18px;height:18px;accent-color:#171717;flex:none;margin-top:1px}
+.pay{display:flex;gap:6px;flex-wrap:wrap}
+.pay span{border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-size:12px}
+.sticky{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);background:#fff;padding:10px 14px}
+.sticky small{display:block;font-size:11px;color:var(--mut)}
+.sticky strong{font-size:20px;font-weight:900}
+.cta{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:12px 18px;font:inherit;font-weight:700;flex:1}
+.prog{background:var(--soft);padding:10px 12px;margin:0 0 14px;font-size:13px}
+.prog .tr{height:4px;background:var(--line);margin-top:6px}
+.prog .tr div{height:4px;background:var(--ink)}
+.n{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--gold);color:#171717;font-size:12px;font-weight:900;border-radius:2px;margin-inline-end:6px;vertical-align:1px}
+.hide{display:none}
+.dim{opacity:.55}
+.mark{outline:2px dashed var(--red);outline-offset:3px}
+ol.why{padding:0;margin:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+ol.why li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+ol.why b{display:block}
+ol.why p{margin:2px 0 0;color:var(--mut);font-size:15px}
+footer{padding:26px 0 40px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>קופה בטלפון: לפני ואחרי<i></i></h1>
+<p>מבדיקה של 21.12, עם כובע ב-₪119. שלושה שינויים: המשלוח, סדר השדות ותיבת הדיוור. בוחרים למעלה אפשרות משלוח, ורואים בטלפון מימין איך הסכום משתנה. זו רק הדמיה, באתר לא שונה כלום.</p>
+</div></header>
+
+<main class="wrap">
+
+<section>
+<h2><span class="n">1</span>המשלוח</h2>
+<p class="sub">היום: ₪35 עד הבית, חינם מ-₪249. בכובע אחד זה כמעט 30% מהסכום. המחירים כאן הם הצעות להחלטה שלך.</p>
+<div class="opts" id="opts"></div>
+<div class="calc">
+  <div><small>כובע אחד, עם משלוח</small><strong id="c1"></strong></div>
+  <div><small>המשלוח מתוך הסכום</small><strong id="c2"></strong></div>
+  <div><small>שני כובעים, עם משלוח</small><strong id="c3"></strong></div>
+</div>
+<p class="note">כדי לבחור צריך לדעת כמה עולה לכם משלוח בפועל (שליח או דואר). זה לא ידוע לי. אם המשלוח עולה לכם יותר ממה שהלקוח משלם, ההפרש יורד מהרווח של כל הזמנה.</p>
+</section>
+
+<section>
+<h2><span class="n">2</span><span class="n">3</span>הטופס</h2>
+<p class="sub">משמאל: איך זה היום. מימין: ההצעה. בהצעה אפשר ללחוץ על "איסוף" או "שליח".</p>
+<div class="phones">
+
+<div class="col">
+<h3><span class="tag">מוצע</span>טלפון ומייל קודם</h3>
+<div class="phone">
+  <div class="bar">מבצע חימומים ✱ פוטר או חולצה ארוכה + כובע צמר מתנה ✱ עד 31.12</div>
+  <div class="hd"><i></i>KETERLION<span></span></div>
+  <div class="scr">
+    <div class="steps"><span>1. סל</span><span class="on">2. פרטים ומשלוח</span><span>3. תשלום</span></div>
+    <div class="prog" id="prog"></div>
+    <div class="blk">
+      <b><span class="n">2</span>איך נחזור אליך?</b>
+      <label class="f" for="ph">טלפון *</label><input class="t" id="ph" type="tel" inputmode="tel" placeholder="050-0000000" autocomplete="tel">
+      <label class="f" for="em">מייל *</label><input class="t" id="em" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email">
+    </div>
+    <div class="blk">
+      <b>איך לקבל את ההזמנה?</b>
+      <div class="ship" data-m="pick"><div>איסוף עצמי מהחנות<small>נחלת בנימין 13, תל אביב</small></div><em class="free">חינם</em></div>
+      <div class="ship sel" data-m="del"><div>שליח עד הבית<small id="dsub"></small></div><em id="dprice"></em></div>
+      <div class="ship" data-m="abr"><div>משלוח לחו"ל<small>₪120</small></div><em>₪120</em></div>
+    </div>
+    <div class="blk" id="addr">
+      <b>כתובת למשלוח</b>
+      <div class="row"><div><label class="f" for="fn">שם פרטי *</label><input class="t" id="fn" autocomplete="given-name"></div><div><label class="f" for="ln">שם משפחה *</label><input class="t" id="ln" autocomplete="family-name"></div></div>
+      <label class="f" for="st">רחוב ומספר בית *</label><input class="t" id="st" autocomplete="address-line1">
+      <label class="f" for="ct">עיר *</label><input class="t" id="ct" autocomplete="address-level2">
+    </div>
+    <div class="blk" id="pname" hidden>
+      <b>על שם מי ההזמנה?</b>
+      <div class="row"><div><label class="f" for="fn2">שם פרטי *</label><input class="t" id="fn2"></div><div><label class="f" for="ln2">שם משפחה *</label><input class="t" id="ln2"></div></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="mk"><span><span class="n">3</span>רוצה לקבל דרופים והטבות במייל ובוואטסאפ</span></label>
+    <div class="blk"><b>תשלום</b><div class="pay"><span>Bit</span><span>אשראי</span><span>Google Pay</span><span>Apple Pay</span><span>PayPal</span></div></div>
+  </div>
+  <div class="sticky"><div><small>סה"כ</small><strong id="tot"></strong></div><button class="cta" type="button" id="ctab"></button></div>
+</div>
+</div>
+
+<div class="col">
+<h3><span class="tag old">היום</span>המייל בסוף הטופס</h3>
+<div class="phone dim">
+  <div class="bar">מבצע חימומים ✱ פוטר או חולצה ארוכה + כובע צמר מתנה ✱ עד 31.12</div>
+  <div class="hd"><i></i>KETERLION<span></span></div>
+  <div class="scr">
+    <div class="steps"><span>1. סל</span><span class="on">2. פרטים ומשלוח</span><span>3. תשלום</span></div>
+    <div class="blk"><b>1 איך לקבל את ההזמנה?</b>
+      <div class="ship"><div>איסוף עצמי מהחנות<small>נחלת בנימין 13, תל אביב</small></div><em class="free">חינם</em></div>
+      <div class="ship sel"><div>שליח עד הבית<small>עד 4 ימי עסקים · חינם מעל ₪249</small></div><em>₪35.00</em></div>
+      <div class="ship"><div>משלוח לחו"ל<small>בוחרים מדינה, והמחיר מתעדכן</small></div><em></em></div>
+    </div>
+    <div class="blk"><b>2 הפרטים שלכם</b>
+      <div class="row"><div><label class="f">שם פרטי *</label><input class="t" tabindex="-1" readonly></div><div><label class="f">שם משפחה *</label><input class="t" tabindex="-1" readonly></div></div>
+      <label class="f">כתובת רחוב *</label><input class="t" tabindex="-1" readonly>
+      <label class="f">דירה, סוויטה, יחידה (אופציונלי)</label><input class="t" tabindex="-1" readonly>
+      <label class="f">מיקוד (אופציונלי)</label><input class="t" tabindex="-1" readonly>
+      <label class="f">עיר *</label><input class="t" tabindex="-1" readonly>
+      <label class="f">טלפון *</label><input class="t" tabindex="-1" readonly>
+      <div class="mark"><label class="f">כתובת אימייל *</label><input class="t" tabindex="-1" readonly></div>
+    </div>
+    <label class="chk mark"><input type="checkbox" checked disabled tabindex="-1"><span>אני מאשר קבלת מסרים שיווקיים</span></label>
+    <div class="blk"><b>3 תשלום</b><div class="pay"><span>Bit</span><span>אשראי</span><span>Google Pay</span><span>PayPal</span></div></div>
+  </div>
+  <div class="sticky"><div><small>סה"כ</small><strong>₪154.00</strong></div><button class="cta" type="button" tabindex="-1">לתשלום ₪154.00</button></div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>מה משתנה ולמה</h2>
+<ol class="why">
+<li><span class="n">1</span><div><b>משלוח זול יותר או סף נמוך יותר לחינם</b><p>64 כניסות לתשלום מול 12 הזמנות בתחילת דצמבר. ₪35 על כובע של ₪119 הוא כנראה הסיבה הגדולה. הפס "עוד ₪X למשלוח חינם" מעודד להוסיף עוד פריט.</p></div></li>
+<li><span class="n">2</span><div><b>טלפון ומייל בראש הטופס</b><p>כך גם מי שעוזב באמצע משאיר פרטים, ו-Flashy יכול לשלוח לו תזכורת על הסל. במי שבוחר איסוף עצמי נשאר רק שם, בלי כתובת.</p></div></li>
+<li><span class="n">3</span><div><b>תיבת הדיוור לא מסומנת מראש</b><p>לפי חוק הספאם הלקוח צריך לסמן בעצמו. גם הנוסח עובר מ"מסרים שיווקיים" למשהו שרוצים לקבל.</p></div></li>
+</ol>
+<p class="note">Apple Pay: מופיע בהצעה רק אם הוא כבר פעיל אצל חברת הסליקה. צריך לבדוק באייפון אם הוא מופיע היום.</p>
+</section>
+
+</main>
+<footer class="wrap">כתרליון · הדמיה לאישור, 21.12.2026. המחירים באפשרויות המשלוח הם הצעות, לא החלטה.</footer>
+
+<script>
+{
+const OPTS=[
+ {id:'now',t:'כמו היום',d:'₪35, חינם מ-₪249',p:35,f:249},
+ {id:'a',t:'א׳ · משלוח ₪20',d:'חינם מ-₪249',p:20,f:249},
+ {id:'b',t:'ב׳ · חינם מ-₪199',d:'₪35 מתחת לסף',p:35,f:199},
+ {id:'c',t:'ג׳ · ₪20 וחינם מ-₪199',d:'שני השינויים יחד',p:20,f:199}
+];
+const HAT=119,$=i=>document.getElementById(i);
+let cur='c',mode='del';
+const ship=(o,sub)=>sub>=o.f?0:o.p;
+const ils=n=>'₪'+n.toFixed(2).replace(/\.00$/,'');
+function draw(){
+ const o=OPTS.find(x=>x.id===cur);
+ $('opts').innerHTML=OPTS.map(x=>`<button class="opt" type="button" data-id="${x.id}" aria-pressed="${x.id===cur}"><b>${x.t}</b><span>${x.d}</span></button>`).join('');
+ const s1=ship(o,HAT),s2=ship(o,HAT*2);
+ $('c1').textContent=ils(HAT+s1);
+ $('c2').textContent=Math.round(s1/(HAT+s1)*100)+'%';
+ $('c3').textContent=ils(HAT*2+s2)+(s2?'':' · חינם');
+ $('dprice').textContent=s1?ils(s1):'חינם';
+ $('dprice').className=s1?'':'free';
+ $('dsub').textContent='עד 4 ימי עסקים · חינם מ-₪'+o.f;
+ const left=o.f-HAT;
+ $('prog').innerHTML=`עוד <b>${ils(left)}</b> למשלוח חינם<div class="tr"><div style="width:${Math.round(HAT/o.f*100)}%"></div></div>`;
+ const sh=mode==='pick'?0:mode==='abr'?120:s1;
+ $('tot').textContent=ils(HAT+sh);
+ $('ctab').textContent='לתשלום '+ils(HAT+sh);
+ document.querySelectorAll('.col:first-child .ship').forEach(e=>e.classList.toggle('sel',e.dataset.m===mode));
+ $('addr').hidden=mode==='pick';$('pname').hidden=mode!=='pick';
+ $('prog').hidden=mode!=='del';
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){cur=b.dataset.id;draw()}});
+document.querySelectorAll('.col:first-child .ship').forEach(e=>e.addEventListener('click',()=>{mode=e.dataset.m;draw()}));
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
