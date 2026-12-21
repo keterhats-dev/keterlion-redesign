@@ -21,7 +21,20 @@ const SRC = 'real/' + (Q.get('src') || 'kl-card-22304.jpg');
 // cap colour: a real photo of a hat in that colour. thread: Zakeke thread colours
 // 21.12: one job list per source photo (?src=...)
 // thread: 'keep' = the embroidery stays exactly as photographed, only the cap changes colour (21.12, the chosen rule)
+const K = (key, cap, label, extra) => Object.assign({ key, cap, thread: 'keep', label }, extra || {});
 const ALL_JOBS = {
+ 'kl-card-19095.jpg': { name: 'Like A Boss', from: 'כחול, חוט לבן', pre: 'boss-', jobs: [
+  K('black', 'kl-card-23498.jpg', 'שחור'), K('burgundy', 'kl-card-16175.jpg', 'בורדו'), K('green', 'kl-card-22314.jpg', 'ירוק'),
+  K('grey', 'kl-card-19215.jpg', 'אפור'), K('orange', 'kl-card-22298.jpg', 'כתום'), K('lightbrown', 'kl-card-23479.jpg', 'חום בהיר') ] },
+ 'kl-card-23484.jpg': { name: 'Simple', from: 'בז׳, חוט לבן', pre: 'simple-', jobs: [
+  K('black', 'kl-card-23498.jpg', 'שחור (יש צילום אמיתי, להשוואה)', { real: 'kl-card-23493.jpg', realLabel: 'Simple שחור' }),
+  K('navy', 'kl-card-19095.jpg', 'כחול'), K('burgundy', 'kl-card-16175.jpg', 'בורדו'), K('green', 'kl-card-22314.jpg', 'ירוק'), K('grey', 'kl-card-19215.jpg', 'אפור') ] },
+ 'kl-card-23472.jpg': { name: 'כד', from: 'בז׳, חוט שחור', pre: 'kad-', jobs: [
+  K('white', 'kl-card-3199.jpg', 'לבן'), K('lightblue', 'kl-card-19199.jpg', 'תכלת'), K('pink', 'kl-card-23467.jpg', 'ורוד בהיר'),
+  K('khaki', 'kl-card-22026.jpg', 'חאקי'), K('grey', 'kl-card-19215.jpg', 'אפור'), K('orange', 'kl-card-22298.jpg', 'כתום') ] },
+ 'kl-card-16179.jpg': { name: 'ארץ ישראל', from: 'שחור, חוט שמנת', pre: 'israel-', jobs: [
+  K('burgundy', 'kl-card-16175.jpg', 'בורדו (יש צילום אמיתי, להשוואה)', { real: 'kl-card-16175.jpg', realLabel: 'ארץ ישראל בורדו' }),
+  K('navy', 'kl-card-19095.jpg', 'כחול'), K('green', 'kl-card-22314.jpg', 'ירוק'), K('grey', 'kl-card-19215.jpg', 'אפור'), K('khaki', 'kl-card-22026.jpg', 'חאקי') ] },
  'kl-card-22080.jpg': { name: 'תמרור גמל', from: 'חום בהיר, חוט לבן', pre: 'camelw-', jobs: [
   { key: 'black', cap: 'kl-card-23498.jpg', thread: 'keep', label: 'שחור, החוט הלבן המקורי' },
   { key: 'navy', cap: 'kl-card-19095.jpg', thread: 'keep', label: 'כחול, החוט הלבן המקורי' },
@@ -75,15 +88,20 @@ const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = ()
 
 // a photo as Lab + which pixels are the white backdrop (flood fill from the edges) + which are thread
 // where the embroidery is in each source photo: [x0, y0, x1, y1], the front design and the lion
-const BOXES = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]],
-  'kl-card-22080.jpg': [[418, 450, 558, 610], [1006, 600, 1074, 714]], 'kl-card-22150.jpg': [[432, 430, 568, 575], [1008, 576, 1066, 694]] };
+const BOXES_ = { 'kl-card-22304.jpg': [[430, 488, 572, 542], [984, 558, 1050, 672]], 'kl-card-23462.jpg': [[424, 500, 612, 572], [972, 622, 1058, 732]],
+  'kl-card-22080.jpg': [[418, 450, 558, 610], [1006, 600, 1074, 714]], 'kl-card-22150.jpg': [[432, 430, 568, 575], [1008, 576, 1066, 694]],
+  'kl-card-19095.jpg': [[390, 500, 640, 580], [995, 590, 1065, 705]], 'kl-card-23484.jpg': [[420, 518, 572, 562], [985, 580, 1068, 712]],
+  'kl-card-23472.jpg': [[430, 425, 555, 585], [980, 610, 1052, 718]], 'kl-card-16179.jpg': [[390, 320, 465, 472], [815, 455, 868, 552]] };
+const BOXES = BOXES_; BOXES_['kl-card-23484.jpg'].strictBg = true;
 function analyse(img, boxes) {
   const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, W, H);
   const N = W * H, L = new Float32Array(N), A = new Float32Array(N), B = new Float32Array(N);
   for (let i = 0; i < N; i++) { const l = toLab(d.data[i * 4], d.data[i * 4 + 1], d.data[i * 4 + 2]); L[i] = l[0]; A[i] = l[1]; B[i] = l[2]; }
   const bg = new Uint8Array(N), st = [];
-  const isBg = i => L[i] > 90 && Math.hypot(A[i], B[i]) < 9;
+  // 21.12: Simple beige (23484) has a blown-out cream edge on the cap: there only the pure white is backdrop
+  const strict = boxes && boxes.strictBg;
+  const isBg = i => strict ? (L[i] > 97 && Math.hypot(A[i], B[i]) < 6) || (L[i] > 90 && Math.hypot(A[i], B[i]) < 4) : L[i] > 90 && Math.hypot(A[i], B[i]) < 9;
   for (let i = 0; i < W; i++) st.push(i, N - 1 - i); for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1);
   while (st.length) { const i = st.pop(); if (bg[i] || !isBg(i)) continue; bg[i] = 1; const px = i % W;
     if (px > 0) st.push(i - 1); if (px < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < N - W) st.push(i + W); }
@@ -98,13 +116,25 @@ function analyse(img, boxes) {
   const thr = new Float32Array(N); let tn = 0, tL = 0, tLL = 0, T = null;
   const inBox = (x, y) => (boxes || []).some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
   if (boxes) {
-    let n2 = 0, rL = 0, rA = 0, rB = 0; // the thread's own colour: the pixels in the boxes that are far from the cap
-    for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0) && dist(i) > 20) { n2++; rL += L[i]; rA += A[i]; rB += B[i]; }
-    T = [rL / n2, rA / n2, rB / n2];
+    // the thread's own colour: the pixels in the boxes that are far from the cap, on whichever side (lighter or darker)
+    // has more of them, so dark folds do not pull a white thread's colour down
+    const g = [[0, 0, 0, 0], [0, 0, 0, 0]];
+    for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0) && dist(i) > 20) { const s = g[L[i] > cL ? 0 : 1]; s[0]++; s[1] += L[i]; s[2] += A[i]; s[3] += B[i]; }
+    const G = g[0][0] >= g[1][0] ? g[0] : g[1];
+    T = [G[1] / G[0], G[2] / G[0], G[3] / G[0]];
     for (let i = 0; i < N; i++) if (!bg[i] && inBox(i % W, (i / W) | 0)) {
       // 17.12: by colour only, not by lightness, so the shadow around the letters stays cap and the letters keep their shape
-      const dc = Math.hypot(A[i] - cA, B[i] - cB), dt = Math.hypot(A[i] - T[1], B[i] - T[2]);
-      const t = Math.max(0, Math.min(1, (dc - dt) / 8 + 0.3)); thr[i] = t; if (t > 0.9) { tn++; tL += L[i]; tLL += L[i] * L[i]; }
+      // a cap with hardly any colour (black, white, grey): lightness has to tell thread from cap too
+      const wL = Math.hypot(cA, cB) < 8 || Math.hypot(T[1] - cA, T[2] - cB) < 12 ? 0.5 : 0;
+      const dc = Math.hypot((L[i] - cL) * wL, A[i] - cA, B[i] - cB), dt = Math.hypot((L[i] - T[0]) * wL, A[i] - T[1], B[i] - T[2]);
+      let t = Math.max(0, Math.min(1, (dc - dt) / 8 + 0.3));
+      // 21.12 guards: a light thread is lighter than the cap and a dark one darker (dark folds have little colour and
+      // looked like white thread on navy); pixels very close to the cap's colour are cap; nothing next to the backdrop
+      const x0 = i % W, y0 = (i / W) | 0;
+      if (T[0] > cL + 15 ? L[i] < cL + 5 : T[0] < cL - 15 ? L[i] > cL - 5 : false) t = 0;
+      if (dist(i) < 10) t = 0;
+      if (t) for (let dy = -3; dy <= 3 && t; dy++) for (let dx = -3; dx <= 3; dx++) { const q = (y0 + dy) * W + x0 + dx; if (q >= 0 && q < N && bg[q]) { t = 0; break; } }
+      thr[i] = t; if (t > 0.9) { tn++; tL += L[i]; tLL += L[i] * L[i]; }
     }
   }
   // drop thread specks that are alone (seam shadows etc.): keep a pixel only if enough neighbours are thread too
@@ -120,7 +150,7 @@ function recolor(S, capLab, capSd, threadLab) {
   const out = new ImageData(S.W, S.H), o = out.data, s = S.d.data;
   const KEEP = threadLab === 'keep';
   if (KEEP) threadLab = [S.tL, S.T[1], S.T[2]];
-  const kc = Math.max(0.25, Math.min(1.3, capSd / S.sd));            // the target hat's own range of light and shade
+  const kc = Math.max(0.25, Math.min(1.1, capSd / S.sd));            // the target hat's own range of light and shade
   // the thread keeps its stitches: the same light and shade as in the photo, and a light thread sits a little
   // below white so its highlights do not burn out
   const ktL = 0.9; // a dark thread: the stitches keep their sheen, mapped by how far each pixel is from the thread's mean (z), not by raw lightness
@@ -131,10 +161,13 @@ function recolor(S, capLab, capSd, threadLab) {
   for (let i = 0; i < S.W * S.H; i++) {
     const p = i * 4; o[p + 3] = 255;
     if (S.bg[i]) { o[p] = s[p]; o[p + 1] = s[p + 1]; o[p + 2] = s[p + 2]; continue; }
-    const dL = S.L[i] - S.cap[0];
+    let dL = S.L[i] - S.cap[0];
+    if (S.L[i] > 88) dL = Math.min(dL, 20 / Math.max(0.3, kc)); // blown-out highlights at the cap's edge: a little lighter, not white
     // 17.12: colour strength as a share of the cap's (the paler underside of the brim, the soft edge against the backdrop
     // stay paler in the new colour too, instead of being shifted by the old colour's hue)
-    const r = Cc > 8 ? Math.max(0, Math.min(1.5, Math.hypot(S.A[i], S.B[i]) / Cc)) : 1;
+    // a source with hardly any colour (black): the light underside of the brim gets paler by its lightness instead
+    let r = Cc > 8 ? Math.max(0, Math.min(1.5, Math.hypot(S.A[i], S.B[i]) / Cc)) : Math.max(0.15, Math.min(1, 1 - Math.max(0, dL - 12) / 45));
+    if (dL < 0) r = Math.max(r, 0.85); // folds and shadows keep the colour (they turned grey on orange)
     let t = S.thr[i];
     // 21.12: at the letters' edge the old thread's light must not leak into the cap colour (it left a pale rim round dark letters)
     let c1 = [capLab[0] + dL * kc * (1 - t), capLab[1] * (t ? 1 : r), capLab[2] * (t ? 1 : r)];
