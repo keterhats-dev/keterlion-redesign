@@ -110,6 +110,43 @@ $hero = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
 $codeLabel = Sec '<div style="font-family:Heebo,Arial,sans-serif;font-size:13px;font-weight:500;letter-spacing:3px;color:#6B6B69;border-bottom:1px solid #DDD3BD;padding-bottom:10px;">הקוד האישי שלכם</div>' 28 0
 Save 'birthday-top' ((Head $b 'email1') + $hero + (Eyebrow 'יום הולדת') + (H1 'ראש חדש, כובע חדש') + (P 'יום ההולדת שלכם מתקרב, אז הבאנו מתנה קטנה: 15% הנחה על הקנייה הבאה באתר. כובע, חולצה או משהו בעיצוב שלכם.') + $codeLabel)
 Save 'birthday-bottom' ((Small 'קוד אישי לשימוש אחד. מזינים אותו בסל, לפני התשלום.' 8) + (Btn 'לבחור מתנה לעצמי' (Utm '/all-products/' $b 'email1') 20) + (Rows @(, @('', 'או כובע עם השם שלכם', 'עיצוב אישי, גם כובע אחד', (Utm '/product/customize/' $b 'email1'))) 24) + (Small 'ההנחה לא חלה על פריטים במבצע, על כובע לירי, כובע grateful וכובע אליה, ולא מצטרפת להנחות אחרות.') + $end + $footer)
+# ---------- Weekly campaigns (newsletter, one a week; plan in weekly-plan.md) ----------
+# Gold rule 17.12.2026: no gold text. Campaign header bar is white text; gold only for the dot, the short bar and the ✱.
+function HeadC([string]$campaign, [string]$content, [string]$bar) {
+  $h = (Head $campaign $content).Replace('background:#171717;color:#AE8E42;', 'background:#171717;color:#FFFFFF;')
+  return $h.Replace('משלוח חינם מעל ₪249 &nbsp;✱&nbsp; איסוף עצמי מנחלת בנימין 13', $bar)
+}
+$star = '&nbsp;<span style="color:#AE8E42;">✱</span>&nbsp;'
+function PCard([int]$id, [string]$name, [string]$price, [string]$camp, [string]$cont) {
+  $u = Utm "/?p=$id" $camp $cont
+  return '<td width="50%" valign="top" style="width:50%;padding:0 6px 20px;"><a href="' + $u + '" style="text-decoration:none;color:#171717;"><img src="https://keterlion.com/wp-content/uploads/2026/11/kl-card-' + $id + '-600x600.jpg" width="270" height="270" alt="' + $name + '" style="display:block;width:100%;max-width:270px;height:auto;border:0;"><div style="font-family:Heebo,Arial,sans-serif;font-size:14px;line-height:1.3;font-weight:500;color:#171717;padding-top:8px;">' + $name + '</div><div style="font-family:Heebo,Arial,sans-serif;font-size:14px;font-weight:500;color:#171717;padding-top:4px;">' + $price + '</div></a></td>'
+}
+function Grid($cards) {
+  $h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">'
+  for ($i = 0; $i -lt $cards.Count; $i += 2) { $h += '<tr>' + $cards[$i] + $(if ($i + 1 -lt $cards.Count) { $cards[$i + 1] } else { '<td></td>' }) + '</tr>' }
+  return Sec ($h + '</table>') 24 0
+}
+function Tiers($rows, [int]$top = 24) {
+  # $rows: array of @(qty, price, note)
+  $h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#171717" style="background:#171717;border-collapse:collapse;">'
+  foreach ($r in $rows) {
+    $h += '<tr><td style="padding:16px 20px;border-bottom:1px solid #3A3A38;font-family:Heebo,Arial,sans-serif;font-size:18px;font-weight:500;color:#F4EEE1;">' + $r[0] + '</td><td align="left" style="padding:16px 20px;border-bottom:1px solid #3A3A38;font-family:Heebo,Arial,sans-serif;text-align:left;"><span style="font-size:30px;font-weight:900;color:#FFFFFF;">' + $r[1] + '</span>' + $(if ($r[2]) { '<div style="font-size:13px;color:#BDB7AA;">' + $r[2] + '</div>' } else { '' }) + '</td></tr>'
+  }
+  return Sec ($h + '</table>') $top 0
+}
+
+# --- Week 1 (Fri 1.1.2027): bundle deal launch ---
+$k = 'bundle_2027'
+$bar = '2 כובעים ב-₪249' + $star + '3 ב-₪319' + $star + 'משלוח חינם'
+$cards = @(
+  (PCard 22190 'Piece of God, אפור כהה עם קרעים' '₪149' $k 'w01'),
+  (PCard 22170 'כלום לא סתם, סגול' '₪149' $k 'w01'),
+  (PCard 21977 'Go A Head, שחור משופשף' '₪149' $k 'w01'),
+  (PCard 22201 'כובע, בייסבול שחור' '₪149' $k 'w01'),
+  (PCard 23763 'חולצה, שושן צחור' '₪149' $k 'w01'),
+  (PCard 23760 'חולצה, ורד מכלוא' '₪149' $k 'w01'))
+Save 'camp-w01-bundle' ((HeadC $k 'w01' $bar) + (Eyebrow 'מבצע כמות') + (H1 '2 כובעים ב-₪249') + (P 'פותחים את 2027 עם מבצע באתר: בוחרים כמה כובעים או חולצות מודפסות, אפשר לשלב ביניהם, והמחיר יורד לבד בסל. בלי קוד ובלי כוכביות.') + (Tiers @(@('פריט אחד', '₪149', ''), @('2 פריטים', '₪249', 'עם משלוח חינם'), @('3 פריטים', '₪319', 'יוצא ₪106 לפריט'))) + (Btn 'לבחור כובעים' (Utm $hats $k 'w01')) + (Grid $cards) + (Rows @(@('א׳', 'כובעים', 'כל הכובעים המוכנים ב-₪149 נכנסים למבצע', (Utm $hats $k 'w01')), @('ב׳', 'חולצות מודפסות', 'משתלבות עם הכובעים באותו מבצע', (Utm '/product-category/shirts/' $k 'w01')), @('ג׳', 'חולצות חלקות', '1 ב-₪119, 2 ב-₪219', (Utm '/product-category/shirts/' $k 'w01'))) 8) + (Trust @('<b>משלוח חינם</b> מ-₪249, כלומר כבר משני פריטים', '<b>איסוף עצמי</b> מהחנות, נחלת בנימין 13', ('שאלה על מידה או צבע? <a href="' + $wa + '" style="color:#171717;text-decoration:underline;font-weight:700;">כתבו לנו בוואטסאפ</a>'))) + (Small 'המבצע על כובעים מוכנים ב-₪149 ועל חולצות מודפסות. לא כולל עיצוב אישי ופריטים במחיר אחר, ולא מצטרף לקופונים.') + $end + $footer)
+
 # ---------- Local previews (preview\*.html, 600px, a sample product where Flashy's dynamic cart block goes) ----------
 $pv = Join-Path $root 'preview'
 New-Item -ItemType Directory -Force $pv | Out-Null
@@ -121,3 +158,4 @@ foreach ($n in 1..4) { Set-Content -Encoding UTF8 (Join-Path $pv "welcome$n.html
 
 
 
+Get-ChildItem (Join-Path $out 'camp-*.html') | ForEach-Object { Set-Content -Encoding UTF8 (Join-Path $pv $_.Name) (Wrap (Get-Content -Raw -Encoding UTF8 $_.FullName)) }
