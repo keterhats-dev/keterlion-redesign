@@ -57,30 +57,34 @@ function build(li,imgs){ if(imgs.length<2) return; var a=li.querySelector('a.woo
   imgs.slice(1,MAX).forEach(function(im){ var i=document.createElement('img'); i.src=im.thumbnail||im.src; if(im.srcset){ i.srcset=im.srcset; i.sizes=first.getAttribute('sizes')||'(max-width: 767px) 50vw, 300px'; } i.alt=im.alt||''; i.loading='lazy'; i.decoding='async'; tr.appendChild(i); });
   var n=tr.children.length, dots=document.createElement('div'); dots.className='klg-dots'; for(var k=0;k<n;k++) dots.appendChild(document.createElement('i')); w.appendChild(dots);
   var prev=document.createElement('span'), next=document.createElement('span'); prev.className='klg-nav klg-prev'; next.className='klg-nav klg-next'; prev.textContent='→'; next.textContent='←'; prev.setAttribute('role','button'); next.setAttribute('role','button'); prev.setAttribute('aria-label','לתמונה הקודמת'); next.setAttribute('aria-label','לתמונה הבאה'); w.appendChild(prev); w.appendChild(next);
-  /* 17.12.2026: the photos go round, also on an iPhone (the first try, a jump after the finger lifts, lost to Safari's bounce at the edge).
-     A copy of the last photo sits before the first, and a copy of the first after the last. A swipe past the last photo really slides
-     onto the copy of the first; once the scroll stops, it jumps without animation to the real first photo. Backwards the same. The arrows too */
-  var c0=tr.lastElementChild.cloneNode(true), c1=first.cloneNode(true);
-  [c0,c1].forEach(function(c){ c.removeAttribute('id'); c.alt=''; c.setAttribute('aria-hidden','true'); });
-  tr.insertBefore(c0,first); tr.appendChild(c1);
+  /* 21.12.2026: the photos go round without end, also on an iPhone. The strip holds the photos three times: a copy of the whole set
+     before the real one and another after it, so a swipe always has somewhere to go, however fast. Once the strip is at rest (no finger,
+     200ms without movement) it jumps, without animation and with snapping off for that moment (Safari snaps back otherwise), to the
+     same photo in the middle set. The arrows work the same way.
+     Before: 17.12, a jump after the finger lifted, lost to Safari's bounce at the edge; 21.12 morning, one copied photo on each side,
+     which on an iPhone left no room for the next swipe ("it goes back to the first, I want it to keep going") */
+  var pre=document.createDocumentFragment(), post=document.createDocumentFragment();
+  [].slice.call(tr.children).forEach(function(im){ [pre,post].forEach(function(fr){ var c=im.cloneNode(true); c.removeAttribute('id'); c.alt=''; c.setAttribute('aria-hidden','true'); c.loading='lazy'; fr.appendChild(c); }); });
+  tr.insertBefore(pre,first); tr.appendChild(post);
   var cur=0, touching=false, st=null;
   function W(){ return tr.getBoundingClientRect().width||tr.clientWidth||1; }
   function pos(){ return Math.round(Math.abs(tr.scrollLeft)/W()); }
-  function real(p){ return p<=0?n-1:(p>=n+1?0:p-1); }
+  function real(p){ return ((p-n)%n+n)%n; }
   function idx(){ return real(pos()); }
-  function go(p,smooth){ tr.scrollTo({left:(rtl?-1:1)*p*W(),behavior:smooth?'smooth':'auto'}); }
-  function to(i,smooth){ go((((i%n)+n)%n)+1,smooth); }
+  function go(p){ tr.scrollTo({left:(rtl?-1:1)*p*W(),behavior:'smooth'}); }
+  function jump(p){ var s=tr.style; s.scrollSnapType='none'; tr.scrollLeft=(rtl?-1:1)*p*W(); void tr.offsetWidth; requestAnimationFrame(function(){ s.scrollSnapType=''; }); }
+  function to(i){ jump(n+(((i%n)+n)%n)); }
   function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,k){ d.className=k===i?'on':''; }); }
-  function settle(){ st=null; if(touching) return; var p=pos(); if(p<=0||p>=n+1) go(real(p)+1,false); cur=real(p); sync(); }
-  function wait(){ clearTimeout(st); st=setTimeout(settle,150); }
+  function settle(){ st=null; if(touching) return; var p=pos(); cur=real(p); if(p<n||p>=2*n) jump(n+cur); sync(); }
+  function wait(){ clearTimeout(st); st=setTimeout(settle,200); }
   tr.addEventListener('scroll',function(){ requestAnimationFrame(sync); if(!touching) wait(); },{passive:true});
   tr.addEventListener('touchstart',function(){ touching=true; clearTimeout(st); },{passive:true});
   ['touchend','touchcancel'].forEach(function(t){ tr.addEventListener(t,function(){ touching=false; wait(); },{passive:true}); });
   /* the arrows slide; if the slide did not start (some browsers drop a smooth scroll on a snapping strip), it jumps instead */
-  [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); var p0=pos(), t=p0+(b===next?1:-1); go(t,true); setTimeout(function(){ if(pos()===p0) go(t,false); },450); }); });
-  if(window.ResizeObserver) new ResizeObserver(function(){ go(cur+1,false); }).observe(tr); else go(1,false);
+  [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); var p0=pos(), t=p0+(b===next?1:-1); go(t); setTimeout(function(){ if(pos()===p0) jump(t); wait(); },450); }); });
+  if(window.ResizeObserver) new ResizeObserver(function(){ jump(n+cur); }).observe(tr); else jump(n);
   sync();
-  if(hover){ li.addEventListener('mouseenter',function(){ if(idx()===0) to(1,false); }); li.addEventListener('mouseleave',function(){ to(0,false); }); }
+  if(hover){ li.addEventListener('mouseenter',function(){ if(idx()===0) to(1); }); li.addEventListener('mouseleave',function(){ to(0); }); }
 }
 function start(){ scan(); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(nd){ if(nd.nodeType===1&&(nd.matches('li.product')||nd.querySelector('li.product'))) scan(nd.parentNode||nd); }); }); }).observe(document.body,{childList:true,subtree:true}); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
