@@ -153,10 +153,10 @@ function kls_x_price() {
 }
 /** The extra embroidery's fonts (Hebrew ones for Hebrew, English ones for English) and threads, as in the mockup */
 function kls_x_fonts() {
-	return array( 'aharoni', 'frank', 'guttman', 'block2', 'college', 'oldenglish' );
+	return array_column( kls_fonts(), 'id' ); // all the tool's fonts (the owner, 22.12: 'not enough fonts and colors')
 }
 function kls_x_threads() {
-	return array( '2149', '2150', '2275', '2182', '2296' );
+	return array_column( kls_threads(), 'code' );
 }
 function kls_x_max() {
 	return 4;
@@ -341,6 +341,13 @@ function kls_book_stitched( $id, $thread ) {
 	return kls_media_url( 'kl-stitch-' . $id . '-' . ( $thread ? $thread : 'own' ) );
 }
 
+/** No stitched picture in this thread: the same design stitched in another thread, to recolour in the browser ('' if none) */
+function kls_book_stitched_other( $id ) {
+	global $wpdb;
+	$slug = $wpdb->get_var( $wpdb->prepare( "SELECT post_name FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_name LIKE %s ORDER BY ID LIMIT 1", $wpdb->esc_like( 'kl-stitch-' . $id . '-' ) . '%' ) );
+	return $slug ? kls_media_url( $slug ) : '';
+}
+
 /** The data both parts need, for the page's script */
 function kls_book_page_data( $p, $b ) {
 	$gal  = kls_gallery();
@@ -379,7 +386,8 @@ function kls_book_page_data( $p, $b ) {
 	return array(
 		'design'   => array( 'id' => $b['id'], 'name' => kls_design_name( $g ), 'm' => ! empty( $g['m'] ), 'mm' => $g['mm'] ?? null, 's' => $g['s'] ),
 		'thread'   => $t ? $t : null,
-		'stitched' => kls_book_stitched( $b['id'], $b['thread'] ),
+		'stitched' => $st = kls_book_stitched( $b['id'], $b['thread'] ),
+		'recolor'  => ( ! $st && $b['thread'] ) ? kls_book_stitched_other( $b['id'] ) : '', // the owner, 22.12: real stitches, not drawings
 		'shape'    => $b['shape'],
 		'shapes'   => array( 'dad' => 'Dad Cap', 'baseball' => 'בייסבול' ),
 		'maxF'     => array( 'dad' => kls_cap_model()['shapes']['dad']['sides']['front'], 'baseball' => kls_cap_model()['shapes']['baseball']['sides']['front'] ),
@@ -414,8 +422,8 @@ add_action( 'woocommerce_before_add_to_cart_button', function () {
 			<div class="klx-prev" id="klx-prev" aria-hidden="true"></div>
 			<div class="klx-lbl">איפה רוקמים?</div>
 			<div class="klx-seg" id="klx-place">
-				<button type="button" data-p="left" class="on">בצד<small>מול האריה</small></button>
-				<button type="button" data-p="back">מאחור<small>מעל הפתח</small></button>
+				<button type="button" data-p="left" class="on" aria-pressed="true">בצד<small>מול האריה</small></button>
+				<button type="button" data-p="back" aria-pressed="false">מאחור<small>מעל הפתח</small></button>
 			</div>
 			<div class="klx-lbl">מה רוקמים? <small id="klx-cnt">0/<?php echo (int) kls_x_max(); ?></small></div>
 			<input class="klx-txt" id="klx-txt" name="kls_x_text" maxlength="<?php echo (int) kls_x_max(); ?>" placeholder="למשל: א.ב או TLV" autocomplete="off">
@@ -517,11 +525,22 @@ function kls_x_describe( $x, $staff = false ) {
 
 add_filter( 'woocommerce_get_item_data', function ( $data, $line ) {
 	if ( ! empty( $line['kls_extra'] ) ) {
-		$data[] = array( 'key' => 'רקמה נוספת (+₪' . (int) kls_x_price() . ')', 'value' => esc_html( kls_x_describe( $line['kls_extra'] ) ) );
-		$data[] = array( 'key' => 'מוכן', 'value' => 'תוך 2 ימי עסקים' );
+		$x = $line['kls_extra'];
+		$f = kls_find( kls_fonts(), 'id', $x['font'] );
+		$t = kls_find( kls_threads(), 'code', $x['thread'] );
+		$data[] = array( 'key' => '+ רקמה נוספת', 'value' => '<b>"' . esc_html( $x['text'] ) . '"</b> · ' . ( 'back' === $x['place'] ? 'מאחור' : 'בצד' ) . ' · ' . esc_html( $f ? $f['name'] : '' ) . ' · חוט ' . esc_html( $t ? $t['name'] : '' ) . ' · ₪' . (int) kls_x_price() );
+		$data[] = array( 'key' => 'יוצא', 'value' => 'תוך 2 ימי עסקים' );
 	}
 	return $data;
 }, 10, 2 );
+
+/* the line's price in the cart shows the extra too: "₪149 + ₪39 רקמה" (the ₪39 itself is the fee below, so the bundle deal still sees ₪149 caps) */
+add_filter( 'woocommerce_cart_item_subtotal', function ( $html, $line ) {
+	if ( ! empty( $line['kls_extra'] ) ) {
+		$html .= '<small class="kls-x-sub" style="display:block;font-size:12px;color:#6B6B69;font-weight:400;white-space:nowrap">+ ₪' . (int) ( kls_x_price() * (int) $line['quantity'] ) . ' רקמה</small>';
+	}
+	return $html;
+}, 20, 2 );
 
 add_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {
 	if ( is_admin() && ! wp_doing_ajax() ) {
@@ -667,6 +686,7 @@ add_action( 'woocommerce_after_add_to_cart_form', function () {
 		}
 	}
 	echo '<link rel="stylesheet" href="' . esc_url( 'https://fonts.googleapis.com/css2?' . implode( '&', array_unique( $f ) ) . '&display=swap' ) . '">';
+	echo '<style>@font-face{font-family:"Stam Ashkenaz CLM";src:url(' . esc_url( add_query_arg( array( 'kls_font' => 'stam', 'ver' => KLS_VERSION ), home_url( '/' ) ) ) . ') format("truetype");font-display:swap}</style>';
 	if ( $d['thread'] || ! $d['design']['m'] ) {
 		echo '<section class="klb" id="klb" hidden><div class="klb-hd"><div class="klb-kick">אותה רקמה, כובע אחר</div>'
 			. '<h3>אהבתם את הרקמה? היא מגיעה גם בצבעים אחרים<i>.</i></h3>'
@@ -695,15 +715,17 @@ form.cart:has(.klx){flex-wrap:wrap!important}
 .klx-seg{display:flex;gap:8px}
 .klx-seg button,.klx-fonts button{flex:1;border:1px solid #DDD3BD;background:#fff;color:#171717;border-radius:4px;padding:8px 6px;cursor:pointer;line-height:1.15;font:inherit;text-transform:none;letter-spacing:0;min-height:0}
 .klx-seg button small{display:block;color:#6B6B69;font-size:12px}
-.klx-seg button.on,.klx-fonts button.on{border-color:#171717;box-shadow:inset 0 0 0 1px #171717;background:#fff;color:#171717}
+.klx-seg button.on{border-color:#171717;background:#171717;color:#fff}.klx-seg button.on small{color:#DDD3BD}.klx-seg button.on:before{content:"✓ ";font-weight:700}
+.klx-fonts button.on{border-color:#171717;box-shadow:inset 0 0 0 1px #171717;background:#fff;color:#171717;position:relative}.klx-fonts button.on:after{content:"✓";position:absolute;top:3px;left:5px;font-size:12px;font-weight:700;font-family:Heebo,sans-serif}
+.klx-fonts .klx-fmore{grid-column:1/-1;border-style:dashed;color:#171717;font-weight:500;padding:8px}
 .klx-txt{width:100%;border:1px solid #DDD3BD;border-radius:4px;padding:10px 12px;font-size:18px;font-weight:700;letter-spacing:2px;text-align:center;background:#fff;color:#171717}
 .klx-txt:focus{outline:2px solid #AE8E42;outline-offset:1px;border-color:#171717}
 .klx-fonts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.klx-fonts button span{display:block;font-size:20px;min-height:24px}.klx-fonts button small{color:#6B6B69;font-size:11px;font-family:Heebo,sans-serif}
+.klx-fonts button span{display:block;font-size:20px;min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:clip}.klx-fonts button small{color:#6B6B69;font-size:11px;font-family:Heebo,sans-serif}
 .klx-fonts button[disabled]{opacity:.35;cursor:not-allowed}
-.klx-threads{display:flex;gap:10px;flex-wrap:wrap}
+.klx-threads{display:flex;gap:9px;flex-wrap:wrap}
 .klx-threads button{width:30px;height:30px;border-radius:50%;border:1px solid #DDD3BD;cursor:pointer;padding:0;min-height:0}
-.klx-threads button.on{box-shadow:0 0 0 2px #fff,0 0 0 3px #171717}
+.klx-threads button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #171717}
 .klx-when{margin-top:12px;background:#F4EEE1;padding:8px 10px;font-size:13px}
 .klx-more{display:block;margin-top:10px;font-size:13px;color:#6B6B69;text-decoration:none;line-height:1.5}.klx-more b{color:#171717;font-weight:700;border-bottom:1px solid #171717;white-space:nowrap}
 .klb{border-top:1px solid #DDD3BD;padding:28px 0 30px;margin:24px 0 0;color:#171717;font-family:Heebo,sans-serif;direction:rtl;clear:both;width:100%}
@@ -763,12 +785,26 @@ function kls_book_js() {
   var X = D.x, xs = { on: false, place: 'left', text: '', font: '', thread: X && X.threads[0] ? X.threads[0].code : '' };
   function xFont() { return X.fonts.find(function (f) { return f.id === xs.font; }); }
   function xThread() { return X.threads.find(function (t) { return t.code === xs.thread; }); }
-  function fitFont() { // Hebrew letters: Hebrew fonts; English: English ones
+  var FMORE = false, FSHOW = 6;
+  function fontList() { // Hebrew letters: Hebrew fonts; English: English ones; nothing yet: Hebrew
     var he = /[\u0590-\u05FF]/.test(xs.text), en = /[A-Za-z]/.test(xs.text);
-    $('klx-fonts').querySelectorAll('button').forEach(function (b) { var f = X.fonts.find(function (q) { return q.id === b.dataset.f; }); b.disabled = (he && !f.he) || (en && !f.en); });
-    var f = xFont(); if (!f || (he && !f.he) || (en && !f.en)) { var ok = X.fonts.find(function (q) { return (!he || q.he) && (!en || q.en); }); if (ok) pickFont(ok.id); }
+    var l = X.fonts.filter(function (q) { return (he || !en ? q.he : true) && (en ? q.en : true); });
+    return l.length ? l : X.fonts.filter(function (q) { return he ? q.he : q.en; });
   }
-  function pickFont(id) { xs.font = id; $('klx-font-in').value = id; $('klx-fonts').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.f === id); }); drawX(); }
+  function renderFonts() { // each font shows the customer's own letters
+    var l = fontList(), sample = xs.text || (l[0] && !l[0].he ? 'AB' : 'אב'), i = l.findIndex(function (q) { return q.id === xs.font; });
+    if (i >= FSHOW) FMORE = true;
+    var shown = FMORE ? l : l.slice(0, FSHOW);
+    $('klx-fonts').innerHTML = shown.map(function (f) { return '<button type="button" data-f="' + f.id + '"' + (f.id === xs.font ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><span style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + esc(sample) + '</span><small>' + esc(f.name) + '</small></button>'; }).join('')
+      + (l.length > FSHOW ? '<button type="button" class="klx-fmore" id="klx-fmore">' + (FMORE ? 'פחות גופנים ▴' : 'עוד ' + (l.length - FSHOW) + ' גופנים ▾') + '</button>' : '');
+    $('klx-fonts').querySelectorAll('button[data-f]').forEach(function (b) { b.onclick = function () { pickFont(b.dataset.f); }; });
+    if ($('klx-fmore')) $('klx-fmore').onclick = function () { FMORE = !FMORE; renderFonts(); };
+  }
+  function fitFont() {
+    var l = fontList(); if (!l.some(function (q) { return q.id === xs.font; }) && l[0]) { xs.font = l[0].id; $('klx-font-in').value = xs.font; }
+    renderFonts(); drawX();
+  }
+  function pickFont(id) { xs.font = id; $('klx-font-in').value = id; renderFonts(); drawX(); }
   function drawX() {
     var G = X.places[xs.place], f = xFont(), t = xThread(); if (!G || !f || !t) return;
     var fs = X.h * G.k / 0.72, txt = xs.text || (/[A-Za-z]/.test(xs.text) ? 'AB' : '');
@@ -785,14 +821,13 @@ function kls_book_js() {
     try { $('klx-png').value = c.toDataURL('image/png'); } catch (e) { $('klx-png').value = ''; }
   }
   if (X && $('klx')) {
-    $('klx-fonts').innerHTML = X.fonts.map(function (f) { return '<button type="button" data-f="' + f.id + '"><span style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + (f.he ? 'אב' : 'AB') + '</span><small>' + esc(f.name) + '</small></button>'; }).join('');
     $('klx-threads').innerHTML = X.threads.map(function (t) { return '<button type="button" data-c="' + t.code + '" title="' + esc(t.name) + '" style="background:' + t.hex + '"></button>'; }).join('');
-    $('klx-fonts').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pickFont(b.dataset.f); }; });
+    // fonts: renderFonts()
     var pickThread = function (code) { xs.thread = code; $('klx-thread-in').value = code; $('klx-thr-name').textContent = xThread().name; $('klx-threads').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === code); }); drawX(); };
     $('klx-threads').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pickThread(b.dataset.c); }; });
-    $('klx-place').querySelectorAll('button').forEach(function (b) { b.onclick = function () { xs.place = b.dataset.p; $('klx-place-in').value = xs.place; $('klx-place').querySelectorAll('button').forEach(function (q) { q.classList.toggle('on', q === b); }); drawX(); }; });
+    $('klx-place').querySelectorAll('button').forEach(function (b) { b.onclick = function () { xs.place = b.dataset.p; $('klx-place-in').value = xs.place; $('klx-place').querySelectorAll('button').forEach(function (q) { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b ? 'true' : 'false'); }); drawX(); }; });
     $('klx-txt').addEventListener('input', function () { xs.text = this.value.trim(); $('klx-cnt').textContent = this.value.length + '/' + X.max; fitFont(); drawX(); });
-    pickFont(X.fonts[0].id); pickThread(xs.thread);
+    fitFont(); pickThread(D.thread && X.threads.some(function (t) { return t.code === D.thread.code; }) ? D.thread.code : xs.thread); // the thread of the cap's own embroidery first
     var form = $('klx').closest('form'), priceEl = document.querySelector('.elementor-widget-woocommerce-product-price .price, .summary .price'), price0 = priceEl ? priceEl.innerHTML : '';
     $('klx-on').addEventListener('change', function () {
       xs.on = this.checked; $('klx').querySelector('.klx-body').hidden = !xs.on; drawX();
@@ -823,7 +858,29 @@ function kls_book_js() {
   var caps = D.caps.filter(function (c) { return !thr || Math.abs(lum(c.hex) - lum(hex)) > 0.28; }); // the thread must show on the cap
   if (!caps.length) return;
   var shapes = ['dad', 'baseball'].filter(function (s) { return caps.some(function (c) { return c.shape === s; }); }), shape = shapes.indexOf(D.shape) >= 0 ? D.shape : shapes[0];
-  var stitched = D.stitched ? load(D.stitched).catch(function () { return null; }) : Promise.resolve(null);
+  // the same design stitched in another thread: keep its stitches' light and shade, in this thread's colour
+  function recolor(img, to) {
+    var c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+    var x = c.getContext('2d'); x.drawImage(img, 0, 0); var d = x.getImageData(0, 0, c.width, c.height), A = d.data, i, s = 0, n = 0;
+    var L = function (i) { return 0.299 * A[i] + 0.587 * A[i + 1] + 0.114 * A[i + 2]; };
+    for (i = 0; i < A.length; i += 4) if (A[i + 3] > 128) { s += L(i); n++; }
+    var m = Math.max(8, s / Math.max(1, n)), h = to.replace('#', ''), T = [0, 2, 4].map(function (k) { return parseInt(h.substr(k, 2), 16); });
+    for (i = 0; i < A.length; i += 4) { if (!A[i + 3]) continue; var f = Math.min(1.3, Math.max(0.45, L(i) / m)); for (var k = 0; k < 3; k++) A[i + k] = Math.min(255, T[k] * f + (f > 1 ? (f - 1) * 60 : 0)); }
+    x.putImageData(d, 0, 0); return c;
+  }
+  var stitched = D.stitched ? load(D.stitched).catch(function () { return null; })
+    : (D.recolor && thr ? load(D.recolor).then(function (i) { return recolor(i, hex); }).catch(function () { return null; }) : Promise.resolve(null));
+  // no stitched picture at all: the drawing gets satin stitches (fine slanted threads, a raised edge), so it reads as embroidery
+  function satin(art, w, h) {
+    var S = 2, W = Math.max(2, Math.round(w * S)), H = Math.max(2, Math.round(h * S)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'); x.drawImage(art, 0, 0, W, H);
+    var m = document.createElement('canvas'); m.width = W; m.height = H; var mx = m.getContext('2d'); mx.filter = 'blur(' + (1.6 * S) + 'px)'; mx.drawImage(c, 0, 0); var B = mx.getImageData(0, 0, W, H).data;
+    var d = x.getImageData(0, 0, W, H), A = d.data, P = 3.2 * S;
+    for (var y = 0; y < H; y++) for (var q = 0; q < W; q++) { var i = (y * W + q) * 4; if (!A[i + 3]) continue;
+      var t = ((q * 0.55 + y) % P) / P, st = 0.86 + 0.22 * Math.sin(t * Math.PI), edge = B[i + 3] / 255, f = st * (0.78 + 0.22 * edge);
+      for (var k = 0; k < 3; k++) A[i + k] = Math.max(0, Math.min(255, A[i + k] * f + (st - 0.86) * 70)); }
+    x.putImageData(d, 0, 0); return c;
+  }
   var svgArt = function () { var s = D.design.s.replace(/currentColor/g, hex); if (!/fill=/.test(s)) s = s.replace('<svg', '<svg fill="' + hex + '"'); return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)); };
   var vbOf = function () { var m = D.design.s.match(/viewBox="([^"]+)"/); return m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 30]; };
 
@@ -854,7 +911,7 @@ function kls_book_js() {
       c.wcm = Math.round(wcm * 10) / 10;
       var w = wcm * G.k * sc, h = hcm * G.k * sc, x = (G.cx - vb[0]) * sc - w / 2, y = (G.cy - vb[1]) * sc - h / 2;
       if (real) { try { embed(ctx, real, x, y, w, h); } catch (e) { ctx.drawImage(real, x, y, w, h); } return cv; }
-      return svgArt().then(function (art) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1.2; ctx.drawImage(art, x, y, w, h); ctx.restore(); return cv; });
+      return svgArt().then(function (art) { try { embed(ctx, satin(art, w, h), x, y, w, h); } catch (e) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1.2; ctx.drawImage(art, x, y, w, h); ctx.restore(); } return cv; });
     });
   }
   function fill() {
@@ -912,3 +969,25 @@ function kls_book_js() {
 })();
 JS;
 }
+
+/* The STaM font (Culmus, free for the web) for the product page: the plugin editor cannot add the .ttf file, so it is served from the copy inside the tool's page */
+add_action( 'init', function () {
+	if ( ! isset( $_GET['kls_font'] ) || 'stam' !== $_GET['kls_font'] ) { // phpcs:ignore
+		return;
+	}
+	$b64 = get_transient( 'kls_stam_' . KLS_VERSION );
+	if ( ! $b64 ) {
+		$src = (string) file_get_contents( KLS_DIR . 'includes/front.php' ); // phpcs:ignore
+		$b64 = preg_match( "/STAM_FONT = 'data:font\/ttf;base64,([A-Za-z0-9+\/=]+)'/", $src, $m ) ? $m[1] : '';
+		set_transient( 'kls_stam_' . KLS_VERSION, $b64, MONTH_IN_SECONDS );
+	}
+	if ( ! $b64 ) {
+		status_header( 404 );
+		exit;
+	}
+	header( 'Content-Type: font/ttf' );
+	header( 'Cache-Control: public, max-age=31536000, immutable' );
+	header( 'Access-Control-Allow-Origin: *' );
+	echo base64_decode( $b64 ); // phpcs:ignore
+	exit;
+}, 1 );
