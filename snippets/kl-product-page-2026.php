@@ -71,10 +71,11 @@ add_filter( 'woocommerce_short_description', function ( $html ) {
 	if ( ! $rows ) { return $html; }
 	$o = '<div class="kl-pp-desc">';
 	if ( $story ) { $o .= '<div class="kl-pp-h">הסיפור</div><p class="kl-pp-story">' . esc_html( implode( ' ', $story ) ) . '</p><div class="kl-pp-from">מתוך ספר הרקמות של כתרליון</div>'; }
-	$o .= '<div class="kl-pp-h">פרטים</div><dl class="kl-pp-dl">';
+	$o .= '<details class="kl-pp-acc"><summary class="kl-pp-h">פרטים</summary><dl class="kl-pp-dl">'; // the owner, 22.12: details fold open, so the offers sit higher
 	foreach ( $rows as $r ) { $o .= '<dt>' . esc_html( $r[0] ) . '</dt><dd>' . esc_html( $r[1] ) . '</dd>'; }
 	$o .= '</dl>';
 	if ( $notes ) { $o .= '<ul class="kl-pp-notes"><li>' . implode( '</li><li>', array_map( 'esc_html', $notes ) ) . '</li></ul>'; }
+	$o .= '</details>';
 	return $o . '</div>';
 }, 20 );
 
@@ -92,6 +93,7 @@ add_action( 'wp_head', function () {
 .kl-pp-dl{display:grid;grid-template-columns:110px 1fr;row-gap:7px;font-size:14px;margin:0}
 .kl-pp-dl dt{color:#6B6B69;font-weight:400}.kl-pp-dl dd{margin:0}
 .kl-pp-notes{list-style:none;padding:0;margin:10px 0 0;font-size:13px;color:#6B6B69}
+.kl-pp-acc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.kl-pp-acc>summary::-webkit-details-marker{display:none}.kl-pp-acc>summary:after{content:"+";font-size:22px;font-weight:300;line-height:1}.kl-pp-acc[open]>summary:after{content:"−"}.kl-pp-acc[open]{padding-bottom:6px}
 .kl-pp-sizes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .kl-pp-sizes button{min-width:48px;height:40px;border:1px solid #cfcfcf;border-radius:4px;background:#fff;color:#171717;font:500 14px Heebo,sans-serif;cursor:pointer;padding:0 10px}
 .kl-pp-sizes button.on{border-color:#171717;background:#171717;color:#fff}

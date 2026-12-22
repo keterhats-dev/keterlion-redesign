@@ -741,6 +741,8 @@ form.cart:has(.klx){flex-wrap:wrap!important}
 .klb-track::-webkit-scrollbar{display:none}
 .klb-card{flex:0 0 calc((100% - 80px)/5);scroll-snap-align:start;border:0;background:#fff;padding:0;text-align:right;cursor:pointer;color:#171717;font:inherit;min-height:0;text-transform:none;letter-spacing:0}
 @media (max-width:767px){.klb-card{flex-basis:62%}.klb h3{font-size:21px}.klb-arrows{display:none!important}}
+.klb.klb-sum{margin:6px 0 0;padding:18px 0 20px;border-bottom:1px solid #DDD3BD}.klb-sum .klb-hd{padding:0}.klb-sum h3{font-size:20px}.klb-sum .klb-hd p{font-size:14px;margin-bottom:10px}.klb-sum .klb-track{padding:0 0 4px;scroll-padding:0}.klb-sum .klb-card{flex-basis:calc((100% - 24px)/2.6)}
+@media (max-width:767px){.klb-sum .klb-card{flex-basis:44%}}
 .klb-card .im{aspect-ratio:1;background:#fff;overflow:hidden;display:block}
 .klb-card canvas,.klb-card img{width:100%;height:100%;object-fit:contain;display:block}
 .klb-card .nm{display:block;font-weight:500;margin-top:6px}
@@ -852,7 +854,11 @@ function kls_book_js() {
   var top = rel && (rel.closest('.e-con.e-parent') || rel.closest('.elementor-top-section') || rel);
   var hd = [].slice.call(document.querySelectorAll('h2,h3')).find(function (w) { return /אולי יעניין|מוצרים קשורים/.test(w.textContent); }); // the new product page (#48): the related heading sits in its own box beside the grid
   if (hd && rel) { while (hd.parentElement && !hd.parentElement.contains(rel)) hd = hd.parentElement; if (hd.contains(rel)) hd = null; }
-  if (hd && hd.parentNode) hd.parentNode.insertBefore(sec, hd); else if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector('.elementor-location-single, .product'); if (main) main.appendChild(sec); }
+  // the owner, 22.12: right under "add to cart" (after its ✓ shipping lines), the story and details after it
+  var atc = (document.querySelector("form.cart") || {}).closest ? document.querySelector("form.cart").closest(".elementor-widget, .summary") : null, aft = atc;
+  if (atc && atc.nextElementSibling && /משלוח|איסוף/.test(atc.nextElementSibling.textContent) && atc.nextElementSibling.textContent.length < 300) aft = atc.nextElementSibling;
+  if (aft && aft.parentNode) { aft.parentNode.insertBefore(sec, aft.nextSibling); sec.classList.add("klb-sum"); }
+  else if (hd && hd.parentNode) hd.parentNode.insertBefore(sec, hd); else if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector(".elementor-location-single, .product"); if (main) main.appendChild(sec); }
   var thr = D.thread, hex = thr ? thr.hex : '#ffffff';
   function lum(h) { h = h.replace('#', ''); var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
   var caps = D.caps.filter(function (c) { return !thr || Math.abs(lum(c.hex) - lum(hex)) > 0.28; }); // the thread must show on the cap
