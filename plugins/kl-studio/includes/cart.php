@@ -424,6 +424,11 @@ add_action( 'woocommerce_before_add_to_cart_button', function () {
 			<div class="klx-lbl">צבע חוט <small id="klx-thr-name"></small></div>
 			<div class="klx-threads" id="klx-threads"></div>
 			<div class="klx-when">כובע עם רקמה נוספת יוצא תוך 2 ימי עסקים</div>
+			<?php
+			$pv   = kls_book_preview_variant( $b );
+			$more = add_query_arg( array( 'kiosk' => '1', 'v' => $pv['id'], 'book' => $b['id'] . '-' . $b['thread'] ), home_url( '/studio/' ) );
+			?>
+			<a class="klx-more" href="<?php echo esc_url( $more ); ?>">רוצים יותר מזה? גם בצד וגם מאחור, לוגו או צבעים אחרים <b>לעיצוב אישי ←</b></a>
 			<input type="hidden" name="kls_x_place" id="klx-place-in" value="left">
 			<input type="hidden" name="kls_x_font" id="klx-font-in" value="">
 			<input type="hidden" name="kls_x_thread" id="klx-thread-in" value="">
@@ -472,6 +477,17 @@ add_filter( 'woocommerce_add_to_cart_validation', function ( $ok, $product_id ) 
 	if ( is_wp_error( $x ) ) {
 		wc_add_notice( $x->get_error_message(), 'error' );
 		return false;
+	}
+	if ( is_array( $x ) && WC()->cart ) { // one extra embroidery per cap: side OR back, never both (the owner, 22.12)
+		foreach ( WC()->cart->get_cart() as $line ) {
+			if ( ! empty( $line['kls_extra'] ) && (int) $line['product_id'] === (int) $product_id ) {
+				$b    = kls_book_for_product( wc_get_product( $product_id ) );
+				$pv   = $b ? kls_book_preview_variant( $b ) : null;
+				$more = $pv ? add_query_arg( array( 'kiosk' => '1', 'v' => $pv['id'], 'book' => $b['id'] . '-' . $b['thread'] ), home_url( '/studio/' ) ) : add_query_arg( 'kiosk', '1', home_url( '/studio/' ) );
+				wc_add_notice( 'הכובע הזה כבר בסל עם רקמה נוספת. בכל כובע אפשר רקמה נוספת אחת, בצד או מאחור. רוצים גם בצד וגם מאחור, או עוד דברים? <a href="' . esc_url( $more ) . '">עצבו אותו בעיצוב אישי</a>', 'error' );
+				return false;
+			}
+		}
 	}
 	return $ok;
 }, 10, 2 );
@@ -689,6 +705,7 @@ form.cart:has(.klx){flex-wrap:wrap!important}
 .klx-threads button{width:30px;height:30px;border-radius:50%;border:1px solid #DDD3BD;cursor:pointer;padding:0;min-height:0}
 .klx-threads button.on{box-shadow:0 0 0 2px #fff,0 0 0 3px #171717}
 .klx-when{margin-top:12px;background:#F4EEE1;padding:8px 10px;font-size:13px}
+.klx-more{display:block;margin-top:10px;font-size:13px;color:#6B6B69;text-decoration:none;line-height:1.5}.klx-more b{color:#171717;font-weight:700;border-bottom:1px solid #171717;white-space:nowrap}
 .klb{border-top:1px solid #DDD3BD;padding:28px 0 30px;margin:24px 0 0;color:#171717;font-family:Heebo,sans-serif;direction:rtl;clear:both;width:100%}
 .klb-hd{padding:0 16px}
 .klb-kick{display:flex;align-items:center;gap:8px;color:#6B6B69;font-size:13px;font-weight:500}.klb-kick:before{content:"";width:18px;height:2px;background:#AE8E42}
