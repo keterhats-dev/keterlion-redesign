@@ -6,13 +6,14 @@
 <li class="product type-product post-20660"><a href="#p20660" class="woocommerce-LoopProduct-link"><img src="https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-300x300.jpg" srcset="https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660.jpg 1103w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-300x300.jpg 300w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-1024x1024.jpg 1024w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-150x150.jpg 150w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-768x768.jpg 768w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-600x600.jpg 600w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-20660-100x100.jpg 100w" sizes="(max-width: 767px) 50vw, 300px" alt=""><h2>20660</h2></a></li>
 <li class="product type-product post-19885"><a href="#p19885" class="woocommerce-LoopProduct-link"><img src="https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-300x300.jpg" srcset="https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885.jpg 1200w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-300x300.jpg 300w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-1024x1024.jpg 1024w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-150x150.jpg 150w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-768x768.jpg 768w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-600x600.jpg 600w, https://keterlion.com/wp-content/uploads/2026/11/kl-card-19885-100x100.jpg 100w" sizes="(max-width: 767px) 50vw, 300px" alt=""><h2>19885</h2></a></li>
 <li class="product type-product post-14327"><a href="#p14327" class="woocommerce-LoopProduct-link"><img src="https://keterlion.com/wp-content/uploads/2023/06/IMG_5819-300x300.jpg" srcset="https://keterlion.com/wp-content/uploads/2023/06/IMG_5819.jpg 1206w, https://keterlion.com/wp-content/uploads/2023/06/IMG_5819-229x300.jpg 229w, https://keterlion.com/wp-content/uploads/2023/06/IMG_5819-781x1024.jpg 781w, https://keterlion.com/wp-content/uploads/2023/06/IMG_5819-768x1007.jpg 768w, https://keterlion.com/wp-content/uploads/2023/06/IMG_5819-1172x1536.jpg 1172w, https://keterlion.com/wp-content/uploads/2023/06/IMG_5819-600x787.jpg 600w" sizes="(max-width: 767px) 50vw, 300px" alt=""><h2>14327</h2></a></li>
-</ul>
+</ul><div class="kl-spacer" style="height:2400px"></div>
 <style>
 /* KL product card gallery (29.10): hover shows the next photo; swipe, arrows and dots move between photos without opening the product */
 .klg{position:relative;grid-column:1 / -1;margin:0 0 14px}
-.klg-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;aspect-ratio:4 / 5;background:#fff}
-.klg-track::-webkit-scrollbar{display:none}
-html body ul.products li.product .klg-track img{flex:0 0 100%;width:100% !important;height:100% !important;max-width:none !important;aspect-ratio:auto !important;object-fit:contain;scroll-snap-align:start;scroll-snap-stop:always;margin:0 !important;border:0 !important;background:#fff !important}
+.klg-track{position:relative;overflow:hidden;touch-action:pan-y;aspect-ratio:4 / 5;background:#fff}
+.klg-rail{position:absolute;top:0;right:0;bottom:0;left:0;display:flex}
+.klg-rail.anim{transition:transform .3s cubic-bezier(.22,.8,.3,1)}
+html body ul.products li.product .klg-track img{flex:0 0 100%;width:100% !important;height:100% !important;max-width:none !important;aspect-ratio:auto !important;object-fit:contain;margin:0 !important;border:0 !important;background:#fff !important}
 .klg-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .klg-dots i{width:6px;height:6px;border-radius:50%;background:#DDD3BD;transition:background-color .15s}
 .klg-dots i.on{background:#171717}
@@ -40,34 +41,42 @@ function build(li,imgs){ if(imgs.length<2) return; var a=li.querySelector('a.woo
   imgs.slice(1,MAX).forEach(function(im){ var i=document.createElement('img'); i.src=im.thumbnail||im.src; if(im.srcset){ i.srcset=im.srcset; i.sizes=first.getAttribute('sizes')||'(max-width: 767px) 50vw, 300px'; } i.alt=im.alt||''; i.loading='lazy'; i.decoding='async'; tr.appendChild(i); });
   var n=tr.children.length, dots=document.createElement('div'); dots.className='klg-dots'; for(var k=0;k<n;k++) dots.appendChild(document.createElement('i')); w.appendChild(dots);
   var prev=document.createElement('span'), next=document.createElement('span'); prev.className='klg-nav klg-prev'; next.className='klg-nav klg-next'; prev.textContent='→'; next.textContent='←'; prev.setAttribute('role','button'); next.setAttribute('role','button'); prev.setAttribute('aria-label','לתמונה הקודמת'); next.setAttribute('aria-label','לתמונה הבאה'); w.appendChild(prev); w.appendChild(next);
-  /* 21.12.2026: the photos go round without end, also on an iPhone. The strip holds the photos three times: a copy of the whole set
-     before the real one and another after it, so a swipe always has somewhere to go, however fast. Once the strip is at rest (no finger,
-     200ms without movement) it jumps, without animation and with snapping off for that moment (Safari snaps back otherwise), to the
-     same photo in the middle set. The arrows work the same way.
-     Before: 17.12, a jump after the finger lifted, lost to Safari's bounce at the edge; 21.12 morning, one copied photo on each side,
-     which on an iPhone left no room for the next swipe ("it goes back to the first, I want it to keep going") */
-  var pre=document.createDocumentFragment(), post=document.createDocumentFragment();
-  [].slice.call(tr.children).forEach(function(im){ [pre,post].forEach(function(fr){ var c=im.cloneNode(true); c.removeAttribute('id'); c.alt=''; c.setAttribute('aria-hidden','true'); c.loading='lazy'; fr.appendChild(c); }); });
-  tr.insertBefore(pre,first); tr.appendChild(post);
-  var cur=0, touching=false, st=null;
-  function W(){ return tr.getBoundingClientRect().width||tr.clientWidth||1; }
-  function pos(){ return Math.round(Math.abs(tr.scrollLeft)/W()); }
-  function real(p){ return ((p-n)%n+n)%n; }
-  function idx(){ return real(pos()); }
-  function go(p){ tr.scrollTo({left:(rtl?-1:1)*p*W(),behavior:'smooth'}); }
-  function jump(p){ var s=tr.style; s.scrollSnapType='none'; tr.scrollLeft=(rtl?-1:1)*p*W(); void tr.offsetWidth; requestAnimationFrame(function(){ s.scrollSnapType=''; }); }
-  function to(i){ jump(n+(((i%n)+n)%n)); }
-  function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,k){ d.className=k===i?'on':''; }); }
-  function settle(){ st=null; if(touching) return; var p=pos(); cur=real(p); if(p<n||p>=2*n) jump(n+cur); sync(); }
-  function wait(){ clearTimeout(st); st=setTimeout(settle,200); }
-  tr.addEventListener('scroll',function(){ requestAnimationFrame(sync); if(!touching) wait(); },{passive:true});
-  tr.addEventListener('touchstart',function(){ touching=true; clearTimeout(st); },{passive:true});
-  ['touchend','touchcancel'].forEach(function(t){ tr.addEventListener(t,function(){ touching=false; wait(); },{passive:true}); });
-  /* the arrows slide; if the slide did not start (some browsers drop a smooth scroll on a snapping strip), it jumps instead */
-  [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); var p0=pos(), t=p0+(b===next?1:-1); go(t); setTimeout(function(){ if(pos()===p0) jump(t); wait(); },450); }); });
-  if(window.ResizeObserver) new ResizeObserver(function(){ jump(n+cur); }).observe(tr); else jump(n);
-  sync();
-  if(hover){ li.addEventListener('mouseenter',function(){ if(idx()===0) to(1); }); li.addEventListener('mouseleave',function(){ to(0); }); }
+  /* 21.12.2026 (4): an endless gallery that does not depend on the browser's scrolling. On an iPhone, Safari ignored every silent jump
+     of the scroll position, so the loop stopped after one or two rounds (17.12 and 21.12, three tries). Now the photos sit on a rail inside
+     the frame, and the swipe moves the rail itself (transform), like the familiar carousels. A copy of the last photo sits before the first
+     and a copy of the first after the last; after sliding onto a copy, the rail is put back on the real photo at once, without animation.
+     Vertical swipes scroll the page as usual (touch-action: pan-y); a sideways swipe does not open the product. Arrows, hover and a
+     sideways trackpad swipe on the computer use the same steps */
+  var rail=document.createElement('div'); rail.className='klg-rail'; while(tr.firstChild) rail.appendChild(tr.firstChild); tr.appendChild(rail);
+  var c0=rail.lastElementChild.cloneNode(true), c1=rail.firstElementChild.cloneNode(true);
+  [c0,c1].forEach(function(c){ c.removeAttribute('id'); c.alt=''; c.setAttribute('aria-hidden','true'); c.loading='lazy'; });
+  rail.insertBefore(c0,rail.firstChild); rail.appendChild(c1);
+  var k=1, sgn=rtl?1:-1, warm=false, drag=0;
+  function W(){ return tr.clientWidth||0; }
+  function real(p){ return p<=0?n-1:(p>=n+1?0:p-1); }
+  function idx(){ return real(k); }
+  function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,j){ d.className=j===i?'on':''; }); }
+  function place(dx,anim){ rail.classList.toggle('anim',!!anim); var w=W(); rail.style.transform=w?'translateX('+(sgn*k*w+(dx||0))+'px)':'translateX('+(sgn*k*100)+'%)'; }
+  function norm(){ if(k<=0||k>=n+1){ k=real(k)+1; place(0,false); void rail.offsetWidth; } }
+  function heat(){ if(warm) return; warm=true; [].forEach.call(rail.children,function(im){ im.loading='eager'; }); }
+  function step(d){ heat(); norm(); k+=d; place(0,true); sync(); }
+  function to(i){ k=i+1; place(0,false); sync(); }
+  rail.addEventListener('transitionend',function(e){ if(e.target!==rail) return; rail.classList.remove('anim'); norm(); });
+  var sx=0, sy=0, dx=0, mode=0, t0=0, down=false;
+  tr.addEventListener('touchstart',function(e){ if(e.touches.length!==1){ down=false; return; } heat(); var t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; mode=0; down=true; t0=Date.now(); },{passive:true});
+  tr.addEventListener('touchmove',function(e){ if(!down) return; var t=e.touches[0], mx=t.clientX-sx, my=t.clientY-sy;
+    if(!mode){ if(Math.abs(mx)<8&&Math.abs(my)<8) return; mode=Math.abs(mx)>Math.abs(my)?1:2; if(mode===1) norm(); }
+    if(mode!==1) return; if(e.cancelable) e.preventDefault(); dx=mx; place(dx,false); },{passive:false});
+  function end(){ if(!down) return; down=false; if(mode!==1) return; drag=Date.now();
+    var d=0; if(Math.abs(dx)>(W()||300)*0.18||(Math.abs(dx)>24&&drag-t0<280)) d=(dx>0?1:-1)*sgn;
+    k+=d; place(0,true); sync(); }
+  tr.addEventListener('touchend',end); tr.addEventListener('touchcancel',end);
+  li.addEventListener('click',function(e){ if(Date.now()-drag<400){ e.preventDefault(); e.stopPropagation(); } },true);
+  [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); step(b===next?1:-1); }); });
+  var we=0; tr.addEventListener('wheel',function(e){ if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return; e.preventDefault(); var now=Date.now(), gap=now-we; we=now; if(gap<250) return; step((e.deltaX>0?1:-1)*(rtl?-1:1)); },{passive:false});
+  if(window.ResizeObserver) new ResizeObserver(function(){ place(0,false); }).observe(tr); else window.addEventListener('resize',function(){ place(0,false); });
+  place(0,false); sync();
+  if(hover){ li.addEventListener('mouseenter',function(){ heat(); if(idx()===0) to(1); }); li.addEventListener('mouseleave',function(){ to(0); }); }
 }
 function start(){ scan(); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(nd){ if(nd.nodeType===1&&(nd.matches('li.product')||nd.querySelector('li.product'))) scan(nd.parentNode||nd); }); }); }).observe(document.body,{childList:true,subtree:true}); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
