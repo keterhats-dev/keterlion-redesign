@@ -121,6 +121,7 @@ function kls_checkout_promise() {
 			$any   = true;
 			$shirt = $shirt || kls_is_shirt( $line['kls']['design'] );
 		}
+		$any = $any || ! empty( $line['kls_extra'] ); // 22.12: a ready cap with the extra embroidery
 	}
 	if ( ! $any ) {
 		return;
@@ -131,3 +132,716 @@ function kls_checkout_promise() {
 }
 add_action( 'woocommerce_review_order_before_payment', 'kls_checkout_promise' );
 add_action( 'woocommerce_before_cart_totals', 'kls_checkout_promise' );
+
+/* ======================================================================================================================
+ * Ready caps from the embroidery book (22.12.2026, the owner approved mockups/product-addons: "כן, לבנות").
+ * On the page of a ready cap whose embroidery is from the book:
+ *  1. a small embroidery of the customer's own, up to 4 letters, on the side without the lion or at the back, +₪39
+ *     ("מקום אחד או צד או גב", ready in 2 business days). A fee per line, so the cap keeps its ₪149 and stays in the
+ *     quantity deal (snippet kl-bundle-deal counts lines at ₪149).
+ *  2. "the same embroidery on another cap": the design's real stitched picture on the plain photos of the studio's caps,
+ *     drawn in the browser like the 10 published caps (mockups/embroidery-products); a tap adds that cap to the cart as a
+ *     studio design (the book design on the front, ₪149), or opens the tool with it (/studio/?v=<cap>&book=<design>-<thread>).
+ * Which design a product has: its _kls_book meta ("88437-2149", "88437-2149-dad", or "0" for none), else read from its name.
+ * The code lives here because the plugin editor (how the plugin is updated) can't add new files.
+ * ====================================================================================================================== */
+
+define( 'KLS_LION', '88443' ); // the lion on the side of every ready cap: not a design to match
+
+function kls_x_price() {
+	return (float) apply_filters( 'kls_extra_price', 39 );
+}
+/** The extra embroidery's fonts (Hebrew ones for Hebrew, English ones for English) and threads, as in the mockup */
+function kls_x_fonts() {
+	return array( 'aharoni', 'frank', 'guttman', 'block2', 'college', 'oldenglish' );
+}
+function kls_x_threads() {
+	return array( '2149', '2150', '2275', '2182', '2296' );
+}
+function kls_x_max() {
+	return 4;
+}
+/** Letter height of the extra embroidery, cm */
+function kls_x_h() {
+	return 1.5;
+}
+function kls_x_places() {
+	return array( 'left' => 'בצד, מול האריה', 'back' => 'מאחור, מעל הפתח' );
+}
+
+function kls_book_norm( $s ) {
+	$s = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $s ) : strtolower( (string) $s );
+	$s = preg_replace( '/[\.\,\!\?\:\;\(\)\"\'׳״\-–_\/]+/u', ' ', $s );
+	return trim( preg_replace( '/\s+/u', ' ', $s ) );
+}
+
+/** Thread by the word after "רקמה" in the name ("עם רקמה לבנה") */
+function kls_book_thread_words() {
+	return array( 'לבנ' => '2149', 'לבן' => '2149', 'שחור' => '2150', 'בז' => '2275', 'שמנת' => '2275', 'נייבי' => '2073', 'כחול' => '2073', 'חומ' => '2135', 'חום' => '2135', 'אדומ' => '2182', 'ורוד' => '2166', 'ירוק' => '2242', 'צהוב' => '2005', 'כתומ' => '2050', 'סגול' => '2084', 'אפור' => '2296', 'כסופ' => '2296' );
+}
+
+/**
+ * The book design of a ready cap: [ id, thread ('' if unknown), shape, v (the studio cap of its colour, 0 if none), from ('meta'|'name') ], or null.
+ */
+function kls_book_for_product( $product ) {
+	static $cache = array();
+	$p = $product instanceof WC_Product ? $product : wc_get_product( $product );
+	if ( ! $p || $p->is_type( 'variation' ) ) {
+		return null;
+	}
+	$pid = $p->get_id();
+	if ( array_key_exists( $pid, $cache ) ) {
+		return $cache[ $pid ];
+	}
+	$cache[ $pid ] = null;
+	if ( $pid === (int) kls_settings()['product_id'] ) {
+		return null;
+	}
+	$meta = trim( (string) $p->get_meta( '_kls_book' ) );
+	if ( '0' === $meta ) {
+		return null;
+	}
+	$name  = $p->get_name();
+	$shape = preg_match( '/dad\s*cap/i', $name ) ? 'dad' : ( preg_match( '/בייסבול|baseball/iu', $name ) ? 'baseball' : '' );
+	$gal   = kls_gallery();
+	$id    = '';
+	$thr   = '';
+	$from  = 'name';
+	if ( preg_match( '/^(\d+)(?:-(\d{4}))?(?:-(dad|baseball))?$/', $meta, $m ) && isset( $gal[ $m[1] ] ) ) {
+		$id    = $m[1];
+		$thr   = $m[2] ?? '';
+		$shape = ! empty( $m[3] ) ? $m[3] : $shape;
+		$from  = 'meta';
+	}
+	if ( ! $id ) { // the longest book name that is a whole phrase of the product's name
+		$hay = ' ' . kls_book_norm( $name ) . ' ';
+		$len = 0;
+		foreach ( $gal as $gid => $g ) {
+			if ( KLS_LION === (string) $gid ) {
+				continue;
+			}
+			foreach ( preg_split( '/\s+-\s+/u', (string) $g['n'] ) as $part ) {
+				$n = kls_book_norm( preg_replace( '/\s*\d+(\.\d+)?\s*cm$/i', '', $part ) );
+				$l = function_exists( 'mb_strlen' ) ? mb_strlen( $n ) : strlen( $n );
+				if ( $l >= 2 && ! in_array( $n, array( 'כובע', 'כובע אבא', 'cap', 'dad cap', 'בייסבול', 'baseball', 'כתרליון', 'keterlion', 'רקמה', 'דגם' ), true ) && $l > $len && false !== strpos( $hay, ' ' . $n . ' ' ) ) {
+					$id  = (string) $gid;
+					$len = $l;
+				}
+			}
+		}
+	}
+	if ( ! $id || ! $shape ) {
+		return null;
+	}
+	if ( ! $thr && empty( $gal[ $id ]['m'] ) ) {
+		$thr = ''; // a design in its own colours
+	} elseif ( ! $thr && preg_match( '/רקמה\s+(?:בצבע\s+|בגוון\s+|בגווני\s+)?(?:ב)?([\p{Hebrew}׳\']+)/u', $name, $m ) ) {
+		foreach ( kls_book_thread_words() as $w => $code ) {
+			if ( 0 === strpos( $m[1], $w ) ) {
+				$thr = $code;
+				break;
+			}
+		}
+	}
+	$vid = 0;
+	if ( preg_match( '/(?:בצבע|בגוון|בגווני)\s+(.+?)(?:\s+עם\s|,|$)/u', $name, $m ) ) {
+		$c   = kls_book_norm( $m[1] );
+		$len = 0;
+		foreach ( kls_variants() as $v ) {
+			$vn = kls_book_norm( $v['name'] );
+			$l  = strlen( $vn );
+			if ( $v['shape'] === $shape && '' !== $vn && 0 === strpos( $c, $vn ) && $l > $len ) {
+				$vid = $v['id'];
+				$len = $l;
+			}
+		}
+	}
+	if ( ! $thr && ! empty( $gal[ $id ]['m'] ) ) { // the name doesn't say: white on a dark cap, black on a light one (check in WooCommerce → כובעים מספר הרקמות)
+		$hex  = $vid ? ltrim( kls_variants()[ $vid ]['hex'], '#' ) : '222222';
+		$lum  = ( 0.2126 * hexdec( substr( $hex, 0, 2 ) ) + 0.7152 * hexdec( substr( $hex, 2, 2 ) ) + 0.0722 * hexdec( substr( $hex, 4, 2 ) ) ) / 255;
+		$thr  = $lum < 0.55 ? '2149' : '2150';
+		$from = 'meta' === $from ? 'meta' : 'guess';
+	}
+	return $cache[ $pid ] = array( 'id' => $id, 'thread' => $thr, 'shape' => $shape, 'v' => $vid, 'from' => $from );
+}
+
+/** A studio cap to draw the extra embroidery on: the product's colour, else the first of its shape */
+function kls_book_preview_variant( $b ) {
+	$vs = kls_variants();
+	if ( $b['v'] && isset( $vs[ $b['v'] ] ) ) {
+		return $vs[ $b['v'] ];
+	}
+	foreach ( $vs as $v ) {
+		if ( $v['shape'] === $b['shape'] ) {
+			return $v;
+		}
+	}
+	return null;
+}
+
+/** Where a side sits in a cap's photo (the studio's 1024px frame): the crop, the area's centre and px per cm */
+function kls_book_geo( $v, $side ) {
+	$sd = kls_cap_model()['shapes'][ $v['shape'] ]['sides'][ $side ];
+	$c  = 'front' === $side ? $v['front'] : ( $v['c'][ $side ] ?? array( $sd['cx'], $sd['cy'] ) );
+	return array(
+		'img'  => $v['img'][ $side ],
+		'vb'   => array_map( 'floatval', $v['vb'][ $side ] ?? $sd['vb'] ),
+		'cx'   => 512 + (float) $c[0],
+		'cy'   => 512 + (float) $c[1],
+		'k'    => (float) ( $v['ppcm'][ $side ] ?? $sd['ppcm'] ),
+		'maxW' => (float) $sd['maxW'],
+		'maxH' => (float) $sd['maxH'],
+	);
+}
+
+/** The stitched picture of a book design in a thread: media "kl-stitch-<design>-<thread>" (uploaded from mockups/embroidery-products/zk) */
+function kls_book_stitched( $id, $thread ) {
+	return kls_media_url( 'kl-stitch-' . $id . '-' . ( $thread ? $thread : 'own' ) );
+}
+
+/** The data both parts need, for the page's script */
+function kls_book_page_data( $p, $b ) {
+	$gal  = kls_gallery();
+	$g    = $gal[ $b['id'] ];
+	$s    = kls_settings();
+	$pv   = kls_book_preview_variant( $b );
+	$caps = array();
+	foreach ( kls_variants() as $v ) {
+		if ( ! $v['stock'] || (int) $v['id'] === (int) $b['v'] ) {
+			continue;
+		}
+		$caps[] = array(
+			'id'    => $v['id'],
+			'shape' => $v['shape'],
+			'name'  => $v['name'],
+			'hex'   => $v['hex'],
+			'price' => $v['price'] + (float) $s['type_price']['gallery'],
+			'geo'   => kls_book_geo( $v, 'front' ),
+		);
+	}
+	$fonts = array();
+	foreach ( kls_x_fonts() as $fid ) {
+		$f = kls_find( kls_fonts(), 'id', $fid );
+		if ( $f ) {
+			$fonts[] = array( 'id' => $f['id'], 'name' => $f['name'], 'css' => $f['css'], 'w' => $f['w'], 'he' => ! empty( $f['he'] ), 'en' => ! empty( $f['en'] ) );
+		}
+	}
+	$threads = array();
+	foreach ( kls_x_threads() as $code ) {
+		$t = kls_find( kls_threads(), 'code', $code );
+		if ( $t ) {
+			$threads[] = $t;
+		}
+	}
+	$t = $b['thread'] ? kls_find( kls_threads(), 'code', $b['thread'] ) : null;
+	return array(
+		'design'   => array( 'id' => $b['id'], 'name' => kls_design_name( $g ), 'm' => ! empty( $g['m'] ), 'mm' => $g['mm'] ?? null, 's' => $g['s'] ),
+		'thread'   => $t ? $t : null,
+		'stitched' => kls_book_stitched( $b['id'], $b['thread'] ),
+		'shape'    => $b['shape'],
+		'shapes'   => array( 'dad' => 'Dad Cap', 'baseball' => 'בייסבול' ),
+		'maxF'     => array( 'dad' => kls_cap_model()['shapes']['dad']['sides']['front'], 'baseball' => kls_cap_model()['shapes']['baseball']['sides']['front'] ),
+		'caps'     => $caps,
+		'x'        => $pv ? array(
+			'price'   => kls_x_price(),
+			'max'     => kls_x_max(),
+			'h'       => kls_x_h(),
+			'places'  => array( 'left' => kls_book_geo( $pv, 'left' ), 'back' => kls_book_geo( $pv, 'back' ) ),
+			'fonts'   => $fonts,
+			'threads' => $threads,
+		) : null,
+		'ajax'     => WC_AJAX::get_endpoint( 'kls_add_to_cart' ),
+		'nonce'    => wp_create_nonce( 'kls' ),
+		'studio'   => add_query_arg( 'kiosk', '1', home_url( '/studio/' ) ), // the tool itself, not the landing
+		'cart'     => wc_get_cart_url(),
+	);
+}
+
+/* ---------- 1. the extra embroidery: the block in the add-to-cart form ---------- */
+add_action( 'woocommerce_before_add_to_cart_button', function () {
+	global $product;
+	$b = $product ? kls_book_for_product( $product ) : null;
+	if ( ! $b || ! kls_book_preview_variant( $b ) ) {
+		return;
+	}
+	$price = wc_price( kls_x_price(), array( 'decimals' => 0 ) );
+	?>
+	<div class="klx" id="klx">
+		<label class="klx-on"><input type="checkbox" name="kls_x" value="1" id="klx-on"><span class="klx-h"><b>להוסיף רקמה קטנה משלכם</b><small>ראשי תיבות, שם או מילה, עד <?php echo (int) kls_x_max(); ?> אותיות</small></span><span class="klx-plus">+<?php echo wp_kses_post( $price ); ?></span></label>
+		<div class="klx-body" hidden>
+			<div class="klx-prev" id="klx-prev" aria-hidden="true"></div>
+			<div class="klx-lbl">איפה רוקמים?</div>
+			<div class="klx-seg" id="klx-place">
+				<button type="button" data-p="left" class="on">בצד<small>מול האריה</small></button>
+				<button type="button" data-p="back">מאחור<small>מעל הפתח</small></button>
+			</div>
+			<div class="klx-lbl">מה רוקמים? <small id="klx-cnt">0/<?php echo (int) kls_x_max(); ?></small></div>
+			<input class="klx-txt" id="klx-txt" name="kls_x_text" maxlength="<?php echo (int) kls_x_max(); ?>" placeholder="למשל: א.ב או TLV" autocomplete="off">
+			<div class="klx-lbl">גופן</div>
+			<div class="klx-fonts" id="klx-fonts"></div>
+			<div class="klx-lbl">צבע חוט <small id="klx-thr-name"></small></div>
+			<div class="klx-threads" id="klx-threads"></div>
+			<div class="klx-when">כובע עם רקמה נוספת יוצא תוך 2 ימי עסקים</div>
+			<input type="hidden" name="kls_x_place" id="klx-place-in" value="left">
+			<input type="hidden" name="kls_x_font" id="klx-font-in" value="">
+			<input type="hidden" name="kls_x_thread" id="klx-thread-in" value="">
+			<input type="hidden" name="kls_x_png" id="klx-png" value="">
+		</div>
+	</div>
+	<?php
+} );
+
+/** The extra embroidery as posted, checked: [ place, text, font, thread ] or WP_Error, or null when not asked for */
+function kls_x_from_post( $product_id ) {
+	if ( empty( $_POST['kls_x'] ) ) { // phpcs:ignore
+		return null;
+	}
+	if ( ! kls_book_for_product( $product_id ) ) {
+		return new WP_Error( 'kls', 'אי אפשר להוסיף רקמה לכובע הזה.' );
+	}
+	$text  = kls_clean_text( $_POST['kls_x_text'] ?? '' ); // phpcs:ignore
+	$place = kls_str( wp_unslash( $_POST['kls_x_place'] ?? '' ) ); // phpcs:ignore
+	$font  = kls_str( wp_unslash( $_POST['kls_x_font'] ?? '' ) ); // phpcs:ignore
+	$thr   = kls_str( wp_unslash( $_POST['kls_x_thread'] ?? '' ) ); // phpcs:ignore
+	$len   = function_exists( 'mb_strlen' ) ? mb_strlen( $text ) : strlen( $text );
+	if ( '' === $text ) {
+		return new WP_Error( 'kls', 'כתבו מה לרקום, או בטלו את הרקמה הנוספת.' );
+	}
+	if ( $len > kls_x_max() ) {
+		return new WP_Error( 'kls', sprintf( 'ברקמה הנוספת עד %d אותיות. לטקסט ארוך יותר יש את העיצוב האישי.', kls_x_max() ) );
+	}
+	$f = in_array( $font, kls_x_fonts(), true ) ? kls_find( kls_fonts(), 'id', $font ) : null;
+	if ( ! isset( kls_x_places()[ $place ] ) || ! $f || ! in_array( $thr, kls_x_threads(), true ) ) {
+		return new WP_Error( 'kls', 'בחרו מקום, גופן וצבע חוט לרקמה הנוספת.' );
+	}
+	$he = preg_match( '/\p{Hebrew}/u', $text );
+	$en = preg_match( '/[A-Za-z]/', $text );
+	if ( $he && $en ) {
+		return new WP_Error( 'kls', 'ברקמה הנוספת עברית או אנגלית, לא את שתיהן יחד.' );
+	}
+	if ( ( $he && empty( $f['he'] ) ) || ( $en && empty( $f['en'] ) ) ) {
+		return new WP_Error( 'kls', sprintf( 'בגופן %s אין את האותיות האלה. בחרו גופן אחר.', $f['name'] ) );
+	}
+	return array( 'place' => $place, 'text' => $text, 'font' => $font, 'thread' => $thr, 'h' => kls_x_h() );
+}
+
+add_filter( 'woocommerce_add_to_cart_validation', function ( $ok, $product_id ) {
+	$x = kls_x_from_post( $product_id );
+	if ( is_wp_error( $x ) ) {
+		wc_add_notice( $x->get_error_message(), 'error' );
+		return false;
+	}
+	return $ok;
+}, 10, 2 );
+
+add_filter( 'woocommerce_add_cart_item_data', function ( $data, $product_id ) {
+	$x = kls_x_from_post( $product_id );
+	if ( is_array( $x ) ) {
+		$png = isset( $_POST['kls_x_png'] ) ? kls_save_previews( array( 'x' => wp_unslash( $_POST['kls_x_png'] ) ), array( 'x' ) ) : array(); // phpcs:ignore
+		if ( ! empty( $png['x'] ) && false !== strpos( $png['x'], '.png' ) ) {
+			$x['png'] = kls_path_to_url( $png['x'] );
+		}
+		$x['key']          = kls_token(); // its own cart line
+		$data['kls_extra'] = $x;
+	}
+	return $data;
+}, 10, 2 );
+
+/** The customer's words for the extra embroidery; $staff adds the Hatch font, the thread code and the letter height */
+function kls_x_describe( $x, $staff = false ) {
+	$f = kls_find( kls_fonts(), 'id', $x['font'] );
+	$t = kls_find( kls_threads(), 'code', $x['thread'] );
+	return '"' . $x['text'] . '" ' . ( kls_x_places()[ $x['place'] ] ?? '' )
+		. ', גופן ' . ( $f ? $f['name'] . ( $staff ? ' (ב-Hatch: ' . $f['hatch'] . ')' : '' ) : $x['font'] )
+		. ', חוט ' . ( $t ? $t['name'] . ( $staff ? ' ' . $t['code'] : '' ) : $x['thread'] )
+		. ( $staff ? ', אות ' . $x['h'] . ' ס״מ, בצד שבלי האריה (left בכלי)' : '' );
+}
+
+add_filter( 'woocommerce_get_item_data', function ( $data, $line ) {
+	if ( ! empty( $line['kls_extra'] ) ) {
+		$data[] = array( 'key' => 'רקמה נוספת (+₪' . (int) kls_x_price() . ')', 'value' => esc_html( kls_x_describe( $line['kls_extra'] ) ) );
+		$data[] = array( 'key' => 'מוכן', 'value' => 'תוך 2 ימי עסקים' );
+	}
+	return $data;
+}, 10, 2 );
+
+add_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {
+	if ( is_admin() && ! wp_doing_ajax() ) {
+		return;
+	}
+	$n = 0;
+	foreach ( $cart->get_cart() as $line ) {
+		if ( ! empty( $line['kls_extra'] ) ) {
+			$n += (int) $line['quantity'];
+		}
+	}
+	if ( $n ) {
+		$cart->add_fee( 'רקמה נוספת' . ( $n > 1 ? ' (' . $n . ' כובעים)' : '' ), kls_x_price() * $n, false );
+	}
+}, 15 );
+
+add_action( 'woocommerce_checkout_create_order_line_item', function ( $item, $cart_key, $values ) {
+	if ( empty( $values['kls_extra'] ) ) {
+		return;
+	}
+	$x = $values['kls_extra'];
+	if ( ! empty( $x['png'] ) ) { // out of the temporary folder, into the order's
+		$b   = kls_base_dir();
+		$src = str_replace( $b['url'], $b['dir'], $x['png'] );
+		$dir = kls_storage_dirs()['dir'] . '/orders/' . gmdate( 'Y-m' ) . '-' . preg_replace( '/[^a-f0-9]/', '', (string) $x['key'] );
+		wp_mkdir_p( $dir );
+		if ( false === strpos( $src, '..' ) && file_exists( $src ) && copy( $src, $dir . '/extra.png' ) ) {
+			$x['png'] = kls_path_to_url( $dir . '/extra.png' );
+		}
+	}
+	$item->add_meta_data( 'רקמה נוספת (+₪' . (int) kls_x_price() . ')', esc_html( kls_x_describe( $x ) ) );
+	$item->add_meta_data( '_kls_extra', wp_json_encode( $x, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+}, 10, 3 );
+
+add_filter( 'woocommerce_hidden_order_itemmeta', function ( $keys ) {
+	return array_merge( (array) $keys, array( '_kls_extra' ) );
+} );
+
+/** Staff: under the line on the admin order screen, what to embroider and the PNG */
+add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
+	$x = json_decode( (string) $item->get_meta( '_kls_extra' ), true );
+	if ( $x ) {
+		echo '<div style="margin-top:6px;padding:6px 8px;border:1px solid #DDD3BD;border-radius:4px"><b>רקמה נוספת להפקה:</b> ' . esc_html( kls_x_describe( $x, true ) )
+			. ( ! empty( $x['png'] ) ? ' · <a href="' . esc_url( $x['png'] ) . '" target="_blank">הטקסט (PNG שקוף)</a>' : '' ) . '</div>';
+	}
+}, 10, 2 );
+
+/** The order mail to the shop: lines with the extra embroidery, with its PNG */
+function kls_notify_extra( $order_id ) {
+	$to    = sanitize_email( kls_settings()['notify_email'] );
+	$order = wc_get_order( $order_id );
+	if ( ! $to || ! $order || $order->get_meta( '_kls_x_notified' ) ) {
+		return;
+	}
+	$body = '';
+	$att  = array();
+	$base = kls_base_dir();
+	foreach ( $order->get_items() as $item ) {
+		$x = json_decode( (string) $item->get_meta( '_kls_extra' ), true );
+		if ( ! $x ) {
+			continue;
+		}
+		$body .= '<h3 style="margin:18px 0 6px">' . esc_html( $item->get_name() ) . ' × ' . (int) $item->get_quantity() . '</h3><p style="margin:0">רקמה נוספת: ' . esc_html( kls_x_describe( $x, true ) )
+			. ( ! empty( $x['png'] ) ? '<br><a href="' . esc_url( $x['png'] ) . '">הטקסט (PNG שקוף)</a>' : '' ) . '</p>';
+		if ( ! empty( $x['png'] ) ) {
+			$f = str_replace( $base['url'], $base['dir'], $x['png'] );
+			if ( false === strpos( $f, '..' ) && file_exists( $f ) ) {
+				$att[] = $f;
+			}
+		}
+	}
+	if ( ! $body ) {
+		return;
+	}
+	$order->update_meta_data( '_kls_x_notified', time() );
+	$order->save();
+	$html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;color:#171717">'
+		. '<p>הזמנה עם רקמה נוספת על כובע מוכן: <a href="' . esc_url( $order->get_edit_order_url() ) . '">#' . esc_html( $order->get_order_number() ) . '</a>, ' . esc_html( $order->get_formatted_billing_full_name() ) . '. יוצא תוך 2 ימי עסקים.</p>'
+		. $body . '</div>';
+	wp_mail( $to, 'רקמה נוספת: הזמנה #' . $order->get_order_number(), $html, array( 'Content-Type: text/html; charset=UTF-8' ), $att );
+}
+add_action( 'woocommerce_order_status_processing', 'kls_notify_extra' );
+add_action( 'woocommerce_order_status_on-hold', 'kls_notify_extra' );
+
+/* ---------- admin: the design of a product, by hand ---------- */
+add_action( 'woocommerce_product_options_general_product_data', function () {
+	global $post;
+	$b = kls_book_for_product( $post->ID );
+	woocommerce_wp_text_input( array(
+		'id'          => '_kls_book',
+		'label'       => 'רקמה מספר הרקמות',
+		'placeholder' => $b ? $b['id'] . ( $b['thread'] ? '-' . $b['thread'] : '' ) . ' (זוהה מהשם)' : 'לא זוהה',
+		'desc_tip'    => true,
+		'description' => 'מספר העיצוב בספר הרקמות וקוד החוט, למשל 88437-2149. ריק: מזהים מהשם. 0: בלי רקמה נוספת ובלי "אותה רקמה על כובע אחר".',
+	) );
+} );
+add_action( 'woocommerce_admin_process_product_object', function ( $p ) {
+	if ( isset( $_POST['_kls_book'] ) ) { // phpcs:ignore
+		$v = preg_replace( '/[^0-9a-z\-]/', '', strtolower( wp_unslash( $_POST['_kls_book'] ) ) ); // phpcs:ignore
+		'' === $v ? $p->delete_meta_data( '_kls_book' ) : $p->update_meta_data( '_kls_book', $v );
+	}
+} );
+
+/** WooCommerce → כובעים מספר הרקמות: which ready caps were recognised, to check */
+add_action( 'admin_menu', function () {
+	add_submenu_page( 'woocommerce', 'כובעים מספר הרקמות', 'כובעים מספר הרקמות', 'manage_woocommerce', 'kls-book', function () {
+		$ids = get_posts( array( 'post_type' => 'product', 'post_status' => array( 'publish', 'draft' ), 'numberposts' => -1, 'fields' => 'ids' ) );
+		echo '<div class="wrap" dir="rtl"><h1>כובעים מספר הרקמות</h1><p>הכובעים שיש להם רקמה נוספת ב-₪' . (int) kls_x_price() . ' ו"אותה רקמה על כובע אחר". מתקנים בעמוד המוצר, בשדה "רקמה מספר הרקמות".</p>';
+		echo '<table class="widefat striped"><thead><tr><th>מוצר</th><th>רקמה</th><th>חוט</th><th>גזרה</th><th>צבע הכובע בכלי</th><th>מקור</th></tr></thead><tbody>';
+		$vs  = kls_variants();
+		$gal = kls_gallery();
+		foreach ( $ids as $id ) {
+			$p = wc_get_product( $id );
+			if ( ! $p || ! preg_match( '/dad\s*cap|בייסבול|baseball/iu', $p->get_name() ) ) {
+				continue;
+			}
+			$b = kls_book_for_product( $p );
+			$t = $b && $b['thread'] ? kls_find( kls_threads(), 'code', $b['thread'] ) : null;
+			echo '<tr><td><a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html( $p->get_name() ) . '</a>' . ( 'publish' !== $p->get_status() ? ' (טיוטה)' : '' ) . '</td>'
+				. '<td>' . ( $b ? esc_html( kls_design_name( $gal[ $b['id'] ] ) . ' · ' . $b['id'] ) : '<b>לא זוהה</b>' ) . '</td>'
+				. '<td>' . esc_html( $t ? $t['name'] : ( $b ? ( $b['thread'] ? $b['thread'] : '—, אין "אותה רקמה על כובע אחר"' ) : '' ) ) . '</td>'
+				. '<td>' . esc_html( $b ? $b['shape'] : '' ) . '</td>'
+				. '<td>' . esc_html( $b && $b['v'] && isset( $vs[ $b['v'] ] ) ? $vs[ $b['v'] ]['name'] : ( $b ? '— (לא נמצא, התצוגה על כובע אחר)' : '' ) ) . '</td>'
+				. '<td>' . esc_html( $b ? ( 'meta' === $b['from'] ? 'ידני' : ( 'guess' === $b['from'] ? 'מהשם, החוט ניחוש' : 'מהשם' ) ) : '' ) . '</td></tr>';
+		}
+		echo '</tbody></table></div>';
+	} );
+}, 20 );
+
+/* ---------- 2. the same embroidery on other caps + the page's script ---------- */
+add_action( 'woocommerce_after_add_to_cart_form', function () {
+	global $product;
+	$b = $product ? kls_book_for_product( $product ) : null;
+	if ( ! $b ) {
+		return;
+	}
+	$d = kls_book_page_data( $product, $b );
+	$f = array();
+	foreach ( kls_x_fonts() as $fid ) {
+		$ff = kls_find( kls_fonts(), 'id', $fid );
+		if ( $ff && 0 !== strpos( $ff['g'], 'Heebo' ) ) {
+			$f[] = 'family=' . $ff['g'];
+		}
+	}
+	echo '<link rel="stylesheet" href="' . esc_url( 'https://fonts.googleapis.com/css2?' . implode( '&', array_unique( $f ) ) . '&display=swap' ) . '">';
+	if ( $d['thread'] || ! $d['design']['m'] ) {
+		echo '<section class="klb" id="klb" hidden><div class="klb-hd"><div class="klb-kick">אותה רקמה, כובע אחר</div>'
+			. '<h3>אהבתם את הרקמה? היא מגיעה גם בצבעים אחרים<i>.</i></h3>'
+			. '<p>בוחרים כובע ומוסיפים לסל, או פותחים בעיצוב אישי ומשנים מה שרוצים</p><div class="klb-types" id="klb-types"></div></div>'
+			. '<div class="klb-rail"><div class="klb-arrows"><button type="button" id="klb-prev" aria-label="הקודם">→</button><button type="button" id="klb-next" aria-label="הבא">←</button></div><div class="klb-track" id="klb-track"></div></div></section>'
+			. '<div class="klb-sheet" id="klb-sheet" hidden><div class="klb-box" role="dialog" aria-modal="true"><div class="klb-im" id="klb-im"></div><div class="klb-in">'
+			. '<button type="button" class="klb-x" id="klb-x" aria-label="סגירה">✕</button><h4 id="klb-t"></h4><div class="klb-meta" id="klb-meta"></div><div class="klb-cols" id="klb-cols"></div>'
+			. '<div class="klb-two"><button type="button" class="klb-a" id="klb-add"></button><a class="klb-b" id="klb-edit" href="#">לשנות בעיצוב אישי</a></div>'
+			. '<div class="klb-fine">רקמה מוכנה מהספר על כובע בצבע שבחרתם · יוצא תוך 2 ימי עסקים</div></div></div></div>';
+	}
+	echo '<script>window.KLB=' . wp_json_encode( $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . ';</script>';
+	echo '<style>' . kls_book_css() . '</style><script>' . kls_book_js() . '</script>'; // phpcs:ignore
+} );
+
+function kls_book_css() {
+	return <<<'CSS'
+form.cart:has(.klx){flex-wrap:wrap!important}
+.klx{order:-1;flex:0 0 100%!important;max-width:100%;box-sizing:border-box;border:1px solid #171717;border-radius:4px;margin:0 0 14px;width:100%;background:#fff;color:#171717;font-family:Heebo,sans-serif}
+.klx-on{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;margin:0}
+.klx-on input{width:22px;height:22px;accent-color:#171717;flex:none;margin:0}
+.klx-h{flex:1;line-height:1.35}.klx-h b{display:block;font-weight:700}.klx-h small{color:#6B6B69;font-size:13px}
+.klx-plus{font-weight:700;white-space:nowrap}
+.klx-body{border-top:1px solid #DDD3BD;padding:12px 14px 14px}
+.klx-prev{aspect-ratio:1.9;max-height:240px;background:#fff;margin:-4px 0 6px;overflow:hidden}.klx-prev svg{width:100%;height:100%;display:block}
+.klx-lbl{font-weight:500;margin:10px 0 6px;display:flex;justify-content:space-between}.klx-lbl small{color:#6B6B69;font-weight:400}
+.klx-seg{display:flex;gap:8px}
+.klx-seg button,.klx-fonts button{flex:1;border:1px solid #DDD3BD;background:#fff;color:#171717;border-radius:4px;padding:8px 6px;cursor:pointer;line-height:1.15;font:inherit;text-transform:none;letter-spacing:0;min-height:0}
+.klx-seg button small{display:block;color:#6B6B69;font-size:12px}
+.klx-seg button.on,.klx-fonts button.on{border-color:#171717;box-shadow:inset 0 0 0 1px #171717;background:#fff;color:#171717}
+.klx-txt{width:100%;border:1px solid #DDD3BD;border-radius:4px;padding:10px 12px;font-size:18px;font-weight:700;letter-spacing:2px;text-align:center;background:#fff;color:#171717}
+.klx-txt:focus{outline:2px solid #AE8E42;outline-offset:1px;border-color:#171717}
+.klx-fonts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.klx-fonts button span{display:block;font-size:20px;min-height:24px}.klx-fonts button small{color:#6B6B69;font-size:11px;font-family:Heebo,sans-serif}
+.klx-fonts button[disabled]{opacity:.35;cursor:not-allowed}
+.klx-threads{display:flex;gap:10px;flex-wrap:wrap}
+.klx-threads button{width:30px;height:30px;border-radius:50%;border:1px solid #DDD3BD;cursor:pointer;padding:0;min-height:0}
+.klx-threads button.on{box-shadow:0 0 0 2px #fff,0 0 0 3px #171717}
+.klx-when{margin-top:12px;background:#F4EEE1;padding:8px 10px;font-size:13px}
+.klb{border-top:1px solid #DDD3BD;padding:28px 0 30px;margin:24px 0 0;color:#171717;font-family:Heebo,sans-serif;direction:rtl;clear:both;width:100%}
+.klb-hd{padding:0 16px}
+.klb-kick{display:flex;align-items:center;gap:8px;color:#6B6B69;font-size:13px;font-weight:500}.klb-kick:before{content:"";width:18px;height:2px;background:#AE8E42}
+.klb h3{font-size:26px;font-weight:900;margin:4px 0;line-height:1.15;color:#171717}.klb h3 i{color:#AE8E42;font-style:normal}
+.klb-hd p{margin:0 0 14px;color:#6B6B69}
+.klb-types{display:flex;gap:8px;margin-bottom:14px}
+.klb-types button{border:1px solid #DDD3BD;background:#fff;color:#171717;border-radius:4px;padding:6px 12px;cursor:pointer;font:inherit;min-height:0;text-transform:none;letter-spacing:0}
+.klb-types button.on{background:#171717;color:#fff;border-color:#171717}.klb-types small{opacity:.7}
+.klb-rail{position:relative}
+.klb-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 16px 4px;scroll-padding:0 16px}
+.klb-track::-webkit-scrollbar{display:none}
+.klb-card{flex:0 0 calc((100% - 80px)/5);scroll-snap-align:start;border:0;background:#fff;padding:0;text-align:right;cursor:pointer;color:#171717;font:inherit;min-height:0;text-transform:none;letter-spacing:0}
+@media (max-width:767px){.klb-card{flex-basis:62%}.klb h3{font-size:21px}.klb-arrows{display:none!important}}
+.klb-card .im{aspect-ratio:1;background:#fff;overflow:hidden;display:block}
+.klb-card canvas,.klb-card img{width:100%;height:100%;object-fit:contain;display:block}
+.klb-card .nm{display:block;font-weight:500;margin-top:6px}
+.klb-card .pr{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.klb-card .pr span{font-weight:700}
+.klb-card .pr em{font-style:normal;font-size:13px;border-bottom:1px solid #171717}
+.klb-card.diy .im{background:#171717;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px;gap:8px}
+.klb-card.diy .im b{font-size:22px;font-weight:900;line-height:1.1}.klb-card.diy .im small{color:#cfcfcf}
+.klb-card.diy .im .go{margin-top:6px;background:#fff;color:#171717;border-radius:4px;padding:8px 12px;font-weight:700;font-size:14px}
+.klb-arrows{position:absolute;top:-52px;left:16px;display:flex;gap:6px}
+.klb-arrows button{width:38px;height:38px;background:#171717;color:#fff;border:0;border-radius:4px;cursor:pointer;font-size:18px;padding:0;min-height:0}
+.klb-sheet{position:fixed;inset:0;background:rgba(23,23,23,.45);display:flex;align-items:center;justify-content:center;z-index:99999;direction:rtl;font-family:Heebo,sans-serif}
+.klb-sheet[hidden]{display:none}
+@media (max-width:767px){.klb-sheet{align-items:flex-end}}
+.klb-box{background:#fff;width:min(440px,100vw);border-radius:4px;overflow:hidden;color:#171717;max-height:96vh;overflow-y:auto}
+.klb-im{aspect-ratio:1.2;background:#fff}.klb-im img{width:100%;height:100%;object-fit:contain;display:block}
+.klb-in{padding:14px 16px 16px;border-top:1px solid #DDD3BD}
+.klb-in h4{margin:0;font-size:19px;font-weight:900;color:#171717}
+.klb-meta{color:#6B6B69;font-size:14px;margin:2px 0 10px}
+.klb-cols{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.klb-cols button{width:30px;height:30px;border-radius:50%;border:1px solid #DDD3BD;cursor:pointer;padding:0;min-height:0}
+.klb-cols button.on{box-shadow:0 0 0 2px #fff,0 0 0 3px #171717}
+.klb-two{display:flex;gap:8px}
+.klb-two .klb-a,.klb-two .klb-b{flex:1;border-radius:4px;padding:12px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;text-align:center;text-decoration:none;line-height:1.3;min-height:0;text-transform:none;letter-spacing:0}
+.klb-a{background:#171717;color:#fff;border:0}.klb-a[disabled]{opacity:.6}
+.klb-b{background:#fff;color:#171717;border:1px solid #171717}
+.klb-x{float:left;border:0;background:none;font-size:20px;cursor:pointer;line-height:1;color:#171717;padding:0;min-height:0}
+.klb-fine{color:#6B6B69;font-size:12px;margin-top:8px}
+.klb-ok{color:#171717;font-weight:500;margin-top:8px}.klb-ok a{color:#171717;text-decoration:underline}
+CSS;
+}
+
+function kls_book_js() {
+	return <<<'JS'
+(function () {
+  var D = window.KLB; if (!D) return;
+  var $ = function (id) { return document.getElementById(id); }, IMG = 1024;
+  var load = function (src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(src); }; i.src = src; }); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var money = function (n) { return '₪' + Math.round(n); };
+
+  /* ---------- 1. the extra embroidery ---------- */
+  var X = D.x, xs = { on: false, place: 'left', text: '', font: '', thread: X && X.threads[0] ? X.threads[0].code : '' };
+  function xFont() { return X.fonts.find(function (f) { return f.id === xs.font; }); }
+  function xThread() { return X.threads.find(function (t) { return t.code === xs.thread; }); }
+  function fitFont() { // Hebrew letters: Hebrew fonts; English: English ones
+    var he = /[\u0590-\u05FF]/.test(xs.text), en = /[A-Za-z]/.test(xs.text);
+    $('klx-fonts').querySelectorAll('button').forEach(function (b) { var f = X.fonts.find(function (q) { return q.id === b.dataset.f; }); b.disabled = (he && !f.he) || (en && !f.en); });
+    var f = xFont(); if (!f || (he && !f.he) || (en && !f.en)) { var ok = X.fonts.find(function (q) { return (!he || q.he) && (!en || q.en); }); if (ok) pickFont(ok.id); }
+  }
+  function pickFont(id) { xs.font = id; $('klx-font-in').value = id; $('klx-fonts').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.f === id); }); drawX(); }
+  function drawX() {
+    var G = X.places[xs.place], f = xFont(), t = xThread(); if (!G || !f || !t) return;
+    var fs = X.h * G.k / 0.72, txt = xs.text || (/[A-Za-z]/.test(xs.text) ? 'AB' : '');
+    $('klx-prev').innerHTML = '<svg viewBox="' + G.vb.join(' ') + '"><image href="' + G.img + '" width="' + IMG + '" height="' + IMG + '"/>' +
+      (xs.text ? '<text x="' + G.cx + '" y="' + G.cy + '" text-anchor="middle" dominant-baseline="central" direction="' + (/[\u0590-\u05FF]/.test(xs.text) ? 'rtl' : 'ltr') + '" style="font-family:' + esc(f.css).replace(/&quot;/g, "'") + ';font-weight:' + f.w + ';font-size:' + fs.toFixed(1) + 'px;fill:' + t.hex + ';filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))">' + esc(xs.text) + '</text>' : '') + '</svg>';
+    clearTimeout(drawX.t); drawX.t = setTimeout(makePng, 250);
+  }
+  function makePng() { // the letters alone, transparent, 300 dpi of their real height: for the order mail and Hatch
+    var f = xFont(), t = xThread(); if (!xs.on || !xs.text || !f || !t) { $('klx-png').value = ''; return; }
+    var px = Math.round(X.h / 2.54 * 300), c = document.createElement('canvas'), x = c.getContext('2d'), font = f.w + ' ' + Math.round(px / 0.72) + 'px ' + f.css;
+    x.font = font; var w = Math.ceil(x.measureText(xs.text).width) + px; c.width = w; c.height = Math.round(px * 2);
+    x.font = font; x.fillStyle = t.hex; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0590-\u05FF]/.test(xs.text) ? 'rtl' : 'ltr';
+    x.fillText(xs.text, w / 2, c.height / 2);
+    try { $('klx-png').value = c.toDataURL('image/png'); } catch (e) { $('klx-png').value = ''; }
+  }
+  if (X && $('klx')) {
+    $('klx-fonts').innerHTML = X.fonts.map(function (f) { return '<button type="button" data-f="' + f.id + '"><span style="font-family:' + esc(f.css) + ';font-weight:' + f.w + '">' + (f.he ? 'אב' : 'AB') + '</span><small>' + esc(f.name) + '</small></button>'; }).join('');
+    $('klx-threads').innerHTML = X.threads.map(function (t) { return '<button type="button" data-c="' + t.code + '" title="' + esc(t.name) + '" style="background:' + t.hex + '"></button>'; }).join('');
+    $('klx-fonts').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pickFont(b.dataset.f); }; });
+    var pickThread = function (code) { xs.thread = code; $('klx-thread-in').value = code; $('klx-thr-name').textContent = xThread().name; $('klx-threads').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === code); }); drawX(); };
+    $('klx-threads').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pickThread(b.dataset.c); }; });
+    $('klx-place').querySelectorAll('button').forEach(function (b) { b.onclick = function () { xs.place = b.dataset.p; $('klx-place-in').value = xs.place; $('klx-place').querySelectorAll('button').forEach(function (q) { q.classList.toggle('on', q === b); }); drawX(); }; });
+    $('klx-txt').addEventListener('input', function () { xs.text = this.value.trim(); $('klx-cnt').textContent = this.value.length + '/' + X.max; fitFont(); drawX(); });
+    pickFont(X.fonts[0].id); pickThread(xs.thread);
+    var form = $('klx').closest('form'), priceEl = document.querySelector('.elementor-widget-woocommerce-product-price .price, .summary .price'), price0 = priceEl ? priceEl.innerHTML : '';
+    $('klx-on').addEventListener('change', function () {
+      xs.on = this.checked; $('klx').querySelector('.klx-body').hidden = !xs.on; drawX();
+      if (priceEl) priceEl.innerHTML = xs.on ? price0 + ' <small style="font-size:.6em;font-weight:500;color:#6B6B69">+ ' + money(X.price) + ' רקמה</small>' : price0;
+      if (xs.on) setTimeout(function () { $('klx-txt').focus(); }, 50);
+    });
+    if (form) form.addEventListener('submit', function (e) {
+      if (xs.on && !xs.text) { e.preventDefault(); e.stopImmediatePropagation(); $('klx-txt').focus(); $('klx-txt').style.borderColor = '#C21A1A'; return; }
+      if (xs.on) makePng();
+    }, true);
+  }
+
+  /* ---------- 2. the same embroidery on other caps ---------- */
+  var sec = $('klb'); if (!sec) return;
+  var rel = document.querySelector('.elementor-widget-woocommerce-product-related, .related.products, .up-sells');
+  var top = rel && (rel.closest('.e-con.e-parent') || rel.closest('.elementor-top-section') || rel);
+  if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector('.elementor-location-single, .product'); if (main) main.appendChild(sec); }
+  var thr = D.thread, hex = thr ? thr.hex : '#ffffff';
+  function lum(h) { h = h.replace('#', ''); var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  var caps = D.caps.filter(function (c) { return !thr || Math.abs(lum(c.hex) - lum(hex)) > 0.28; }); // the thread must show on the cap
+  if (!caps.length) return;
+  var shapes = ['dad', 'baseball'].filter(function (s) { return caps.some(function (c) { return c.shape === s; }); }), shape = shapes.indexOf(D.shape) >= 0 ? D.shape : shapes[0];
+  var stitched = D.stitched ? load(D.stitched).catch(function () { return null; }) : Promise.resolve(null);
+  var svgArt = function () { var s = D.design.s.replace(/currentColor/g, hex); if (!/fill=/.test(s)) s = s.replace('<svg', '<svg fill="' + hex + '"'); return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)); };
+  var vbOf = function () { var m = D.design.s.match(/viewBox="([^"]+)"/); return m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 30]; };
+
+  // the stitches take the fabric's light, a little of its weave and grain, and sink in (mockups/embroidery-products, 7.12)
+  function embed(ctx, img, x, y, w, h) {
+    var P = 10, X0 = Math.floor(x) - P, Y0 = Math.floor(y) - P, W = Math.ceil(w) + P * 2 + 1, H = Math.ceil(h) + P * 2 + 1;
+    var fab = ctx.getImageData(X0, Y0, W, H), fc = document.createElement('canvas'); fc.width = W; fc.height = H; fc.getContext('2d').putImageData(fab, 0, 0);
+    var lc = document.createElement('canvas'); lc.width = W; lc.height = H; var lx = lc.getContext('2d'); lx.filter = 'blur(5px)'; lx.drawImage(fc, 0, 0); var light = lx.getImageData(0, 0, W, H).data;
+    var dc = document.createElement('canvas'); dc.width = W; dc.height = H; var dx = dc.getContext('2d'); dx.drawImage(img, x - X0, y - Y0, w, h); var Dd = dx.getImageData(0, 0, W, H);
+    var A = Dd.data, F = fab.data, L = function (d, i) { return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; }, sum = 0, n = 0, i;
+    for (i = 0; i < A.length; i += 4) if (A[i + 3] > 128) { sum += L(light, i); n++; }
+    var mean = Math.max(8, sum / Math.max(1, n));
+    for (i = 0; i < A.length; i += 4) { if (!A[i + 3]) continue; var s = Math.pow(Math.min(1.25, Math.max(0.7, L(light, i) / mean)), 0.85), wv = (L(F, i) - L(light, i)) * 0.35, gr = (Math.random() - 0.5) * 6; for (var c = 0; c < 3; c++) A[i + c] = Math.max(0, Math.min(255, A[i + c] * s * 0.95 + wv + gr)); }
+    dx.putImageData(Dd, 0, 0);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 5; ctx.shadowOffsetX = 10000; ctx.shadowOffsetY = 2; ctx.drawImage(dc, X0 - 10000, Y0);
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 1.2; ctx.shadowOffsetX = 10000.4; ctx.shadowOffsetY = 0.8; ctx.drawImage(dc, X0 - 10000, Y0); ctx.restore();
+    ctx.drawImage(dc, X0, Y0);
+  }
+  var OUT = 600, made = {};
+  function make(c) { // the cap's plain photo + the design on the front, as a canvas
+    if (made[c.id]) return made[c.id];
+    return made[c.id] = Promise.all([load(c.geo.img), stitched]).then(function (r) {
+      var photo = r[0], real = r[1], G = c.geo, vb = G.vb, sc = OUT / vb[2], cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, OUT, OUT); ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(photo, -vb[0] * sc, -vb[1] * sc, IMG * sc, IMG * sc);
+      var mf = D.maxF[c.shape] || { maxW: 12, maxH: 6 }, wcm = Math.min(mf.maxW, D.design.mm ? D.design.mm[0] / 10 : 6), ratio = real ? real.height / real.width : vbOf()[3] / vbOf()[2], hcm = wcm * ratio;
+      if (hcm > mf.maxH) { hcm = mf.maxH; wcm = hcm / ratio; }
+      c.wcm = Math.round(wcm * 10) / 10;
+      var w = wcm * G.k * sc, h = hcm * G.k * sc, x = (G.cx - vb[0]) * sc - w / 2, y = (G.cy - vb[1]) * sc - h / 2;
+      if (real) { try { embed(ctx, real, x, y, w, h); } catch (e) { ctx.drawImage(real, x, y, w, h); } return cv; }
+      return svgArt().then(function (art) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1.2; ctx.drawImage(art, x, y, w, h); ctx.restore(); return cv; });
+    });
+  }
+  function fill() {
+    var list = caps.filter(function (c) { return c.shape === shape; });
+    $('klb-track').innerHTML = list.map(function (c) {
+      return '<button type="button" class="klb-card" data-id="' + c.id + '"><span class="im" data-im="' + c.id + '"></span><span class="nm">' + esc(D.shapes[c.shape] + ' · ' + c.name) + '</span><span class="pr"><span>' + money(c.price) + '</span><em>לבחור</em></span></button>';
+    }).join('') + '<a class="klb-card diy" href="' + esc(D.studio + '&book=' + D.design.id + '-' + (thr ? thr.code : '')) + '"><span class="im"><b>רוצים לשנות משהו?</b><small>אותה רקמה, ובוחרים בעצמכם כובע, צבע חוט ומה להוסיף</small><span class="go">לעיצוב אישי ←</span></span><span class="nm">עיצוב אישי</span><span class="pr"><span>מ-' + money(Math.min.apply(null, caps.map(function (c) { return c.price; }))) + '</span><em>לעצב</em></span></a>';
+    $('klb-track').scrollLeft = 0;
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }); }, { root: $('klb-track'), rootMargin: '0px 400px' }) : null;
+    $('klb-track').querySelectorAll('[data-im]').forEach(function (el) { if (io) io.observe(el); else draw(el); });
+    $('klb-track').querySelectorAll('.klb-card[data-id]').forEach(function (b) { b.onclick = function () { open(+b.dataset.id); }; });
+  }
+  function draw(el) { var c = caps.find(function (q) { return q.id === +el.dataset.im; }); make(c).then(function (cv) { el.innerHTML = ''; el.appendChild(cv); }).catch(function () { el.innerHTML = '<img src="' + c.geo.img + '" alt="">'; }); }
+  if (shapes.length > 1) {
+    $('klb-types').innerHTML = shapes.map(function (s) { var n = caps.filter(function (c) { return c.shape === s; }).length; return '<button type="button" data-s="' + s + '" class="' + (s === shape ? 'on' : '') + '">' + D.shapes[s] + ' <small>' + n + ' צבעים</small></button>'; }).join('');
+    $('klb-types').querySelectorAll('button').forEach(function (b) { b.onclick = function () { shape = b.dataset.s; $('klb-types').querySelectorAll('button').forEach(function (q) { q.classList.toggle('on', q === b); }); fill(); }; });
+  }
+  $('klb-prev').onclick = function () { $('klb-track').scrollBy({ left: $('klb-track').clientWidth * 0.6, behavior: 'smooth' }); };
+  $('klb-next').onclick = function () { $('klb-track').scrollBy({ left: -$('klb-track').clientWidth * 0.6, behavior: 'smooth' }); };
+  sec.hidden = false; fill();
+
+  var pick = null, busy = false;
+  function open(id) {
+    pick = caps.find(function (c) { return c.id === id; }); if (!pick) return;
+    $('klb-im').innerHTML = ''; make(pick).then(function (cv) { var i = new Image(); try { i.src = cv.toDataURL('image/jpeg', .9); } catch (e) { i.src = pick.geo.img; } $('klb-im').appendChild(i); });
+    $('klb-t').textContent = D.design.name + ' · ' + D.shapes[pick.shape];
+    $('klb-meta').textContent = (thr ? 'רקמה ב' + thr.name + ' · ' : '') + 'כובע ' + pick.name + ' · ' + money(pick.price);
+    $('klb-cols').innerHTML = caps.filter(function (c) { return c.shape === pick.shape; }).map(function (c) { return '<button type="button" data-id="' + c.id + '" title="' + esc(c.name) + '" style="background:' + c.hex + '" class="' + (c.id === pick.id ? 'on' : '') + '"></button>'; }).join('');
+    $('klb-cols').querySelectorAll('button').forEach(function (b) { b.onclick = function () { open(+b.dataset.id); }; });
+    $('klb-add').textContent = 'הוספה לסל · ' + money(pick.price); $('klb-add').disabled = false;
+    $('klb-edit').href = D.studio + '&v=' + pick.id + '&book=' + D.design.id + '-' + (thr ? thr.code : '');
+    var ok = $('klb-sheet').querySelector('.klb-ok'); if (ok) ok.remove();
+    $('klb-sheet').hidden = false;
+  }
+  function close() { $('klb-sheet').hidden = true; }
+  $('klb-x').onclick = close; $('klb-sheet').onclick = function (e) { if (e.target === this) close(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('klb-sheet').hidden) close(); });
+  $('klb-add').onclick = function () {
+    if (busy || !pick) return; busy = true; var b = this; b.disabled = true; b.textContent = 'מוסיפים...';
+    make(pick).then(function (cv) {
+      var prev = ''; try { prev = cv.toDataURL('image/jpeg', .85); } catch (e) {}
+      var fd = new FormData();
+      fd.append('nonce', D.nonce);
+      fd.append('design', JSON.stringify({ variation: pick.id, qty: 1, items: { front: { type: 'gallery', id: D.design.id, thread: thr ? thr.code : '', w: pick.wcm || 6, dx: 0, dy: 0, rot: 0 } } }));
+      if (prev) fd.append('previews', JSON.stringify({ front: prev }));
+      return fetch(D.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      busy = false;
+      if (!r || !r.success) { b.disabled = false; b.textContent = 'הוספה לסל · ' + money(pick.price); alert((r && r.data && r.data.message) || 'לא הצלחנו להוסיף לסל. נסו שוב.'); return; }
+      b.textContent = 'נוסף לסל ✓';
+      $('klb-sheet').querySelector('.klb-in').insertAdjacentHTML('beforeend', '<div class="klb-ok">הכובע בסל. <a href="' + esc(D.cart) + '">לסל ולתשלום</a></div>');
+      if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+    }).catch(function () { busy = false; b.disabled = false; b.textContent = 'הוספה לסל · ' + money(pick.price); alert('לא הצלחנו להוסיף לסל. נסו שוב.'); });
+  };
+})();
+JS;
+}

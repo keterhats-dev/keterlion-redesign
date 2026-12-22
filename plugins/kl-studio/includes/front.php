@@ -2941,6 +2941,15 @@ html.embed #ideasTop{display:none}
     var pv = +((location.search.match(/[?&]v=(\d+)(?:&|$)/) || [])[1]), pz = (location.search.match(/[?&]size=([A-Za-z0-9]+)(?:&|$)/) || [])[1];
     var tv = pv && VAR.find(function (v) { return v.id === pv; });
     if (tv) { if (tv.id !== S.variant) setVariant(tv.id); S.capTab = tv.shape; S.capChosen = true; if (pz && isShirt(tv) && tv.stock[pz]) S.size = pz; render(true); }
+    // ?book=88437-2149 (with ?v=22596): from a ready cap's page, "the same embroidery on another cap" (22.12): that book design on the front, in that thread
+    var bk = location.search.match(/[?&]book=(\d+)-?(\d*)(?:&|$)/);
+    if (bk && GAL.some(function (g) { return g.id === bk[1]; })) {
+      if (isShirt()) { var bv = VAR.find(function (v) { return v.shape === 'dad' && v.slug.indexOf('שחור') === 0; }); if (bv) setVariant(bv.id); }
+      closeSheet(); stack = []; S.side = 'front'; sel = false;
+      var bo = newItem('gallery'); bo.id = bk[1]; if (bk[2]) bo.thread = bk[2]; bo.scale = galScale(bk[1], geo(cur(), 'front'));
+      S.items = { front: bo }; S.capChosen = true; S.capTab = cur().shape; stepI = STEPS.indexOf('view'); render(true);
+      if (history.replaceState) { var bq = new URLSearchParams(location.search); bq.delete('book'); bq = bq.toString(); history.replaceState(null, '', location.pathname + (bq ? '?' + bq : '')); }
+    }
     // the link did its work: a reload keeps what the customer chose since (a shirt or a cap), not the link's product
     if (/[?&](make|v|size)=/.test(location.search) && history.replaceState) { var qs = new URLSearchParams(location.search); ['make', 'v', 'size'].forEach(function (k) { qs.delete(k); }); qs = qs.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); }
     var st = (location.search.match(/[?&]start=(real|idea)-(\d+)/) || []); if (st[1]) { window.klsLoad(st[1], +st[2]); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/[?&]start=[^&]*/, '').replace(/^&/, '?')); }
