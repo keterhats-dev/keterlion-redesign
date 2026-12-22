@@ -520,7 +520,7 @@ function kls_x_describe( $x, $staff = false ) {
 	return '"' . $x['text'] . '" ' . ( kls_x_places()[ $x['place'] ] ?? '' )
 		. ', גופן ' . ( $f ? $f['name'] . ( $staff ? ' (ב-Hatch: ' . $f['hatch'] . ')' : '' ) : $x['font'] )
 		. ', חוט ' . ( $t ? $t['name'] . ( $staff ? ' ' . $t['code'] : '' ) : $x['thread'] )
-		. ( $staff ? ', אות ' . $x['h'] . ' ס״מ, בצד שבלי האריה (left בכלי)' : '' );
+		. ( $staff ? ', אות ' . $x['h'] . ' ס״מ' . ( 'back' === $x['place'] ? '' : ', בצד שבלי האריה (left בכלי)' ) : '' ); // 22.12: "מאחור" said "in the side" too
 }
 
 add_filter( 'woocommerce_get_item_data', function ( $data, $line ) {
@@ -556,6 +556,16 @@ add_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {
 		$cart->add_fee( 'רקמה נוספת' . ( $n > 1 ? ' (' . $n . ' כובעים)' : '' ), kls_x_price() * $n, false );
 	}
 }, 15 );
+
+// the bundle deal paints every fee row green (a discount look). The extra embroidery is a charge: black.
+add_filter( 'woocommerce_cart_totals_fee_html', function ( $html, $fee ) {
+	return ( isset( $fee->amount ) && $fee->amount > 0 ) ? '<span class="kls-fee-plus">' . $html . '</span>' : $html;
+}, 10, 2 );
+add_action( 'wp_head', function () {
+	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() ) ) {
+		echo '<style id="kls-fee-css">html body tr.fee:has(.kls-fee-plus) td,html body tr.fee:has(.kls-fee-plus) th{color:#171717!important;font-weight:500}</style>';
+	}
+}, 40 );
 
 add_action( 'woocommerce_checkout_create_order_line_item', function ( $item, $cart_key, $values ) {
 	if ( empty( $values['kls_extra'] ) ) {
@@ -817,6 +827,7 @@ function kls_book_js() {
   function makePng() { // the letters alone, transparent, 300 dpi of their real height: for the order mail and Hatch
     var f = xFont(), t = xThread(); if (!xs.on || !xs.text || !f || !t) { $('klx-png').value = ''; return; }
     var px = Math.round(X.h / 2.54 * 300), c = document.createElement('canvas'), x = c.getContext('2d'), font = f.w + ' ' + Math.round(px / 0.72) + 'px ' + f.css;
+    if (document.fonts && !document.fonts.check(font, xs.text)) { document.fonts.load(font, xs.text).then(function () { makePng(); }, function () {}); } // 22.12: a font not loaded yet (STaM) came out in the fallback: draw again once it is in
     x.font = font; var w = Math.ceil(x.measureText(xs.text).width) + px; c.width = w; c.height = Math.round(px * 2);
     x.font = font; x.fillStyle = t.hex; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0590-\u05FF]/.test(xs.text) ? 'rtl' : 'ltr';
     x.fillText(xs.text, w / 2, c.height / 2);
@@ -844,6 +855,7 @@ function kls_book_js() {
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.kl-bd')) stickyX(); });
     if (form) form.addEventListener('submit', function (e) {
       if (xs.on && !xs.text) { e.preventDefault(); e.stopImmediatePropagation(); $('klx-txt').focus(); $('klx-txt').style.borderColor = '#C21A1A'; return; }
+      if (xs.on && !form.klsFontOk && document.fonts) { var f0 = xFont(), ft = f0 && (f0.w + ' 100px ' + f0.css); if (ft && !document.fonts.check(ft, xs.text)) { e.preventDefault(); e.stopImmediatePropagation(); var btn = form.querySelector('[type=submit]'); document.fonts.load(ft, xs.text).catch(function () {}).then(function () { makePng(); form.klsFontOk = 1; btn ? btn.click() : form.submit(); setTimeout(function () { form.klsFontOk = 0; }, 1500); }); return; } }
       if (xs.on) makePng();
     }, true);
   }
