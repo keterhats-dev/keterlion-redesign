@@ -256,6 +256,26 @@ function kls_book_for_product( $product ) {
 			}
 		}
 	}
+	if ( ! $vid ) { // "Dad Cap ורוד" without "בצבע" (26012): a cap color anywhere in the name, the longest one; then its first word ("ורוד אפרסק" → ורוד חזק)
+		$hay = ' ' . kls_book_norm( preg_replace( '/רקמה\s+\S+/u', ' ', $name ) ) . ' ';
+		$len = 0;
+		foreach ( kls_variants() as $v ) {
+			$vn = kls_book_norm( $v['name'] );
+			if ( $v['shape'] === $shape && '' !== $vn && false !== strpos( $hay, ' ' . $vn . ' ' ) && strlen( $vn ) > $len ) {
+				$vid = $v['id'];
+				$len = strlen( $vn );
+			}
+		}
+		if ( ! $vid ) {
+			foreach ( kls_variants() as $v ) {
+				$w = explode( ' ', kls_book_norm( $v['name'] ) )[0];
+				if ( $v['shape'] === $shape && '' !== $w && false !== strpos( $hay, ' ' . $w . ' ' ) ) {
+					$vid = $v['id'];
+					break;
+				}
+			}
+		}
+	}
 	if ( ! $thr && ! empty( $gal[ $id ]['m'] ) ) { // the name doesn't say: white on a dark cap, black on a light one (check in WooCommerce → כובעים מספר הרקמות)
 		$hex  = $vid ? ltrim( kls_variants()[ $vid ]['hex'], '#' ) : '222222';
 		$lum  = ( 0.2126 * hexdec( substr( $hex, 0, 2 ) ) + 0.7152 * hexdec( substr( $hex, 2, 2 ) ) + 0.0722 * hexdec( substr( $hex, 4, 2 ) ) ) / 255;
