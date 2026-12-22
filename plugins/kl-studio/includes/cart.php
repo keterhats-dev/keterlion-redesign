@@ -739,7 +739,13 @@ function kls_book_js() {
       xs.on = this.checked; $('klx').querySelector('.klx-body').hidden = !xs.on; drawX();
       if (priceEl) priceEl.innerHTML = xs.on ? price0 + ' <small style="font-size:.6em;font-weight:500;color:#6B6B69">+ ' + money(X.price) + ' רקמה</small>' : price0;
       if (xs.on) setTimeout(function () { $('klx-txt').focus(); }, 50);
+      stickyX();
     });
+    // the phone's low bar (product page 2026, snippet #48) shows the price: add the ₪39 there too
+    function stickyX() { setTimeout(function () { if (window.klPpUpd) window.klPpUpd(); var s = document.querySelector('.kl-pp-sticky .t span'); var q = parseInt(((form && form.querySelector('input.qty')) || {}).value || '1', 10) || 1; if (s && xs.on) s.textContent += ' + ' + money(X.price * q) + ' רקמה'; }, 0); }
+    if (form) form.addEventListener('change', function (e) { if (e.target && e.target.classList.contains('qty')) stickyX(); });
+    if (form) form.addEventListener('input', function (e) { if (e.target && e.target.classList.contains('qty')) stickyX(); });
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.kl-bd')) stickyX(); });
     if (form) form.addEventListener('submit', function (e) {
       if (xs.on && !xs.text) { e.preventDefault(); e.stopImmediatePropagation(); $('klx-txt').focus(); $('klx-txt').style.borderColor = '#C21A1A'; return; }
       if (xs.on) makePng();
@@ -750,7 +756,9 @@ function kls_book_js() {
   var sec = $('klb'); if (!sec) return;
   var rel = document.querySelector('.elementor-widget-woocommerce-product-related, .related.products, .up-sells');
   var top = rel && (rel.closest('.e-con.e-parent') || rel.closest('.elementor-top-section') || rel);
-  if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector('.elementor-location-single, .product'); if (main) main.appendChild(sec); }
+  var hd = [].slice.call(document.querySelectorAll('h2,h3')).find(function (w) { return /אולי יעניין|מוצרים קשורים/.test(w.textContent); }); // the new product page (#48): the related heading sits in its own box beside the grid
+  if (hd && rel) { while (hd.parentElement && !hd.parentElement.contains(rel)) hd = hd.parentElement; if (hd.contains(rel)) hd = null; }
+  if (hd && hd.parentNode) hd.parentNode.insertBefore(sec, hd); else if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector('.elementor-location-single, .product'); if (main) main.appendChild(sec); }
   var thr = D.thread, hex = thr ? thr.hex : '#ffffff';
   function lum(h) { h = h.replace('#', ''); var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
   var caps = D.caps.filter(function (c) { return !thr || Math.abs(lum(c.hex) - lum(hex)) > 0.28; }); // the thread must show on the cap
