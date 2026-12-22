@@ -26,8 +26,8 @@ document.addEventListener('click', function (e) {
 </script>
 <style>
 /* KL product card gallery (29.10): hover shows the next photo; swipe, arrows and dots move between photos without opening the product */
-.klg{position:relative;grid-column:1 / -1;margin:0 0 14px}
-.klg-track{position:relative;overflow:hidden;touch-action:pan-y;aspect-ratio:4 / 5;background:#fff}
+.klg{position:relative;grid-column:1 / -1;width:100%;align-self:stretch;flex:0 0 auto;margin:0 0 14px}
+.klg-track{position:relative;width:100%;overflow:hidden;touch-action:pan-y;aspect-ratio:4 / 5;background:#fff}
 .klg-rail{position:absolute;top:0;right:0;bottom:0;left:0;display:flex}
 .klg-rail.anim{transition:transform .3s cubic-bezier(.22,.8,.3,1)}
 html body ul.products li.product .klg-track img{flex:0 0 100%;width:100% !important;height:100% !important;max-width:none !important;aspect-ratio:auto !important;object-fit:contain;margin:0 !important;border:0 !important;background:#fff !important}
