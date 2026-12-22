@@ -75,6 +75,9 @@ add_filter( 'rank_math/json_ld', function ( $data ) {
 		$text = $p->get_name() . ' ' . $p->get_short_description();
 		if ( stripos( $text, 'Dad Cap' ) !== false || mb_strpos( $text, '100% כותנה' ) !== false ) {
 			$data[ $k ]['material'] = '100% כותנה';
+		} elseif ( preg_match( '/בייסבול|baseball|חולצ/iu', $p->get_name() ) ) {
+			/* user, 22.12.2026: "גם הבייסבול זה כותנה וגם החולצות" (percent not given) */
+			$data[ $k ]['material'] = 'כותנה';
 		}
 	}
 	return $data;
