@@ -762,7 +762,7 @@ form.cart:has(.klx){flex-wrap:wrap!important}
 .klb-card.diy .im{background:#171717;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px;gap:8px}
 .klb-card.diy .im b{font-size:22px;font-weight:900;line-height:1.1}.klb-card.diy .im small{color:#cfcfcf}
 .klb-card.diy .im .go{margin-top:6px;background:#fff;color:#171717;border-radius:4px;padding:8px 12px;font-weight:700;font-size:14px}
-.klb-thr{font-weight:400;color:#6B6B69;font-size:.9em}
+.klb-thr{display:block;font-weight:400;color:#6B6B69;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .klb-sum .klb-card.diy .im{padding:12px;gap:6px;overflow:hidden}.klb-sum .klb-card.diy .im b{font-size:17px}.klb-sum .klb-card.diy .im small{font-size:12px;line-height:1.35}.klb-sum .klb-card.diy .im .go{margin-top:2px;padding:7px 10px;font-size:13px}
 @media (max-width:420px){.klb-sum .klb-card.diy .im b{font-size:15px}.klb-sum .klb-card.diy .im small{font-size:11px}}
 .klb-arrows{position:absolute;top:-52px;left:16px;display:flex;gap:6px}
@@ -877,7 +877,7 @@ function kls_book_js() {
   else if (hd && hd.parentNode) hd.parentNode.insertBefore(sec, hd); else if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector(".elementor-location-single, .product"); if (main) main.appendChild(sec); }
   var thr = D.thread, hex = thr ? thr.hex : '#ffffff';
   function lum(h) { h = h.replace('#', ''); var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
-  var near = function (a, b) { return Math.abs(lum(a) - lum(b)) <= 0.28; };
+  var near = function (a, b) { return Math.abs(lum(a) - lum(b)) <= 0.36; };
   var caps = D.caps.map(function (c) { // the thread must show on the cap: where it would not (white on white), the cap comes with another thread (the owner, 22.12)
     var t = thr; if (thr && near(c.hex, hex)) t = (D.alts || []).filter(function (a) { return a.code !== thr.code && !near(c.hex, a.hex); })[0] || null;
     if (thr && !t) return null; c.t = t; return c;
@@ -948,7 +948,7 @@ function kls_book_js() {
   function fill() {
     var list = caps.filter(function (c) { return c.shape === shape; });
     $('klb-track').innerHTML = list.map(function (c) {
-      return '<button type="button" class="klb-card" data-id="' + c.id + '"><span class="im" data-im="' + c.id + '"></span><span class="nm">' + esc(D.shapes[c.shape] + ' · ' + c.name) + (c.t && c.t !== thr ? '<small class="klb-thr"> · חוט ' + esc(c.t.name) + '</small>' : '') + '</span><span class="pr"><span>' + money(c.price) + '</span><em>לבחור</em></span></button>';
+      return '<button type="button" class="klb-card" data-id="' + c.id + '"><span class="im" data-im="' + c.id + '"></span><span class="nm">' + esc(D.shapes[c.shape] + ' · ' + c.name) + (c.t && c.t !== thr ? '<small class="klb-thr">חוט ' + esc(c.t.name) + '</small>' : '') + '</span><span class="pr"><span>' + money(c.price) + '</span><em>לבחור</em></span></button>';
     }).join('') + '<a class="klb-card diy" href="' + esc(D.studio + '&book=' + D.design.id + '-' + (thr ? thr.code : '')) + '"><span class="im"><b>רוצים לשנות משהו?</b><small>אותה רקמה, ובוחרים בעצמכם כובע, צבע חוט ומה להוסיף</small><span class="go">לעיצוב אישי ←</span></span><span class="nm">עיצוב אישי</span><span class="pr"><span>מ-' + money(Math.min.apply(null, caps.map(function (c) { return c.price; }))) + '</span><em>לעצב</em></span></a>';
     $('klb-track').scrollLeft = 0;
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }); }, { root: $('klb-track'), rootMargin: '0px 400px' }) : null;
