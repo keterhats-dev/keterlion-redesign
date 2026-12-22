@@ -15,6 +15,12 @@ function kl_pp_short_name( $p ) {
 	$first = trim( explode( ',', $name )[0] );
 	$first = preg_replace( '/^כובע\s+/u', '', $first );
 	$first = preg_replace( '/^[\s\'"׳״]+|[\s\'"׳״]+$/u', '', $first );
+	/* English-only names come in lower case ("piece of god"): title case, small words stay small */
+	if ( $first !== '' && ! preg_match( '/\p{Hebrew}/u', $first ) && $first === strtolower( $first ) ) {
+		$w = explode( ' ', $first );
+		foreach ( $w as $i => $x ) { $w[ $i ] = ( $i > 0 && in_array( $x, array( 'of', 'a', 'an', 'the', 'and' ), true ) ) ? $x : ucfirst( $x ); }
+		$first = implode( ' ', $w );
+	}
 	return $first !== '' ? $first : $name;
 }
 function kl_pp_sub( $p ) {
@@ -40,7 +46,8 @@ add_filter( 'elementor/widget/render_content', function ( $content, $widget ) {
 		$sub   = kl_pp_sub( $p );
 		/* one H1 with all the words (SEO), shown as a big short name and a small line under it */
 		$h1 = '<span class="kl-pp-main">' . $short . '</span>' . ( $sub ? '<span class="kl-pp-sub">' . esc_html( $sub ) . '</span>' : '' );
-		$content = str_replace( $full, $h1, $content );
+		/* replace the whole inside of the H1: the printed name can differ from get_name() (it's → it&#8217;s) */
+		$content = preg_replace_callback( '/(<h1[^>]*>)(.*?)(<\/h1>)/s', function ( $m ) use ( $h1 ) { return $m[1] . $h1 . $m[3]; }, $content, 1 );
 	}
 	if ( $name === 'woocommerce-product-price' && kl_pp_is_hat( $p ) && $p->is_in_stock() ) {
 		$content .= '<div class="kl-pp-stock">במלאי · נרקם אצלנו ונשלח תוך 2 ימי עסקים</div>';
@@ -89,7 +96,7 @@ add_action( 'wp_head', function () {
 .kl-pp-sizes button{min-width:48px;height:40px;border:1px solid #cfcfcf;border-radius:4px;background:#fff;color:#171717;font:500 14px Heebo,sans-serif;cursor:pointer;padding:0 10px}
 .kl-pp-sizes button.on{border-color:#171717;background:#171717;color:#fff}
 .kl-pp-sizes button:disabled{opacity:.35;text-decoration:line-through;cursor:default}
-.kl-pp-hide-select{position:absolute!important;opacity:0!important;pointer-events:none!important;height:0!important;width:0!important}
+.kl-pp-hide-select,html body form.cart .variations select.kl-pp-hide-select,html body .elementor-widget-woocommerce-product-add-to-cart .variations select.kl-pp-hide-select{display:none!important}
 .kl-bd-t span{cursor:pointer}
 .kl-bd-t span.on{background:#171717;color:#fff;border-color:#171717!important}
 .kl-pp-sticky{display:none}
