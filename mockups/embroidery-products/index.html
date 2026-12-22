@@ -62,7 +62,10 @@ const FOUR = [
   { shape: 'dad', slug: 'בורדו', design: '88439', thread: '2275', label: 'Dad Cap בורדו · Good thoughts · חוט בז׳' },
   { shape: 'baseball', slug: 'כחול-נייבי', design: '88298', thread: '2149', label: 'בייסבול נייבי · חביבי · חוט לבן' },
 ];
-const SET = new URLSearchParams(location.search).get('set'); const SAMPLES = SET === '4' ? FOUR : SET === 'b' ? TEN_B : SET === 'b10' ? B10 : TEN;
+// 22.12: Go A Head on other caps, for the "same embroidery, other cap" slider (mockups/product-addons), ?set=goahead
+const GA = [['dad','שחור-1'],['dad','כחול-נייבי'],['dad','בורדו'],['dad','ירוק-16'],['dad','ירוק-זית'],['dad','חום-9'],['dad','אדום'],['dad','סגול-41'],['dad','כאמל'],['dad','תכלת'],['baseball','שחור'],['baseball','כחול-נייבי'],['baseball','ירוק'],['baseball','חום'],['baseball','אפור'],['baseball','כתום']]
+  .map(([shape, slug]) => ({ shape, slug, design: '88437', thread: '2149', label: (shape === 'dad' ? 'Dad Cap ' : 'בייסבול ') + slug + ' · Go A head.' }));
+const SET = new URLSearchParams(location.search).get('set'); const SAMPLES = SET === 'goahead' ? GA : SET === '4' ? FOUR : SET === 'b' ? TEN_B : SET === 'b10' ? B10 : TEN;
 const LION = '88443', LION_SIDE = new URLSearchParams(location.search).get('side') || 'right';
 
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(src); i.src = src; });
