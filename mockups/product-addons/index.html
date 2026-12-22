@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הדמיה: עמוד כובע מוכן, רקמה נוספת ב-₪39 ואותה רקמה על כובעים אחרים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Frank+Ruhl+Libre:wght@700&family=Playpen+Sans+Hebrew:wght@700&family=Archivo:wght@800&display=swap">
+<style>
+/* KL mockup 22.12.2026: the owner asked for two things on every ready cap from the embroidery book:
+   (1) "liked this embroidery? want it on another cap or colour?" with a slider of the same embroidery on other caps,
+   (2) a small extra embroidery (up to 4 letters) on the side or the back for ₪39. Simta rules: white, black, 1px beige lines,
+   4px corners on what you press, no gold except the dot. */
+:root{--ink:#171717;--sub:#6B6B69;--line:#DDD3BD;--cream:#F4EEE1;--gold:#AE8E42;--red:#C21A1A;--soft:#F4F4F2}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+.note{background:var(--ink);color:#fff;padding:18px 20px}
+.note h1{margin:0 0 6px;font-size:22px;font-weight:900}
+.note h1 i{color:var(--gold);font-style:normal}
+.note p{margin:0;color:#cfcfcf;max-width:900px}
+.views{display:flex;gap:8px;margin-top:12px}
+.views button{background:transparent;border:1px solid #fff;color:#fff;border-radius:4px;padding:6px 14px;cursor:pointer}
+.views button.on{background:#fff;color:var(--ink)}
+.stage{padding:24px 0;background:var(--soft)}
+.frame{margin:0 auto;background:#fff;container-type:inline-size;max-width:1200px;transition:max-width .25s}
+.stage.phone .frame{max-width:390px;border:1px solid var(--line)}
+/* the site's header, simplified */
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.logo{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:2px;font-size:20px}
+.logo i{color:var(--gold);font-style:normal}
+.bag{width:40px;height:40px;background:var(--ink);border-radius:4px}
+.crumbs{padding:10px 20px;color:var(--sub);font-size:13px}
+/* the product */
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:8px 20px 28px}
+@container (max-width:700px){.prod{grid-template-columns:1fr;gap:16px;padding:0 0 20px}.sum{padding:0 16px}}
+.gal{position:relative}
+.main{position:relative;aspect-ratio:1;background:#fff;overflow:hidden}
+.main img{width:100%;height:100%;object-fit:contain;display:block}
+.main .emb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));letter-spacing:.5px}
+.tag{position:absolute;top:12px;right:12px;background:var(--ink);color:#fff;font-size:12px;padding:3px 8px}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+@container (max-width:700px){.thumbs{padding:0 16px}}
+.thumbs button{width:64px;height:64px;border:1px solid var(--line);background:#fff;padding:0;border-radius:4px;cursor:pointer;overflow:hidden;position:relative}
+.thumbs button.on{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+.thumbs small{position:absolute;bottom:0;inset-inline:0;background:rgba(23,23,23,.8);color:#fff;font-size:10px}
+h2.t{font-size:30px;font-weight:900;line-height:1.15;margin:4px 0 10px}
+@container (max-width:700px){h2.t{font-size:22px}}
+.price{font-size:22px;font-weight:700;margin-bottom:14px}
+.price s{color:var(--sub);font-weight:400;font-size:16px;margin-inline-start:8px}
+.deal{border:1px solid var(--line);padding:12px;margin-bottom:14px}
+.deal b{display:block;font-weight:700;margin-bottom:8px}
+.deal .row{display:flex;gap:8px}
+.deal .row span{flex:1;border:1px solid var(--line);border-radius:4px;text-align:center;padding:6px 0;font-size:14px}
+.deal small{color:var(--sub);display:block;margin-top:6px}
+/* (2) the extra embroidery */
+.extra{border:1px solid var(--ink);border-radius:4px;margin-bottom:14px}
+.extra>label{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.extra input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+.extra .h{flex:1}
+.extra .h b{display:block;font-weight:700}
+.extra .h small{color:var(--sub)}
+.extra .plus{font-weight:700;white-space:nowrap}
+.ex{display:none;border-top:1px solid var(--line);padding:12px 14px 14px}
+.extra.open .ex{display:block}
+.ex .lbl{font-weight:500;margin:10px 0 6px;display:flex;justify-content:space-between}
+.ex .lbl:first-child{margin-top:0}
+.ex .lbl small{color:var(--sub);font-weight:400}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:4px;padding:9px 6px;cursor:pointer;line-height:1.2}
+.seg button small{display:block;color:var(--sub);font-size:12px}
+.seg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg button:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
+.txt{width:100%;border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:18px;font-weight:700;letter-spacing:2px;text-align:center}
+.txt:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--ink)}
+.fonts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fonts button{border:1px solid var(--line);background:#fff;border-radius:4px;padding:8px 4px 6px;cursor:pointer;line-height:1.1}
+.fonts button span{display:block;font-size:20px;min-height:24px}
+.fonts button small{color:var(--sub);font-size:11px}
+.fonts button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.threads{display:flex;gap:10px;align-items:center}
+.threads button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.threads button.on{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ink)}
+.threads em{font-style:normal;color:var(--sub);font-size:13px;margin-inline-start:4px}
+.when{margin-top:12px;background:var(--cream);padding:8px 10px;font-size:13px}
+.buy{display:flex;gap:8px}
+.qty{width:64px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-weight:700}
+.add{flex:1;background:var(--ink);color:#fff;border:0;border-radius:4px;padding:14px;font-weight:700;font-size:16px;cursor:pointer}
+.add span{font-weight:400;opacity:.85;margin-inline-start:6px}
+.ship{color:var(--sub);font-size:13px;margin-top:8px}
+/* (1) the same embroidery on other caps */
+.more{border-top:1px solid var(--line);padding:28px 20px 34px}
+@container (max-width:700px){.more{padding:22px 0 26px}.more .hd{padding:0 16px}}
+.kick{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px;font-weight:500}
+.kick:before{content:"";width:18px;height:2px;background:var(--gold)}
+.more h3{font-size:26px;font-weight:900;margin:4px 0 4px;line-height:1.15}
+.more h3 i{color:var(--gold);font-style:normal}
+@container (max-width:700px){.more h3{font-size:21px}}
+.more p.s{margin:0 0 14px;color:var(--sub)}
+.types{display:flex;gap:8px;margin-bottom:14px}
+.types button{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 12px;cursor:pointer}
+.types button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.types button small{opacity:.7}
+.rail{position:relative}
+.track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.track::-webkit-scrollbar{display:none}
+@container (max-width:700px){.track{padding:0 16px 4px;scroll-padding:0 16px}}
+.card{flex:0 0 calc((100% - 48px)/5);scroll-snap-align:start;border:0;background:#fff;padding:0;text-align:right;cursor:pointer}
+@container (max-width:700px){.card{flex-basis:62%}}
+.card .im{aspect-ratio:1;background:#fff;overflow:hidden;position:relative}
+.card img{width:100%;height:100%;object-fit:contain;transition:transform .3s}
+.card:hover img{transform:scale(1.04)}
+.card .im .now{position:absolute;top:8px;right:8px;background:#fff;border:1px solid var(--ink);font-size:11px;padding:1px 6px}
+.card .nm{font-weight:500;margin-top:6px}
+.card .pr{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.card .pr span{font-weight:700}
+.card .pr em{font-style:normal;font-size:13px;border-bottom:1px solid var(--ink)}
+.dots{display:flex;gap:4px;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}
+.card.diy .im{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px;gap:8px}
+.card.diy .im b{font-size:22px;font-weight:900;line-height:1.1}
+.card.diy .im small{color:#cfcfcf}
+.card.diy .im .go{margin-top:6px;background:#fff;color:var(--ink);border-radius:4px;padding:8px 12px;font-weight:700;font-size:14px}
+.arrows{position:absolute;top:-52px;left:0;display:flex;gap:6px}
+@container (max-width:700px){.arrows{display:none}}
+.arrows button{width:38px;height:38px;background:var(--ink);color:#fff;border:0;border-radius:4px;cursor:pointer;font-size:18px}
+/* the quick sheet that opens from a card */
+.sheet{position:fixed;inset:0;background:rgba(23,23,23,.45);display:none;align-items:center;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.box{background:#fff;width:min(440px,94vw);border-radius:4px;overflow:hidden}
+.stage.phone~.sheet{align-items:flex-end}
+.box .im{aspect-ratio:1.25;background:#fff}
+.box .im img{width:100%;height:100%;object-fit:contain}
+.box .in{padding:14px 16px 16px;border-top:1px solid var(--line)}
+.box h4{margin:0;font-size:19px;font-weight:900}
+.box .meta{color:var(--sub);font-size:14px;margin:2px 0 10px}
+.box .cols{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.box .cols button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.box .cols button.on{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ink)}
+.box .two{display:flex;gap:8px}
+.box .two button{flex:1;border-radius:4px;padding:12px;font-weight:700;cursor:pointer}
+.box .two .a{background:var(--ink);color:#fff;border:0}
+.box .two .b{background:#fff;border:1px solid var(--ink)}
+.box .x{float:left;border:0;background:none;font-size:20px;cursor:pointer;line-height:1}
+.box .fine{color:var(--sub);font-size:12px;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;display:none;z-index:10;font-size:14px;max-width:92vw}
+/* explanation notes under the mockup */
+.how{max-width:1200px;margin:0 auto;padding:20px}
+.how h2{font-size:20px;font-weight:900;margin:0 0 8px}
+.how ol{margin:0;padding-inline-start:20px}
+.how li{margin-bottom:6px}
+.how .q{background:var(--cream);padding:10px 12px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="note">
+  <h1>הדמיה: עמוד של כובע מספר הרקמות<i>.</i></h1>
+  <p>שני דברים חדשים: (1) רקמה קטנה משלכם בצד או מאחור, עד 4 אותיות, ב-₪39. (2) "אהבתם את הרקמה?" עם סלייד של אותה רקמה על כובעים בצבעים אחרים, ב-₪149, ומשם להוספה לסל או לכלי העיצוב. הכול לחיץ. אפשר להחליף בין מחשב לטלפון.</p>
+  <div class="views"><button class="on" data-v="desk">מחשב</button><button data-v="phone">טלפון</button></div>
+</div>
+
+<div class="stage" id="stage">
+ <div class="frame">
+  <div class="top"><div class="bag"></div><div class="logo">KETERLION<i>.</i></div><div style="width:40px"></div></div>
+  <div class="crumbs">עמוד הבית / Collections / מיינדסט / כובע Like A boss</div>
+
+  <div class="prod">
+   <div class="gal">
+    <div class="main" id="main"><img id="mainImg" src="img/blue.jpg" alt=""><div class="emb" id="emb"></div><span class="tag" id="tag" hidden>הרקמה שלכם</span></div>
+    <div class="thumbs" id="thumbs">
+      <button class="on" data-img="blue"><img src="img/blue.jpg" alt=""></button>
+      <button data-img="left"><img src="img/left.jpg" alt=""><small>צד</small></button>
+      <button data-img="back"><img src="img/back.jpg" alt=""><small>גב</small></button>
+    </div>
+   </div>
+
+   <div class="sum">
+    <h2 class="t">כובע Like A boss, גזרה נמוכה Dad Cap, בצבע כחול עם רקמה לבנה</h2>
+    <div class="price" id="price">₪149</div>
+    <div class="deal"><b>מבצע כמות על כובעים מוכנים וחולצות מודפסות</b><div class="row"><span>1 ב-₪149</span><span>2 ב-₪249</span><span>3 ב-₪319</span></div><small>המחיר יורד לבד בסל. אפשר לשלב דגמים.</small></div>
+
+    <div class="extra" id="extra">
+     <label><input type="checkbox" id="exOn"><span class="h"><b>להוסיף רקמה קטנה משלכם</b><small>ראשי תיבות, שם או מילה, עד 4 אותיות</small></span><span class="plus">+₪39</span></label>
+     <div class="ex">
+      <div class="lbl">איפה רוקמים?</div>
+      <div class="seg" id="place">
+        <button data-p="left" class="on">צד שמאל<small>מעל האוזן</small></button>
+        <button data-p="back">מאחור<small>מעל הפתח</small></button>
+        <button disabled title="בצד הזה יש את האריה של כתרליון">צד ימין<small>יש כאן אריה</small></button>
+      </div>
+      <div class="lbl">מה רוקמים? <small id="cnt">0/4</small></div>
+      <input class="txt" id="txt" maxlength="4" placeholder="למשל: א.ב או TLV" autocomplete="off">
+      <div class="lbl">גופן</div>
+      <div class="fonts" id="fonts">
+        <button class="on" data-f="'Heebo'" data-w="800"><span style="font-family:Heebo;font-weight:800">אב</span><small>בלוק</small></button>
+        <button data-f="'Frank Ruhl Libre'" data-w="700"><span style="font-family:'Frank Ruhl Libre';font-weight:700">אב</span><small>קלאסי</small></button>
+        <button data-f="'Playpen Sans Hebrew'" data-w="700"><span style="font-family:'Playpen Sans Hebrew';font-weight:700">אב</span><small>כתב יד</small></button>
+        <button data-f="'Archivo'" data-w="800"><span style="font-family:Archivo;font-weight:800">AB</span><small>Block</small></button>
+      </div>
+      <div class="lbl">צבע חוט <small id="thrName">לבן</small></div>
+      <div class="threads" id="threads">
+        <button class="on" data-c="#FFFFFF" data-n="לבן" style="background:#fff"></button>
+        <button data-c="#171717" data-n="שחור" style="background:#171717"></button>
+        <button data-c="#E9DFC8" data-n="שמנת" style="background:#E9DFC8"></button>
+        <button data-c="#C21A1A" data-n="אדום" style="background:#C21A1A"></button>
+        <button data-c="#9A9A98" data-n="אפור" style="background:#9A9A98"></button>
+      </div>
+      <div class="when">כובע עם רקמה נוספת יוצא תוך 2 ימי עסקים</div>
+     </div>
+    </div>
+
+    <div class="buy"><div class="qty">1</div><button class="add" id="add">הוספה לסל<span id="addP">₪149</span></button></div>
+    <div class="ship" id="ship">במלאי · יוצא היום · משלוח חינם מעל ₪249</div>
+   </div>
+  </div>
+
+  <section class="more">
+   <div class="hd">
+    <div class="kick">אותה רקמה, כובע אחר</div>
+    <h3>אהבתם את הרקמה? היא מגיעה גם בצבעים אחרים<i>.</i></h3>
+    <p class="s">בוחרים כובע ומוסיפים לסל, או פותחים בעיצוב אישי ומשנים מה שרוצים</p>
+    <div class="types"><button class="on">Dad Cap <small>7 צבעים</small></button><button>בייסבול <small>בקרוב</small></button></div>
+   </div>
+   <div class="rail">
+    <div class="arrows"><button id="prev" aria-label="הקודם">→</button><button id="next" aria-label="הבא">←</button></div>
+    <div class="track" id="track"></div>
+   </div>
+  </section>
+ </div>
+</div>
+
+<div class="how">
+  <h2>איך זה עובד מאחורי הקלעים</h2>
+  <ol>
+    <li><b>הסלייד:</b> לכל מוצר מספר הרקמות מכינים מראש תמונות של אותה רקמה על צבעי כובע אחרים, מצילום אמיתי שרק צבע הכובע בו מוחלף (כמו המוצרים שהעלינו). כאן: Like A Boss בשישה צבעים.</li>
+    <li><b>לחיצה על כובע</b> פותחת חלון קטן עם הכובע, ₪149, ו"הוספה לסל". מאחורי הקלעים זו הזמנה של הכלי שלנו (רקמה מהספר על הכובע הזה), אז היא מגיעה אליכם עם קובץ הפקה, ולא צריך לפתוח מוצר לכל צבע.</li>
+    <li><b>"לשנות בעיצוב אישי"</b> פותח את הכלי עם הרקמה כבר על הכובע בצבע שנבחר. משם הלקוח יכול לשנות חוט, להוסיף טקסט וכו׳, לפי המחירון של הכלי.</li>
+    <li><b>הרקמה ב-₪39:</b> מקום אחד בלבד, צד או גב. בכובע שיש עליו אריה בצד, הצד הזה חסום. עד 4 אותיות. מי שרוצה יותר, מקבל הפניה לעיצוב אישי. כשמסמנים את התוספת, הזמן מתחלף ל-2 ימי עסקים, והרקמה נכנסת להזמנה עם קובץ PNG כמו בכלי.</li>
+  </ol>
+  <div class="q"><b>לבדוק:</b> הפונטים (4 לבחירה כאן) וצבעי החוט (5 כאן) הם הצעה שלי. אפשר להוסיף או להוריד.</div>
+</div>
+
+<div class="sheet" id="sheet"><div class="box">
+  <div class="im"><img id="shImg" src="" alt=""></div>
+  <div class="in">
+    <button class="x" id="shX" aria-label="סגירה">✕</button>
+    <h4>Like A Boss · Dad Cap</h4>
+    <div class="meta" id="shMeta"></div>
+    <div class="cols" id="shCols"></div>
+    <div class="two"><button class="a" id="shAdd">הוספה לסל · ₪149</button><button class="b" id="shEdit">לשנות בעיצוב אישי</button></div>
+    <div class="fine">רקמה מוכנה מהספר על כובע בצבע שבחרתם · יוצא תוך 2 ימי עסקים</div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var COLS = [
+  { k: 'blue', n: 'כחול', hex: '#2E3E63', now: 1 },
+  { k: 'black', n: 'שחור', hex: '#1d1d1d' },
+  { k: 'burgundy', n: 'בורדו', hex: '#6B2B3E' },
+  { k: 'green', n: 'ירוק', hex: '#1F5A3C' },
+  { k: 'grey', n: 'אפור', hex: '#8D8D8C' },
+  { k: 'lightbrown', n: 'חום בהיר', hex: '#B8A182' },
+  { k: 'orange', n: 'כתום', hex: '#CF7A3A' }
+];
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, 2600); }
+
+/* desktop / phone */
+document.querySelectorAll('.views button').forEach(function (b) {
+  b.onclick = function () { document.querySelectorAll('.views button').forEach(function (x) { x.classList.toggle('on', x === b); }); $('stage').classList.toggle('phone', b.dataset.v === 'phone'); };
+});
+
+/* the gallery */
+var view = 'blue';
+function showImg(k) { view = k; $('mainImg').src = 'img/' + k + '.jpg'; document.querySelectorAll('#thumbs button').forEach(function (b) { b.classList.toggle('on', b.dataset.img === k); }); drawEmb(); }
+document.querySelectorAll('#thumbs button').forEach(function (b) { b.onclick = function () { showImg(b.dataset.img); }; });
+
+/* the extra embroidery */
+var S = { on: false, place: 'left', text: '', font: "'Heebo'", w: 800, col: '#FFFFFF' };
+var POS = { left: { x: 62, y: 49, s: 4.4 }, back: { x: 50, y: 36, s: 4.2 } }; // % of the photo, letter size in % of its width
+function drawEmb() {
+  var e = $('emb'), show = S.on && S.text && view === S.place;
+  e.style.display = show ? 'block' : 'none'; $('tag').hidden = !show;
+  if (!show) return;
+  var p = POS[S.place];
+  e.style.left = p.x + '%'; e.style.top = p.y + '%';
+  e.style.fontFamily = S.font; e.style.fontWeight = S.w; e.style.color = S.col;
+  e.style.fontSize = 'calc(' + p.s + 'cqi * var(--k,1))';
+  e.textContent = S.text;
+  e.style.direction = /[\u0590-\u05FF]/.test(S.text) ? 'rtl' : 'ltr';
+}
+$('main').style.containerType = 'inline-size';
+function priceNow() {
+  var p = 149 + (S.on ? 39 : 0);
+  $('addP').textContent = '₪' + p; $('price').innerHTML = S.on ? '₪' + p + ' <s>₪149 + ₪39 רקמה</s>' : '₪149';
+  $('ship').textContent = S.on ? 'עם הרקמה שלכם · יוצא תוך 2 ימי עסקים · משלוח חינם מעל ₪249' : 'במלאי · יוצא היום · משלוח חינם מעל ₪249';
+}
+$('exOn').onchange = function () {
+  S.on = this.checked; $('extra').classList.toggle('open', S.on); priceNow();
+  if (S.on) { showImg(S.place); setTimeout(function () { $('txt').focus(); }, 50); } else showImg('blue');
+};
+document.querySelectorAll('#place button[data-p]').forEach(function (b) {
+  b.onclick = function () { S.place = b.dataset.p; document.querySelectorAll('#place button').forEach(function (x) { x.classList.toggle('on', x === b); }); showImg(S.place); };
+});
+$('txt').oninput = function () { S.text = this.value.trim(); $('cnt').textContent = this.value.length + '/4'; if (view !== S.place) showImg(S.place); else drawEmb(); };
+document.querySelectorAll('#fonts button').forEach(function (b) {
+  b.onclick = function () { S.font = b.dataset.f; S.w = b.dataset.w; document.querySelectorAll('#fonts button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawEmb(); };
+});
+document.querySelectorAll('#threads button').forEach(function (b) {
+  b.onclick = function () { S.col = b.dataset.c; $('thrName').textContent = b.dataset.n; document.querySelectorAll('#threads button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawEmb(); };
+});
+$('add').onclick = function () {
+  if (S.on && !S.text) { toast('כותבים מה לרקום, עד 4 אותיות'); $('txt').focus(); return; }
+  toast(S.on ? 'בהדמיה: נוסף לסל כובע + "' + S.text + '" ' + (S.place === 'back' ? 'מאחור' : 'בצד') + ', ₪188' : 'בהדמיה: נוסף לסל, ₪149');
+};
+
+/* the slider */
+var track = $('track');
+track.innerHTML = COLS.filter(function (c) { return !c.now; }).map(function (c) {
+  return '<button class="card" data-k="' + c.k + '"><div class="im"><img src="img/' + c.k + '.jpg" alt="Like A Boss על Dad Cap ' + c.n + '" loading="lazy"></div>' +
+    '<div class="nm">Dad Cap · ' + c.n + '</div><div class="pr"><span>₪149</span><em>לבחור</em></div></button>';
+}).join('') +
+  '<button class="card diy" id="diy"><div class="im"><b>רוצים לשנות משהו?</b><small>אותה רקמה, ובוחרים בעצמכם כובע, צבע חוט ומה להוסיף</small><span class="go">לעיצוב אישי ←</span></div><div class="nm">עיצוב אישי</div><div class="pr"><span>מ-₪149</span><em>לעצב</em></div></button>';
+$('prev').onclick = function () { track.scrollBy({ left: track.clientWidth * 0.6, behavior: 'smooth' }); };
+$('next').onclick = function () { track.scrollBy({ left: -track.clientWidth * 0.6, behavior: 'smooth' }); };
+
+/* the quick sheet */
+var pick = null;
+function openSheet(k) {
+  pick = COLS.find(function (c) { return c.k === k; });
+  $('shImg').src = 'img/' + pick.k + '.jpg';
+  $('shMeta').textContent = 'רקמה לבנה · כובע ' + pick.n + ' · ₪149';
+  $('shCols').innerHTML = COLS.map(function (c) { return '<button data-k="' + c.k + '" title="' + c.n + '" style="background:' + c.hex + '" class="' + (c.k === pick.k ? 'on' : '') + '"></button>'; }).join('');
+  $('shCols').querySelectorAll('button').forEach(function (b) { b.onclick = function () { openSheet(b.dataset.k); }; });
+  $('sheet').classList.add('on');
+}
+track.querySelectorAll('.card[data-k]').forEach(function (b) { b.onclick = function () { openSheet(b.dataset.k); }; });
+$('diy').onclick = function () { toast('בהדמיה: נפתח כלי העיצוב עם Like A Boss כבר על הכובע'); };
+$('shX').onclick = function () { $('sheet').classList.remove('on'); };
+$('sheet').onclick = function (e) { if (e.target === this) this.classList.remove('on'); };
+$('shAdd').onclick = function () { $('sheet').classList.remove('on'); toast('בהדמיה: נוסף לסל Like A Boss על Dad Cap ' + pick.n + ', ₪149'); };
+$('shEdit').onclick = function () { toast('בהדמיה: נפתח כלי העיצוב עם Like A Boss על Dad Cap ' + pick.n); };
+</script>
+</body>
+</html>
