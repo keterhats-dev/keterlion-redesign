@@ -386,6 +386,7 @@ function kls_book_page_data( $p, $b ) {
 	return array(
 		'design'   => array( 'id' => $b['id'], 'name' => kls_design_name( $g ), 'm' => ! empty( $g['m'] ), 'mm' => $g['mm'] ?? null, 's' => $g['s'] ),
 		'thread'   => $t ? $t : null,
+		'alts'     => array_values( array_filter( array_map( function ( $c ) { return kls_find( kls_threads(), 'code', $c ); }, array( '2149', '2150', '2275', '2073' ) ) ) ), // the owner, 22.12: a cap the thread would vanish on comes with another thread
 		'stitched' => $st = kls_book_stitched( $b['id'], $b['thread'] ),
 		'recolor'  => ( ! $st && $b['thread'] ) ? kls_book_stitched_other( $b['id'] ) : '', // the owner, 22.12: real stitches, not drawings
 		'shape'    => $b['shape'],
@@ -761,6 +762,9 @@ form.cart:has(.klx){flex-wrap:wrap!important}
 .klb-card.diy .im{background:#171717;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px;gap:8px}
 .klb-card.diy .im b{font-size:22px;font-weight:900;line-height:1.1}.klb-card.diy .im small{color:#cfcfcf}
 .klb-card.diy .im .go{margin-top:6px;background:#fff;color:#171717;border-radius:4px;padding:8px 12px;font-weight:700;font-size:14px}
+.klb-thr{font-weight:400;color:#6B6B69;font-size:.9em}
+.klb-sum .klb-card.diy .im{padding:12px;gap:6px;overflow:hidden}.klb-sum .klb-card.diy .im b{font-size:17px}.klb-sum .klb-card.diy .im small{font-size:12px;line-height:1.35}.klb-sum .klb-card.diy .im .go{margin-top:2px;padding:7px 10px;font-size:13px}
+@media (max-width:420px){.klb-sum .klb-card.diy .im b{font-size:15px}.klb-sum .klb-card.diy .im small{font-size:11px}}
 .klb-arrows{position:absolute;top:-52px;left:16px;display:flex;gap:6px}
 .klb-arrows button{width:38px;height:38px;background:#171717;color:#fff;border:0;border-radius:4px;cursor:pointer;font-size:18px;padding:0;min-height:0}
 .klb-sheet{position:fixed;inset:0;background:rgba(23,23,23,.45);display:flex;align-items:center;justify-content:center;z-index:99999;direction:rtl;font-family:Heebo,sans-serif}
@@ -873,7 +877,11 @@ function kls_book_js() {
   else if (hd && hd.parentNode) hd.parentNode.insertBefore(sec, hd); else if (top && top.parentNode) top.parentNode.insertBefore(sec, top); else { var main = document.querySelector(".elementor-location-single, .product"); if (main) main.appendChild(sec); }
   var thr = D.thread, hex = thr ? thr.hex : '#ffffff';
   function lum(h) { h = h.replace('#', ''); var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
-  var caps = D.caps.filter(function (c) { return !thr || Math.abs(lum(c.hex) - lum(hex)) > 0.28; }); // the thread must show on the cap
+  var near = function (a, b) { return Math.abs(lum(a) - lum(b)) <= 0.28; };
+  var caps = D.caps.map(function (c) { // the thread must show on the cap: where it would not (white on white), the cap comes with another thread (the owner, 22.12)
+    var t = thr; if (thr && near(c.hex, hex)) t = (D.alts || []).filter(function (a) { return a.code !== thr.code && !near(c.hex, a.hex); })[0] || null;
+    if (thr && !t) return null; c.t = t; return c;
+  }).filter(Boolean);
   if (!caps.length) return;
   var shapes = ['dad', 'baseball'].filter(function (s) { return caps.some(function (c) { return c.shape === s; }); }), shape = shapes.indexOf(D.shape) >= 0 ? D.shape : shapes[0];
   // the same design stitched in another thread: keep its stitches' light and shade, in this thread's colour
@@ -888,6 +896,11 @@ function kls_book_js() {
   }
   var stitched = D.stitched ? load(D.stitched).catch(function () { return null; })
     : (D.recolor && thr ? load(D.recolor).then(function (i) { return recolor(i, hex); }).catch(function () { return null; }) : Promise.resolve(null));
+  var stCache = {};
+  function stitchFor(t) { // the stitched photo in the cap's own thread: the original one, or recolored to the other thread
+    if (!t || t === thr) return stitched; if (stCache[t.code]) return stCache[t.code];
+    var src = D.stitched || D.recolor; return stCache[t.code] = src ? load(src).then(function (i) { return recolor(i, t.hex); }).catch(function () { return null; }) : Promise.resolve(null);
+  }
   // no stitched picture at all: the drawing gets satin stitches (fine slanted threads, a raised edge), so it reads as embroidery
   function satin(art, w, h) {
     var S = 2, W = Math.max(2, Math.round(w * S)), H = Math.max(2, Math.round(h * S)), c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -899,7 +912,7 @@ function kls_book_js() {
       for (var k = 0; k < 3; k++) A[i + k] = Math.max(0, Math.min(255, A[i + k] * f + (st - 0.86) * 70)); }
     x.putImageData(d, 0, 0); return c;
   }
-  var svgArt = function () { var s = D.design.s.replace(/currentColor/g, hex); if (!/fill=/.test(s)) s = s.replace('<svg', '<svg fill="' + hex + '"'); return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)); };
+  var svgArt = function (h) { h = h || hex; var s = D.design.s.replace(/currentColor/g, h); if (!/fill=/.test(s)) s = s.replace('<svg', '<svg fill="' + h + '"'); return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)); };
   var vbOf = function () { var m = D.design.s.match(/viewBox="([^"]+)"/); return m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 30]; };
 
   // the stitches take the fabric's light, a little of its weave and grain, and sink in (mockups/embroidery-products, 7.12)
@@ -920,7 +933,7 @@ function kls_book_js() {
   var OUT = 600, made = {};
   function make(c) { // the cap's plain photo + the design on the front, as a canvas
     if (made[c.id]) return made[c.id];
-    return made[c.id] = Promise.all([load(c.geo.img), stitched]).then(function (r) {
+    return made[c.id] = Promise.all([load(c.geo.img), stitchFor(c.t)]).then(function (r) {
       var photo = r[0], real = r[1], G = c.geo, vb = G.vb, sc = OUT / vb[2], cv = document.createElement('canvas'); cv.width = cv.height = OUT;
       var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, OUT, OUT); ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(photo, -vb[0] * sc, -vb[1] * sc, IMG * sc, IMG * sc);
@@ -929,13 +942,13 @@ function kls_book_js() {
       c.wcm = Math.round(wcm * 10) / 10;
       var w = wcm * G.k * sc, h = hcm * G.k * sc, x = (G.cx - vb[0]) * sc - w / 2, y = (G.cy - vb[1]) * sc - h / 2;
       if (real) { try { embed(ctx, real, x, y, w, h); } catch (e) { ctx.drawImage(real, x, y, w, h); } return cv; }
-      return svgArt().then(function (art) { try { embed(ctx, satin(art, w, h), x, y, w, h); } catch (e) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1.2; ctx.drawImage(art, x, y, w, h); ctx.restore(); } return cv; });
+      return svgArt(c.t ? c.t.hex : hex).then(function (art) { try { embed(ctx, satin(art, w, h), x, y, w, h); } catch (e) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1.2; ctx.drawImage(art, x, y, w, h); ctx.restore(); } return cv; });
     });
   }
   function fill() {
     var list = caps.filter(function (c) { return c.shape === shape; });
     $('klb-track').innerHTML = list.map(function (c) {
-      return '<button type="button" class="klb-card" data-id="' + c.id + '"><span class="im" data-im="' + c.id + '"></span><span class="nm">' + esc(D.shapes[c.shape] + ' · ' + c.name) + '</span><span class="pr"><span>' + money(c.price) + '</span><em>לבחור</em></span></button>';
+      return '<button type="button" class="klb-card" data-id="' + c.id + '"><span class="im" data-im="' + c.id + '"></span><span class="nm">' + esc(D.shapes[c.shape] + ' · ' + c.name) + (c.t && c.t !== thr ? '<small class="klb-thr"> · חוט ' + esc(c.t.name) + '</small>' : '') + '</span><span class="pr"><span>' + money(c.price) + '</span><em>לבחור</em></span></button>';
     }).join('') + '<a class="klb-card diy" href="' + esc(D.studio + '&book=' + D.design.id + '-' + (thr ? thr.code : '')) + '"><span class="im"><b>רוצים לשנות משהו?</b><small>אותה רקמה, ובוחרים בעצמכם כובע, צבע חוט ומה להוסיף</small><span class="go">לעיצוב אישי ←</span></span><span class="nm">עיצוב אישי</span><span class="pr"><span>מ-' + money(Math.min.apply(null, caps.map(function (c) { return c.price; }))) + '</span><em>לעצב</em></span></a>';
     $('klb-track').scrollLeft = 0;
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }); }, { root: $('klb-track'), rootMargin: '0px 400px' }) : null;
@@ -956,11 +969,11 @@ function kls_book_js() {
     pick = caps.find(function (c) { return c.id === id; }); if (!pick) return;
     $('klb-im').innerHTML = ''; make(pick).then(function (cv) { var i = new Image(); try { i.src = cv.toDataURL('image/jpeg', .9); } catch (e) { i.src = pick.geo.img; } $('klb-im').appendChild(i); });
     $('klb-t').textContent = D.design.name + ' · ' + D.shapes[pick.shape];
-    $('klb-meta').textContent = (thr ? 'רקמה ב' + thr.name + ' · ' : '') + 'כובע ' + pick.name + ' · ' + money(pick.price);
+    $('klb-meta').textContent = (pick.t ? 'רקמה ב' + pick.t.name + ' · ' : '') + 'כובע ' + pick.name + ' · ' + money(pick.price);
     $('klb-cols').innerHTML = caps.filter(function (c) { return c.shape === pick.shape; }).map(function (c) { return '<button type="button" data-id="' + c.id + '" title="' + esc(c.name) + '" style="background:' + c.hex + '" class="' + (c.id === pick.id ? 'on' : '') + '"></button>'; }).join('');
     $('klb-cols').querySelectorAll('button').forEach(function (b) { b.onclick = function () { open(+b.dataset.id); }; });
     $('klb-add').textContent = 'הוספה לסל · ' + money(pick.price); $('klb-add').disabled = false;
-    $('klb-edit').href = D.studio + '&v=' + pick.id + '&book=' + D.design.id + '-' + (thr ? thr.code : '');
+    $('klb-edit').href = D.studio + '&v=' + pick.id + '&book=' + D.design.id + '-' + (pick.t ? pick.t.code : '');
     var ok = $('klb-sheet').querySelector('.klb-ok'); if (ok) ok.remove();
     $('klb-sheet').hidden = false;
   }
@@ -973,7 +986,7 @@ function kls_book_js() {
       var prev = ''; try { prev = cv.toDataURL('image/jpeg', .85); } catch (e) {}
       var fd = new FormData();
       fd.append('nonce', D.nonce);
-      fd.append('design', JSON.stringify({ variation: pick.id, qty: 1, items: { front: { type: 'gallery', id: D.design.id, thread: thr ? thr.code : '', w: pick.wcm || 6, dx: 0, dy: 0, rot: 0 } } }));
+      fd.append('design', JSON.stringify({ variation: pick.id, qty: 1, items: { front: { type: 'gallery', id: D.design.id, thread: pick.t ? pick.t.code : '', w: pick.wcm || 6, dx: 0, dy: 0, rot: 0 } } }));
       if (prev) fd.append('previews', JSON.stringify({ front: prev }));
       return fetch(D.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); });
     }).then(function (r) {
