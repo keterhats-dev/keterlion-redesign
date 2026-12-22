@@ -262,7 +262,8 @@ function kls_book_for_product( $product ) {
 		$thr  = $lum < 0.55 ? '2149' : '2150';
 		$from = 'meta' === $from ? 'meta' : 'guess';
 	}
-	return $cache[ $pid ] = array( 'id' => $id, 'thread' => $thr, 'shape' => $shape, 'v' => $vid, 'from' => $from );
+	$cw = isset( $c ) ? preg_split( '/[\s\-]+/u', $c )[0] : '';
+	return $cache[ $pid ] = array( 'id' => $id, 'thread' => $thr, 'shape' => $shape, 'v' => $vid, 'from' => $from, 'cw' => $cw );
 }
 
 /** A studio cap to draw the extra embroidery on: the product's colour, else the first of its shape */
@@ -271,12 +272,33 @@ function kls_book_preview_variant( $b ) {
 	if ( $b['v'] && isset( $vs[ $b['v'] ] ) ) {
 		return $vs[ $b['v'] ];
 	}
-	foreach ( $vs as $v ) {
-		if ( $v['shape'] === $b['shape'] ) {
-			return $v;
+	// the cap's color isn't in the tool (dark grey, denim...): its first word ("כחול" → navy), else a cap the thread shows on, not a random red one (22.12)
+	if ( ! empty( $b['cw'] ) ) {
+		foreach ( $vs as $v ) {
+			if ( $v['shape'] === $b['shape'] && 0 === strpos( kls_book_norm( $v['name'] ), $b['cw'] ) ) {
+				return $v;
+			}
 		}
 	}
-	return null;
+	$lum = function ( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		return strlen( $hex ) < 6 ? 0.5 : ( 0.2126 * hexdec( substr( $hex, 0, 2 ) ) + 0.7152 * hexdec( substr( $hex, 2, 2 ) ) + 0.0722 * hexdec( substr( $hex, 4, 2 ) ) ) / 255;
+	};
+	$t     = $b['thread'] ? kls_find( kls_threads(), 'code', $b['thread'] ) : null;
+	$dark  = ! $t || $lum( $t['hex'] ?? '#ffffff' ) > 0.5; // a light thread wants a dark cap
+	$best  = null;
+	$score = -1;
+	foreach ( $vs as $v ) {
+		if ( $v['shape'] !== $b['shape'] ) {
+			continue;
+		}
+		$s = $dark ? 1 - $lum( $v['hex'] ) : $lum( $v['hex'] );
+		if ( $s > $score ) {
+			$best  = $v;
+			$score = $s;
+		}
+	}
+	return $best;
 }
 
 /** Where a side sits in a cap's photo (the studio's 1024px frame): the crop, the area's centre and px per cm */
