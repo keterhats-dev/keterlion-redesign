@@ -21,6 +21,8 @@ function kl_pp_sub( $p ) {
 	$parts = array_map( 'trim', explode( ',', $p->get_name() ) );
 	array_shift( $parts );
 	$parts = array_filter( $parts );
+	/* the word "כובע" left the big line, so it opens the small one: every search word stays in the H1 */
+	if ( preg_match( '/^\s*כובע\s/u', $p->get_name() ) ) { array_unshift( $parts, 'כובע' ); }
 	return implode( ' · ', $parts );
 }
 function kl_pp_is_hat( $p ) {
@@ -35,9 +37,10 @@ add_filter( 'elementor/widget/render_content', function ( $content, $widget ) {
 	if ( $name === 'woocommerce-product-title' ) {
 		$full  = esc_html( $p->get_name() );
 		$short = esc_html( kl_pp_short_name( $p ) );
-		$content = str_replace( $full, $short, $content );
-		$sub = kl_pp_sub( $p );
-		if ( $sub ) { $content .= '<div class="kl-pp-sub">' . esc_html( $sub ) . '</div>'; }
+		$sub   = kl_pp_sub( $p );
+		/* one H1 with all the words (SEO), shown as a big short name and a small line under it */
+		$h1 = '<span class="kl-pp-main">' . $short . '</span>' . ( $sub ? '<span class="kl-pp-sub">' . esc_html( $sub ) . '</span>' : '' );
+		$content = str_replace( $full, $h1, $content );
 	}
 	if ( $name === 'woocommerce-product-price' && kl_pp_is_hat( $p ) && $p->is_in_stock() ) {
 		$content .= '<div class="kl-pp-stock">במלאי · נרקם אצלנו ונשלח תוך 2 ימי עסקים</div>';
@@ -71,7 +74,8 @@ add_filter( 'woocommerce_short_description', function ( $html ) {
 add_action( 'wp_head', function () {
 	if ( ! is_product() ) { return; } ?>
 <style id="kl-pp-css">
-.kl-pp-sub{font-family:Heebo,sans-serif;font-size:15px;color:#6B6B69;margin-top:4px;font-weight:400;line-height:1.4}
+.kl-pp-main{display:block}
+.kl-pp-sub{display:block;font-family:Heebo,sans-serif;font-size:15px!important;color:#6B6B69;margin-top:6px;font-weight:400!important;line-height:1.4!important;letter-spacing:0}
 .kl-pp-stock{font-size:13px;color:#6B6B69;margin-top:6px;display:flex;align-items:center;gap:6px}
 .kl-pp-stock:before{content:"";width:7px;height:7px;border-radius:50%;background:#2e7d32;flex:0 0 7px}
 .kl-pp-desc{font-family:Heebo,sans-serif;color:#171717}
