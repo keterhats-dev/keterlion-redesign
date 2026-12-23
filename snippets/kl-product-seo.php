@@ -80,9 +80,9 @@ add_filter( 'rank_math/json_ld', function ( $data ) {
 		if ( ! $hand ) { $data[ $k ]['description'] = kl_seo_desc( $p ); }
 		$data[ $k ]['brand'] = array( '@type' => 'Brand', 'name' => 'כתרליון KETERLION' );
 		if ( $p->get_sku() ) { $data[ $k ]['sku'] = $p->get_sku(); }
-		/* Search Console, 23.12.2026: category arrived as "a &gt; b"; offers had no validFrom */
+		/* Search Console, 23.12.2026: Rank Math prints "a > b" escaped, so join with /; offers had no validFrom */
 		if ( isset( $e['category'] ) && is_string( $e['category'] ) ) {
-			$data[ $k ]['category'] = html_entity_decode( $e['category'], ENT_QUOTES, 'UTF-8' );
+			$data[ $k ]['category'] = str_replace( ' > ', ' / ', html_entity_decode( $e['category'], ENT_QUOTES, 'UTF-8' ) );
 		}
 		$mod = $p->get_date_modified();
 		if ( $mod && ! empty( $e['offers'] ) && is_array( $e['offers'] ) ) {
