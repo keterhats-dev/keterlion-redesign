@@ -59,6 +59,15 @@ foreach ( array( 'rank_math/frontend/description', 'rank_math/opengraph/facebook
 	}, 99 );
 }
 
+/* validFrom on every Offer (single, list, or inside an AggregateOffer): the day the product was last updated */
+function kl_seo_valid_from( $o, $day ) {
+	if ( isset( $o['@type'] ) && $o['@type'] === 'Offer' && empty( $o['validFrom'] ) ) { $o['validFrom'] = $day; }
+	foreach ( $o as $i => $v ) {
+		if ( is_array( $v ) && ( is_int( $i ) || $i === 'offers' ) ) { $o[ $i ] = kl_seo_valid_from( $v, $day ); }
+	}
+	return $o;
+}
+
 add_filter( 'rank_math/json_ld', function ( $data ) {
 	if ( ! function_exists( 'is_product' ) || ! is_product() ) { return $data; }
 	$p = wc_get_product( get_queried_object_id() );
@@ -71,6 +80,14 @@ add_filter( 'rank_math/json_ld', function ( $data ) {
 		if ( ! $hand ) { $data[ $k ]['description'] = kl_seo_desc( $p ); }
 		$data[ $k ]['brand'] = array( '@type' => 'Brand', 'name' => 'כתרליון KETERLION' );
 		if ( $p->get_sku() ) { $data[ $k ]['sku'] = $p->get_sku(); }
+		/* Search Console, 23.12.2026: category arrived as "a &gt; b"; offers had no validFrom */
+		if ( isset( $e['category'] ) && is_string( $e['category'] ) ) {
+			$data[ $k ]['category'] = html_entity_decode( $e['category'], ENT_QUOTES, 'UTF-8' );
+		}
+		$mod = $p->get_date_modified();
+		if ( $mod && ! empty( $e['offers'] ) && is_array( $e['offers'] ) ) {
+			$data[ $k ]['offers'] = kl_seo_valid_from( $e['offers'], $mod->date( 'Y-m-d' ) );
+		}
 		/* material: only where it is a known fact (user, 21.12.2026: Dad Caps are 100% cotton), or the description says so */
 		$text = $p->get_name() . ' ' . $p->get_short_description();
 		if ( stripos( $text, 'Dad Cap' ) !== false || mb_strpos( $text, '100% כותנה' ) !== false ) {
