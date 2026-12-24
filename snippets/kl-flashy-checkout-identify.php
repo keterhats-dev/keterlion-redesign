@@ -1,21 +1,10 @@
 <?php
 /**
- * KL: זיהוי אורח ב-Flashy כבר בקופה (עגלה נטושה, טיוטה 22.12.2026, עוד לא באתר)
- *
- * Why: the Flashy plugin calls setCustomer only for logged-in users. Most buyers
- * check out as guests, so a guest who types an email and leaves before paying is
- * anonymous to Flashy, and the abandoned-cart flow (69084) never reaches them
- * (23 entered since 9.11, 0 sales).
- *
- * What: on the checkout page, once the email field holds a valid address AND the
- * Flashy newsletter box ("רוצה לקבל דרופים והטבות") is ticked, tell Flashy who
- * this visitor is: flashy('setCustomer', {email}) so the cart that Flashy already
- * tracks (UpdateCart via the flashy_cart cookie) belongs to that contact, and
- * flashy.contacts.create(...) so a new address becomes a contact on the main list.
- * Without the tick nothing is sent (decision 16.12: email from checkout goes to
- * Flashy only with consent).
- *
- * Runs once per address. Not on staging.
+ * KL: guest identification in Flashy at checkout (abandoned cart, 24.12.2026)
+ * The Flashy plugin calls setCustomer only for logged-in users, so a guest who types an
+ * email and leaves is anonymous and the abandoned-cart flow (69084) never reaches them.
+ * Once the email is valid AND the Flashy newsletter box is ticked, tell Flashy who this is.
+ * Without the tick nothing is sent (decision 16.12.2026). Once per address. Not on staging.
  */
 add_action( 'wp_footer', function () {
 	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() ) {
