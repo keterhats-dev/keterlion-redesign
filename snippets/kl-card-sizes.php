@@ -79,15 +79,14 @@ li.product.kl-k-on{position:relative;isolation:isolate}
 .kl-k{position:absolute;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;direction:rtl;font-family:Heebo,sans-serif}
 .kl-k *{box-sizing:border-box}
 html body .kl-k .kl-k-p{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;object-fit:contain;background:#fff}
-.kl-k-g{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;pointer-events:auto}
+.kl-k-g{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;border:1px solid #DDD3BD;border-radius:4px;background:#fff;pointer-events:auto;animation:kl-k-in .24s cubic-bezier(.2,.7,.3,1) backwards}
 .kl-k-g.one{grid-template-columns:minmax(0,1fr)}
-html body .kl-k button{display:block;width:100%;min-width:0;min-height:48px;margin:0;padding:4px;border:1px solid #171717;border-radius:4px;background:#171717;color:#fff;font:900 18px/1.1 Heebo,sans-serif;letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:kl-k-in .24s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--i)*14ms);transition:background .2s,color .2s,opacity .2s}
-html body .kl-k .one button{font-size:16px;font-weight:700}
+html body .kl-k button{display:block;width:100%;min-width:0;min-height:46px;margin:0;padding:4px;border:1px solid #DDD3BD;border-radius:4px;background:#fff;color:#171717;font:500 16px/1.15 Heebo,sans-serif;letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,border-color .2s,opacity .2s}
 @keyframes kl-k-in{from{opacity:0;transform:translateY(8px)}}
-html body .kl-k button:focus{background:#171717;color:#fff}
-html body .kl-k button:active,html body .kl-k button.on{background:#fff;color:#171717}
-.kl-k-g.wait button:not(.on){opacity:.3}
-html body .kl-k button:disabled:not(.on){background:#fff;border-color:#DDD3BD;color:#767673;font-weight:500;text-decoration:line-through;cursor:not-allowed}
+html body .kl-k button:focus,html body .kl-k button:hover{background:#fff;color:#171717}
+html body .kl-k button:active,html body .kl-k button.on{background:#171717;border-color:#171717;color:#fff}
+.kl-k-g.wait button:not(.on){opacity:.45}
+html body .kl-k button:disabled:not(.on){background:#fff;border-color:#DDD3BD;color:#767673;font-weight:400;text-decoration:line-through;cursor:not-allowed}
 html body .kl-k button:focus-visible{outline:2px solid #AE8E42;outline-offset:2px}
 .kl-k-m{position:relative;padding:8px;background:#fff;color:#C21A1A;font-size:14px;line-height:1.35;pointer-events:auto}
 .kl-k-m:empty{display:none}
@@ -96,8 +95,8 @@ a.kl-size-btn[data-wait]{opacity:.7}
 html body ul.products li.product.product a.kl-size-btn ~ a.added_to_cart.added_to_cart{display:none!important}
 .kl-k-fly{position:fixed;z-index:99998;object-fit:contain;background:#fff;pointer-events:none}
 #kl-k-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (hover:hover){html body .kl-k button:not(:disabled):hover{background:#fff;color:#171717}}
-@media (prefers-reduced-motion:reduce){html body .kl-k button{animation:none;transition:none}}
+@media (hover:hover){html body .kl-k button:not(:disabled):hover{border-color:#171717}}
+@media (prefers-reduced-motion:reduce){.kl-k-g{animation:none}html body .kl-k button{transition:none}}
 </style>
 <script data-no-optimize="1" data-no-defer="1">
 (function(){
@@ -148,7 +147,7 @@ html body ul.products li.product.product a.kl-size-btn ~ a.added_to_cart.added_t
     function face(){ var v=model&&want[model.name]&&find(p,want)[0], r=v&&info[v.id]; if(!r||!r.img) return; if(!c.shot){ c.shot=el('img','kl-k-p'); c.shot.alt=''; c.wrap.prepend(c.shot); } if(c.shot.src!==r.img) c.shot.src=r.img; }
     c.go=function(step){ c.step=step; msg.textContent=''; keys.className='kl-k-g'+(step==='model'?' one':''); keys.setAttribute('aria-label',step==='model'?'בחירת דגם':'בחירת מידה');
       label(btn,step==='size'&&model?'החלפת דגם':'סגירה');
-      keys.replaceChildren.apply(keys,(step==='model'?model.terms:sizes).map(function(t,i){ var b=el('button','',plain(t.name)); b.type='button'; b.dataset.s=t.slug; b.style.setProperty('--i',i);
+      keys.replaceChildren.apply(keys,(step==='model'?model.terms:sizes).map(function(t){ var b=el('button','',plain(t.name)); b.type='button'; b.dataset.s=t.slug;
         b.onclick=step==='model'?function(){ want[model.name]=t.slug; face(); c.go('size'); var f=keys.querySelector('button:not(:disabled)'); if(f) f.focus({preventScroll:true}); }:function(){ add(t,b); }; return b; }));
       mark(); };
     c.go(model?'model':'size'); reveal(c);
