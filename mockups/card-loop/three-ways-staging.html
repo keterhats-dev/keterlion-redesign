@@ -1,0 +1,111 @@
+<!-- Header HTML widget e28350b in KL Header 2026 (23925): site search = product search; parent menu items open their page; product card gallery.  Speed (4.11.2026): a card gallery is built only when the card is within 600px of the screen; /all-products/ on a phone 11.5MB -> 5.8MB. -->
+<!-- KL: site search = product search. HTML widget (class kl-hidden) inside KL Header 2026 (23925).
+     Any ?s= search without post_type is sent to the redesigned product archive (template 23976),
+     and every search form on the page gets a hidden post_type=product. Added 21.10.2026. -->
+<script>
+/* KL: site search = product search (lands on the redesigned product archive) */
+(function(){
+  if (document.body.classList.contains('search-results') || document.body.classList.contains('search-no-results')) {
+    var u = new URL(location.href);
+    if (u.searchParams.get('s') !== null && !u.searchParams.get('post_type')) { u.searchParams.set('post_type','product'); location.replace(u.toString()); }
+  }
+  function fix(){ document.querySelectorAll('form.elementor-search-form, form.search-form').forEach(function(f){
+    if (!f.querySelector('input[name=post_type]')) { var i=document.createElement('input'); i.type='hidden'; i.name='post_type'; i.value='product'; f.appendChild(i); } }); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();
+</script>
+<script>
+/* KL: clicking a parent item's name opens its page (חנות -> all products), on the computer and in the phone menu.
+   The list opens on hover, or with the arrow next to the name (26.10) */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('.elementor-nav-menu a.has-submenu');
+  if (!a || e.target.closest('.sub-arrow')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  window.location.href = a.href;
+}, true);
+</script>
+<style>
+/* KL product card gallery (29.10): hover shows the next photo; swipe, arrows and dots move between photos without opening the product */
+.klg{position:relative;grid-column:1 / -1;width:100%;align-self:stretch;flex:0 0 auto;margin:0 0 14px}
+.klg-track{position:relative;width:100%;overflow:hidden;touch-action:pan-y;aspect-ratio:4 / 5;background:#fff}
+.klg-rail{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.klg-s{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;background:#fff}
+.klg-m1 .klg-s{will-change:transform}
+.klg-m3 .klg-s{position:relative;flex:0 0 100%}
+.klg-no{position:absolute;top:6px;left:6px;z-index:3;min-width:30px;height:30px;background:#C21A1A;color:#fff;font:900 18px/30px Heebo,sans-serif;text-align:center;pointer-events:none}
+html body ul.products li.product .klg-track img{display:block !important;width:100% !important;height:100% !important;max-width:none !important;aspect-ratio:auto !important;object-fit:contain;margin:0 !important;border:0 !important;background:#fff !important}
+.klg-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.klg-dots i{width:6px;height:6px;border-radius:50%;background:#DDD3BD;transition:background-color .15s}
+.klg-dots i.on{background:#171717}
+.klg-nav{position:absolute;top:50%;z-index:2;display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-top:-16px;background:#fff;border:1px solid #DDD3BD;border-radius:4px;color:#171717;font:400 16px/1 Heebo,sans-serif;opacity:0;transition:opacity .15s;cursor:pointer}
+.klg-prev{right:8px}.klg-next{left:8px}
+li.product:hover .klg-nav{opacity:1}
+.klg-nav:hover{border-color:#171717}
+.klg-nav[hidden]{display:none}
+@media (hover:none){.klg-nav{display:none}}
+</style>
+<script>
+(function(){
+var API='https://keterlion.com/staging/wp-json/wc/store/v1/products', MAX=5, seen=new WeakSet(), queue=[], timer=null;
+var rtl=getComputedStyle(document.documentElement).direction==='rtl', hover=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+function pid(li){ var m=li.className.match(/\bpost-(\d+)\b/); if(m) return m[1]; var b=li.querySelector('[data-product_id]'); return b&&b.getAttribute('data-product_id'); }
+function scan(root){ (root||document).querySelectorAll('ul.products li.product').forEach(function(li){ if(seen.has(li)) return; seen.add(li); var id=pid(li); if(id) queue.push([li,id]); }); if(queue.length&&!timer) timer=setTimeout(flush,60); }
+function flush(){ timer=null; var batch=queue.splice(0,100); if(!batch.length) return;
+  fetch(API+'?per_page=100&include='+batch.map(function(x){return x[1];}).join(',')).then(function(r){ return r.json(); }).then(function(list){ var m={}; window.KLP=window.KLP||{}; list.forEach(function(p){ m[p.id]=p.images||[]; window.KLP[p.id]=p; /* kept for the size window, kl-card-sizes.php */ }); batch.forEach(function(x){ later(x[0],m[x[1]]||[]); }); }).catch(function(){});
+  if(queue.length) timer=setTimeout(flush,60); }
+/* 4.11.2026 (speed): build a card's gallery only when the card is near the screen, so far-away cards keep their lazy photo */
+var pend=new WeakMap(), io=('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; io.unobserve(e.target); var d=pend.get(e.target); pend.delete(e.target); if(d) build(e.target,d); }); },{rootMargin:'600px 0px'}) : null;
+function later(li,imgs){ if(imgs.length<2) return; if(!io){ build(li,imgs); return; } pend.set(li,imgs); io.observe(li); }
+function build(li,imgs){ if(imgs.length<2) return; var a=li.querySelector('a.woocommerce-LoopProduct-link'), first=a&&a.querySelector(':scope > img'); if(!first) return;
+  var w=document.createElement('div'), tr=document.createElement('div'); w.className='klg'; tr.className='klg-track'; w.appendChild(tr); first.replaceWith(w); tr.appendChild(first); first.removeAttribute('loading'); first.decoding='sync';
+  imgs.slice(1,MAX).forEach(function(im){ var i=document.createElement('img'); i.src=im.thumbnail||im.src; if(im.srcset){ i.srcset=im.srcset; i.sizes=first.getAttribute('sizes')||'(max-width: 767px) 50vw, 300px'; } i.alt=im.alt||''; i.loading='lazy'; i.decoding='sync'; tr.appendChild(i); });
+  var n=tr.children.length, dots=document.createElement('div'); dots.className='klg-dots'; for(var k=0;k<n;k++) dots.appendChild(document.createElement('i')); w.appendChild(dots);
+  var prev=document.createElement('span'), next=document.createElement('span'); prev.className='klg-nav klg-prev'; next.className='klg-nav klg-next'; prev.textContent='→'; next.textContent='←'; prev.setAttribute('role','button'); next.setAttribute('role','button'); prev.setAttribute('aria-label','לתמונה הקודמת'); next.setAttribute('aria-label','לתמונה הבאה'); w.appendChild(prev); w.appendChild(next);
+  /* TEST, staging only (27.12.2026): three ways to move the photos, to find the one an iPhone draws without hiding them.
+     1: every photo is a layer of its own and only the two that show are moved. No long rail, no copies, no silent jump back
+     2: the same, but moved with "left", so the browser draws a normal page with no layers at all
+     3: one rail as before, but always long (at least 9 photos in a row), like the shirt with 5 photos that never flickered */
+  var WAY={22487:1,22508:2,22519:3,22521:1,22524:2,22510:3,22513:1,22516:2,23760:3,23763:1,22429:2}[pid(li)]||(+pid(li)%3+1);
+  w.classList.add('klg-m'+WAY); var no=document.createElement('b'); no.className='klg-no'; no.textContent=WAY; w.appendChild(no);
+  var sl=[].slice.call(tr.children).map(function(im){ var s=document.createElement('div'); s.className='klg-s'; tr.appendChild(s); s.appendChild(im); return s; }), rail=null, base=0;
+  if(WAY===3){ rail=document.createElement('div'); rail.className='klg-rail'; var R=n<3?5:3; base=n*((R-1)/2);
+    for(var r=0;r<R;r++) sl.forEach(function(s){ if(r===(R-1)/2){ rail.appendChild(s); return; } var c=s.cloneNode(true); c.setAttribute('aria-hidden','true'); c.firstChild.alt=''; c.firstChild.removeAttribute('id'); rail.appendChild(c); }); tr.appendChild(rail); }
+  var sgn=rtl?1:-1, warm=false, drag=0, p=0, goal=0, raf=0, MS=480, calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function W(){ return tr.clientWidth||0; }
+  function mod(v){ return ((v%n)+n)%n; }
+  function idx(){ return mod(goal); }
+  function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,j){ d.className=j===i?'on':''; }); }
+  /* p: which photo is in the frame, with fractions (1.5 = half way from the second to the third); it never needs to jump back */
+  function draw(v){ p=v; var w0=W()||300;
+    if(rail){ rail.style.transform='translate3d('+Math.round(sgn*(base+mod(p))*w0)+'px,0,0)'; return; }
+    var b=Math.floor(p), at=Math.round((b-p)*w0);
+    sl.forEach(function(s,i){ var o=mod(i-b), px=-sgn*(o===0?at:(o===1?at+w0:-w0)); if(WAY===1) s.style.transform='translate3d('+px+'px,0,0)'; else s.style.left=px+'px'; }); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
+  function rest(){ goal=idx(); draw(goal); }
+  function glide(){ stop(); if(calm.matches||!W()){ rest(); return; } var from=p, t0=0;
+    raf=requestAnimationFrame(function f(t){ if(!t0) t0=t; var q=Math.min(1,(t-t0)/MS); draw(from+(goal-from)*(1-Math.pow(1-q,3))); if(q<1) raf=requestAnimationFrame(f); else { raf=0; rest(); } }); }
+  function prep(im){ im.loading='eager'; if(im.decode) im.decode().catch(function(){}); }
+  function heat(){ if(warm) return; warm=true; [].forEach.call(tr.querySelectorAll('img'),prep); }
+  function step(d){ heat(); stop(); goal+=d; glide(); sync(); }
+  function to(i){ stop(); goal=i; draw(i); sync(); }
+  var sx=0, sy=0, dx=0, p0=0, mode=0, t0=0, down=false;
+  tr.addEventListener('touchstart',function(e){ if(e.touches.length!==1){ down=false; return; } heat(); var t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; mode=0; down=true; t0=Date.now(); },{passive:true});
+  tr.addEventListener('touchmove',function(e){ if(!down) return; var t=e.touches[0], mx=t.clientX-sx, my=t.clientY-sy;
+    if(!mode){ if(Math.abs(mx)<8&&Math.abs(my)<8) return; mode=Math.abs(mx)>Math.abs(my)?1:2; if(mode===1){ stop(); p0=p; } }
+    if(mode!==1) return; if(e.cancelable) e.preventDefault(); dx=mx; draw(p0+sgn*dx/(W()||300)); },{passive:false});
+  function end(){ if(!down) return; down=false; if(mode!==1) return; drag=Date.now();
+    var d=0; if(Math.abs(dx)>(W()||300)*0.18||(Math.abs(dx)>24&&drag-t0<280)) d=(dx>0?1:-1)*sgn;
+    goal+=d; glide(); sync(); }
+  tr.addEventListener('touchend',end); tr.addEventListener('touchcancel',end);
+  li.addEventListener('click',function(e){ if(Date.now()-drag<400){ e.preventDefault(); e.stopPropagation(); } },true);
+  [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); step(b===next?1:-1); }); });
+  var we=0; tr.addEventListener('wheel',function(e){ if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return; e.preventDefault(); var now=Date.now(), gap=now-we; we=now; if(gap<250) return; step((e.deltaX>0?1:-1)*(rtl?-1:1)); },{passive:false});
+  function fit(){ stop(); rest(); }
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(tr); else window.addEventListener('resize',fit);
+  rest(); sync(); [].forEach.call(rail?rail.querySelectorAll('img'):[sl[1].firstChild],prep);
+  if(hover){ li.addEventListener('mouseenter',function(){ heat(); if(idx()===0) to(1); }); li.addEventListener('mouseleave',function(){ to(0); }); }
+}
+function start(){ scan(); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(nd){ if(nd.nodeType===1&&(nd.matches('li.product')||nd.querySelector('li.product'))) scan(nd.parentNode||nd); }); }); }).observe(document.body,{childList:true,subtree:true}); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
