@@ -10,6 +10,8 @@
  * Sweatshirts and long sleeves choose a model first (חלק / עם כיתוב KETERLION), and the photo changes with it.
  * The photo and the name on the card still open the product page.
  *
+ * Hats and other one-size products keep their usual button; since 27.12.2026 their photo also flies to the cart (the user: "אתה יכול לעשות גם לכובעים כזה").
+ *
  * - Only products whose choices are a size (pa_hat-size), or a size and one more plain choice. Custom-design shirts also have a
  *   shirt colour (pa_shirt-color), so they keep their link to the design page.
  * - Adding goes through ?wc-ajax=kl_add_to_cart (kl-fast-add-to-cart.php), like the product page, with the size sent as an attribute
@@ -164,7 +166,12 @@ html body ul.products li.product.product a.kl-size-btn ~ a.added_to_cart.added_t
         setTimeout(function(){ btn.classList.remove('kl-k-ok'); if(!now||now.btn!==btn) label(btn,'בחירת מידה'); },2200);
       }).catch(function(e){ /* it may already be in the cart, so never send again: show the real cart */ if(e!=='redirected') location.reload(); }).then(function(){ busy=false; b.classList.remove('on'); keys.classList.remove('wait'); keys.removeAttribute('aria-busy'); }); }
   }
-  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a.kl-size-btn');
+  /* hats and other one-size products: WooCommerce adds them by itself, so only the same flight to the cart is added here */
+  var hooked=false;
+  function hook(){ if(hooked||!window.jQuery) return; hooked=true; jQuery(document.body).on('added_to_cart',function(e,f,h,b){ var x=b&&b[0], li=x&&!x.classList.contains('kl-size-btn')&&x.closest('li.product'); if(li&&photo(li)) fly({li:li}); }); }
+
+  document.addEventListener('click',function(e){ if(!hooked&&e.target.closest&&e.target.closest('.add_to_cart_button')) hook();
+    var a=e.target.closest&&e.target.closest('a.kl-size-btn');
     if(!a){ if(now&&!busy&&e.target.isConnected&&!now.li.contains(e.target)) close(); return; }
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.button) return; var id=a.getAttribute('data-product_id'); if(!id) return;
     e.preventDefault(); if(busy||a.dataset.wait) return;
