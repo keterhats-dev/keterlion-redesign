@@ -28,8 +28,8 @@ document.addEventListener('click', function (e) {
 /* KL product card gallery (29.10): hover shows the next photo; swipe, arrows and dots move between photos without opening the product */
 .klg{position:relative;grid-column:1 / -1;width:100%;align-self:stretch;flex:0 0 auto;margin:0 0 14px}
 .klg-track{position:relative;width:100%;overflow:hidden;touch-action:pan-y;aspect-ratio:4 / 5;background:#fff}
-.klg-rail{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-html body ul.products li.product .klg-track img{flex:0 0 100%;width:100% !important;height:100% !important;max-width:none !important;aspect-ratio:auto !important;object-fit:contain;margin:0 !important;border:0 !important;background:#fff !important}
+.klg-s{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;background:#fff}
+html body ul.products li.product .klg-track img{display:block !important;width:100% !important;height:100% !important;max-width:none !important;aspect-ratio:auto !important;object-fit:contain;margin:0 !important;border:0 !important;background:#fff !important}
 .klg-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .klg-dots i{width:6px;height:6px;border-radius:50%;background:#DDD3BD;transition:background-color .15s}
 .klg-dots i.on{background:#171717}
@@ -57,54 +57,46 @@ function build(li,imgs){ if(imgs.length<2) return; var a=li.querySelector('a.woo
   imgs.slice(1,MAX).forEach(function(im){ var i=document.createElement('img'); i.src=im.thumbnail||im.src; if(im.srcset){ i.srcset=im.srcset; i.sizes=first.getAttribute('sizes')||'(max-width: 767px) 50vw, 300px'; } i.alt=im.alt||''; i.loading='lazy'; i.decoding='sync'; tr.appendChild(i); });
   var n=tr.children.length, dots=document.createElement('div'); dots.className='klg-dots'; for(var k=0;k<n;k++) dots.appendChild(document.createElement('i')); w.appendChild(dots);
   var prev=document.createElement('span'), next=document.createElement('span'); prev.className='klg-nav klg-prev'; next.className='klg-nav klg-next'; prev.textContent='→'; next.textContent='←'; prev.setAttribute('role','button'); next.setAttribute('role','button'); prev.setAttribute('aria-label','לתמונה הקודמת'); next.setAttribute('aria-label','לתמונה הבאה'); w.appendChild(prev); w.appendChild(next);
-  /* 21.12.2026 (4): an endless gallery that does not depend on the browser's scrolling. On an iPhone, Safari ignored every silent jump
-     of the scroll position, so the loop stopped after one or two rounds (17.12 and 21.12, three tries). Now the photos sit on a rail inside
-     the frame, and the swipe moves the rail itself (transform), like the familiar carousels. A copy of the last photo sits before the first
-     and a copy of the first after the last; after sliding onto a copy, the rail is put back on the real photo at once, without animation.
+  /* 27.12.2026: an endless gallery with no flicker on the iPhone. Before this the photos sat on one long rail (with copies at both ends)
+     that moved with a transform, and on cards with 2 or 3 photos Safari hid the whole rail from the moment the finger was lifted.
+     Removing the CSS transition did not help. Three ways were tried on the user's iPhone; this one and an always-long rail did not
+     flicker, and this one is the simpler: every photo has its own frame, only the two that show are moved, with "left" (no transform and
+     no layers, so do not add will-change, translate3d or backface-visibility here), and there are no copies and no silent jump back.
      Vertical swipes scroll the page as usual (touch-action: pan-y); a sideways swipe does not open the product. Arrows, hover and a
      sideways trackpad swipe on the computer use the same steps */
-  var rail=document.createElement('div'); rail.className='klg-rail'; while(tr.firstChild) rail.appendChild(tr.firstChild); tr.appendChild(rail);
-  var c0=rail.lastElementChild.cloneNode(true), c1=rail.firstElementChild.cloneNode(true);
-  [c0,c1].forEach(function(c){ c.removeAttribute('id'); c.alt=''; c.setAttribute('aria-hidden','true'); c.loading='lazy'; });
-  rail.insertBefore(c0,rail.firstChild); rail.appendChild(c1);
-  var k=1, sgn=rtl?1:-1, warm=false, drag=0;
+  var sl=[].slice.call(tr.children).map(function(im){ var s=document.createElement('div'); s.className='klg-s'; tr.appendChild(s); s.appendChild(im); return s; });
+  var sgn=rtl?1:-1, warm=false, drag=0, p=0, goal=0, raf=0, MS=480, calm=window.matchMedia('(prefers-reduced-motion: reduce)');
   function W(){ return tr.clientWidth||0; }
-  function real(p){ return p<=0?n-1:(p>=n+1?0:p-1); }
-  function idx(){ return real(k); }
+  function mod(v){ return ((v%n)+n)%n; }
+  function idx(){ return mod(goal); }
   function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,j){ d.className=j===i?'on':''; }); }
-  /* 27.12.2026: no flicker and a calmer slide on the iPhone. In the user's screen recordings (cards with 2 and 3 photos) Safari hid the
-     photos for the whole CSS transition, from the moment the finger was lifted, but always showed them while the finger moved the rail.
-     So there is no CSS transition any more: after the finger is lifted the code keeps placing the rail on every frame, the same way as
-     during the swipe, 480ms and slowing down at the end. x is where the rail is now, so a new swipe in the middle of a slide continues
-     from there without a jump. The rail stays on its own layer (translate3d), and the photos are decoded ahead and drawn at once (sync) */
-  var x=0, raf=0, MS=480, calm=window.matchMedia('(prefers-reduced-motion: reduce)');
-  function put(v){ x=v; rail.style.transform='translate3d('+v+'px,0,0)'; }
-  function home(){ return sgn*k*W(); }
-  function seat(){ if(W()) put(home()); else { x=0; rail.style.transform='translate3d('+(sgn*k*100)+'%,0,0)'; } }
-  function wrap(){ if(k<=0||k>=n+1){ var q=real(k)+1; x+=sgn*(q-k)*W(); k=q; put(x); } }
-  function hold(){ if(raf){ cancelAnimationFrame(raf); raf=0; } wrap(); }
-  function glide(){ if(raf) cancelAnimationFrame(raf); raf=0; if(calm.matches||!W()){ seat(); wrap(); return; }
-    var from=x, to=home(), t0=0;
-    raf=requestAnimationFrame(function f(t){ if(!t0) t0=t; var q=Math.min(1,(t-t0)/MS); put(from+(to-from)*(1-Math.pow(1-q,3))); if(q<1) raf=requestAnimationFrame(f); else { raf=0; wrap(); } }); }
+  /* p: which photo is in the frame, with fractions (1.5 = half way from the second to the third); it never needs to jump back */
+  function draw(v){ p=v; var w0=W()||300;
+    var b=Math.floor(p), at=Math.round((b-p)*w0);
+    sl.forEach(function(s,i){ var o=mod(i-b); s.style.left=-sgn*(o===0?at:(o===1?at+w0:-w0))+'px'; }); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
+  function rest(){ goal=idx(); draw(goal); }
+  function glide(){ stop(); if(calm.matches||!W()){ rest(); return; } var from=p, t0=0;
+    raf=requestAnimationFrame(function f(t){ if(!t0) t0=t; var q=Math.min(1,(t-t0)/MS); draw(from+(goal-from)*(1-Math.pow(1-q,3))); if(q<1) raf=requestAnimationFrame(f); else { raf=0; rest(); } }); }
   function prep(im){ im.loading='eager'; if(im.decode) im.decode().catch(function(){}); }
-  function heat(){ if(warm) return; warm=true; [].forEach.call(rail.children,prep); }
-  function step(d){ heat(); hold(); k+=d; glide(); sync(); }
-  function to(i){ if(raf){ cancelAnimationFrame(raf); raf=0; } k=i+1; seat(); sync(); }
-  var sx=0, sy=0, dx=0, x0=0, mode=0, t0=0, down=false;
+  function heat(){ if(warm) return; warm=true; [].forEach.call(tr.querySelectorAll('img'),prep); }
+  function step(d){ heat(); stop(); goal+=d; glide(); sync(); }
+  function to(i){ stop(); goal=i; draw(i); sync(); }
+  var sx=0, sy=0, dx=0, p0=0, mode=0, t0=0, down=false;
   tr.addEventListener('touchstart',function(e){ if(e.touches.length!==1){ down=false; return; } heat(); var t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; mode=0; down=true; t0=Date.now(); },{passive:true});
   tr.addEventListener('touchmove',function(e){ if(!down) return; var t=e.touches[0], mx=t.clientX-sx, my=t.clientY-sy;
-    if(!mode){ if(Math.abs(mx)<8&&Math.abs(my)<8) return; mode=Math.abs(mx)>Math.abs(my)?1:2; if(mode===1){ hold(); x0=x; } }
-    if(mode!==1) return; if(e.cancelable) e.preventDefault(); dx=mx; put(x0+dx); },{passive:false});
+    if(!mode){ if(Math.abs(mx)<8&&Math.abs(my)<8) return; mode=Math.abs(mx)>Math.abs(my)?1:2; if(mode===1){ stop(); p0=p; } }
+    if(mode!==1) return; if(e.cancelable) e.preventDefault(); dx=mx; draw(p0+sgn*dx/(W()||300)); },{passive:false});
   function end(){ if(!down) return; down=false; if(mode!==1) return; drag=Date.now();
     var d=0; if(Math.abs(dx)>(W()||300)*0.18||(Math.abs(dx)>24&&drag-t0<280)) d=(dx>0?1:-1)*sgn;
-    k+=d; glide(); sync(); }
+    goal+=d; glide(); sync(); }
   tr.addEventListener('touchend',end); tr.addEventListener('touchcancel',end);
   li.addEventListener('click',function(e){ if(Date.now()-drag<400){ e.preventDefault(); e.stopPropagation(); } },true);
   [prev,next].forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); step(b===next?1:-1); }); });
   var we=0; tr.addEventListener('wheel',function(e){ if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return; e.preventDefault(); var now=Date.now(), gap=now-we; we=now; if(gap<250) return; step((e.deltaX>0?1:-1)*(rtl?-1:1)); },{passive:false});
-  function fit(){ if(raf){ cancelAnimationFrame(raf); raf=0; } wrap(); seat(); }
+  function fit(){ stop(); rest(); }
   if(window.ResizeObserver) new ResizeObserver(fit).observe(tr); else window.addEventListener('resize',fit);
-  seat(); sync(); if(rail.children[2]) prep(rail.children[2]);
+  rest(); sync(); prep(sl[1].firstChild);
   if(hover){ li.addEventListener('mouseenter',function(){ heat(); if(idx()===0) to(1); }); li.addEventListener('mouseleave',function(){ to(0); }); }
 }
 function start(){ scan(); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(nd){ if(nd.nodeType===1&&(nd.matches('li.product')||nd.querySelector('li.product'))) scan(nd.parentNode||nd); }); }); }).observe(document.body,{childList:true,subtree:true}); }
