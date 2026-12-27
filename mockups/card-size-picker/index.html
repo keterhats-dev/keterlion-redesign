@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>בחירת מידה בכרטיס המוצר</title>
+<meta name="claude:search" content="הדמיה של כרטיסי מוצר בחנות כובעים וביגוד. אפשר להחליק בין תמונות ולהשוות שתי מהירויות מעבר, ולנסות שתי גרסאות של בחירת מידה בתוך הכרטיס. עיצוב לבן ושחור, בעברית.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#171717;--line:#DDD3BD;--mute:#6B6B69;--gold:#AE8E42}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+.top div{max-width:1000px;margin:auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.top b{font-weight:700}
+main{max-width:1000px;margin:auto;padding:0 16px 56px}
+h1{font-weight:900;font-size:clamp(28px,7vw,44px);line-height:1.1;margin:28px 0 8px;text-wrap:balance}
+h1 i{color:var(--gold);font-style:normal}
+h2{font-weight:900;font-size:24px;line-height:1.15;margin:0 0 4px}
+section{border-top:1px solid var(--line);margin-top:28px;padding-top:24px}
+p{margin:0 0 18px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 20px;max-width:640px}
+.tag{font-size:14px;font-weight:700;margin:0 0 8px}
+.tag span{font-weight:400;color:var(--mute)}
+/* card, as on the live site */
+.card{position:relative;display:flex;flex-direction:column}
+.klg{position:relative;margin:0 0 14px}
+.klg-track{position:relative;overflow:hidden;touch-action:pan-y;aspect-ratio:4/5;background:#fff}
+.klg-rail{position:absolute;inset:0;display:flex;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.klg-rail img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;background:#fff;-webkit-user-drag:none;user-select:none}
+.klg-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.klg-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.klg-dots i.on{background:var(--ink)}
+.nav{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;background:#fff;border:1px solid var(--line);border-radius:4px;display:none;padding:0}
+.nav.p{right:6px}.nav.n{left:6px}
+@media(hover:hover) and (pointer:fine){.nav{display:block}}
+.name{font-size:15px;font-weight:500;line-height:1.35;margin:0 0 6px}
+.price{font-size:14px;font-weight:900;margin:0 0 10px}
+.btn{width:100%;min-height:46px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:8px;margin-top:auto}
+.btn[disabled]{background:#fff;color:var(--mute);border-color:var(--line);cursor:default}
+.lab{font-size:13px;font-weight:500;margin:0 0 6px}
+.sizes,.models{display:grid;gap:6px;margin:0 0 10px}
+.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chip{min-height:44px;border:1px solid var(--line);border-radius:4px;background:#fff;font-weight:500;font-size:15px;padding:4px}
+.models .chip{font-size:14px;line-height:1.2}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+@media(hover:hover){.chip:hover{border-color:var(--ink)}}
+/* version A: the panel opens over the bottom of the card */
+.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-top:4px;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+.open .panel{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .2s}
+.panel .sizes{margin:0}
+.ph{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.x{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;margin-inline-end:-12px}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.note{color:var(--mute);font-size:14px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="top"><div><span>הדמיה, שום דבר לא נוסף לסל אמיתי</span><b aria-live="polite">סל: <span id="count">0</span></b></div></div>
+<main>
+<h1>מעבר בין תמונות ובחירת מידה בכרטיס<i>.</i></h1>
+
+<section>
+<h2>המעבר בין התמונות</h2>
+<p>להחליק באייפון על שתי החולצות ולהשוות. בימנית, כמו באתר היום, התמונה נעלמת לרגע במעבר. בשמאלית היא אמורה להישאר על המסך כל הזמן.</p>
+<div class="grid" id="speed"></div>
+</section>
+
+<section>
+<h2>גרסה א׳: המידות נפתחות בכרטיס</h2>
+<p>לחיצה על "בחירת מידה" פותחת את המידות, ולחיצה על מידה מוסיפה לסל. בפוטרים בוחרים קודם דגם, והתמונה מתחלפת.</p>
+<div class="grid" id="a"></div>
+</section>
+
+<section>
+<h2>גרסה ב׳: המידות תמיד גלויות</h2>
+<p>בוחרים מידה ואז לוחצים "הוספה לסל". הכרטיסים גבוהים יותר, ורואים פחות מוצרים במסך.</p>
+<div class="grid" id="b"></div>
+</section>
+
+<p class="note">בשתי הגרסאות, לחיצה על התמונה או על השם פותחת את עמוד המוצר כמו היום. מידה שאזלה לא תהיה לחיצה.</p>
+</main>
+<script>
+{
+const SIZES=['S','M','L','XL','XXL','3XL'];
+const TEE={name:'חולצה עם הדפס מטבע עץ תמר, טישרט בצבע חום, 220 גרם כותנה',price:'₪149.00',imgs:['26649-1.jpg','26649-2.jpg']};
+const BIRD={name:'חולצה עם הדפס ציפור תמירון, טישרט בצבע תכלת, 220 גרם כותנה',price:'₪149.00',imgs:['26587-1.jpg','26587-2.jpg']};
+const HOOD={name:'פוטר כתרליון בצבע אפור',price:'₪270.00',imgs:['25602-1.jpg','25602-2.jpg','25602-3.jpg'],models:['חלק','עם כיתוב KETERLION']};
+const TODAY={css:true}, NEW={ms:480};
+let count=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+function gallery(p,o){
+  const w=el('div','klg'),tr=el('div','klg-track'),rail=el('div','klg-rail'),dots=el('div','klg-dots'),n=p.imgs.length,sgn=1;
+  [p.imgs[n-1],...p.imgs,p.imgs[0]].forEach((s,i)=>{const m=el('img');m.src=s;m.draggable=false;m.alt=i>0&&i<=n?p.name+', תמונה '+i:'';rail.append(m)});
+  p.imgs.forEach(()=>dots.append(el('i')));
+  const pv=el('button','nav p','→'),nx=el('button','nav n','←');pv.ariaLabel='לתמונה הקודמת';nx.ariaLabel='לתמונה הבאה';
+  tr.append(rail);w.append(tr,dots,pv,nx);
+  // The iPhone hides the photos while a CSS transition moves the rail (seen frame by frame in the 27.12.2026 recording), but shows them
+  // while the finger moves it. So the move after the finger is lifted is done the same way: the code places the rail on every frame.
+  let k=1,x=0,raf=0;
+  const W=()=>tr.clientWidth,real=q=>q<=0?n-1:(q>=n+1?0:q-1),home=()=>sgn*k*W();
+  const sync=()=>[...dots.children].forEach((d,j)=>d.className=j===real(k)?'on':'');
+  const set=v=>{x=v;rail.style.transform=`translate3d(${v}px,0,0)`};
+  // from a copy to the real photo, without moving anything on the screen
+  const wrap=()=>{if(k<=0||k>=n+1){const q=real(k)+1;x+=sgn*(q-k)*W();k=q;set(x)}};
+  function hold(){if(o.css){rail.style.transition='none';x=home()}else{cancelAnimationFrame(raf);raf=0}wrap();if(o.css){set(x);void rail.offsetWidth}}
+  function glide(){
+    if(o.css){rail.style.transition='transform .3s cubic-bezier(.22,.8,.3,1)';set(home());return}
+    cancelAnimationFrame(raf);if(matchMedia('(prefers-reduced-motion:reduce)').matches){set(home());wrap();return}
+    const from=x,to=home();let t0=0;
+    raf=requestAnimationFrame(function f(t){t0=t0||t;const p=Math.min(1,(t-t0)/o.ms);set(from+(to-from)*(1-(1-p)**3));if(p<1)raf=requestAnimationFrame(f);else{raf=0;wrap()}})}
+  const go=d=>{hold();k+=d;glide();sync()};
+  rail.addEventListener('transitionend',e=>{if(e.target===rail)hold()});
+  let sx=0,sy=0,dx=0,x0=0,mode=0,t0=0,down=false;
+  tr.addEventListener('touchstart',e=>{if(e.touches.length!==1){down=false;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;mode=0;down=true;t0=Date.now()},{passive:true});
+  tr.addEventListener('touchmove',e=>{if(!down)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
+    if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;mode=Math.abs(mx)>Math.abs(my)?1:2;if(mode===1){hold();x0=x}}
+    if(mode!==1)return;if(e.cancelable)e.preventDefault();dx=mx;set(x0+dx)},{passive:false});
+  function end(){if(!down)return;down=false;if(mode!==1)return;let d=0;if(Math.abs(dx)>W()*.18||(Math.abs(dx)>24&&Date.now()-t0<280))d=(dx>0?1:-1)*sgn;k+=d;glide();sync()}
+  tr.addEventListener('touchend',end);tr.addEventListener('touchcancel',end);
+  pv.onclick=()=>go(-1);nx.onclick=()=>go(1);
+  new ResizeObserver(()=>{hold();set(home())}).observe(tr);sync();
+  w.show=i=>{if(real(k)!==i){hold();k=i+1;glide();sync()}};
+  return w}
+
+function card(p,o){const c=el('div','card'),g=gallery(p,o);c.append(g,el('h3','name',p.name),el('div','price',p.price));c.g=g;return c}
+function added(btn,label,back){document.getElementById('count').textContent=++count;btn.textContent='✓ נוסף לסל, '+label;setTimeout(()=>{btn.textContent=back},2200)}
+function chips(list,cls,pick){const w=el('div',cls);list.forEach((s,i)=>{const b=el('button','chip',s);b.type='button';b.onclick=()=>{[...w.children].forEach(x=>{x.classList.toggle('on',x===b);x.ariaPressed=x===b});pick(s,i)};w.append(b)});return w}
+
+function cardA(p){const c=card(p,NEW),btn=el('button','btn','בחירת מידה'),pn=el('div','panel'),h=el('div','ph'),x=el('button','x','×');
+  x.ariaLabel='סגירה';h.append(el('span','',p.models?'דגם ומידה':'מידה'),x);pn.append(h);btn.ariaExpanded='false';
+  const shut=()=>{c.classList.remove('open');btn.ariaExpanded='false'};x.onclick=shut;
+  if(p.models){const m=chips(p.models,'models',(s,i)=>c.g.show(i));m.firstChild.classList.add('on');pn.append(m)}
+  const sz=chips(SIZES,'sizes',s=>{shut();added(btn,s,'בחירת מידה');setTimeout(()=>[...sz.children].forEach(q=>q.classList.remove('on')),250)});
+  pn.append(sz);btn.onclick=()=>{c.classList.add('open');btn.ariaExpanded='true'};c.append(btn,pn);return c}
+
+function cardB(p){const c=card(p,NEW),btn=el('button','btn','הוספה לסל');let pick='';btn.disabled=true;
+  if(p.models){const m=chips(p.models,'models',(s,i)=>c.g.show(i));m.firstChild.classList.add('on');c.append(el('div','lab','דגם'),m)}
+  c.append(el('div','lab','מידה'),chips(SIZES,'sizes',s=>{pick=s;btn.disabled=false}),btn);btn.onclick=()=>added(btn,pick,'הוספה לסל');return c}
+
+const S=document.getElementById('speed');
+[['היום באתר',TODAY],['מוצע',NEW]].forEach(([t,o])=>{const d=el('div');d.append(el('div','tag',t),card(TEE,o));S.append(d)});
+document.getElementById('a').append(cardA(BIRD),cardA(HOOD));
+document.getElementById('b').append(cardB(BIRD),cardB(HOOD));
+}
+</script>
+</body>
+</html>
