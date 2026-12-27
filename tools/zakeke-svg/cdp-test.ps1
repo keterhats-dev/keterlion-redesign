@@ -100,5 +100,6 @@ if ($shot) {
 "--- console / navigation ---"
 $script:log | Select-Object -First 40
 $c.Dispose(); Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-Get-Process msedge -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -ge $p.StartTime } | Stop-Process -Force -ErrorAction SilentlyContinue
+# only this run's own browser (its profile folder is in the command line), so tests can run side by side and the user's Edge stays open
+Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($prof) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Remove-Item $prof -Recurse -Force -ErrorAction SilentlyContinue
