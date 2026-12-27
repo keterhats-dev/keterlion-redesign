@@ -268,13 +268,18 @@ function kls_book_for_product( $product ) {
 		}
 		if ( ! $vid ) {
 			foreach ( kls_variants() as $v ) {
-				$w = explode( ' ', kls_book_norm( $v['name'] ) )[0];
-				if ( $v['shape'] === $shape && '' !== $w && false !== strpos( $hay, ' ' . $w . ' ' ) ) {
-					$vid = $v['id'];
-					break;
+				foreach ( array_diff( explode( ' ', kls_book_norm( $v['name'] ) ), array( '', 'בהיר', 'כהה', 'חזק', 'עתיק', 'פסטל' ) ) as $w ) { // any colour word: "נייבי" is "כחול נייבי" (26014 came out black)
+					if ( $v['shape'] === $shape && false !== strpos( $hay, ' ' . $w . ' ' ) ) {
+						$vid = $v['id'];
+						break 2;
+					}
 				}
 			}
 		}
+	}
+	$own = kls_book_cap_colors()[ $pid ] ?? null;
+	if ( $own && '' === $own[1] && isset( kls_variants()[ $own[0] ] ) ) { // this very studio cap, whatever the name says
+		$vid = $own[0];
 	}
 	if ( ! $thr && ! empty( $gal[ $id ]['m'] ) ) { // the name doesn't say: white on a dark cap, black on a light one (check in WooCommerce → כובעים מספר הרקמות)
 		$hex  = $vid ? ltrim( kls_variants()[ $vid ]['hex'], '#' ) : '222222';
@@ -283,12 +288,56 @@ function kls_book_for_product( $product ) {
 		$from = 'meta' === $from ? 'meta' : 'guess';
 	}
 	$cw = isset( $c ) ? preg_split( '/[\s\-]+/u', $c )[0] : '';
-	return $cache[ $pid ] = array( 'id' => $id, 'thread' => $thr, 'shape' => $shape, 'v' => $vid, 'from' => $from, 'cw' => $cw );
+	return $cache[ $pid ] = array( 'pid' => $pid, 'id' => $id, 'thread' => $thr, 'shape' => $shape, 'v' => $vid, 'from' => $from, 'cw' => $cw );
+}
+
+/**
+ * The owner, 27.12: the side and back pictures must be the colour of the cap itself.
+ * product => [ the nearest studio cap (links to the tool), the colour measured in the product's photo ('' = the studio cap is that very cap) ].
+ */
+function kls_book_cap_colors() {
+	return array(
+		26014 => array( 22551, '' ), 25912 => array( 22596, '' ), 26008 => array( 22594, '' ), 22145 => array( 22603, '452823' ), 18758 => array( 22605, '867c63' ),
+		75 => array( 22552, 'c2022b' ), 22298 => array( 22599, 'c64916' ), 22026 => array( 22605, 'a18f67' ), 23509 => array( 22568, '999975' ), 22130 => array( 22602, 'da2e5d' ),
+		23503 => array( 22568, '969571' ), 22158 => array( 22599, 'af3818' ), 22139 => array( 22568, '777f6b' ), 22304 => array( 22595, 'c0acf6' ), 22080 => array( 22605, '9b8363' ),
+		22323 => array( 22607, 'a34862' ), 22118 => array( 22602, 'fa4e88' ), 18792 => array( 22596, '5a6692' ), 22113 => array( 22607, '9b4f5d' ), 15339 => array( 22607, 'a2415e' ),
+		22207 => array( 22564, '5bbbfa' ), 22184 => array( 22565, '575c67' ), 22097 => array( 22605, '9a9280' ), 23493 => array( 22565, '111217' ), 23498 => array( 22565, '131418' ),
+		22314 => array( 22598, '004435' ), 18844 => array( 22599, '975c33' ), 22309 => array( 22598, '06432e' ), 22150 => array( 22599, '965d33' ), 15709 => array( 22565, '15171b' ),
+		16115 => array( 22565, '18191e' ), 21970 => array( 22606, '97252d' ), 22124 => array( 22602, 'fdb1a6' ), 19095 => array( 22596, '112043' ), 15409 => array( 22565, '4b5057' ),
+		22135 => array( 22602, 'fca192' ), 23472 => array( 22604, 'aca586' ), 23462 => array( 22607, '803642' ), 23521 => array( 22565, '4b4b4a' ), 21950 => array( 22596, '404b6b' ),
+		23513 => array( 22565, '494a4b' ), 20660 => array( 22565, '4a4a49' ), 23467 => array( 22602, 'f1a5a5' ), 22318 => array( 22600, '917b75' ), 22002 => array( 22600, '745c51' ),
+		22170 => array( 22595, '9f6eb5' ), 15708 => array( 22565, '454544' ), 23484 => array( 22604, 'c0af8e' ), 22092 => array( 22604, 'b5ab9a' ), 22012 => array( 22604, 'c6b68e' ),
+		23479 => array( 22600, '897450' ), 21977 => array( 22565, '394048' ), 22190 => array( 22565, '373d47' ), 22197 => array( 22565, '303937' ), 22164 => array( 22563, 'd9dacb' ),
+		3199 => array( 22563, 'e0d7d2' ), 34 => array( 23336, 'camo' ),
+	);
+}
+/** The colour to paint the side and back pictures in: the product's own, else by the colour word when the tool has no such cap. '' = no painting */
+function kls_book_tint( $b ) {
+	$t = kls_book_cap_colors()[ $b['pid'] ] ?? null;
+	if ( $t ) {
+		return $t[1];
+	}
+	if ( ! $b['v'] ) {
+		foreach ( array( 'כתומ' => 'c64916', 'כתום' => 'c64916', 'חאקי' => 'a18f67', 'אפור' => '575c67', 'אדומ' => 'c2022b', 'אדום' => 'c2022b', 'ורוד' => 'dda6ae', 'צבאי' => 'camo' ) as $w => $hex ) {
+			if ( false !== strpos( preg_replace( '/רקמה\s+\S+/u', ' ', get_the_title( $b['pid'] ) ), $w ) ) {
+				return $hex;
+			}
+		}
+	}
+	return '';
+}
+/** The picture that is painted: a strong-coloured cap, so the cap is told from its background, shadow and buckle by saturation */
+function kls_book_tint_base( $shape ) {
+	return kls_variants()[ 'dad' === $shape ? 22606 : 22552 ] ?? null;
 }
 
 /** A studio cap to draw the extra embroidery on: the product's colour, else the first of its shape */
 function kls_book_preview_variant( $b ) {
 	$vs = kls_variants();
+	$t  = kls_book_cap_colors()[ $b['pid'] ] ?? null;
+	if ( $t && isset( $vs[ $t[0] ] ) ) {
+		return $vs[ $t[0] ];
+	}
 	if ( $b['v'] && isset( $vs[ $b['v'] ] ) ) {
 		return $vs[ $b['v'] ];
 	}
@@ -354,6 +403,9 @@ function kls_book_page_data( $p, $b ) {
 	$g    = $gal[ $b['id'] ];
 	$s    = kls_settings();
 	$pv   = kls_book_preview_variant( $b );
+	$tint = $pv ? kls_book_tint( $b ) : '';
+	$xb   = $tint ? kls_book_tint_base( $b['shape'] ) : null;
+	$xv   = $xb ? $xb : $pv; // the pictures of the extra embroidery
 	$caps = array();
 	foreach ( kls_variants() as $v ) {
 		if ( ! $v['stock'] || (int) $v['id'] === (int) $b['v'] ) {
@@ -397,7 +449,8 @@ function kls_book_page_data( $p, $b ) {
 			'price'   => kls_x_price(),
 			'max'     => kls_x_max(),
 			'h'       => kls_x_h(),
-			'places'  => array( 'left' => kls_book_geo( $pv, 'left' ), 'back' => kls_book_geo( $pv, 'back' ) ),
+			'places'  => array( 'left' => kls_book_geo( $xv, 'left' ), 'back' => kls_book_geo( $xv, 'back' ) ),
+			'tint'    => $xb ? $tint : '',
 			'fonts'   => $fonts,
 			'threads' => $threads,
 		) : null,
@@ -821,8 +874,27 @@ function kls_book_js() {
     renderFonts(); drawX();
   }
   function pickFont(id) { xs.font = id; $('klx-font-in').value = id; renderFonts(); drawX(); }
+  // the owner, 27.12: the side and back in the cap's own colour. Paints the saturated base picture; background, shadow and buckle stay
+  function paintCap(im, hex) {
+    var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    var d = x.getImageData(0, 0, c.width, c.height), A = d.data, W = c.width, camo = hex === 'camo', T = camo ? [0, 0, 0] : [0, 2, 4].map(function (k) { return parseInt(hex.substr(k, 2), 16); }), v = [], i, k;
+    var sat = function (i) { return Math.max(A[i], A[i + 1], A[i + 2]) - Math.min(A[i], A[i + 1], A[i + 2]); };
+    for (i = 0; i < A.length; i += 16) if (sat(i) > 70) v.push(A[i]);
+    v.sort(function (a, b) { return a - b; }); var m = v[v.length >> 1] || 150, g = (.3 * T[0] + .59 * T[1] + .11 * T[2]) / 255 > .6 ? .75 : 1;
+    var n = function (X, Y, s) { return Math.sin(X / s + 2.1 * Math.sin(Y / s * .9)) + Math.sin(Y / s * 1.3 + 1.7 * Math.sin(X / s * .7 + 1)); }, C = [[38, 34, 28], [86, 58, 36], [74, 82, 48], [150, 122, 84]];
+    for (i = 0; i < A.length; i += 4) {
+      var a = Math.min(1, Math.max(0, (sat(i) - 14) / 40)); if (!a) continue; var t = T;
+      if (camo) { var p = i / 4, X0 = p % W, Y0 = p / W | 0, q = n(X0, Y0, W / 42); t = q > .7 ? C[0] : n(X0 + 300, Y0 + 90, W / 55) > .8 ? C[1] : q < -1 ? C[3] : C[2]; }
+      var f = Math.pow(Math.max(.2, A[i] / m), g); for (k = 0; k < 3; k++) A[i + k] = A[i + k] * (1 - a) + Math.min(255, t[k] * f + (f > 1 ? (f - 1) * 50 : 0)) * a;
+    }
+    x.putImageData(d, 0, 0); return c.toDataURL('image/jpeg', .9);
+  }
   function drawX() {
     var G = X.places[xs.place], f = xFont(), t = xThread(); if (!G || !f || !t) return;
+    if (X.tint && !G.painted) { // not before the box is opened: no picture is loaded for nothing
+      if (xs.on && !G.busy) { G.busy = true; load(G.img).then(function (im) { G.img = paintCap(im, X.tint); G.painted = true; drawX(); }).catch(function () { G.busy = false; }); }
+      return;
+    }
     var fs = X.h * G.k / 0.72, txt = xs.text || (/[A-Za-z]/.test(xs.text) ? 'AB' : '');
     $('klx-prev').innerHTML = '<svg viewBox="' + G.vb.join(' ') + '"><image href="' + G.img + '" width="' + IMG + '" height="' + IMG + '"/>' +
       (xs.text ? '<text x="' + G.cx + '" y="' + G.cy + '" text-anchor="middle" dominant-baseline="central" direction="' + (/[\u0590-\u05FF]/.test(xs.text) ? 'rtl' : 'ltr') + '" style="font-family:' + esc(f.css).replace(/&quot;/g, "'") + ';font-weight:' + f.w + ';font-size:' + fs.toFixed(1) + 'px;fill:' + t.hex + ';filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))">' + esc(xs.text) + '</text>' : '') + '</svg>';
