@@ -1,0 +1,9 @@
+/* mockup only: run in the console on /product-category/collections/coins/ */
+(function(){
+document.querySelector('#wpadminbar')?.remove(); document.documentElement.style.setProperty('margin-top','0','important');
+document.head.insertAdjacentHTML('beforeend','<style>html{margin-top:0!important}.elementor-element-3736f5d a.kl-cur{background:#171717!important;color:#fff!important;border-color:#171717!important}.kl-next{direction:rtl;font-family:Heebo,sans-serif;margin:36px 0 48px;border-bottom:1px solid #DDD3BD}.kl-next p{margin:0 0 14px;font-size:22px;font-weight:900;color:#171717}.kl-next p i{color:#AE8E42;font-style:normal}.kl-next a{display:flex;align-items:center;gap:12px;border-top:1px solid #DDD3BD;padding:14px 0;color:#171717!important;text-decoration:none}.kl-next b{font-weight:500;font-size:20px}.kl-next small{color:#6B6B69;font-size:15px}.kl-next span{margin-inline-start:auto;width:44px;height:44px;border-radius:4px;background:#171717;color:#fff;display:grid;place-items:center;font-size:20px}@media(min-width:768px){.kl-next{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}.kl-next p{grid-column:1/-1}}</style>');
+var row=document.querySelector('.elementor-element-3736f5d'),t=row.querySelector('a');row.innerHTML='';
+['כל הביגוד','כל החולצות','מטבעות','ציפורים','שרוול ארוך','פוטרים'].forEach(function(x){var a=t.cloneNode(false);a.textContent=x;a.href='#';if(x==='מטבעות')a.className+=' kl-cur';row.appendChild(a)});row.scrollLeft=0;
+var c=document.querySelector('.woocommerce-breadcrumb');c.innerHTML='<a>עמוד הבית</a> / <a>ביגוד</a> / <a>חולצות</a> / מטבעות';
+var ul=document.querySelector('ul.products');ul.insertAdjacentHTML('afterend','<nav class="kl-next"><p>ממשיכים מכאן<i>.</i></p>'+[['כל החולצות','40 דגמים'],['ציפורים','4 חולצות'],['כל הביגוד','47 פריטים']].map(function(x){return '<a href="#"><b>'+x[0]+'</b><small>'+x[1]+'</small><span>←</span></a>'}).join('')+'</nav>');
+})();
