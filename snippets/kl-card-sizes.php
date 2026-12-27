@@ -4,9 +4,9 @@
  * 27.12.2026, the user: "להוסיף לסל חולצה או ביגוד לא רק דרך עמוד המוצר", then "לבנות" (mockups/shop-filter).
  *
  * Clothing cards (ביגוד 768, חולצות 777, פוטרים 822, חולצות שרוול ארוך 823) get a "בחירת מידה" button instead of "בחר אפשרויות".
- * The sizes come up as black keys over the lower part of the photo, without a window; one tap on a size adds it to the cart, and the button
+ * The sizes come up in a small white panel with beige lines over the lower part of the photo, inside the card and without a window; one tap on a size adds it to the cart, and the button
  * says so for two seconds and is ready for another size. 27.12.2026, the user: "קצת מיושן, תן משהו יותר קליקי", then "מגניב, קצת פחות קופצני"
- * (mockups/card-size-2, way א׳). The earlier window is in git, commit bd79b01.
+ * (mockups/card-size-2, way א׳), then "העיצוב לבן עם זהוב היה טוב, מה שלא היה טוב זה שזה השתלט על כל המסך": the white look of the window, in the card only. The earlier window is in git, commit bd79b01.
  * Sweatshirts and long sleeves choose a model first (חלק / עם כיתוב KETERLION), and the photo changes with it.
  * The photo and the name on the card still open the product page.
  *
