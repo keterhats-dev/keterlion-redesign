@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>בחירת מידה בכרטיס המוצר</title>
-<meta name="claude:search" content="הדמיה של כרטיסי מוצר בחנות כובעים וביגוד. אפשר להחליק בין תמונות ולהשוות שתי מהירויות מעבר, ולנסות שתי גרסאות של בחירת מידה בתוך הכרטיס. עיצוב לבן ושחור, בעברית.">
+<meta name="claude:search" content="הדמיה של כרטיסי מוצר בחנות כובעים וביגוד. אפשר להחליק בין תמונות ולהשוות שתי מהירויות מעבר, ולנסות שלוש גרסאות של בחירת מידה בתוך הכרטיס. עיצוב לבן ושחור, בעברית.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
 <style>
@@ -47,14 +47,35 @@ p{margin:0 0 18px;max-width:62ch}
 .models .chip{font-size:14px;line-height:1.2}
 .chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
 @media(hover:hover){.chip:hover{border-color:var(--ink)}}
-/* version A: the panel opens over the bottom of the card */
-.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-top:4px;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility 0s .2s}
-.open .panel{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .2s}
+/* the way to the product page: always in words, always in the same place under the card */
+.more{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.more.box{border:1px solid var(--ink);border-radius:4px;text-decoration:none;font-weight:700;min-height:46px;margin-top:auto}
+.name{color:var(--ink);text-decoration:none;display:block}
+/* no moving animations here, only a fade: the iPhone hides parts that a CSS animation moves */
+.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-top:4px;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+.open .panel{visibility:visible;opacity:1;transition:opacity .2s}
 .panel .sizes{margin:0}
 .ph{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
 .x{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;margin-inline-end:-12px}
-@media(prefers-reduced-motion:reduce){.panel{transition:none}}
-.note{color:var(--mute);font-size:14px;margin-top:20px}
+/* version C: a sheet at the bottom of the screen */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;background:#fff;color:var(--ink);border-top:1px solid var(--line)}
+dialog::backdrop{background:rgba(23,23,23,.45)}
+@media(min-width:700px){dialog{margin:auto}}
+.sheet{padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
+.sum{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}
+.sum img{width:88px;height:110px;object-fit:contain}
+.sum .name{margin:0 0 4px;font-size:16px}.sum .price{margin:0;font-size:16px}
+.sheet .models{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet .chip{min-height:50px;font-size:16px}
+/* version D: + on the photo */
+.plus{position:absolute;left:0;bottom:0;width:44px;height:44px;border:0;border-radius:4px;background:var(--ink);color:#fff;font-size:26px;line-height:1;padding:0;z-index:2}
+.over{position:absolute;left:0;right:0;bottom:0;background:#fff;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+.open .over{visibility:visible;opacity:1;transition:opacity .2s}
+.over .ph{height:44px;margin-inline-end:50px}
+.over .sizes,.over .models{margin:0 0 2px}
+.over ~ .plus{transition:none}.open .plus{bottom:98px}
+.done{position:absolute;inset:auto 0 0;background:var(--ink);color:#fff;font-size:14px;font-weight:700;min-height:44px;display:grid;place-items:center;z-index:3}
+@media(prefers-reduced-motion:reduce){.panel,.over{transition:none}}.note{color:var(--mute);font-size:14px;margin-top:20px}
 </style>
 </head>
 <body>
@@ -69,32 +90,39 @@ p{margin:0 0 18px;max-width:62ch}
 </section>
 
 <section>
-<h2>גרסה א׳: המידות נפתחות בכרטיס</h2>
-<p>לחיצה על "בחירת מידה" פותחת את המידות, ולחיצה על מידה מוסיפה לסל. בפוטרים בוחרים קודם דגם, והתמונה מתחלפת.</p>
+<h2>גרסה א׳: המידות נפתחות בתוך הכרטיס</h2>
+<p>"בחירת מידה" פותחת את המידות מעל הכרטיס, ולחיצה על מידה מוסיפה לסל. חדש: מתחת לכפתור כתוב "לעמוד המוצר".</p>
 <div class="grid" id="a"></div>
 </section>
 
 <section>
-<h2>גרסה ב׳: המידות תמיד גלויות</h2>
-<p>בוחרים מידה ואז לוחצים "הוספה לסל". הכרטיסים גבוהים יותר, ורואים פחות מוצרים במסך.</p>
-<div class="grid" id="b"></div>
+<h2>גרסה ג׳: המידות נפתחות בתחתית המסך</h2>
+<p>"בחירת מידה" פותחת חלון נוח עם התמונה, השם, המחיר ומידות גדולות. "לעמוד המוצר" מופיע גם בכרטיס וגם בחלון.</p>
+<div class="grid" id="c"></div>
 </section>
 
-<p class="note">בשתי הגרסאות, לחיצה על התמונה או על השם פותחת את עמוד המוצר כמו היום. מידה שאזלה לא תהיה לחיצה.</p>
+<section>
+<h2>גרסה ד׳: פלוס על התמונה</h2>
+<p>הפלוס השחור פותח את המידות על התמונה. הכפתור שמתחת מוביל תמיד לעמוד המוצר, ולכן יש לכל כפתור תפקיד אחד.</p>
+<div class="grid" id="d"></div>
+</section>
+<p class="note">בכל הגרסאות גם לחיצה על התמונה או על השם פותחת את עמוד המוצר, כמו היום. מידה שאזלה לא תהיה לחיצה. בהדמיה הקישורים פותחים את עמוד המוצר האמיתי.</p>
 </main>
+<dialog id="sheet" aria-label="בחירת מידה"></dialog>
 <script>
 {
 const SIZES=['S','M','L','XL','XXL','3XL'];
-const TEE={name:'חולצה עם הדפס מטבע עץ תמר, טישרט בצבע חום, 220 גרם כותנה',price:'₪149.00',imgs:['26649-1.jpg','26649-2.jpg']};
-const BIRD={name:'חולצה עם הדפס ציפור תמירון, טישרט בצבע תכלת, 220 גרם כותנה',price:'₪149.00',imgs:['26587-1.jpg','26587-2.jpg']};
-const HOOD={name:'פוטר כתרליון בצבע אפור',price:'₪270.00',imgs:['25602-1.jpg','25602-2.jpg','25602-3.jpg'],models:['חלק','עם כיתוב KETERLION']};
+const P='https://keterlion.com/product/';
+const TEE={url:P+'tshirt-coin-palm-brown/',name:'חולצה עם הדפס מטבע עץ תמר, טישרט בצבע חום, 220 גרם כותנה',price:'₪149.00',imgs:['26649-1.jpg','26649-2.jpg']};
+const BIRD={url:P+'tshirt-bird-stilt-skyblue/',name:'חולצה עם הדפס ציפור תמירון, טישרט בצבע תכלת, 220 גרם כותנה',price:'₪149.00',imgs:['26587-1.jpg','26587-2.jpg']};
+const HOOD={url:P+'%d7%a4%d7%95%d7%98%d7%a8-%d7%9b%d7%aa%d7%a8%d7%9c%d7%99%d7%95%d7%9f-%d7%91%d7%a6%d7%91%d7%a2-%d7%90%d7%a4%d7%95%d7%a8/',name:'פוטר כתרליון בצבע אפור',price:'₪270.00',imgs:['25602-1.jpg','25602-2.jpg','25602-3.jpg'],models:['חלק','עם כיתוב KETERLION']};
 const TODAY={css:true}, NEW={ms:480};
 let count=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
 function gallery(p,o){
   const w=el('div','klg'),tr=el('div','klg-track'),rail=el('div','klg-rail'),dots=el('div','klg-dots'),n=p.imgs.length,sgn=1;
-  [p.imgs[n-1],...p.imgs,p.imgs[0]].forEach((s,i)=>{const m=el('img');m.src=s;m.draggable=false;m.alt=i>0&&i<=n?p.name+', תמונה '+i:'';rail.append(m)});
+  [p.imgs[n-1],...p.imgs,p.imgs[0]].forEach((s,i)=>{const m=el('img');m.src=s;m.draggable=false;m.decoding=o.css?'async':'sync';m.alt=i>0&&i<=n?p.name+', תמונה '+i:'';rail.append(m)});
   p.imgs.forEach(()=>dots.append(el('i')));
   const pv=el('button','nav p','→'),nx=el('button','nav n','←');pv.ariaLabel='לתמונה הקודמת';nx.ariaLabel='לתמונה הבאה';
   tr.append(rail);w.append(tr,dots,pv,nx);
@@ -126,25 +154,42 @@ function gallery(p,o){
   w.show=i=>{if(real(k)!==i){hold();k=i+1;glide();sync()}};
   return w}
 
-function card(p,o){const c=el('div','card'),g=gallery(p,o);c.append(g,el('h3','name',p.name),el('div','price',p.price));c.g=g;return c}
-function added(btn,label,back){document.getElementById('count').textContent=++count;btn.textContent='✓ נוסף לסל, '+label;setTimeout(()=>{btn.textContent=back},2200)}
-function chips(list,cls,pick){const w=el('div',cls);list.forEach((s,i)=>{const b=el('button','chip',s);b.type='button';b.onclick=()=>{[...w.children].forEach(x=>{x.classList.toggle('on',x===b);x.ariaPressed=x===b});pick(s,i)};w.append(b)});return w}
+const link=(p,c,x)=>{const a=el('a',c,x);a.href=p.url;a.target='_blank';a.rel='noopener';return a};
+const more=(p,box)=>link(p,'more'+(box?' box':''),'לעמוד המוצר ←');
+function card(p,o){const c=el('div','card'),g=gallery(p,o);c.append(g,link(p,'name',p.name),el('div','price',p.price));c.g=g;return c}
+const bump=()=>document.getElementById('count').textContent=++count;
+function added(btn,label,back){bump();btn.textContent='✓ נוסף לסל, '+label;setTimeout(()=>{btn.textContent=back},2200)}function chips(list,cls,pick){const w=el('div',cls);list.forEach((s,i)=>{const b=el('button','chip',s);b.type='button';b.onclick=()=>{[...w.children].forEach(x=>{x.classList.toggle('on',x===b);x.ariaPressed=x===b});pick(s,i)};w.append(b)});return w}
 
-function cardA(p){const c=card(p,NEW),btn=el('button','btn','בחירת מידה'),pn=el('div','panel'),h=el('div','ph'),x=el('button','x','×');
-  x.ariaLabel='סגירה';h.append(el('span','',p.models?'דגם ומידה':'מידה'),x);pn.append(h);btn.ariaExpanded='false';
-  const shut=()=>{c.classList.remove('open');btn.ariaExpanded='false'};x.onclick=shut;
+const clear=w=>setTimeout(()=>[...w.children].forEach(q=>q.classList.remove('on')),250);
+const closeBtn=f=>{const x=el('button','x','×');x.type='button';x.ariaLabel='סגירה';x.onclick=f;return x};
+
+function cardA(p){const c=card(p,NEW),btn=el('button','btn','בחירת מידה'),pn=el('div','panel'),h=el('div','ph');
+  const shut=()=>{c.classList.remove('open');btn.ariaExpanded='false'};
+  h.append(el('span','',p.models?'דגם ומידה':'מידה'),closeBtn(shut));pn.append(h);btn.ariaExpanded='false';
   if(p.models){const m=chips(p.models,'models',(s,i)=>c.g.show(i));m.firstChild.classList.add('on');pn.append(m)}
-  const sz=chips(SIZES,'sizes',s=>{shut();added(btn,s,'בחירת מידה');setTimeout(()=>[...sz.children].forEach(q=>q.classList.remove('on')),250)});
-  pn.append(sz);btn.onclick=()=>{c.classList.add('open');btn.ariaExpanded='true'};c.append(btn,pn);return c}
+  const sz=chips(SIZES,'sizes',s=>{shut();added(btn,s,'בחירת מידה');clear(sz)});
+  pn.append(sz,more(p));btn.onclick=()=>{c.classList.add('open');btn.ariaExpanded='true'};c.append(btn,more(p),pn);return c}
 
-function cardB(p){const c=card(p,NEW),btn=el('button','btn','הוספה לסל');let pick='';btn.disabled=true;
-  if(p.models){const m=chips(p.models,'models',(s,i)=>c.g.show(i));m.firstChild.classList.add('on');c.append(el('div','lab','דגם'),m)}
-  c.append(el('div','lab','מידה'),chips(SIZES,'sizes',s=>{pick=s;btn.disabled=false}),btn);btn.onclick=()=>added(btn,pick,'הוספה לסל');return c}
+const dlg=document.getElementById('sheet');
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function cardC(p){const c=card(p,NEW),btn=el('button','btn','בחירת מידה');
+  btn.onclick=()=>{const b=el('div','sheet'),h=el('div','ph'),sum=el('div','sum'),im=el('img'),tx=el('div');
+    im.src=p.imgs[0];im.alt='';h.append(el('span','',p.models?'בחירת דגם ומידה':'בחירת מידה'),closeBtn(()=>dlg.close()));
+    tx.append(el('div','name',p.name),el('div','price',p.price));sum.append(im,tx);b.append(h,sum);
+    if(p.models){const m=chips(p.models,'models',(s,i)=>{im.src=p.imgs[i]});m.firstChild.classList.add('on');b.append(m)}
+    b.append(chips(SIZES,'sizes',s=>{dlg.close();added(btn,s,'בחירת מידה')}),more(p));dlg.replaceChildren(b);dlg.showModal()};
+  c.append(btn,more(p));return c}
 
+function cardD(p){const c=card(p,NEW),o=el('div','over'),pl=el('button','plus','+'),h=el('div','ph'),t=el('span');pl.type='button';
+  const shut=()=>{c.classList.remove('open');pl.textContent='+';pl.ariaLabel='בחירת מידה והוספה לסל'};shut();h.append(t);
+  const sz=chips(SIZES,'sizes',s=>{shut();clear(sz);bump();const d=el('div','done','✓ נוסף לסל, '+s);d.setAttribute('role','status');c.g.append(d);setTimeout(()=>d.remove(),2200)});
+  const step=(n,w)=>{t.textContent=n;o.replaceChildren(h,w)};
+  const ms=p.models&&chips(p.models,'models',(s,i)=>{c.g.show(i);step('מידה',sz)});
+  pl.onclick=()=>{if(c.classList.contains('open')){shut();return}ms?step('דגם',ms):step('מידה',sz);c.classList.add('open');pl.textContent='×';pl.ariaLabel='סגירה'};
+  c.g.append(o,pl);c.append(more(p,true));return c}
 const S=document.getElementById('speed');
 [['היום באתר',TODAY],['מוצע',NEW]].forEach(([t,o])=>{const d=el('div');d.append(el('div','tag',t),card(TEE,o));S.append(d)});
-document.getElementById('a').append(cardA(BIRD),cardA(HOOD));
-document.getElementById('b').append(cardB(BIRD),cardB(HOOD));
+for(const [id,f] of [['a',cardA],['c',cardC],['d',cardD]])document.getElementById(id).append(f(BIRD),f(HOOD));
 }
 </script>
 </body>
