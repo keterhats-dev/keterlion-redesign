@@ -362,6 +362,9 @@ function kls_shirt_variants( $g = 'shirt' ) {
 /** For the kiosk: the garment's colours, each with its photos, sizes (variation ids) and stock. */
 function kls_shirt_colors( $g = 'shirt' ) {
 	$hex = array( 'black' => '#171717', 'white' => '#F4F4F2', 'brown' => '#563E32', 'sage' => '#B3B19C', 'skyblue' => '#B1C4DA', 'lavender' => '#B9B6CA', 'grey' => '#8C8C8A', 'green' => '#2F5E45', 'beige' => '#D9CBB8' );
+	if ( 'shirt' === $g ) { // 27.12: the new shirts, measured from their photos
+		$hex = array_merge( $hex, array( 'grey' => '#645F60', 'beige' => '#D3BAA3', 'blue' => '#41426B' ) );
+	}
 	if ( 'sweat' === $g ) { // the sweatshirts' own shades (washed cotton)
 		$hex = array_merge( $hex, array( 'black' => '#1E1E1E', 'brown' => '#5A4234' ) );
 	}
