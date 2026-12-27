@@ -188,12 +188,13 @@ add_action( 'woocommerce_before_add_to_cart_form', function () { // Elementor pr
 		return;
 	}
 	if ( 'S' === $g || 'L' === $g ) {
-		$rows = 'S' === $g ? array( 'עם כובע' => 'SH', 'עם חולצה ארוכה' => 'SL', '2 פוטרים' => 'SS' ) : array( 'עם פוטר' => 'SL', '2 חולצות ארוכות' => 'LL' );
+		$cat  = array( 'hat' => '/product-category/סוג-כובע/', 'S' => '/product-category/shirts/sweatshirts/', 'L' => '/product-category/shirts/long-sleeve/' );
+		$rows = 'S' === $g ? array( array( 'עם כובע', 'SH', 'hat' ), array( 'עם ארוכה', 'SL', 'L' ), array( '2 פוטרים', 'SS', 'S' ) ) : array( array( 'עם פוטר', 'SL', 'S' ), array( '2 ארוכות', 'LL', 'L' ) );
 		$h    = '';
-		foreach ( $rows as $t => $k ) {
-			$h .= '<span>' . $t . '<br><b>₪' . KL_BD_WINTER[ $k ] . '</b></span>';
+		foreach ( $rows as $r ) {
+			$h .= '<a href="' . esc_url( home_url( $cat[ $r[2] ] ) ) . '">' . $r[0] . '<strong>₪' . KL_BD_WINTER[ $r[1] ] . '</strong></a>';
 		}
-		echo '<div class="kl-bd"><b>מחירי החורף</b><div class="kl-bd-t">' . $h . '</div><small>המחיר יורד לבד בסל. כובע: מהכובעים המוכנים ב-₪149, לא בעיצוב אישי.</small></div>'; // phpcs:ignore
+		echo '<div class="kl-bdw"><p>מחירי החורף: המחיר יורד לבד בסל</p><div>' . $h . '</div></div>'; // phpcs:ignore
 		return;
 	}
 	$title = 'A' === $g ? 'מבצע כמות על כובעים מוכנים וחולצות מודפסות' : 'מבצע חולצות חלקות';
@@ -237,6 +238,11 @@ html body .kl-bd b{display:block;font-weight:700;font-size:15px}
 html body .kl-bd-t{display:flex;gap:6px;margin:6px 0 4px}
 html body .kl-bd-t span{flex:1;border:1px solid #DDD3BD;border-radius:4px;text-align:center;padding:6px 4px;font-size:14px;font-weight:500}
 html body .kl-bd small{display:block;font-size:12px;color:#6B6B69}
+html body .kl-bdw{border-top:1px solid #DDD3BD;border-bottom:1px solid #DDD3BD;padding:10px 0;margin:0 0 14px;font-family:Heebo,sans-serif;color:#171717}
+html body .kl-bdw p{margin:0 0 8px;font-size:13px;font-weight:500}
+html body .kl-bdw div{display:flex;gap:8px}
+html body .kl-bdw a{flex:1;border:1px solid #DDD3BD;border-radius:4px;text-align:center;padding:7px 4px;font-size:13px;line-height:1.35;color:#171717;text-decoration:none}
+html body .kl-bdw a strong{display:block;font-size:16px;font-weight:700}
 html body .kl-bd-nudge{background:#F4EEE1;padding:10px 12px;margin:0 0 12px;font-size:14px;font-family:Heebo,sans-serif}
 html body .kl-bd-nudge a{color:#171717;text-decoration:none}
 html body .kl-bd-nudge b{font-weight:700}
