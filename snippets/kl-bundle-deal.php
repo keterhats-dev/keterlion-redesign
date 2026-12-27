@@ -3,9 +3,10 @@
  * KL: quantity deal (21.12.2026, mockup approved: https://claude.ai/artifact/3N8WriWUukf8f4Lg8fjSdS, "תבנה את הכל שיהיה באתר").
  * One Code Snippet, "Run everywhere". Turn the snippet off to undo all of it.
  *
- * Group A: ready hats at ₪149 (any child of "סוג כובע", not on sale, not custom design) + printed shirts.
- *          1 = ₪149, 2 = ₪249, 3 = ₪319 (more: groups of 3, then 2, then 1). Hats and shirts count together.
+ * Group A: ready hats at ₪149 (any child of "סוג כובע", not on sale, not custom design).
+ *          1 = ₪149, 2 = ₪249, 3 = ₪319 (more: groups of 3, then 2, then 1).
  * Group B: plain Keterlion T-shirts at ₪119. 1 = ₪119, 2 = ₪219.
+ * Group C (27.12.2026, the owner: "מבצע לחולצות מודפסות כרגע שלוש ב 399"): printed shirts at ₪149. 3 = ₪399, no price for 2. Until then they were in group A.
  * The discount is one negative fee line in the cart. No coupon code.
  * Coupons (club 10%, birthday 15%) do not apply to items that are getting the deal (2+ in their group).
  * Gift cards (PW) are not coupons and still work.
@@ -17,21 +18,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'KL_BD_HAT_CAT', 203 ); // סוג כובע
 define( 'KL_BD_NO_CATS', array( 740 ) ); // כתרליון בהתאמה אישית
-define( 'KL_BD_PRINTED', array( 23763, 23760, 22429 ) ); // שושן צחור, ורד מכלוא, "מי"
+define( 'KL_BD_PRINTED', array( 23763, 23760, 22429, 26568, 26588, 26608, 26628, 26649, 26567, 26587, 26607, 26627, 26647 ) ); // שושן צחור, ורד מכלוא, "מי", ומ-27.12: גמל, מטבעות, ציפורים
 define( 'KL_BD_PLAIN', array( 22524, 22521, 22519, 22516, 22513, 22510, 22508, 22487, 26424, 26434, 26444, 26454, 26464, 26474, 26484, 26494, 26504 ) ); // טישרט כתרליון, והחדשות מ-27.12
 define( 'KL_BD_TIERS', array(
 	'A' => array( 3 => 319, 2 => 249, 1 => 149 ),
 	'B' => array( 2 => 219, 1 => 119 ),
+	'C' => array( 3 => 399, 1 => 149 ),
 ) );
 
-/** Which deal group a product belongs to: 'A', 'B' or ''. */
+/** which deal group a product belongs to: 'A', 'B', 'C' or ''. */
 function kl_bd_group( $product_id, $product = null ) {
 	$product_id = (int) $product_id;
 	if ( in_array( $product_id, KL_BD_PLAIN, true ) ) {
 		return 'B';
 	}
 	if ( in_array( $product_id, KL_BD_PRINTED, true ) ) {
-		return 'A';
+		return 'C';
 	}
 	$product = $product ? $product : wc_get_product( $product_id );
 	if ( ! $product || (float) $product->get_price() !== 149.0 || $product->is_on_sale() ) {
@@ -63,7 +65,7 @@ function kl_bd_item_group( $item ) {
 	if ( 'B' === $g && (float) $item['data']->get_price() !== 119.0 ) {
 		return '';
 	}
-	if ( 'A' === $g && (float) $item['data']->get_price() !== 149.0 ) {
+	if ( in_array( $g, array( 'A', 'C' ), true ) && (float) $item['data']->get_price() !== 149.0 ) {
 		return '';
 	}
 	return $g;
@@ -81,9 +83,9 @@ function kl_bd_price( $g, $n ) {
 	return $sum;
 }
 
-/** Counts in the cart: array( 'A' => n, 'B' => n ). */
+/** Counts in the cart: array( 'A' => n, 'B' => n, 'C' => n ). */
 function kl_bd_counts() {
-	$c = array( 'A' => 0, 'B' => 0 );
+	$c = array( 'A' => 0, 'B' => 0, 'C' => 0 );
 	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
 		return $c;
 	}
@@ -102,14 +104,14 @@ add_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {
 		return;
 	}
 	$c = kl_bd_counts();
-	foreach ( array( 'A' => 149, 'B' => 119 ) as $g => $unit ) {
+	foreach ( array( 'A' => 149, 'B' => 119, 'C' => 149 ) as $g => $unit ) {
 		if ( $c[ $g ] < 2 ) {
 			continue;
 		}
 		$off = $unit * $c[ $g ] - kl_bd_price( $g, $c[ $g ] );
 		if ( $off > 0 ) {
-			$label = 'A' === $g ? 'מבצע כמות' : 'מבצע חולצות חלקות';
-			$cart->add_fee( $label . ' (' . $c[ $g ] . ' פריטים)', -$off, false );
+			$labels = array( 'A' => 'מבצע כמות', 'B' => 'מבצע חולצות חלקות', 'C' => 'מבצע חולצות מודפסות' );
+			$cart->add_fee( $labels[ $g ] . ' (' . $c[ $g ] . ' פריטים)', -$off, false );
 		}
 	}
 }, 20 );
@@ -122,7 +124,7 @@ add_filter( 'woocommerce_coupon_is_valid_for_product', function ( $valid, $produ
 	$g = kl_bd_item_group( $values );
 	if ( $g ) {
 		$c = kl_bd_counts();
-		if ( $c[ $g ] >= 2 ) {
+		if ( $c[ $g ] >= ( 'C' === $g ? 3 : 2 ) ) {
 			return false;
 		}
 	}
@@ -132,7 +134,7 @@ add_filter( 'woocommerce_coupon_is_valid_for_product', function ( $valid, $produ
 add_filter( 'woocommerce_coupon_error', function ( $msg, $code ) {
 	if ( 109 === (int) $code ) { // not applicable to selected products
 		$c = kl_bd_counts();
-		if ( $c['A'] >= 2 || $c['B'] >= 2 ) {
+		if ( $c['A'] >= 2 || $c['B'] >= 2 || $c['C'] >= 3 ) {
 			return 'הקופון לא מצטרף למבצע הכמות. מחיר המבצע כבר בסל.';
 		}
 	}
@@ -149,7 +151,8 @@ add_action( 'woocommerce_before_add_to_cart_form', function () { // Elementor pr
 	if ( ! $g ) {
 		return;
 	}
-	$title = 'A' === $g ? 'מבצע כמות על כובעים מוכנים וחולצות מודפסות' : 'מבצע חולצות חלקות';
+	$titles = array( 'A' => 'מבצע כמות על כובעים מוכנים', 'B' => 'מבצע חולצות חלקות', 'C' => 'מבצע חולצות מודפסות' );
+	$title  = $titles[ $g ];
 	$tiers = '';
 	foreach ( array_reverse( KL_BD_TIERS[ $g ], true ) as $q => $p ) {
 		$tiers .= '<span>' . $q . ' ב-₪' . $p . '</span>';
@@ -161,7 +164,7 @@ add_action( 'woocommerce_before_add_to_cart_form', function () { // Elementor pr
 function kl_bd_nudge_text() {
 	$c = kl_bd_counts();
 	if ( 1 === $c['A'] ) {
-		return '<b>עוד כובע או חולצה מודפסת</b> ומשלמים ₪249 על שניים, עם משלוח חינם';
+		return '<b>עוד כובע מוכן</b> ומשלמים ₪249 על שניים, עם משלוח חינם';
 	}
 	if ( 2 === $c['A'] ) {
 		return '<b>עוד אחד</b> ומשלמים ₪319 על שלושה. חוסכים עוד ₪79';
@@ -169,12 +172,17 @@ function kl_bd_nudge_text() {
 	if ( 1 === $c['B'] ) {
 		return '<b>עוד חולצה חלקה</b> ומשלמים ₪219 על שתיים';
 	}
+	if ( $c['C'] % 3 ) {
+		return 1 === $c['C'] % 3 ? '<b>עוד 2 חולצות מודפסות</b> ומשלמים ₪399 על שלוש' : '<b>עוד חולצה מודפסת</b> ומשלמים ₪399 על שלוש. חוסכים ₪48';
+	}
 	return '';
 }
 add_action( 'woocommerce_before_cart_totals', function () {
 	$t = kl_bd_nudge_text();
 	if ( $t ) {
-		echo '<div class="kl-bd-nudge"><a href="' . esc_url( home_url( '/product-category/סוג-כובע/' ) ) . '">' . $t . ' ←</a></div>'; // phpcs:ignore
+		$c = kl_bd_counts();
+		$u = in_array( $c['A'], array( 1, 2 ), true ) ? '/product-category/סוג-כובע/' : '/product-category/shirts/';
+		echo '<div class="kl-bd-nudge"><a href="' . esc_url( home_url( $u ) ) . '">' . $t . ' ←</a></div>'; // phpcs:ignore
 	}
 } );
 

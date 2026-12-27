@@ -3,9 +3,10 @@
  * KL: quantity deal (21.12.2026, mockup approved: https://claude.ai/artifact/3N8WriWUukf8f4Lg8fjSdS, "תבנה את הכל שיהיה באתר").
  * One Code Snippet, "Run everywhere". Turn the snippet off to undo all of it.
  *
- * Group A: ready hats at ₪149 (any child of "סוג כובע", not on sale, not custom design) + printed shirts.
- *          1 = ₪149, 2 = ₪249, 3 = ₪319 (more: groups of 3, then 2, then 1). Hats and shirts count together.
+ * Group A: ready hats at ₪149 (any child of "סוג כובע", not on sale, not custom design).
+ *          1 = ₪149, 2 = ₪249, 3 = ₪319 (more: groups of 3, then 2, then 1).
  * Group B: plain Keterlion T-shirts at ₪119. 1 = ₪119, 2 = ₪219.
+ * Group C (27.12.2026, the owner: "מבצע לחולצות מודפסות כרגע שלוש ב 399"): printed shirts at ₪149. 3 = ₪399, no price for 2. Until then they were in group A.
  * The discount is one negative fee line in the cart. No coupon code.
  * Coupons (club 10%, birthday 15%) do not apply to items that are getting the deal (2+ in their group).
  * Gift cards (PW) are not coupons and still work.
@@ -22,25 +23,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'KL_BD_HAT_CAT', 203 ); // סוג כובע
 define( 'KL_BD_NO_CATS', array( 740 ) ); // כתרליון בהתאמה אישית
-define( 'KL_BD_PRINTED', array( 23763, 23760, 22429 ) ); // שושן צחור, ורד מכלוא, "מי"
+define( 'KL_BD_PRINTED', array( 23763, 23760, 22429, 26568, 26588, 26608, 26628, 26649, 26567, 26587, 26607, 26627, 26647 ) ); // שושן צחור, ורד מכלוא, "מי", ומ-27.12: גמל, מטבעות, ציפורים
 define( 'KL_BD_PLAIN', array( 22524, 22521, 22519, 22516, 22513, 22510, 22508, 22487, 26424, 26434, 26444, 26454, 26464, 26474, 26484, 26494, 26504 ) ); // טישרט כתרליון, והחדשות מ-27.12
 define( 'KL_BD_TIERS', array(
 	'A' => array( 3 => 319, 2 => 249, 1 => 149 ),
 	'B' => array( 2 => 219, 1 => 119 ),
+	'C' => array( 3 => 399, 1 => 149 ),
 ) );
 define( 'KL_BD_SWEATS', array( 25644, 25630, 25616, 25602 ) );
 define( 'KL_BD_LONGS', array( 25674, 25666, 25658 ) );
 define( 'KL_BD_WINTER_UNIT', array( 'S' => 219, 'L' => 169 ) );
 define( 'KL_BD_WINTER', array( 'SH' => 299, 'SS' => 379, 'SL' => 329, 'LL' => 299 ) );
 
-/** Which deal group a product belongs to: 'A', 'B' or ''. */
+/** which deal group a product belongs to: 'A', 'B', 'C' or ''. */
 function kl_bd_group( $product_id, $product = null ) {
 	$product_id = (int) $product_id;
 	if ( in_array( $product_id, KL_BD_PLAIN, true ) ) {
 		return 'B';
 	}
 	if ( in_array( $product_id, KL_BD_PRINTED, true ) ) {
-		return 'A';
+		return 'C';
 	}
 	if ( in_array( $product_id, KL_BD_SWEATS, true ) || in_array( $product_id, KL_BD_LONGS, true ) ) {
 		$w = in_array( $product_id, KL_BD_SWEATS, true ) ? 'S' : 'L';
@@ -77,7 +79,7 @@ function kl_bd_item_group( $item ) {
 	if ( 'B' === $g && (float) $item['data']->get_price() !== 119.0 ) {
 		return '';
 	}
-	if ( 'A' === $g && (float) $item['data']->get_price() !== 149.0 ) {
+	if ( in_array( $g, array( 'A', 'C' ), true ) && (float) $item['data']->get_price() !== 149.0 ) {
 		return '';
 	}
 	return $g;
@@ -95,9 +97,9 @@ function kl_bd_price( $g, $n ) {
 	return $sum;
 }
 
-/** Best split of the cart. n = pieces per group, A = hats and printed shirts left for the quantity deal, w = winter bundles, off = discounts. */
+/** Best split of the cart. n = pieces per group, A = hats left for the quantity deal, w = winter bundles, off = discounts. */
 function kl_bd_split() {
-	$n = array( 'A' => 0, 'B' => 0, 'S' => 0, 'L' => 0, 'H' => 0 );
+	$n = array( 'A' => 0, 'B' => 0, 'C' => 0, 'S' => 0, 'L' => 0, 'H' => 0 );
 	if ( function_exists( 'WC' ) && WC()->cart ) {
 		foreach ( WC()->cart->get_cart() as $item ) {
 			$g = kl_bd_item_group( $item );
@@ -125,13 +127,14 @@ function kl_bd_split() {
 		}
 	}
 	$best['off']['B'] = 119 * $n['B'] - kl_bd_price( 'B', $n['B'] );
+	$best['off']['C'] = 149 * $n['C'] - kl_bd_price( 'C', $n['C'] );
 	return $best;
 }
 
 /** Counts for the coupon rule and the cart hint. */
 function kl_bd_counts() {
 	$s = kl_bd_split();
-	return array( 'A' => $s['A'], 'B' => $s['n']['B'], 'S' => $s['n']['S'], 'L' => $s['n']['L'], 'w' => $s['w'], 'sh' => $s['sh'] );
+	return array( 'A' => $s['A'], 'B' => $s['n']['B'], 'C' => $s['n']['C'], 'S' => $s['n']['S'], 'L' => $s['n']['L'], 'w' => $s['w'], 'sh' => $s['sh'] );
 }
 
 /* ---------- the discount lines ---------- */
@@ -149,6 +152,9 @@ add_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {
 	if ( $s['off']['B'] > 0 ) {
 		$cart->add_fee( 'מבצע חולצות חלקות (' . $s['n']['B'] . ' פריטים)', -$s['off']['B'], false );
 	}
+	if ( $s['off']['C'] > 0 ) {
+		$cart->add_fee( 'מבצע חולצות מודפסות (' . $s['n']['C'] . ' פריטים)', -$s['off']['C'], false );
+	}
 }, 20 );
 
 /* ---------- no coupon on top of the deal ---------- */
@@ -159,7 +165,7 @@ add_filter( 'woocommerce_coupon_is_valid_for_product', function ( $valid, $produ
 	$g = kl_bd_item_group( $values );
 	if ( $g ) {
 		$c = kl_bd_counts();
-		$in = in_array( $g, array( 'S', 'L' ), true ) ? $c['w'] > 0 : ( $c[ $g ] >= 2 || ( 'A' === $g && $c['sh'] > 0 ) );
+		$in = in_array( $g, array( 'S', 'L' ), true ) ? $c['w'] > 0 : ( $c[ $g ] >= ( 'C' === $g ? 3 : 2 ) || ( 'A' === $g && $c['sh'] > 0 ) );
 		if ( $in ) {
 			return false;
 		}
@@ -170,7 +176,7 @@ add_filter( 'woocommerce_coupon_is_valid_for_product', function ( $valid, $produ
 add_filter( 'woocommerce_coupon_error', function ( $msg, $code ) {
 	if ( 109 === (int) $code ) { // not applicable to selected products
 		$c = kl_bd_counts();
-		if ( $c['A'] >= 2 || $c['B'] >= 2 || $c['w'] > 0 ) {
+		if ( $c['A'] >= 2 || $c['B'] >= 2 || $c['C'] >= 3 || $c['w'] > 0 ) {
 			return 'הקופון לא מצטרף למבצע. מחיר המבצע כבר בסל.';
 		}
 	}
@@ -197,7 +203,8 @@ add_action( 'woocommerce_before_add_to_cart_form', function () { // Elementor pr
 		echo '<div class="kl-bdw"><p>מחירי החורף: המחיר יורד לבד בסל</p><div>' . $h . '</div></div>'; // phpcs:ignore
 		return;
 	}
-	$title = 'A' === $g ? 'מבצע כמות על כובעים מוכנים וחולצות מודפסות' : 'מבצע חולצות חלקות';
+	$titles = array( 'A' => 'מבצע כמות על כובעים מוכנים', 'B' => 'מבצע חולצות חלקות', 'C' => 'מבצע חולצות מודפסות' );
+	$title  = $titles[ $g ];
 	$tiers = '';
 	foreach ( array_reverse( KL_BD_TIERS[ $g ], true ) as $q => $p ) {
 		$tiers .= '<span>' . $q . ' ב-₪' . $p . '</span>';
@@ -212,13 +219,16 @@ function kl_bd_nudge_text() {
 		return $c['S'] ? '<b>עוד כובע מוכן</b> ומשלמים ₪299 על פוטר וכובע, עם משלוח חינם' : '<b>עוד חולצה ארוכה</b> ומשלמים ₪299 על שתיים, עם משלוח חינם';
 	}
 	if ( 1 === $c['A'] ) {
-		return '<b>עוד כובע או חולצה מודפסת</b> ומשלמים ₪249 על שניים, עם משלוח חינם';
+		return '<b>עוד כובע מוכן</b> ומשלמים ₪249 על שניים, עם משלוח חינם';
 	}
 	if ( 2 === $c['A'] ) {
 		return '<b>עוד אחד</b> ומשלמים ₪319 על שלושה. חוסכים עוד ₪79';
 	}
 	if ( 1 === $c['B'] ) {
 		return '<b>עוד חולצה חלקה</b> ומשלמים ₪219 על שתיים';
+	}
+	if ( $c['C'] % 3 ) {
+		return 1 === $c['C'] % 3 ? '<b>עוד 2 חולצות מודפסות</b> ומשלמים ₪399 על שלוש' : '<b>עוד חולצה מודפסת</b> ומשלמים ₪399 על שלוש. חוסכים ₪48';
 	}
 	return '';
 }
