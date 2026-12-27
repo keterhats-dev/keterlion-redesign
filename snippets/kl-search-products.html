@@ -70,10 +70,11 @@ function build(li,imgs){ if(imgs.length<2) return; var a=li.querySelector('a.woo
   function mod(v){ return ((v%n)+n)%n; }
   function idx(){ return mod(goal); }
   function sync(){ var i=idx(); [].forEach.call(dots.children,function(d,j){ d.className=j===i?'on':''; }); }
+  /* the photos that wait outside keep 2px away: a card is often 290.25px wide and the browser says 290, which left a thin line on the computer (27.12.2026) */
   /* p: which photo is in the frame, with fractions (1.5 = half way from the second to the third); it never needs to jump back */
   function draw(v){ p=v; var w0=W()||300;
     var b=Math.floor(p), at=Math.round((b-p)*w0);
-    sl.forEach(function(s,i){ var o=mod(i-b); s.style.left=-sgn*(o===0?at:(o===1?at+w0:-w0))+'px'; }); }
+    sl.forEach(function(s,i){ var o=mod(i-b); s.style.left=-sgn*(o===0?at:(o===1?at+w0+(at?0:2):-w0-2))+'px'; }); }
   function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
   function rest(){ goal=idx(); draw(goal); }
   function glide(){ stop(); if(calm.matches||!W()){ rest(); return; } var from=p, t0=0;

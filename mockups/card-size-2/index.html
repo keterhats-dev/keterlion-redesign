@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>בחירת מידה בקליק</title>
-<meta name="claude:search" content="הדמיה אינטראקטיבית של כרטיסי מוצר בחנות ביגוד. לוחצים על בחירת מידה ומנסים שתי דרכים: מקשי מידה שקופצים על התמונה, או פס שחור בתחתית המסך עם אותיות גדולות. לבן, שחור ומעט זהב. דף הדגמה לחנות אונליין, בלי הזמנה אמיתית.">
+<meta name="claude:search" content="הדמיה אינטראקטיבית של כרטיסי מוצר בחנות ביגוד. לוחצים על בחירת מידה ומנסים שתי דרכים: מקשי מידה שעולים על התמונה, או פס שחור בתחתית המסך עם אותיות גדולות. לבן, שחור ומעט זהב. דף הדגמה לחנות אונליין, בלי הזמנה אמיתית.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light;--ink:#171717;--line:#DDD3BD;--mute:#6B6B69;--gold:#AE8E42;--cream:#F4EEE1;--pop:cubic-bezier(.3,1.7,.5,1)}
+:root{color-scheme:light;--ink:#171717;--line:#DDD3BD;--mute:#6B6B69;--gold:#AE8E42;--cream:#F4EEE1;--pop:cubic-bezier(.2,.7,.3,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .cart svg{width:26px;height:26px}
 .cart b{position:absolute;top:1px;right:1px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:13px;line-height:20px;text-align:center}
 .cart.hit b{animation:hit .4s var(--pop)}
-@keyframes hit{40%{transform:scale(1.6)}}
+@keyframes hit{40%{transform:scale(1.15)}}
 main{max-width:1100px;margin:auto;padding:0 16px 200px}
 h1{font-weight:900;font-size:clamp(30px,7.5vw,46px);line-height:1.05;margin:24px 0 8px}
 h1 i{color:var(--gold);font-style:normal}
@@ -30,20 +30,19 @@ p{margin:0;max-width:60ch}
 @media(min-width:820px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
 .card{display:flex;flex-direction:column;scroll-margin:76px 0 16px}.by-b .card{scroll-margin-bottom:250px}
 .pic{position:relative;aspect-ratio:4/5;overflow:hidden;margin-bottom:12px}
-.pic img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .25s ease-out}
-.card.open .pic.lift img{transform:translateY(-13%)}
+.pic img{display:block;width:100%;height:100%;object-fit:contain}
 .name{font-size:15px;font-weight:500;line-height:1.35;margin:0 0 6px}
 .price{font-size:15px;font-weight:900;margin:0 0 10px;margin-top:auto}
 .btn{width:100%;min-height:48px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:6px;transition:transform .12s,background .15s,color .15s}
-.btn:active{transform:scale(.96)}
+.btn:active{transform:scale(.985)}
 .card.open .btn,.btn.ok{background:#fff;color:var(--ink)}
 /* way A: the keys jump out of the button, over the lower part of the photo */
 .keys{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .keys.two{grid-template-columns:minmax(0,1fr)}
-.key{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:18px;font-weight:900;line-height:1.1;padding:4px;animation:in .28s var(--pop) backwards;animation-delay:calc(var(--i)*28ms);transition:transform .1s}
+.key{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:18px;font-weight:900;line-height:1.1;padding:4px;animation:in .24s var(--pop) backwards;animation-delay:calc(var(--i)*14ms);transition:transform .15s}
 .keys.two .key{font-size:16px;font-weight:700}
-@keyframes in{from{opacity:0;transform:translateY(26px) scale(.7)}}
-.key:active{transform:scale(.88)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.key:active{transform:scale(.97)}
 .key span{position:relative}
 .key::before{content:"";position:absolute;inset:0;background:#fff;transform:scaleY(0);transform-origin:bottom}
 .key.on::before{transform:none;transition:transform .42s ease-out}
@@ -64,9 +63,9 @@ p{margin:0;max-width:60ch}
 .seg button{min-height:44px;border:1px solid #6B6B69;background:none;color:#fff;font-size:15px;font-weight:500}
 .seg button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--ink);font-weight:700}
 .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
-.big{height:68px;border:0;background:none;color:#fff;font-size:clamp(22px,6.6vw,34px);font-weight:900;line-height:1;padding:0;animation:in .3s var(--pop) backwards;animation-delay:calc(var(--i)*28ms);transition:transform .1s,background .12s,color .12s}
+.big{height:68px;border:0;background:none;color:#fff;font-size:clamp(22px,6.6vw,34px);font-weight:900;line-height:1;padding:0;animation:in .24s var(--pop) backwards;animation-delay:calc(var(--i)*14ms);transition:transform .15s,background .12s,color .12s}
 .big:active,.big.on{background:#fff;color:var(--ink)}
-.big:active{transform:scale(.88)}
+.big:active{transform:scale(.97)}
 .row.busy .big:not(.on){opacity:.25}
 .big:disabled{color:#8d8d8a;font-weight:500;text-decoration:line-through;cursor:not-allowed}
 @media(hover:hover){.big:not(:disabled):hover{background:#fff;color:var(--ink)}}
@@ -99,7 +98,7 @@ const ITEMS=[
   {name:'פוטר כתרליון בצבע אפור',price:'₪270',img:'25602-1.jpg',models:[['חלק','25602-1.jpg'],['עם כיתוב KETERLION','25602-2.jpg']]},
   {name:'חולצה עם הדפס ציפור תמירון, טישרט בצבע תכלת',price:'₪149',img:'26587-1.jpg'}
 ];
-const SAY={a:'לוחצים על "בחירת מידה", והמידות קופצות על התמונה. לחיצה אחת על מידה, והיא בסל.',
+const SAY={a:'לוחצים על "בחירת מידה", והמידות עולות על התמונה. לחיצה אחת על מידה, והיא בסל.',
            b:'לוחצים על "בחירת מידה", ולמטה עולה פס עם אותיות גדולות. לחיצה אחת, והיא בסל. אפשר להמשיך לגלול כשהפס פתוח.'};
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -112,7 +111,7 @@ function fly(from){
   if(calm.matches||!from.animate){land();return}
   const g=el('img','fly');g.src=from.src;g.alt='';Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.append(g);
   const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,s=30/a.width;
-  g.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.72}px) scale(${(1+s)/2.6})`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:.7}],{duration:480,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{g.remove();land()};
+  g.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.72}px) scale(${(1+s)/2.6})`,opacity:.9,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:0}],{duration:560,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{g.remove();land()};
 }
 // on the site this wait is the answer from the shop; here it is a short pause
 const send=()=>new Promise(r=>setTimeout(r,calm.matches?0:450));
@@ -122,7 +121,7 @@ function sizeButtons(it,cls,pick){return SIZES.map((s,i)=>{const b=el('button',c
 function close(){
   if(!now)return;const c=now;now=null;clearTimeout(later);
   c.root.classList.remove('open');c.btn.setAttribute('aria-expanded','false');if(!c.btn.classList.contains('ok'))c.btn.textContent='בחירת מידה';
-  c.keys.replaceChildren();c.keys.hidden=true;c.pic.classList.remove('lift');$('bar').classList.remove('up');
+  c.keys.replaceChildren();c.keys.hidden=true;$('bar').classList.remove('up');
 }
 async function add(c,size,b,holder){
   if(busy)return;busy=true;b.classList.add('on');holder.classList.add('busy');await send();busy=false;fly(c.img);
@@ -130,7 +129,7 @@ async function add(c,size,b,holder){
   else{const y=el('div','yes'),go=el('button','','לעוד מידה');go.type='button';go.onclick=()=>{clearTimeout(later);strip(c)};y.append(el('span','','✓ מידה '+size+' בסל'),go);$('bar-in').replaceChildren(y);later=setTimeout(close,4500)}
 }
 function keysA(c,step){
-  const it=c.it;c.keys.hidden=false;c.keys.classList.remove('busy');c.pic.classList.add('lift');
+  const it=c.it;c.keys.hidden=false;c.keys.classList.remove('busy');
   if(it.models&&step==='model'){
     c.keys.className='keys two';c.btn.textContent='סגירה';c.step='model';
     c.keys.replaceChildren(...it.models.map(([n,src],i)=>{const b=el('button','key');b.type='button';b.append(el('span','',n));b.style.setProperty('--i',i);b.onclick=()=>{c.img.src=src;keysA(c,'size');c.keys.querySelector('button').focus({preventScroll:true})};return b}));
