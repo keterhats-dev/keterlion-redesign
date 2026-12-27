@@ -3,7 +3,7 @@
  * KL: guest identification in Flashy at checkout (abandoned cart, 24.12.2026)
  * The Flashy plugin calls setCustomer only for logged-in users, so a guest who types an
  * email and leaves is anonymous and the abandoned-cart flow (69084) never reaches them.
- * Once the email is valid AND the Flashy newsletter box is ticked, tell Flashy who this is.
+ * Once the email is valid AND the Flashy newsletter box is ticked, add the contact to Main List (27.12.2026).
  * Without the tick nothing is sent (decision 16.12.2026). Once per address. Not on staging.
  */
 add_action( 'wp_footer', function () {
@@ -37,15 +37,15 @@ add_action( 'wp_footer', function () {
 		sent[email] = true;
 		var first = (document.getElementById('billing_first_name') || {}).value || '';
 		var phone = (document.getElementById('billing_phone') || {}).value || '';
-		window.flashy('setCustomer', { email: email });
+		var c = { email: email };
+		if (first) { c.first_name = first; }
+		if (phone) { c.phone = phone; }
+		/* Main List (22684) = "approved marketing"; without it flow 69084 skips the contact.
+		   Flashy creates the contact first and only then sends the stored cart events. */
+		function onlyIdentify() { window.flashy('setCustomer', { email: email }); }
 		try {
-			if (window.flashy.contacts && window.flashy.contacts.create) {
-				var c = { email: email };
-				if (first) { c.first_name = first; }
-				if (phone) { c.phone = phone; }
-				window.flashy.contacts.create(c).catch(function () {});
-			}
-		} catch (e) {}
+			window.flashy.contacts.createOrUpdate(c, 22684).catch(onlyIdentify);
+		} catch (e) { onlyIdentify(); }
 	}
 	document.addEventListener('change', function (e) {
 		var t = e.target;
