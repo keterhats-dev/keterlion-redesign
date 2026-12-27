@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>winter</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#fff;font-family:Heebo,sans-serif;color:#171717}
+.top{position:absolute;top:0;right:0;left:0;height:96px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 60px;font-size:34px;font-weight:500}
+.top b{font-weight:900;letter-spacing:3px}
+h1{position:absolute;top:132px;right:60px;left:60px;margin:0;font-weight:900;font-size:112px;line-height:1.02;letter-spacing:-2px}
+h1 i{font-style:normal;color:#AE8E42}
+.ims{position:absolute;top:390px;right:20px;left:20px;height:640px;display:flex;align-items:center;justify-content:center}
+.ims img{object-fit:contain;display:block;mix-blend-mode:multiply}
+.price{position:absolute;right:0;left:0;bottom:0;height:300px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 60px}
+.n{font-weight:900;font-size:210px;line-height:1;letter-spacing:-6px;direction:ltr}.n small{font-size:110px;letter-spacing:0;margin-right:10px}
+.r{text-align:left;font-size:42px;line-height:1.35;font-weight:500}.r s{color:#cfcfcd;font-weight:400}
+</style></head><body><div class="top"><b dir="ltr">KETERLION</b><span>מחירי החורף</span></div>
+<h1 id="h"></h1><div class="ims" id="i"></div><div class="price"><div class="n" id="p"></div><div class="r" id="r"></div></div>
+<script>
+const A={
+hat:['פוטר + כובע<i>.</i><br>סגרת חורף',299,369,[['sweat-grn-2-print',620,0],['hat',430,-40]]],
+sweats:['שני פוטרים<i>.</i><br>לא צריך לבחור',379,438,[['sweat-brn-2-print',545,0],['sweat-gry-2-print',545,-30]]],
+mix:['פוטר + חולצה<i>.</i><br>שכבה על שכבה',329,388,[['sweat-blk-2-print',545,0],['ls-bge-1-front',545,-30]]],
+longs:['שחור או לבן?<br>שתיהן<i>.</i>',299,338,[['ls-blk-1-front',545,0],['ls-wht-1-front',545,-30]]]};
+const a=A[location.hash.slice(1)];h.innerHTML=a[0];p.innerHTML='<small>₪</small>'+a[1];r.innerHTML='<s>במקום ₪'+a[2]+'</s><br>חוסכים ₪'+(a[2]-a[1]);
+i.innerHTML=a[3].map(x=>`<img src="img/${x[0]}.jpg" style="width:${x[1]}px;margin-right:${x[2]}px">`).join('');
+</script></body></html>
