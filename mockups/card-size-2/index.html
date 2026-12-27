@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>בחירת מידה בקליק</title>
+<meta name="claude:search" content="הדמיה אינטראקטיבית של כרטיסי מוצר בחנות ביגוד. לוחצים על בחירת מידה ומנסים שתי דרכים: מקשי מידה שקופצים על התמונה, או פס שחור בתחתית המסך עם אותיות גדולות. לבן, שחור ומעט זהב. דף הדגמה לחנות אונליין, בלי הזמנה אמיתית.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#171717;--line:#DDD3BD;--mute:#6B6B69;--gold:#AE8E42;--cream:#F4EEE1;--pop:cubic-bezier(.3,1.7,.5,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:4px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+.top>div{max-width:1100px;margin:auto;padding:8px 16px;display:flex;gap:8px;align-items:center}
+.tab{flex:1 1 0;max-width:240px;min-height:44px;border:1px solid #fff;background:none;color:#fff;font-size:15px;font-weight:700;line-height:1.15;padding:4px 8px}
+.tab[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cart{position:relative;flex:none;width:44px;height:44px;margin-inline-start:auto;display:grid;place-items:center}
+.cart svg{width:26px;height:26px}
+.cart b{position:absolute;top:1px;right:1px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:13px;line-height:20px;text-align:center}
+.cart.hit b{animation:hit .4s var(--pop)}
+@keyframes hit{40%{transform:scale(1.6)}}
+main{max-width:1100px;margin:auto;padding:0 16px 200px}
+h1{font-weight:900;font-size:clamp(30px,7.5vw,46px);line-height:1.05;margin:24px 0 8px}
+h1 i{color:var(--gold);font-style:normal}
+p{margin:0;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 16px;margin-top:22px}
+@media(min-width:820px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+.card{display:flex;flex-direction:column;scroll-margin:76px 0 16px}.by-b .card{scroll-margin-bottom:250px}
+.pic{position:relative;aspect-ratio:4/5;overflow:hidden;margin-bottom:12px}
+.pic img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .25s ease-out}
+.card.open .pic.lift img{transform:translateY(-13%)}
+.name{font-size:15px;font-weight:500;line-height:1.35;margin:0 0 6px}
+.price{font-size:15px;font-weight:900;margin:0 0 10px;margin-top:auto}
+.btn{width:100%;min-height:48px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:6px;transition:transform .12s,background .15s,color .15s}
+.btn:active{transform:scale(.96)}
+.card.open .btn,.btn.ok{background:#fff;color:var(--ink)}
+/* way A: the keys jump out of the button, over the lower part of the photo */
+.keys{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.keys.two{grid-template-columns:minmax(0,1fr)}
+.key{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:18px;font-weight:900;line-height:1.1;padding:4px;animation:in .28s var(--pop) backwards;animation-delay:calc(var(--i)*28ms);transition:transform .1s}
+.keys.two .key{font-size:16px;font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(26px) scale(.7)}}
+.key:active{transform:scale(.88)}
+.key span{position:relative}
+.key::before{content:"";position:absolute;inset:0;background:#fff;transform:scaleY(0);transform-origin:bottom}
+.key.on::before{transform:none;transition:transform .42s ease-out}
+.key.on span{color:#fff;mix-blend-mode:difference}
+.keys.busy .key:not(.on){opacity:.25;transition:opacity .15s}
+.key:disabled{background:#fff;border-color:var(--line);color:#767673;font-weight:500;text-decoration:line-through;cursor:not-allowed}
+@media(hover:hover){.key:not(:disabled):not(.on):hover{background:#fff;color:var(--ink)}.name a:hover{text-decoration:underline}}
+/* way B: a black strip at the bottom of the screen, the page stays in use */
+.bar{position:fixed;inset:auto 0 0;z-index:30;background:var(--ink);color:#fff;transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1),visibility 0s .3s}
+.bar.up{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.bar>div{max-width:760px;margin:auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.what{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-items:center;min-height:56px}
+.what img{display:block;width:48px;height:56px;object-fit:contain;background:#fff}
+.what b{display:block;font-weight:500;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.what em{font-style:normal;font-weight:900;font-size:15px}
+.x{width:44px;height:44px;border:0;background:none;color:#fff;font-size:26px;line-height:1;margin-inline-end:-10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.seg button{min-height:44px;border:1px solid #6B6B69;background:none;color:#fff;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--ink);font-weight:700}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
+.big{height:68px;border:0;background:none;color:#fff;font-size:clamp(22px,6.6vw,34px);font-weight:900;line-height:1;padding:0;animation:in .3s var(--pop) backwards;animation-delay:calc(var(--i)*28ms);transition:transform .1s,background .12s,color .12s}
+.big:active,.big.on{background:#fff;color:var(--ink)}
+.big:active{transform:scale(.88)}
+.row.busy .big:not(.on){opacity:.25}
+.big:disabled{color:#8d8d8a;font-weight:500;text-decoration:line-through;cursor:not-allowed}
+@media(hover:hover){.big:not(:disabled):hover{background:#fff;color:var(--ink)}}
+.yes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:76px;font-size:22px;font-weight:900;line-height:1.2}
+.yes button{min-height:48px;padding:0 18px;border:0;background:#fff;color:var(--ink);font-size:15px;font-weight:700}
+.fly{position:fixed;z-index:40;object-fit:contain;pointer-events:none;background:#fff}
+.note{color:var(--mute);font-size:14px;margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div>
+<button class="tab" id="tab-a" aria-pressed="true">א׳ על התמונה</button>
+<button class="tab" id="tab-b" aria-pressed="false">ב׳ פס למטה</button>
+<div class="cart" id="cart" role="status" aria-label="0 פריטים בסל"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14v13H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="count">0</b></div>
+</div></div>
+<main>
+<h1>בחירת מידה בקליק<i>.</i></h1>
+<p id="say" aria-live="polite"></p>
+<div class="grid" id="grid"></div>
+<p class="note">זו הדמיה, ושום דבר לא נוסף לסל אמיתי. המידה המחוקה היא דוגמה למידה שאזלה. בפוטר בוחרים קודם דגם. באתר, לחיצה על התמונה או על השם תמשיך לפתוח את עמוד המוצר.</p>
+</main>
+<div class="bar" id="bar" role="region" aria-label="בחירת מידה"><div id="bar-in"></div></div>
+<script>
+{
+const SIZES=['S','M','L','XL','XXL','3XL'];
+const ITEMS=[
+  {name:'חולצה עם הדפס חי, טישרט בצבע שחור',price:'₪149',img:'26757-1.jpg'},
+  {name:'חולצה עם הדפס מטבע עץ תמר, טישרט בצבע חום',price:'₪149',img:'26649-1.jpg',off:'3XL'},
+  {name:'פוטר כתרליון בצבע אפור',price:'₪270',img:'25602-1.jpg',models:[['חלק','25602-1.jpg'],['עם כיתוב KETERLION','25602-2.jpg']]},
+  {name:'חולצה עם הדפס ציפור תמירון, טישרט בצבע תכלת',price:'₪149',img:'26587-1.jpg'}
+];
+const SAY={a:'לוחצים על "בחירת מידה", והמידות קופצות על התמונה. לחיצה אחת על מידה, והיא בסל.',
+           b:'לוחצים על "בחירת מידה", ולמטה עולה פס עם אותיות גדולות. לחיצה אחת, והיא בסל. אפשר להמשיך לגלול כשהפס פתוח.'};
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let mode='a',count=0,now=null,busy=false,later=0;
+
+function fly(from){
+  const a=from.getBoundingClientRect(),b=$('cart').getBoundingClientRect();
+  const land=()=>{$('count').textContent=++count;$('cart').setAttribute('aria-label',count+' פריטים בסל');$('cart').classList.remove('hit');void $('cart').offsetWidth;$('cart').classList.add('hit')};
+  if(calm.matches||!from.animate){land();return}
+  const g=el('img','fly');g.src=from.src;g.alt='';Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.append(g);
+  const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,s=30/a.width;
+  g.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.72}px) scale(${(1+s)/2.6})`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:.7}],{duration:480,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{g.remove();land()};
+}
+// on the site this wait is the answer from the shop; here it is a short pause
+const send=()=>new Promise(r=>setTimeout(r,calm.matches?0:450));
+
+function sizeButtons(it,cls,pick){return SIZES.map((s,i)=>{const b=el('button',cls);b.type='button';b.append(el('span','',s));b.style.setProperty('--i',i);b.ariaLabel=(it.off===s?'אזל, מידה ':'הוספה לסל, מידה ')+s;b.disabled=it.off===s;b.onclick=()=>pick(s,b);return b})}
+
+function close(){
+  if(!now)return;const c=now;now=null;clearTimeout(later);
+  c.root.classList.remove('open');c.btn.setAttribute('aria-expanded','false');if(!c.btn.classList.contains('ok'))c.btn.textContent='בחירת מידה';
+  c.keys.replaceChildren();c.keys.hidden=true;c.pic.classList.remove('lift');$('bar').classList.remove('up');
+}
+async function add(c,size,b,holder){
+  if(busy)return;busy=true;b.classList.add('on');holder.classList.add('busy');await send();busy=false;fly(c.img);
+  if(mode==='a'){close();c.btn.textContent='✓ מידה '+size+' בסל';c.btn.classList.add('ok');c.btn.focus({preventScroll:true});setTimeout(()=>{c.btn.classList.remove('ok');if(now!==c)c.btn.textContent='בחירת מידה'},1900)}
+  else{const y=el('div','yes'),go=el('button','','לעוד מידה');go.type='button';go.onclick=()=>{clearTimeout(later);strip(c)};y.append(el('span','','✓ מידה '+size+' בסל'),go);$('bar-in').replaceChildren(y);later=setTimeout(close,4500)}
+}
+function keysA(c,step){
+  const it=c.it;c.keys.hidden=false;c.keys.classList.remove('busy');c.pic.classList.add('lift');
+  if(it.models&&step==='model'){
+    c.keys.className='keys two';c.btn.textContent='סגירה';c.step='model';
+    c.keys.replaceChildren(...it.models.map(([n,src],i)=>{const b=el('button','key');b.type='button';b.append(el('span','',n));b.style.setProperty('--i',i);b.onclick=()=>{c.img.src=src;keysA(c,'size');c.keys.querySelector('button').focus({preventScroll:true})};return b}));
+  }else{
+    c.keys.className='keys';c.step='size';c.btn.textContent=it.models?'החלפת דגם':'סגירה';
+    c.keys.replaceChildren(...sizeButtons(it,'key',(s,b)=>add(c,s,b,c.keys)));
+  }
+}
+function strip(c){
+  const it=c.it,w=el('div','what'),im=el('img'),t=el('div'),x=el('button','x','×'),row=el('div','row');
+  im.src=c.img.src;im.alt='';t.append(el('b','',it.name),el('em','',it.price));x.type='button';x.ariaLabel='סגירה';x.onclick=()=>{const b=c.btn;close();b.focus({preventScroll:true})};w.append(im,t,x);
+  const parts=[w];
+  if(it.models){const g=el('div','seg');it.models.forEach(([n,src])=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',c.img.src.endsWith(src));b.onclick=()=>{c.img.src=im.src=src;[...g.children].forEach(q=>q.setAttribute('aria-pressed',q===b))};g.append(b)});parts.push(g)}
+  row.append(...sizeButtons(it,'big',(s,b)=>add(c,s,b,row)));parts.push(row);
+  $('bar-in').replaceChildren(...parts);$('bar').classList.add('up');
+}
+function press(c){
+  if(busy)return;
+  if(now===c){if(mode==='a'&&c.it.models&&c.step==='size'){keysA(c,'model');return}close();return}
+  close();now=c;c.btn.classList.remove('ok');c.root.classList.add('open');c.btn.setAttribute('aria-expanded','true');
+  if(mode==='a')keysA(c,'model');else{c.btn.textContent='סגירה';strip(c)}
+  c.root.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'});
+}
+ITEMS.forEach(it=>{
+  const root=el('article','card'),pic=el('div','pic'),img=el('img'),keys=el('div','keys'),btn=el('button','btn','בחירת מידה');
+  img.src=it.img;img.alt=it.name;keys.hidden=true;btn.type='button';btn.setAttribute('aria-expanded','false');
+  const c={it,root,pic,img,keys,btn};btn.onclick=()=>press(c);
+  pic.append(img,keys);root.append(pic,el('h2','name',it.name),el('p','price',it.price),btn);$('grid').append(root);
+});
+function show(m){close();mode=m;$('grid').classList.toggle('by-b',m==='b');for(const k of 'ab')$('tab-'+k).setAttribute('aria-pressed',k===m);$('say').textContent=SAY[m]}
+$('tab-a').onclick=()=>show('a');$('tab-b').onclick=()=>show('b');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&now&&!busy){const b=now.btn;close();b.focus()}});
+document.addEventListener('click',e=>{if(now&&!busy&&mode==='a'&&e.target.isConnected&&!now.root.contains(e.target))close()});
+show('a');
+}
+</script>
+</body>
+</html>
