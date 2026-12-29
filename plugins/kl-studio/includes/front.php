@@ -444,7 +444,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
   <section class="sec"><div class="hd"><h3>חולצות שהדפסנו</h3><a class="more" href="{{SHIRT}}">לעצב חולצה</a></div><div class="rail">{{SHIRTIMGS}}</div></section>
   <div class="end"></div>
 </div></div>
-<iframe class="hidden-tool" id="kll-tool" src="{{TOOL}}" title="" aria-hidden="true" tabindex="-1"></iframe>
+<iframe class="hidden-tool" id="kll-tool" data-src="{{TOOL}}" title="" aria-hidden="true" tabindex="-1"></iframe>
 <script>
 (function () {
   var f = document.getElementById('kll-tool'), tries = 0, KIOSK = '{{KIOSK}}'.replace(/&(amp|#038);/g, '&'); // the tool is loaded hidden only to draw the sliders from its lists
@@ -465,7 +465,14 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
       location.href = KIOSK + (KIOSK.indexOf('?') < 0 ? '?' : '&') + 'start=' + (b.dataset.k === 'real' ? 'real' : 'idea') + '-' + b.dataset.i;
     });
   }
-  f.addEventListener('load', draw); draw();
+  // 29.12: the hidden tool is heavy, so it waits until the sliders are about 800 px away, or 6 s after the page has loaded
+  function go() { if (f.getAttribute('src')) return; f.addEventListener('load', draw); f.src = f.getAttribute('data-src'); draw(); }
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '800px 0px' });
+    io.observe(document.getElementById('kll-real'));
+    var later = function () { setTimeout(go, 6000); };
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+  } else go();
 })();
 </script>
 </div>
@@ -516,15 +523,40 @@ add_action( 'template_redirect', function () {
 	}
 }, 1 );
 
-/** Keep the studio page out of page caches: the config carries live prices, stock and a nonce. */
+/**
+ * Page cache (29.12.2026, the owner: the speed "is the most important"). The custom-design page itself holds nothing personal and
+ * no nonce of ours: only photos, prices and the colours in stock. So guests get it from the cache, like the home page.
+ * The tool (?kiosk, ?embed, ?d, ?o) and ?classic carry a nonce, the cart and live stock, and stay out of the cache. So do signed-in users.
+ * Turn it off with: add_filter( 'kls_cache_page', '__return_false' );
+ */
 add_action( 'template_redirect', function () {
-	if ( kls_is_studio_page() ) {
+	if ( ! kls_is_studio_page() ) {
+		return;
+	}
+	$tool = array_intersect_key( $_GET, array_flip( array( 'kiosk', 'embed', 'd', 'o', 'classic' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+	if ( $tool || is_user_logged_in() || ! apply_filters( 'kls_cache_page', true ) ) {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
 		do_action( 'litespeed_control_set_nocache', 'kl-studio page' );
+		return;
 	}
+	do_action( 'litespeed_control_set_ttl', 12 * HOUR_IN_SECONDS );
 } );
+
+/** A new price, stock or product: the cached custom-design page is dropped, once per request. */
+function kls_purge_page() {
+	static $done = false;
+	$s  = kls_settings();
+	$id = empty( $s['page_id'] ) ? 0 : (int) $s['page_id'];
+	if ( ! $done && $id ) {
+		$done = true;
+		do_action( 'litespeed_purge_post', $id );
+	}
+}
+foreach ( array( 'woocommerce_update_product', 'woocommerce_update_product_variation', 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock', 'woocommerce_product_set_stock_status', 'woocommerce_variation_set_stock_status', 'update_option_kls_settings' ) as $kls_hook ) {
+	add_action( $kls_hook, 'kls_purge_page', 10, 0 );
+}
 
 /**
  * The studio as a standalone app (25.11.2026, the owner approved "build it outside WordPress, then connect it"):
