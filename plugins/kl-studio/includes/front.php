@@ -1737,7 +1737,11 @@ html.embed #ideasTop{display:none}
       var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || !d.S || Date.now() - (d.t || 0) > 30 * 864e5) return false;
       LOGOS = JSON.parse(localStorage.getItem(LKEY) || '{}') || {};
       if (!VAR.some(function (v) { return v.id === d.S.variant; })) return false;
-      S = d.S; stepI = Math.max(0, Math.min(STEPS.length - 1, d.stepI || 0)); stack = d.stack || [];
+      S = d.S;
+      // the owner, 30.12: a new cap opened at the price of 3, the quantity of the design before it (it looked like the cart's total). Only a reload or "back" keeps the quantity
+      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+      if ((nav !== 'reload' && nav !== 'back_forward') || /[?&](make|v|book|start)=/.test(location.search)) S.qty = 1;
+      stepI = Math.max(0, Math.min(STEPS.length - 1, d.stepI || 0)); stack = d.stack || [];
       // turning is back (7.12, the owner: "in the place button you do need to give the option to turn")
       SIDES.forEach(function (s) { var x = S.items[s]; if (x && x.type === 'logo' && x.logoId && !LOGOS[x.logoId]) delete S.items[s]; });
       return true;
@@ -2102,7 +2106,14 @@ html.embed #ideasTop{display:none}
   });
   function needThreadOn(side) { var keep = S.side; S.side = side; var r = needThread(); S.side = keep; return r; }
   // the line under the price: what the price is (15.12 feedback: "+ רקמה מ-₪50" beside ₪179 looked like more to pay)
+  function cartN() { var c = $('bcount'); return c && !c.hidden ? +c.textContent || 0 : 0; }
   function priceNote() {
+    // the owner, 30.12: with things in the cart, say that this is the price of this design only
+    if (done().length && cartN()) {
+      $('bprice').lastChild.textContent = addedSnap && addedSnap === snapState() ? P('כבר בסל · זה המחיר לעוד כובע', 'כבר בסל · זה המחיר לעוד חולצה')
+        : S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') + ', בלי מה שבסל' : 'לעיצוב הזה, בלי מה שבסל';
+      return;
+    }
     $('bprice').lastChild.textContent = !done().length ? P('+ רקמה מ-₪' + Math.min(ADD.gallery, ADD.text, ADD.logo), '+ הדפס ₪' + SHIRT_PRINT)
       : S.qty > 1 ? S.qty + P(' כובעים', ' חולצות') + ' · ₪' + perCap() + ' ' + P('לכובע', 'לחולצה') + P(', כולל הרקמה', ', כולל ההדפס')
       : P('כולל הרקמה · הנחה מ-2 כובעים', 'כולל ההדפס · הנחה מ-2 חולצות');
@@ -2493,7 +2504,7 @@ html.embed #ideasTop{display:none}
     }).then(function (d) {
       adding = false;
       try { localStorage.removeItem(KEY); } catch (e) {} // the design is in the cart now; the next visit starts fresh
-      addedSnap = snapState();
+      addedSnap = snapState(); addedQty = S.qty; S.qty = 1; // what was added is in the cart; the price at the bottom is of one more
       if (CFG.embed || !CFG.ajax.cart) { window.top.location.href = d.cart_url || CFG.cart; return; } // inside the page: the whole page goes to the cart
       // the cart opens as a drawer here, with the line just added (3.12, as in hatstore); the design stays on the screen
       stepI = STEPS.indexOf('view'); render(false);
@@ -2505,6 +2516,7 @@ html.embed #ideasTop{display:none}
   }
 
   /* ---------- the cart drawer (3.12): the real cart of the site, without leaving the tool ---------- */
+  var addedQty = 1;
   var addedSnap = null; // the design that went to the cart is not saved again for the next visit
   var TRASH = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function cartCall(o) {
@@ -2541,7 +2553,7 @@ html.embed #ideasTop{display:none}
   // 16.12 audit: a ₪150 cap is ₪99 short of free shipping, and a second cap is ₪140; say so in the cart
   function freeHTML(total) {
     var f = +((CFG && CFG.freeShip) || 0); if (!f || !total) return '';
-    return total >= f ? '<div class="free ok">✓ המשלוח בארץ חינם</div>' : '<div class="free">עוד ₪' + Math.ceil(f - total) + ' למשלוח חינם בארץ' + (S && S.qty === 1 && done().length ? ' · ' + P('כובע שני', 'חולצה שנייה') + ' באותו עיצוב מוזיל את שניהם' : '') + '</div>';
+    return total >= f ? '<div class="free ok">✓ המשלוח בארץ חינם</div>' : '<div class="free">עוד ₪' + Math.ceil(f - total) + ' למשלוח חינם בארץ' + (S && (addedSnap ? addedQty : S.qty) === 1 && done().length ? ' · ' + P('כובע שני', 'חולצה שנייה') + ' באותו עיצוב מוזיל את שניהם' : '') + '</div>';
   }
   function drawCart(d) {
     var c = $('bcount'); c.textContent = d.count; c.hidden = !d.count;
@@ -2554,6 +2566,7 @@ html.embed #ideasTop{display:none}
     }).join('') : '<p class="hint">הסל ריק</p>';
     $('cartf').innerHTML = (d.lines.length ? promiseHTML() + freeHTML(d.total) + '<div class="tot">סה״כ: ₪' + Math.round(d.total) + '</div><a class="ck" href="' + esc(d.checkout) + '" target="_top">למעבר לתשלום</a>' : '') +
       '<button type="button" class="more" id="cartmore">' + (addedSnap ? P('לעצב עוד כובע', 'לעצב עוד חולצה') : 'להמשיך לעצב') + '</button><a class="all" href="' + esc(d.cart) + '" target="_top">לסל המלא באתר</a>';
+    priceNote();
     $('cartmore').onclick = function () { if (addedSnap) startOver(); else closeCart(); };
     $('cartl').querySelectorAll('[data-cdel]').forEach(function (b) { b.onclick = function () { busy(); cartCall({ op: 'remove', key: b.dataset.cdel }).then(drawCart).catch(cartErr); }; });
     $('cartl').querySelectorAll('[data-cq]').forEach(function (b) { b.onclick = function () { busy(); cartCall({ op: 'qty', key: b.dataset.ckey, qty: b.dataset.cq }).then(drawCart).catch(cartErr); }; });
