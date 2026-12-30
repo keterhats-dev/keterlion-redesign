@@ -75,8 +75,8 @@ add_action( 'wp_head', function () {
 	}
 	?>
 <style id="kl-gift-card">
-.kl-gc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
-.kl-gc-chips button{height:44px;min-width:76px;padding:0 16px;border:1px solid #171717;border-radius:4px;background:#fff;color:#171717;font-family:Heebo,sans-serif;font-weight:700;font-size:16px;cursor:pointer}
+.kl-gc-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:6px 0 14px}
+.kl-gc-chips button{height:44px;min-width:0;margin:0 !important;padding:0 8px;border:1px solid #171717;border-radius:4px;background:#fff;color:#171717;font-family:Heebo,sans-serif;font-weight:700;font-size:16px;cursor:pointer}
 .kl-gc-chips button[aria-pressed="true"]{background:#171717;color:#fff}
 .kl-gc-chips button:focus-visible{outline:3px solid #AE8E42;outline-offset:1px}
 .kl-gc-other{display:grid;gap:4px;margin:-4px 0 14px;max-width:260px}

@@ -156,6 +156,7 @@ ready(function(){
   if(qty){qty.addEventListener('change',mark);qty.addEventListener('input',mark)}
   /* sizes as buttons */
   [].forEach.call(form.querySelectorAll('.variations select'),function(sel){
+    if(sel.name==='attribute_gift-card-amount') return; /* the gift card has its own amount buttons (kl-gift-card.php) */
     var wrap=document.createElement('div');wrap.className='kl-pp-sizes';
     function build(){wrap.innerHTML='';[].forEach.call(sel.options,function(o){if(!o.value)return;var b=document.createElement('button');b.type='button';b.textContent=o.text;b.disabled=o.disabled;if(sel.value===o.value)b.className='on';b.onclick=function(){sel.value=(sel.value===o.value)?'':o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));if(window.jQuery)jQuery(sel).trigger('change');build()};wrap.appendChild(b)})}
     sel.classList.add('kl-pp-hide-select');sel.parentNode.insertBefore(wrap,sel);build();

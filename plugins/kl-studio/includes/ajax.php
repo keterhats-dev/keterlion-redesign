@@ -521,7 +521,8 @@ function kls_ajax_login_verify() {
 	delete_transient( $key );
 	$user = get_user_by( 'email', $email );
 	if ( $user && ( user_can( $user, 'edit_posts' ) || user_can( $user, 'manage_woocommerce' ) ) ) {
-		kls_fail( 'לחשבון הזה נכנסים עם סיסמה, מהעמוד "החשבון שלי".' );
+		// 'staff': the account page then moves to its password form (30.12.2026: a manager's email got a code, and nothing clear said why it did not sign in)
+		wp_send_json_error( array( 'message' => 'הקוד נכון, אבל זה חשבון ניהול של האתר. מטעמי אבטחה נכנסים אליו רק עם סיסמה, בעמוד "החשבון שלי".', 'staff' => true ), 403 );
 	}
 	if ( ! $user ) {
 		add_filter( 'woocommerce_email_enabled_customer_new_account', '__return_false' ); // they sign in with codes: no password mail
@@ -646,13 +647,15 @@ add_action( 'woocommerce_before_customer_login_form', function () {
 		. '<div id="kls-l2" hidden><input type="text" id="kls-lc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="הקוד מהאימייל" dir="ltr"><button type="button" class="button" id="kls-lgo">כניסה</button></div>'
 		. '<p class="kls-lmsg" id="kls-lmsg" role="status"></p><p class="kls-or">או עם סיסמה</p></div>'
 		. '<style>.kls-login{border:1px solid #DDD3BD;padding:18px;margin-bottom:24px;font-family:Heebo,sans-serif}.kls-login h2{margin:0 0 6px;font-size:22px;font-weight:900}.kls-login>p{color:#6B6B69;margin:0 0 12px}'
-		. '#kls-l1,#kls-l2{display:flex;gap:8px;flex-wrap:wrap}#kls-l1 input,#kls-l2 input{flex:1;min-width:200px;height:48px;border:1px solid #CFC6B2;border-radius:4px;padding:0 12px;font-size:16px}'
-		. '.kls-login .button{background:#171717;color:#fff;border-radius:4px;min-height:48px;padding:0 20px}.kls-lmsg{color:#C21A1A;min-height:1em;margin:8px 0 0}.kls-lmsg.ok{color:#2F7A4A}'
+		. '#kls-l1,#kls-l2{display:flex;gap:8px;flex-wrap:wrap}#kls-l2{margin-top:8px}#kls-l2[hidden]{display:none}#kls-l1 input,#kls-l2 input{flex:1;min-width:200px;height:48px;border:1px solid #CFC6B2;border-radius:4px;padding:0 12px;font-size:16px}'
+		. '.kls-login .button{background:#171717;color:#fff;border-radius:4px;min-height:48px;padding:0 20px}.kls-login .kls-lmsg{color:#C21A1A;min-height:1em;margin:8px 0 0}.kls-login .kls-lmsg.ok{color:#2F7A4A}'
 		. '.kls-or{display:flex;align-items:center;gap:10px;color:#6B6B69!important;margin:16px 0 0!important}.kls-or:before,.kls-or:after{content:"";flex:1;height:1px;background:#DDD3BD}</style>'
 		. '<script>(function(){var $=function(i){return document.getElementById(i)},N=' . wp_json_encode( $nonce ) . ',msg=function(t,ok){var m=$("kls-lmsg");m.textContent=t;m.className="kls-lmsg"+(ok?" ok":"")};'
-		. 'function post(u,d){var f=new FormData();f.append("nonce",N);for(var k in d)f.append(k,d[k]);return fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw new Error((j&&j.data&&j.data.message)||"משהו השתבש. נסו שוב.");return j.data})}'
+		. 'function post(u,d){var f=new FormData();f.append("nonce",N);for(var k in d)f.append(k,d[k]);return fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success){var x=new Error((j&&j.data&&j.data.message)||"משהו השתבש. נסו שוב.");x.staff=!!(j&&j.data&&j.data.staff);throw x}return j.data})}'
+		// a staff account: the code field goes away (the code is used up) and the email waits in the password form below
+		. 'function staff(){var u=$("username"),p=$("password");$("kls-l2").hidden=true;$("kls-lc").value="";msg("הקוד נכון, אבל זה חשבון ניהול של האתר, ולכן נכנסים אליו רק עם סיסמה. האימייל כבר מחכה בטופס שכאן למטה, נשאר להקליד סיסמה.");if(u)u.value=$("kls-le").value.trim();if(p){p.focus({preventScroll:true});$("kls-lmsg").scrollIntoView({block:"center"})}}'
 		. '$("kls-lsend").onclick=function(){var e=$("kls-le").value.trim();if(!e){msg("מקלידים אימייל");return}this.disabled=true;var b=this;post(' . wp_json_encode( $code ) . ',{email:e}).then(function(){$("kls-l2").hidden=false;msg("שלחנו קוד ל-"+e+". בדקו גם בספאם.",true);$("kls-lc").focus();b.disabled=false}).catch(function(x){msg(x.message);b.disabled=false})};'
-		. '$("kls-lgo").onclick=function(){var b=this;b.disabled=true;post(' . wp_json_encode( $verify ) . ',{email:$("kls-le").value.trim(),code:$("kls-lc").value}).then(function(){msg("נכנסתם ✓",true);location.reload()}).catch(function(x){msg(x.message);b.disabled=false})};'
+		. '$("kls-lgo").onclick=function(){var b=this;b.disabled=true;post(' . wp_json_encode( $verify ) . ',{email:$("kls-le").value.trim(),code:$("kls-lc").value}).then(function(){msg("נכנסתם ✓",true);location.reload()}).catch(function(x){b.disabled=false;if(x.staff)staff();else msg(x.message)})};'
 		. '$("kls-lc").addEventListener("input",function(){if(this.value.replace(/\\D/g,"").length===6)$("kls-lgo").click()})})();</script>';
 } );
 
