@@ -159,6 +159,19 @@ $cards = @(
 $h2 = Sec '<div style="border-top:1px solid #DDD3BD;padding-top:22px;font-family:Heebo,Arial,sans-serif;font-size:26px;line-height:1.2;font-weight:900;color:#171717;">אהבתם כובע מהמדף<span style="color:#AE8E42;">?</span></div>' 32 0
 Save 'camp-w02-custom' ((HeadC $k 'w02' $bar) + (Eyebrow 'עיצוב אישי') + (H1 'גם כובע אחד') + (P 'שם, משפט, ציור או לוגו. בוחרים כובע וצבע באתר, רואים תצוגה חיה, ואנחנו רוקמים בסטודיו בתל אביב. בלי מינימום.') + (Btn 'להתחיל לעצב' (Utm '/studio/' $k 'w02')) + (Sec (Img 'https://keterlion.com/wp-content/uploads/2026/11/WhatsApp-Image-2025-12-16-at-16.34.37-1-600x900.jpeg' 552 828 'מכונת רקמה רוקמת כיתוב על כובע שחור' (Utm '/studio/' $k 'w02')) 24 0) + (Tiers @(@('כובע עם ציור', '₪149', ''), @('כובע עם טקסט', '₪178', ''), @('כובע עם לוגו', '₪228', ''), @('חולצה עם הדפס', '₪219', ''))) + (Rows @(@('א׳', 'כובע בעיצוב שלכם', 'טקסט, ציור או לוגו ברקמה', (Utm '/studio/' $k 'w02')), @('ב׳', 'חולצה בעיצוב שלכם', 'טקסט או לוגו בהדפסה', (Utm '/studio/?kiosk=1&amp;make=shirt' $k 'w02')))) + $h2 + (P 'בכובעים עם ציור מספר הרקמות אפשר להוסיף רקמה נוספת של עד 4 אותיות ב-₪39, בצד שבלי האריה או מאחור. מסמנים את זה בעמוד המוצר.' 10) + (Grid $cards) + (Trust @('<b>מוכן תוך 2 ימי עסקים</b> מההזמנה', '<b>משלוח עד 4 ימי עסקים</b>, שליח ₪29, וחינם מעל ₪249', '<b>איסוף עצמי</b> מהחנות, נחלת בנימין 13', ('מתלבטים בעיצוב? <a href="' + $wa + '" style="color:#171717;text-decoration:underline;font-weight:700;">כתבו לנו בוואטסאפ</a>')) 8) + (BlackBand 'לעסק, לקבוצה או לאירוע' '?' 'כובעים וחולצות ממותגים, מ-24 יחידות.' 'להצעת מחיר לעסקים' (Utm '/b2b-2026/' $k 'w02') 32) + (Small 'המחירים לפריט אחד, לפני משלוח.') + $end + $footer)
 
+# --- Week 3 (Thu 7.1.2027): bestsellers (category 752), stock checked 30.12 ---
+# Products first: in w01 and w02 the clicks went to the products.
+$k = 'bestsellers_2027'
+$bar = '2 כובעים ב-₪249' + $star + '3 ב-₪319' + $star + 'משלוח חינם'
+$cards = @(
+  (PCard 3199 'תמרור גמל, לבן' '₪149' $k 'w03'),
+  (PCard 22190 'Piece of God, אפור כהה עם קרעים' '₪149' $k 'w03'),
+  (PCard 18792 'תמרור מעגלים, כחול' '₪149' $k 'w03'),
+  (PCard 21977 'Go A head, שחור משופשף' '₪149' $k 'w03'),
+  (PCard 22170 'כלום לא סתם, סגול' '₪149' $k 'w03'),
+  (PCard 22201 'כובע, בייסבול שחור' '₪149' $k 'w03'))
+Save 'camp-w03-bestsellers' ((HeadC $k 'w03' $bar) + (Eyebrow 'הנמכרים ביותר') + (H1 'שישה שאוהבים אצלנו') + (P 'מהנמכרים ביותר שלנו. בוחרים אחד, ואם קשה להחליט, שניים ב-₪249. המחיר יורד לבד בסל, בלי קוד.') + (Grid $cards) + (Btn 'לכל הנמכרים' (Utm '/product-category/bestsellers/' $k 'w03') 4) + (Tiers @(@('פריט אחד', '₪149', ''), @('2 פריטים', '₪249', 'עם משלוח חינם'), @('3 פריטים', '₪319', 'יוצא ₪106 לפריט'))) + (Rows @(@('א׳', 'כל הכובעים', 'כל הכובעים המוכנים ב-₪149 נכנסים למבצע', (Utm $hats $k 'w03')), @('ב׳', 'חולצות מודפסות', 'משתלבות עם הכובעים באותו מבצע', (Utm '/product-category/shirts/' $k 'w03')), @('ג׳', 'עיצוב אישי', 'גם כובע אחד, בעיצוב שלכם', (Utm '/studio/' $k 'w03')))) + (Trust @('<b>משלוח חינם</b> מ-₪249, כלומר כבר משני פריטים', '<b>איסוף עצמי</b> מהחנות, נחלת בנימין 13', ('שאלה על מידה או צבע? <a href="' + $wa + '" style="color:#171717;text-decoration:underline;font-weight:700;">כתבו לנו בוואטסאפ</a>'))) + (Small 'המבצע על כובעים מוכנים ב-₪149 ועל חולצות מודפסות. לא כולל עיצוב אישי ופריטים במחיר אחר, ולא מצטרף לקופונים.') + $end + $footer)
+
 # ---------- Local previews (preview\*.html, 600px, a sample product where Flashy's dynamic cart block goes) ----------
 $pv = Join-Path $root 'preview'
 New-Item -ItemType Directory -Force $pv | Out-Null
