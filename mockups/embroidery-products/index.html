@@ -56,6 +56,30 @@ const B10 = [
   { shape: 'baseball', slug: 'בז׳', design: '88469', thread: '2150', label: 'בייסבול בז׳ · מודה אני · חוט שחור' },
   { shape: 'baseball', slug: 'בז׳', design: '88298', thread: '2073', label: 'בייסבול בז׳ · Habibi · חוט נייבי' },
 ];
+// 30.12: 20 more ("עוד קומבינציות של 20 כובעים"), only embroideries that are on no hat in the shop, every one on a different cap, ?set=c
+// lion = the side lion's thread when the design is multicolour (flash); w = the design's width in cm (flash files have no size in Zakeke)
+const TWENTY_C = [
+  { shape: 'dad', slug: 'ירוק-16', design: '88418', thread: '2149', label: '1 · Dad Cap ירוק · God worker · חוט לבן' },
+  { shape: 'dad', slug: 'חום-9', design: '88422', thread: '2275', label: '2 · Dad Cap חום · Amen · חוט בז׳' },
+  { shape: 'dad', slug: 'בורדו', design: '88425', thread: '2275', label: '3 · Dad Cap בורדו · כתר · חוט בז׳' },
+  { shape: 'dad', slug: 'שמנת', design: '88426', thread: '2150', label: '4 · Dad Cap שמנת · חתול · חוט שחור' },
+  { shape: 'baseball', slug: 'חום', design: '88429', thread: '2149', label: '5 · בייסבול חום · Driver · חוט לבן' },
+  { shape: 'dad', slug: 'תכלת', design: '88431', thread: '2073', label: '6 · Dad Cap תכלת · עין · חוט נייבי' },
+  { shape: 'baseball', slug: 'ירוק', design: '88432', thread: '2050', label: '7 · בייסבול ירוק · האש שלי · חוט כתום' },
+  { shape: 'baseball', slug: 'כחול-נייבי', design: '88433', thread: '2275', label: '8 · בייסבול נייבי · Faith · חוט בז׳' },
+  { shape: 'dad', slug: 'ורוד-עתיק', design: '88435', thread: '2085', label: '9 · Dad Cap ורוד עתיק · ורד · חוט שזיף' },
+  { shape: 'baseball', slug: 'לבן', design: '88440', thread: '2242', label: '10 · בייסבול לבן · ירידה לצורך עלייה · חוט ירוק' },
+  { shape: 'dad', slug: 'ירוק-זית', design: '88455', thread: '2275', label: '11 · Dad Cap ירוק זית · מנורה · חוט בז׳' },
+  { shape: 'baseball', slug: 'כתום', design: '88456', thread: '2150', label: '12 · בייסבול כתום · תמרור רכבת · חוט שחור' },
+  { shape: 'baseball', slug: 'בז׳', design: '88457', thread: '2150', label: '13 · בייסבול בז׳ · Let it go · חוט שחור' },
+  { shape: 'dad', slug: 'כאמל', design: '88459', thread: '2135', label: '14 · Dad Cap כאמל · סוס · חוט חום' },
+  { shape: 'dad', slug: 'אדום', design: '88461', thread: '2149', label: '15 · Dad Cap אדום · I miss you · חוט לבן' },
+  { shape: 'dad', slug: 'סגול-41', design: '88470', thread: '2149', label: '16 · Dad Cap סגול · נשמה שלי · חוט לבן' },
+  { shape: 'dad', slug: 'כחול-נייבי', design: '88479', thread: 'flash', lion: '2149', w: 3.4, label: '17 · Dad Cap נייבי · חמסה · צבעוני' },
+  { shape: 'dad', slug: 'לבן', design: '88480', thread: 'flash', lion: '2182', w: 3.8, label: '18 · Dad Cap לבן · דובדבנים · צבעוני' },
+  { shape: 'dad', slug: 'שחור', design: '88481', thread: 'flash', lion: '2149', w: 4.4, label: '19 · Dad Cap שחור · מגן דוד פרחים · צבעוני' },
+  { shape: 'dad', slug: 'בז-4', design: '88483', thread: 'flash', lion: '2150', w: 3.8, label: '20 · Dad Cap בז׳ · מפתח הלב · צבעוני' },
+];
 const FOUR = [
   { shape: 'dad', slug: 'שחור', design: '88462', thread: '2149', label: 'Dad Cap שחור · its all in your head. · חוט לבן' },
   { shape: 'dad', slug: 'שמנת', design: '88463', thread: '2150', label: 'Dad Cap שמנת · like a boss · חוט שחור' },
@@ -65,7 +89,7 @@ const FOUR = [
 // 22.12: Go A Head on other caps, for the "same embroidery, other cap" slider (mockups/product-addons), ?set=goahead
 const GA = [['dad','שחור-1'],['dad','כחול-נייבי'],['dad','בורדו'],['dad','ירוק-16'],['dad','ירוק-זית'],['dad','חום-9'],['dad','אדום'],['dad','סגול-41'],['dad','כאמל'],['dad','תכלת'],['baseball','שחור'],['baseball','כחול-נייבי'],['baseball','ירוק'],['baseball','חום'],['baseball','אפור'],['baseball','כתום']]
   .map(([shape, slug]) => ({ shape, slug, design: '88437', thread: '2149', label: (shape === 'dad' ? 'Dad Cap ' : 'בייסבול ') + slug + ' · Go A head.' }));
-const SET = new URLSearchParams(location.search).get('set'); const SAMPLES = SET === 'goahead' ? GA : SET === '4' ? FOUR : SET === 'b' ? TEN_B : SET === 'b10' ? B10 : TEN;
+const SET = new URLSearchParams(location.search).get('set'); const SAMPLES = SET === 'goahead' ? GA : SET === 'c' ? TWENTY_C : SET === '4' ? FOUR : SET === 'b' ? TEN_B : SET === 'b10' ? B10 : TEN;
 const LION = '88443', LION_SIDE = new URLSearchParams(location.search).get('side') || 'right';
 
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(src); i.src = src; });
@@ -83,7 +107,7 @@ function geo(C, v, side) {
   return { cx: IMG / 2 + c[0], cy: IMG / 2 + c[1], k, maxW: sd.maxW, maxH: sd.maxH };
 }
 function sizeCm(g, side, G) {
-  const vb = vbOf(g); let w = Math.min(G.maxW, g.dw ? g.dw / 10 : (side === 'front' ? 6 : 4)), h = w * vb[3] / vb[2];
+  const vb = vbOf(g); let w = Math.min(G.maxW, g.dw ? g.dw / 10 : g.mm && SET === 'c' ? g.mm[0] / 10 : (side === 'front' ? 6 : 4)), h = w * vb[3] / vb[2];
   if (h > G.maxH) { h = G.maxH; w = h * vb[2] / vb[3]; }
   return { w, h };
 }
@@ -263,7 +287,7 @@ async function sideCanvas(C, GAL, v, side, items) {
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<h2>' + s.label + ' · ' + v.id + '</h2>'; out.appendChild(row);
     if (!v) continue;
-    const views = [['front', [{ design: s.design, thread: s.thread }]], [LION_SIDE, [{ design: LION, thread: s.thread, w: +(new URLSearchParams(location.search).get('lw') || 2), dx: s.shape === 'dad' ? 5.7 : 6.5, dy: s.shape === 'dad' ? 0.05 : -0.75 }]]];
+    const views = [['front', [{ design: s.design, thread: s.thread, w: s.w }]], [LION_SIDE, [{ design: LION, thread: s.lion || s.thread, w: +(new URLSearchParams(location.search).get('lw') || 2), dx: s.shape === 'dad' ? 5.7 : 6.5, dy: s.shape === 'dad' ? 0.05 : -0.75 }]]];
     views.push(['back', []], ['left', []]); // 7.12: the back and the other side, plain
     for (const [side, items] of views) {
       try {
