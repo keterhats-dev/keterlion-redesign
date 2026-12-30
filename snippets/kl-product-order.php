@@ -1,26 +1,44 @@
 <?php
 /**
- * KL: chosen product order in "all products" (page 17534) and "all hats" (category 203). 27.12.2026
+ * KL: chosen product order in "all products" (page 17534) , "all hats" (203), Dad Cap (218) and baseball (72). 27.12.2026
  * New hats and hats with real photos take turns, so the first rows do not look like mockups (user, 27.12.2026).
  * Products themselves are not changed: turn this snippet off to get the old order back.
  * A visitor who picks another sort (price, new...) gets that sort. To move a product, move its id in the list.
  */
 function kl_order_ids( $which ) {
 	$lists = array(
+		/* a mockup, then a real photo, all the way (30.12.2026, with 17 new hats) */
 		'hats' => array(
-			26000, 22265, 19503, 25922, 22190, 26018, 26002, 19117, 25914, 22277, 19627, 26014, 25682, 26012, 25920, 22251,
-			26006, 22012, 22304, 25912, 19606, 26016, 26010, 20660, 26004, 16175, 23509, 25908, 22323, 25924, 25910, 21950,
-			26008, 15409, 18701, 25916, 22259, 25918, 25906, 22019,
+			26000, 22265, 26815, 19503, 25922, 22190, 26836, 19117, 26018, 22277, 26892, 19627, 26002, 25682, 26865, 22251,
+			25914, 22012, 26853, 22304, 26014, 19606, 26916, 20660, 26012, 16175, 26803, 23509, 25920, 22323, 26867, 21950,
+			26006, 15409, 26915, 18701, 25912, 22259, 26843, 22019, 26016, 22158, 26855, 22053, 26010, 19464, 26877, 22145,
+			26004, 19495, 26904, 22201, 25908, 22130, 26891, 23462, 25924, 22035, 26816, 22309, 25910, 19095, 26830, 18777,
+			26008, 22139, 26804, 22298, 25916, 22207, 25918, 16001, 25906, 22179,
+		),
+		'dad'  => array(
+			26000, 22265, 26815, 19503, 26892, 22190, 26002, 22277, 26865, 22251, 25914, 22012, 26916, 22304, 26012, 20660,
+			26803, 23509, 26006, 22323, 26915, 21950, 25912, 15409, 26855, 18701, 26010, 22259, 26004, 22019, 26904, 22158,
+			25908, 19464, 26891, 22145, 26816, 19495, 25910, 22130, 26008, 23462, 26804, 22309, 25916, 19095, 25906, 22139,
+		),
+		'baseball' => array(
+			25922, 19117, 26836, 16175, 26018, 22201, 26853, 22053, 26014, 16179, 25920, 22035, 26867, 16115, 26843, 18777,
+			26016, 13748, 26877, 16001, 25924, 75, 26830, 15687, 25918, 34,
 		),
 		'all'  => array(
-			25644, 22265, 26000, 25658, 19503, 25630, 26757, 26002, 25682, 25922, 22190, 25616, 25914, 25674, 22251, 26741,
-			26018, 26703, 19117, 25602, 22277, 26707, 26014, 26675, 19627, 26012, 26647, 25920, 22012, 25666, 26006, 26627,
-			22304, 25912, 26671, 19606, 26628, 26016, 26701, 20660, 26010, 26607, 26004, 16175, 26672, 23509, 26608, 25908,
-			26734, 22323, 25924, 26587, 21950, 26588, 25910, 26731, 15409, 26008, 26567, 18701, 26568, 25916, 23763, 22259,
-			25918, 23760, 22019, 25906,
+			25644, 22265, 26000, 25658, 26815, 19503, 25630, 26836, 26757, 26002, 25682, 25922, 22190, 26892, 25616, 25914,
+			25674, 26865, 22251, 26741, 26018, 26703, 26853, 19117, 25602, 26916, 22277, 26707, 26014, 26675, 26803, 19627,
+			26012, 26647, 25920, 22012, 26867, 25666, 26006, 26627, 26915, 22304, 25912, 26671, 26843, 19606, 26628, 26016,
+			26701, 26855, 20660, 26010, 26607, 26004, 16175, 26877, 26672, 23509, 26904, 26608, 25908, 26734, 26891, 22323,
+			25924, 26587, 26816, 21950, 26588, 25910, 26731, 26830, 15409, 26008, 26567, 26804, 18701, 26568, 25916, 23763,
+			22259, 25918, 23760, 22019, 25906,
 		),
 	);
 	return $lists[ $which ];
+}
+
+/* category id => list */
+function kl_order_cats() {
+	return array( 203 => 'hats', 218 => 'dad', 72 => 'baseball' );
 }
 
 /* all products: the Elementor products widget */
@@ -31,26 +49,32 @@ add_filter( 'woocommerce_shortcode_products_query', function ( $args ) {
 	return $args;
 }, 99 );
 
-/* all hats: the category page, and the same list when the filter chips load it from the Store API */
+/* all hats, Dad Cap, baseball: the category page, and the same list when the filter chips load it from the Store API */
 add_action( 'pre_get_posts', function ( $q ) {
-	if ( $q->is_main_query() && ! is_admin() && $q->is_tax( 'product_cat', 203 ) && empty( $_GET['orderby'] ) ) {
-		$q->set( 'kl_order', 'hats' );
+	$cats = kl_order_cats();
+	if ( $q->is_main_query() && ! is_admin() && empty( $_GET['orderby'] ) ) {
+		foreach ( $cats as $id => $list ) {
+			if ( $q->is_tax( 'product_cat', $id ) ) {
+				$q->set( 'kl_order', $list );
+				break;
+			}
+		}
 	} elseif ( defined( 'REST_REQUEST' ) && REST_REQUEST && 'product' === ( ( (array) $q->get( 'post_type' ) )[0] ?? '' )
-		&& isset( $_GET['category'], $_GET['orderby'] ) && '203' === $_GET['category'] && 'menu_order' === $_GET['orderby']
+		&& isset( $_GET['category'], $_GET['orderby'] ) && is_string( $_GET['category'] ) && isset( $cats[ $_GET['category'] ] ) && 'menu_order' === $_GET['orderby']
 		&& false !== strpos( $_SERVER['REQUEST_URI'] ?? '', 'wc/store' ) ) {
-		$q->set( 'kl_order', 'hats' );
+		$q->set( 'kl_order', $cats[ $_GET['category'] ] );
 	}
 }, 99 );
 
 add_filter( 'posts_clauses', function ( $c, $q ) {
 	$which = $q->get( 'kl_order' );
-	if ( 'hats' !== $which && 'all' !== $which ) {
+	if ( ! in_array( $which, array( 'hats', 'dad', 'baseball', 'all' ), true ) ) {
 		return $c;
 	}
 	global $wpdb;
 	$ids   = implode( ',', array_map( 'intval', kl_order_ids( $which ) ) );
 	$field = "FIELD({$wpdb->posts}.ID,$ids)";
-	$rest  = 'hats' === $which
+	$rest  = 'all' !== $which
 		? "{$wpdb->posts}.menu_order ASC, {$wpdb->posts}.post_title ASC, {$wpdb->posts}.ID ASC"
 		: "{$wpdb->posts}.post_date DESC, {$wpdb->posts}.ID DESC";
 	/* summer goes last: sunglasses (820) and beach mats */
