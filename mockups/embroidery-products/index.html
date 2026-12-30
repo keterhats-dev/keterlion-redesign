@@ -19,7 +19,7 @@
 <p class="sub">הדמיה לאישור. כל מוצר: חזית עם העיצוב, צד עם האריה (2.6 ס״מ), ותמונה של שניהם. 1200×1200 על לבן.</p>
 <div id="out"></div>
 <script>
-const IMG = 1024, OUT = 1200;
+const IMG = 1024, OUT = +(new URLSearchParams(location.search).get('out') || 1200); // ?out=2400 for close-ups
 const SIDE_ID = { front: '10100918', right: '10100919', back: '10100920', left: '10101514' };
 const THREADS = { '2150': '#141414', '2149': '#F6F6F2', '2275': '#D9C49A', '2296': '#8E9196', '2290': '#A57A4E' };
 // ?set=... can override later; these are the samples
@@ -282,13 +282,14 @@ async function sideCanvas(C, GAL, v, side, items) {
     fetch('../../plugins/kl-studio/assets/data/gallery.json').then(r => r.json()),
   ]);
   const out = document.getElementById('out');
-  for (const s of SAMPLES) {
+  const ONLY = new URLSearchParams(location.search).get('only'); // ?only=88422,88429: these designs, front only
+  for (const s of SAMPLES.filter(x => !ONLY || ONLY.split(',').includes(x.design))) {
     const v = C.variants.find(x => x.shape === s.shape && x.slug.indexOf(s.slug) === 0);
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<h2>' + s.label + ' · ' + v.id + '</h2>'; out.appendChild(row);
     if (!v) continue;
     const views = [['front', [{ design: s.design, thread: s.thread, w: s.w }]], [LION_SIDE, [{ design: LION, thread: s.lion || s.thread, w: +(new URLSearchParams(location.search).get('lw') || 2), dx: s.shape === 'dad' ? 5.7 : 6.5, dy: s.shape === 'dad' ? 0.05 : -0.75 }]]];
-    views.push(['back', []], ['left', []]); // 7.12: the back and the other side, plain
+    if (ONLY) views.length = 1; else views.push(['back', []], ['left', []]); // 7.12: the back and the other side, plain
     for (const [side, items] of views) {
       try {
         const cv = await sideCanvas(C, GAL, v, side, items);
