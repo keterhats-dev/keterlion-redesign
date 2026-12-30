@@ -172,6 +172,24 @@ $cards = @(
   (PCard 22201 'כובע, בייסבול שחור' '₪149' $k 'w03'))
 Save 'camp-w03-bestsellers' ((HeadC $k 'w03' $bar) + (Eyebrow 'הנמכרים ביותר') + (H1 'שישה שאוהבים אצלנו') + (P 'מהנמכרים ביותר שלנו. בוחרים אחד, ואם קשה להחליט, שניים ב-₪249. המחיר יורד לבד בסל, בלי קוד.') + (Grid $cards) + (Btn 'לכל הנמכרים' (Utm '/product-category/bestsellers/' $k 'w03') 4) + (Tiers @(@('פריט אחד', '₪149', ''), @('2 פריטים', '₪249', 'עם משלוח חינם'), @('3 פריטים', '₪319', 'יוצא ₪106 לפריט'))) + (Rows @(@('א׳', 'כל הכובעים', 'כל הכובעים המוכנים ב-₪149 נכנסים למבצע', (Utm $hats $k 'w03')), @('ב׳', 'חולצות מודפסות', 'משתלבות עם הכובעים באותו מבצע', (Utm '/product-category/shirts/' $k 'w03')), @('ג׳', 'עיצוב אישי', 'גם כובע אחד, בעיצוב שלכם', (Utm '/studio/' $k 'w03')))) + (Trust @('<b>משלוח חינם</b> מ-₪249, כלומר כבר משני פריטים', '<b>איסוף עצמי</b> מהחנות, נחלת בנימין 13', ('שאלה על מידה או צבע? <a href="' + $wa + '" style="color:#171717;text-decoration:underline;font-weight:700;">כתבו לנו בוואטסאפ</a>'))) + (Small 'המבצע על כובעים מוכנים ב-₪149 ועל חולצות מודפסות. לא כולל עיצוב אישי ופריטים במחיר אחר, ולא מצטרף לקופונים.') + $end + $footer)
 
+# --- Winter deals (Thu 7.1.2027), "פינוקים לחורף", until 28.2. Rules: snippets/kl-bundle-deal-winter.php.
+# Prices (sweatshirt 219, long sleeve 169) go live 1.1; check them on the site before scheduling.
+$k = 'winter_2027'
+$bar = '2 פוטרים ב-₪369' + $star + '2 ארוכות ב-₪299' + $star + 'עד 28.2'
+function WCard([int]$id, [string]$img, [string]$name, [string]$price, [string]$camp, [string]$cont) {
+  $u = Utm "/?p=$id" $camp $cont
+  return '<td width="50%" valign="top" style="width:50%;padding:0 6px 20px;"><a href="' + $u + '" style="text-decoration:none;color:#171717;"><img src="https://keterlion.com/wp-content/uploads/2026/11/' + $img + '-600x600.jpg" width="270" height="270" alt="' + $name + '" style="display:block;width:100%;max-width:270px;height:auto;border:0;"><div style="font-family:Heebo,Arial,sans-serif;font-size:14px;line-height:1.3;font-weight:500;color:#171717;padding-top:8px;">' + $name + '</div><div style="font-family:Heebo,Arial,sans-serif;font-size:14px;font-weight:500;color:#171717;padding-top:4px;">' + $price + '</div></a></td>'
+}
+$cards = @(
+  (WCard 25630 'sweat-grn-2-print' 'פוטר, ירוק' '₪219' $k 'w03'),
+  (WCard 25616 'sweat-brn-2-print' 'פוטר, חום' '₪219' $k 'w03'),
+  (WCard 25644 'sweat-blk-2-print' 'פוטר, שחור' '₪219' $k 'w03'),
+  (WCard 25602 'sweat-gry-2-print' 'פוטר, אפור' '₪219' $k 'w03'),
+  (WCard 25674 'ls-blk-1-front' 'חולצה ארוכה, שחור' '₪169' $k 'w03'),
+  (WCard 25666 'ls-wht-1-front' 'חולצה ארוכה, לבן' '₪169' $k 'w03'))
+$all = Utm '/product-category/shirts/' $k 'w03'
+Save 'camp-w03-winter' ((HeadC $k 'w03' $bar) + (Eyebrow 'עד 28.2') + (H1 'פינוקים לחורף') + (P 'פוטר ב-₪219, חולצה ארוכה ב-₪169, ובזוגות יוצא עוד פחות. ההנחה נכנסת לבד בסל, בלי קוד.') + (Tiers @(@('פוטר + כובע', '₪299', ''), @('2 פוטרים', '₪369', ''), @('פוטר + ארוכה', '₪329', ''), @('2 חולצות ארוכות', '₪299', ''))) + (Grid $cards) + (Btn 'לכל הביגוד' $all 4) + (Rows @(@('א׳', 'כובע לפוטר', 'כובע מוכן ב-₪149 נכנס לזוג עם הפוטר', (Utm $hats $k 'w03')), @('ב׳', 'פוטרים', '', (Utm '/product-category/shirts/sweatshirts/' $k 'w03')), @('ג׳', 'חולצות ארוכות', '', (Utm '/product-category/shirts/long-sleeve/' $k 'w03')))) + (Trust @('<b>משלוח חינם</b> בהזמנה מעל ₪249', '<b>איסוף עצמי</b> מהחנות, נחלת בנימין 13', ('שאלה על מידה? <a href="' + $wa + '" style="color:#171717;text-decoration:underline;font-weight:700;">כתבו לנו בוואטסאפ</a>'))) + (Small 'המבצע עד 28.2.2027. לא מצטרף לקופונים.') + $end + $footer)
+
 # ---------- Local previews (preview\*.html, 600px, a sample product where Flashy's dynamic cart block goes) ----------
 $pv = Join-Path $root 'preview'
 New-Item -ItemType Directory -Force $pv | Out-Null
