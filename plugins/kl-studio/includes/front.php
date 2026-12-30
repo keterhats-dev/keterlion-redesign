@@ -147,6 +147,7 @@ function kls_shortcode() {
 		'{{TOOL}}'      => esc_url( add_query_arg( 'embed', '1', get_permalink() ) ),
 		'{{KIOSK}}'     => esc_url( add_query_arg( array( 'kiosk' => '1', 'make' => 'cap' ), get_permalink() ) ),
 		'{{SHIRT}}'     => esc_url( $shirt['url'] ),
+		'{{STAM}}'      => esc_url_raw( add_query_arg( array( 'kls_font' => 'stam', 'ver' => KLS_VERSION ), home_url( '/' ) ) ),
 		'{{SHIRTIMGS}}' => implode( '', array_map( function ( $u ) use ( $shirt ) { return '<a class="card" href="' . esc_url( $shirt['url'] ) . '"><span class="img"><img src="' . esc_url( $u ) . '" alt="" loading="lazy"></span></a>'; }, $shirt['imgs'] ) ),
 	);
 	return strtr( kls_landing_html(), $repl );
@@ -254,7 +255,7 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
 .kll .more{font-size:13px;box-shadow:inset 0 -1px var(--gold);padding-bottom:2px;white-space:nowrap}
 .kll .rail{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px 6px;margin:0 -16px;scroll-snap-type:x proximity}
 .kll .rail::-webkit-scrollbar{display:none}
-.kll .card{display:block;flex:0 0 104px;scroll-snap-align:start;cursor:pointer;border:0;background:none;padding:0;font:inherit;text-align:right;color:inherit}
+.kll .card{display:block;flex:0 0 104px;min-width:0;scroll-snap-align:start;cursor:pointer;border:0;background:none;padding:0;font:inherit;text-align:right;color:inherit}
 .kll .card .img{display:block;position:relative;aspect-ratio:1;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .kll .card .img>svg{width:100%;height:100%;display:block}
 .kll .card .img>img{width:100%;height:100%;object-fit:contain;display:block}
@@ -454,6 +455,8 @@ body.kls-page .site-main,body.kls-page .page-content{margin-top:0;padding-top:0}
     var w = f.contentWindow; if (!w || !w.klsReady || !w.klsTiles) { if (tries++ < 150) setTimeout(draw, 200); return; }
     if (draw.done) return; draw.done = true;
     var d = w.klsTiles(), real = document.getElementById('kll-real'), ideas = document.getElementById('kll-ideas'), cats = document.getElementById('kll-cats'), cur = 'הכול';
+    if (d.fonts) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = d.fonts; document.head.appendChild(l); }
+    if (d.stam) { var fs = document.createElement('style'); fs.textContent = '@font-face{font-family:"Stam Ashkenaz CLM";src:url({{STAM}}) format("truetype");font-display:swap}'; document.head.appendChild(fs); }
     real.innerHTML = d.real.map(function (t, i) { return card(t, 'real', i); }).join('');
     function drawIdeas() { ideas.innerHTML = d.ideas.map(function (t, i) { return cur === 'הכול' || t.cat === cur ? card(t, 'idea', i) : ''; }).join(''); }
     cats.innerHTML = ['הכול'].concat(d.cats).map(function (c) { return '<button type="button" class="' + (c === cur ? 'on' : '') + '">' + esc(c) + '</button>'; }).join('');
@@ -1814,7 +1817,17 @@ html.embed #ideasTop{display:none}
      23569, 23555, 23619). No private names and no other brands' logos. The crown of order 23527 is not in our book, so the
      second cap of order 23619 ("HUBBY") took its place. Fonts: "51" Times, WIFEY / HUBBY / Keep it simple Arial, "A" Block,
      the Hebrew lines Ariel (the English handwriting of "Keep it simple" has no match among our embroidery fonts). */
+  /* 31.12: the last caps ordered in our own tool come first, as ordered
+     (w = the width in cm, dx/dy = the place). General lines only: no names, no pictures customers uploaded. */
   var REAL = [
+    [22564, { type: 'text', text: 'תן בי את השלווה', font: 10, thread: '2149', w: 10.1 }],
+    [22602, { type: 'text', text: 'IM NOT 40', text2: 'IM THIRTY-TEN', font: 11, thread: '2135', w: 12.7 }, 'IM NOT 40'],
+    [22600, { type: 'gallery', id: '88473', thread: '2149', w: 5.1 }, 'גל'],
+    [22604, { type: 'text', text: 'I did the math.', text2: 'She\'s right.', font: 29, thread: '2150', w: 10.1 }, 'I did the math'],
+    [22605, { type: 'text', text: 'Asirut toda', font: 31, thread: '2149', w: 10.1 }],
+    [23336, { type: 'text', text: 'בס"ד', font: 9, thread: '2149', w: 5.6, dx: 4.2, dy: -2.1, pos: 'free' }],
+    [22605, { type: 'text', text: 'מדריך ירי', font: 1, thread: '2182', w: 9.8 }],
+    [22603, { type: 'gallery', id: '88462', thread: '2149', w: 9.9 }, 'It\'s all in your head'], // 25835, through Zakeke
     [22565, { type: 'text', text: '51', font: 13, thread: '2149', scale: 0.8 }],
     [22605, { type: 'gallery', id: '88424', thread: '2149', scale: 0.34 }, 'ציפור'],
     [22606, { type: 'gallery', id: '88454', thread: '2149', scale: 0.3 }, 'מגן דוד'],
@@ -1861,6 +1874,7 @@ html.embed #ideasTop{display:none}
       var v = VAR.find(function (q) { return q.id === r[0]; }); if (!v) return null; // a cap that is not on sale now is left out
       if (r[1].type === 'gallery' && !GAL.some(function (g) { return g.id === r[1].id; })) return null;
       var o = newItem(r[1].type); Object.keys(r[1]).forEach(function (k) { o[k] = r[1][k]; });
+      if (o.w) { var G = geo(v, 'front'), z = (o.scale = 1, sizeOf(o, G)); o.scale = Math.max(0.05, o.w * G.k / z.w); delete o.w; } // an order's real width
       return { v: v, item: o, title: r[2] || '"' + [o.text, o.text2].filter(Boolean).join(' ') + '"' };
     }).filter(Boolean);
   }
@@ -2903,7 +2917,11 @@ html.embed #ideasTop{display:none}
 
   /* inside the custom-design page (3.12): the page draws its two sliders from the tool's own lists and loads a tapped cap here */
   window.klsTiles = function () {
+    var fam = {}, txt = ''; // the page itself has only Heebo: the fonts of the caps shown, only their letters
+    quickPicks().forEach(function (p) { if (p.item.type !== 'text') return; var fo = FONTS[p.item.font]; fam[fo.css.split(',')[0].replace(/'/g, '')] = fo.w; txt += p.item.text + p.item.text2; });
+    var stam = !!fam['Stam Ashkenaz CLM']; delete fam['Stam Ashkenaz CLM'];
     return {
+      stam: stam, fonts: 'https://fonts.googleapis.com/css2?' + Object.keys(fam).map(function (k) { return 'family=' + k.replace(/ /g, '+') + ':wght@' + fam[k]; }).join('&') + '&text=' + encodeURIComponent(txt.split('').filter(function (c, i, a) { return a.indexOf(c) === i; }).join('')) + '&display=swap',
       real: quickPicks().map(function (p) { return { html: capSVG(p.v, 'front', p.item), title: p.title, sub: p.v.name }; }),
       ideas: bookIdeas().map(function (p) { return { html: ideaArt(p), title: p.title, sub: p.v.name, cat: p.g.c }; }),
       cats: CATS.slice(), total: GAL.length
