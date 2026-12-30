@@ -12,7 +12,7 @@
  * Gift cards (PW) are not coupons and still work.
  *
  * NEXT VERSION (27.12.2026, not live yet): winter bundles from the user's poster (mockups/winter-deals/poster.pdf).
- * Sweatshirt 219, long sleeve 169, ready hat 149. 2 long = 299, 2 sweatshirts = 379, sweatshirt + hat = 299, sweatshirt + long = 329.
+ * Sweatshirt 219, long sleeve 169, ready hat 149. 2 long = 299, 2 sweatshirts = 369 (30.12, was 379), sweatshirt + hat = 299, sweatshirt + long = 329.
  * A piece counts only at exactly these prices, so the bundles start by themselves when the product prices change.
  * The cart always takes the split that is cheapest for the customer; a hat used in a winter bundle does not count in "2 hats".
  */
@@ -33,7 +33,8 @@ define( 'KL_BD_TIERS', array(
 define( 'KL_BD_SWEATS', array( 25644, 25630, 25616, 25602 ) );
 define( 'KL_BD_LONGS', array( 25674, 25666, 25658 ) );
 define( 'KL_BD_WINTER_UNIT', array( 'S' => 219, 'L' => 169 ) );
-define( 'KL_BD_WINTER', array( 'SH' => 299, 'SS' => 379, 'SL' => 329, 'LL' => 299 ) );
+define( 'KL_BD_WINTER', array( 'SH' => 299, 'SS' => 369, 'SL' => 329, 'LL' => 299 ) );
+define( 'KL_BD_WINTER_END', '2027-02-28 23:59:59 Asia/Jerusalem' ); // the owner, 30.12.2026: until the end of February
 
 /** which deal group a product belongs to: 'A', 'B', 'C' or ''. */
 function kl_bd_group( $product_id, $product = null ) {
@@ -45,6 +46,9 @@ function kl_bd_group( $product_id, $product = null ) {
 		return 'C';
 	}
 	if ( in_array( $product_id, KL_BD_SWEATS, true ) || in_array( $product_id, KL_BD_LONGS, true ) ) {
+		if ( time() > strtotime( KL_BD_WINTER_END ) ) {
+			return '';
+		}
 		$w = in_array( $product_id, KL_BD_SWEATS, true ) ? 'S' : 'L';
 		$p = $product ? $product : wc_get_product( $product_id );
 		return $p && (float) $p->get_price() === (float) KL_BD_WINTER_UNIT[ $w ] ? $w : '';
@@ -144,7 +148,7 @@ add_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {
 	}
 	$s = kl_bd_split();
 	if ( $s['off']['W'] > 0 ) {
-		$cart->add_fee( 'מבצע חורף (' . 2 * $s['w'] . ' פריטים)', -$s['off']['W'], false );
+		$cart->add_fee( 'פינוקים לחורף (' . 2 * $s['w'] . ' פריטים)', -$s['off']['W'], false );
 	}
 	if ( $s['off']['A'] > 0 ) {
 		$cart->add_fee( 'מבצע כמות (' . $s['A'] . ' פריטים)', -$s['off']['A'], false );
@@ -200,7 +204,7 @@ add_action( 'woocommerce_before_add_to_cart_form', function () { // Elementor pr
 		foreach ( $rows as $r ) {
 			$h .= '<a href="' . esc_url( home_url( $cat[ $r[2] ] ) ) . '">' . $r[0] . '<strong>₪' . KL_BD_WINTER[ $r[1] ] . '</strong></a>';
 		}
-		echo '<div class="kl-bdw"><p>מחירי החורף: המחיר יורד לבד בסל</p><div>' . $h . '</div></div>'; // phpcs:ignore
+		echo '<div class="kl-bdw"><p>פינוקים לחורף, עד 28.2. המחיר יורד לבד בסל</p><div>' . $h . '</div></div>'; // phpcs:ignore
 		return;
 	}
 	$titles = array( 'A' => 'מבצע כמות על כובעים מוכנים', 'B' => 'מבצע חולצות חלקות', 'C' => 'מבצע חולצות מודפסות' );
