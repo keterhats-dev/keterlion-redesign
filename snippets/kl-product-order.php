@@ -1,6 +1,6 @@
 <?php
 /**
- * KL: chosen product order in "all products" (page 17534) , "all hats" (203), Dad Cap (218) and baseball (72). 27.12.2026
+ * KL: chosen product order in "all products" (page 17534), "all hats" (203), Dad Cap (218), baseball (72) and the collections mindset (760) and roots (758). 27.12.2026
  * New hats and hats with real photos take turns, so the first rows do not look like mockups (user, 27.12.2026).
  * Products themselves are not changed: turn this snippet off to get the old order back.
  * A visitor who picks another sort (price, new...) gets that sort. To move a product, move its id in the list.
@@ -24,6 +24,17 @@ function kl_order_ids( $which ) {
 			25922, 19117, 26836, 16175, 26018, 22201, 26853, 22053, 26014, 16179, 25920, 22035, 26867, 16115, 26843, 18777,
 			26016, 13748, 26877, 16001, 25924, 75, 26830, 15687, 25918, 34,
 		),
+		/* collections: a shirt every few hats */
+		'mindset' => array(
+			26000, 22304, 26731, 22190, 26804, 22298, 26892, 20660, 26671, 23462, 26853, 22130, 25922, 22323, 26707, 22314,
+			26002, 23509, 26830, 19095, 26675, 22139, 26916, 21950, 26014, 15409, 26734, 22124, 26803, 22170, 26010, 18701,
+			26843, 23484, 26012, 23521, 25916, 22184, 26891, 22113, 25910, 23498, 26008, 23479, 25924, 21977, 26004, 22318,
+			25906, 23493,
+		),
+		'roots' => array(
+			26836, 19503, 26757, 16115, 26865, 22309, 26904, 19117, 26703, 22145, 26915, 19606, 25914, 19464, 26016, 15708,
+			26701, 16175, 25912, 22105, 26006, 22135, 25920, 16179,
+		),
 		'all'  => array(
 			25644, 22265, 26000, 25658, 26815, 19503, 25630, 26836, 26757, 26002, 25682, 25922, 22190, 26892, 25616, 25914,
 			25674, 26865, 22251, 26741, 26018, 26703, 26853, 19117, 25602, 26916, 22277, 26707, 26014, 26675, 26803, 19627,
@@ -38,7 +49,7 @@ function kl_order_ids( $which ) {
 
 /* category id => list */
 function kl_order_cats() {
-	return array( 203 => 'hats', 218 => 'dad', 72 => 'baseball' );
+	return array( 203 => 'hats', 218 => 'dad', 72 => 'baseball', 760 => 'mindset', 758 => 'roots' );
 }
 
 /* all products: the Elementor products widget */
@@ -49,7 +60,7 @@ add_filter( 'woocommerce_shortcode_products_query', function ( $args ) {
 	return $args;
 }, 99 );
 
-/* all hats, Dad Cap, baseball: the category page, and the same list when the filter chips load it from the Store API */
+/* the categories in kl_order_cats: the category page, and the same list when the filter chips load it from the Store API */
 add_action( 'pre_get_posts', function ( $q ) {
 	$cats = kl_order_cats();
 	if ( $q->is_main_query() && ! is_admin() && empty( $_GET['orderby'] ) ) {
@@ -68,7 +79,7 @@ add_action( 'pre_get_posts', function ( $q ) {
 
 add_filter( 'posts_clauses', function ( $c, $q ) {
 	$which = $q->get( 'kl_order' );
-	if ( ! in_array( $which, array( 'hats', 'dad', 'baseball', 'all' ), true ) ) {
+	if ( ! in_array( $which, array( 'hats', 'dad', 'baseball', 'mindset', 'roots', 'all' ), true ) ) {
 		return $c;
 	}
 	global $wpdb;
