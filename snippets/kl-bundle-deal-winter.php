@@ -273,7 +273,7 @@ add_action( 'wp_head', function () {
 <script id="kl-bd-bar">
 (function () {
 	var START = Date.parse('2027-01-01T00:00:00+02:00');
-	var BAR = '2 כובעים ב-₪249  ✱  3 ב-₪319  ✱  משלוח חינם מ-₪249';
+	var BAR = Date.now() > Date.parse('2027-02-28T23:59:59+02:00') ? '2 כובעים ב-₪249  ✱  3 ב-₪319  ✱  משלוח חינם מ-₪249' : 'פינוקים לחורף  ✱  2 פוטרים ב-₪369  ✱  2 חולצות ארוכות ב-₪299  ✱  עד 28.2';
 	var RX = /משלוח חינם מעל ₪249\s*✱\s*איסוף עצמי מנחלת בנימין 13\s*✱\s*עיצוב אישי|מבצע חימומים\s*✱[^✱]*✱\s*עד 31\.12/;
 	function run() {
 		if (Date.now() < START && location.search.indexOf('kl_bd_bar=1') === -1) { return; }
